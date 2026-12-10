@@ -40,7 +40,7 @@ func msgBox(text string, warn bool) {
 
 // Zaten açık olan pencereyi öne getir
 func focusExisting() bool {
-	cls, _ := windows.UTF16PtrFromString("webview")
+	cls, _ := windows.UTF16PtrFromString(guiClass)
 	title, _ := windows.UTF16PtrFromString("LocalDNS")
 	h, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(title)))
 	if h == 0 {

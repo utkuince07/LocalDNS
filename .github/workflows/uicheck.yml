@@ -1,0 +1,27 @@
+name: UI check (geçici)
+on:
+  push:
+    branches: [claude/native-ui-check]
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Derle
+        shell: bash
+        run: APP_VERSION=0.0.0 ./build.sh
+      - name: Pencere ve bellek
+        shell: pwsh
+        run: .github/scripts/wincheck.ps1 -MaxMB 20 -Shots shots
+      - name: Görüntüler
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem shots -Filter *.png | ForEach-Object {
+            Write-Host "===PNG $($_.Name)==="
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) -split '(.{8000})' | Where-Object { $_ } | ForEach-Object { Write-Host "B64:$_" }
+            Write-Host "===END==="
+          }

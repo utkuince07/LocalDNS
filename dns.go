@@ -183,14 +183,33 @@ func dnsSelection() (ids []string, custom string) {
 func init() { setDNSServers([]string{defaultDNS}, "") }
 
 // dnsStatus: arayüz için sağlayıcı listesi, seçim ve her sunucunun ortalama yanıt süresi
-func dnsStatus() map[string]any {
+type dnsProvInfo struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	IPs  string `json:"ips"`
+}
+
+type dnsUpInfo struct {
+	Name  string `json:"name"`
+	Ms    int64  `json:"ms"`
+	Fails int64  `json:"fails"`
+	Wins  int64  `json:"wins"`
+}
+
+type dnsInfo struct {
+	Providers []dnsProvInfo `json:"providers"`
+	Selected  []string      `json:"selected"`
+	Custom    string        `json:"custom"`
+	Upstreams []dnsUpInfo   `json:"upstreams"`
+}
+
+func dnsStatus() dnsInfo {
 	ids, cu := dnsSelection()
-	var provs []map[string]string
+	d := dnsInfo{Selected: ids, Custom: cu}
 	for _, p := range dnsProviders {
-		provs = append(provs, map[string]string{"id": p.ID, "name": p.Name, "ips": strings.Join(p.IPs, ", ")})
+		d.Providers = append(d.Providers, dnsProvInfo{ID: p.ID, Name: p.Name, IPs: strings.Join(p.IPs, ", ")})
 	}
 	// Sağlayıcı başına: en hızlı adresin süresi; hiçbir adresi cevap vermediyse "ulaşılamıyor"
-	var ups []map[string]any
 	idx := map[string]int{}
 	for _, u := range getUpstreams() {
 		u.mu.Lock()
@@ -198,18 +217,18 @@ func dnsStatus() map[string]any {
 		u.mu.Unlock()
 		i, ok := idx[u.Group]
 		if !ok {
-			i = len(ups)
+			i = len(d.Upstreams)
 			idx[u.Group] = i
-			ups = append(ups, map[string]any{"name": u.Group, "ms": int64(0), "fails": int64(0), "wins": int64(0)})
+			d.Upstreams = append(d.Upstreams, dnsUpInfo{Name: u.Group})
 		}
-		g := ups[i]
-		if ms > 0 && (g["ms"].(int64) == 0 || ms < g["ms"].(int64)) {
-			g["ms"] = ms
+		g := &d.Upstreams[i]
+		if ms > 0 && (g.Ms == 0 || ms < g.Ms) {
+			g.Ms = ms
 		}
-		g["fails"] = g["fails"].(int64) + u.fails.Load()
-		g["wins"] = g["wins"].(int64) + u.wins.Load()
+		g.Fails += u.fails.Load()
+		g.Wins += u.wins.Load()
 	}
-	return map[string]any{"providers": provs, "selected": ids, "custom": cu, "upstreams": ups}
+	return d
 }
 
 var dnsTypes = map[uint16]string{1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 65: "HTTPS"}

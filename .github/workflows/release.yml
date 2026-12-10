@@ -14,31 +14,7 @@ permissions:
   contents: write
 
 jobs:
-  ui:
-    name: Tauri penceresi
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop
-      - name: Sürüm numarası
-        shell: bash
-        run: |
-          V="${GITHUB_REF_NAME#v}"
-          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$V\"/" desktop/tauri.conf.json
-      - name: Derle
-        working-directory: desktop
-        run: cargo build --release --locked
-      - uses: actions/upload-artifact@v4
-        with:
-          name: localdns-ui
-          path: desktop/target/release/LocalDNS-UI.exe
-          if-no-files-found: error
-
   release:
-    needs: ui
     runs-on: ubuntu-latest
     steps:
       - name: Etiket biçimi
@@ -64,13 +40,8 @@ jobs:
           path: ~/android-sdk
           key: android-sdk-34
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: localdns-ui
-          path: uiapp
       - name: Windows (LocalDNS.zip)
         run: |
-          test -s uiapp/LocalDNS-UI.exe
           APP_VERSION="${GITHUB_REF_NAME#v}" ./build.sh
           mkdir -p paket
           cp LocalDNS.exe docs/OKUBENI.txt paket/

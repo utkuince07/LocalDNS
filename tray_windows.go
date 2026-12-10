@@ -6,10 +6,8 @@ package main
 
 import (
 	"sync"
-	"time"
 	"unsafe"
 
-	webview2 "github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
 )
 
@@ -87,7 +85,6 @@ type notifyIconData struct {
 
 type tray struct {
 	hwnd       uintptr
-	oldProc    uintptr
 	icon       uintptr
 	taskbarMsg uintptr
 	mu         sync.Mutex
@@ -157,15 +154,11 @@ func (t *tray) remove() {
 	}
 }
 
-func (t *tray) show() {
-	pShowWindow.Call(t.hwnd, swShow)
-	pShowWindow.Call(t.hwnd, swRestore)
-	pSetForeground.Call(t.hwnd)
-}
+func (t *tray) show() { guiShow() }
 
 func (t *tray) quit() {
 	t.remove()
-	pPostQuitMessage.Call(0) // w.Run döner; main'deki defer ayarları geri alır
+	guiQuit() // mesaj döngüsü biter; main'deki defer ayarları geri alır
 }
 
 func trayTip() string {
@@ -233,49 +226,41 @@ func (t *tray) menu() {
 	}
 }
 
-func trayProc(hwnd, msg, wp, lp uintptr) uintptr {
-	t := theTray
-	if t != nil && hwnd == t.hwnd {
-		switch {
-		case msg == wmClose: // kapatma = tepsiye gizle
-			pShowWindow.Call(hwnd, swHide)
-			if !t.hinted {
-				t.hinted = true
-				t.balloon("LocalDNS arka planda çalışıyor",
-					"Bağlantı açık kalır. Tamamen kapatmak için bu simgeye sağ tıklayıp Çıkış'ı seç.")
-			}
-			return 0
-		case msg == 0x0016 && wp != 0: // WM_ENDSESSION: Windows kapanıyor, ayarları geri al
-			t.remove()
-			eng.Shutdown()
-			return 0
-		case msg == wmTray:
-			switch lp & 0xFFFF {
-			case wmLButtonUp, wmLButtonDbl:
-				t.show()
-			case wmRButtonUp, wmContextMenu:
-				t.menu()
-			}
-			return 0
-		case t.taskbarMsg != 0 && msg == t.taskbarMsg: // Explorer yeniden başladı
-			t.mu.Lock()
-			removed := t.removed
-			t.mu.Unlock()
-			if !removed {
-				t.add()
-			}
+// handle: pencere mesajlarından tepsiyle ilgili olanları işler; işlendiyse true döner
+func (t *tray) handle(hwnd, msg, wp, lp uintptr) (uintptr, bool) {
+	switch {
+	case msg == wmClose: // kapatma = tepsiye gizle
+		guiHide()
+		if !t.hinted {
+			t.hinted = true
+			t.balloon("LocalDNS arka planda çalışıyor",
+				"Bağlantı açık kalır. Tamamen kapatmak için bu simgeye sağ tıklayıp Çıkış'ı seç.")
+		}
+		return 0, true
+	case msg == 0x0016 && wp != 0: // WM_ENDSESSION: Windows kapanıyor, ayarları geri al
+		t.remove()
+		eng.Shutdown()
+		return 0, true
+	case msg == wmTray:
+		switch lp & 0xFFFF {
+		case wmLButtonUp, wmLButtonDbl:
+			t.show()
+		case wmRButtonUp, wmContextMenu:
+			t.menu()
+		}
+		return 0, true
+	case t.taskbarMsg != 0 && msg == t.taskbarMsg: // Explorer yeniden başladı
+		t.mu.Lock()
+		removed := t.removed
+		t.mu.Unlock()
+		if !removed {
+			t.add()
 		}
 	}
-	if t == nil || t.oldProc == 0 {
-		r, _, _ := pDefWindowProcW.Call(hwnd, msg, wp, lp)
-		return r
-	}
-	r, _, _ := pCallWindowProcW.Call(t.oldProc, hwnd, msg, wp, lp)
-	return r
+	return 0, false
 }
 
-func setupTray(w webview2.WebView) *tray {
-	hwnd := uintptr(w.Window())
+func setupTray(hwnd uintptr) *tray {
 	var hinst windows.Handle
 	_ = windows.GetModuleHandleEx(0, nil, &hinst)
 	cx, _, _ := pGetSystemMetrics.Call(49) // SM_CXSMICON
@@ -288,14 +273,6 @@ func setupTray(w webview2.WebView) *tray {
 	tbm, _, _ := pRegisterWindowMsgW.Call(uintptr(unsafe.Pointer(name)))
 	t := &tray{hwnd: hwnd, icon: icon, taskbarMsg: tbm, tip: trayTip()}
 	theTray = t
-	old, _, _ := pSetWindowLongPtrW.Call(hwnd, ^uintptr(3) /*GWLP_WNDPROC = -4*/, windows.NewCallback(trayProc))
-	t.oldProc = old
 	t.add()
-	go func() {
-		for range time.Tick(2 * time.Second) {
-			tip := trayTip()
-			w.Dispatch(func() { t.setTip(tip) })
-		}
-	}()
 	return t
 }

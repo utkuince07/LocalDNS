@@ -1,18 +1,19 @@
 //go:build windows
 
-// LocalDNS masaüstü uygulaması: kendi penceresi (WebView2), tarayıcı yok.
+// LocalDNS masaüstü uygulaması: motor ve yerel pencere tek bir küçük programda (WebView ya da tarayıcı yok).
 package main
 
 import (
 	"flag"
-	"fmt"
 	"os"
 	"path/filepath"
-
-	webview2 "github.com/jchv/go-webview2"
+	"runtime/debug"
 )
 
 func main() {
+	// Bellek: çöp toplayıcı daha sık çalışır, yığın küçük kalır (toplam ~15 MB hedefi)
+	debug.SetGCPercent(40)
+	debug.SetMemoryLimit(14 << 20)
 	flag.Parse()
 	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
@@ -27,32 +28,16 @@ func main() {
 	}
 	defer eng.Shutdown()
 	go cleanupOldExe()
-	if runTauri() { // Tauri penceresi (gömülüyse); açılamazsa aşağıdaki yerleşik pencere
-		return
-	}
-
-	dpi := systemDPI()
-	wv, hv := 380*dpi/96, 720*dpi/96 // iç alan (arayüz 380x720 için tasarlandı)
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
-		DataPath:  filepath.Join(dataDir, "webview"),
-		AutoFocus: true,
-		WindowOptions: webview2.WindowOptions{
-			Title: "LocalDNS", Width: wv, Height: hv, IconId: 1, Center: true,
-		},
-	})
-	if w == nil {
-		applog("[HATA] WebView2 başlatılamadı.")
-		msgBox("LocalDNS penceresi açılamadı: Microsoft Edge WebView2 Runtime gerekli.\n\n"+
-			"Windows 10/11'de genelde hazır gelir. Yoksa Microsoft'un sitesinden \"WebView2 Runtime\" indirip kur.", true)
-		return
-	}
-	w.SetSize(int(wv), int(hv), webview2.HintFixed)
-	tr := setupTray(w) // pencereyi kapatmak = tepsiye gizle; Çıkış tepsi menüsünden
-	defer tr.remove()
-	quitFn = func() { w.Dispatch(tr.quit) }
-	w.Navigate(fmt.Sprintf("http://127.0.0.1:%d/", *uiPort))
+	go cleanupOldUI()
 	if validMode(*startFlag) {
-		eng.Start(*startFlag)
+		go eng.Start(*startFlag)
 	}
-	w.Run() // Çıkış seçilince döner; defer'lar ayarları geri alır
+	runGUI() // Çıkış seçilince döner; defer'lar ayarları geri alır
+}
+
+// cleanupOldUI: eski sürümlerin (Tauri penceresi ve WebView2 verisi) bıraktığı dosyaları siler
+func cleanupOldUI() {
+	waitBoot()
+	_ = os.RemoveAll(filepath.Join(secureDir(), "ui"))
+	_ = os.RemoveAll(filepath.Join(dataDir, "webview"))
 }

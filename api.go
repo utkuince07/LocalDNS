@@ -128,17 +128,10 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/api/zapret/profile":
 		eng.SetZapretProfile(body.Profile)
 	case "/api/dns":
-		ids, cu, err := setDNSServers(body.Servers, body.Custom)
-		if err != nil {
+		if err := applyDNS(body.Servers, body.Custom); err != nil {
 			js(map[string]string{"error": err.Error()})
 			return
 		}
-		cfgMu.Lock()
-		cfg.DNS, cfg.DNSCustom = ids, cu
-		cfgMu.Unlock()
-		saveConfig()
-		applog("[i] DNS sunucusu: %s", dnsLabel())
-		go probe()
 	case "/api/update":
 		js(checkUpdate(body.Force))
 		return
@@ -174,6 +167,21 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	js(map[string]bool{"ok": true})
+}
+
+// applyDNS: seçilen DNS sunucularını kullanır ve ayarlara yazar
+func applyDNS(servers []string, custom string) error {
+	ids, cu, err := setDNSServers(servers, custom)
+	if err != nil {
+		return err
+	}
+	cfgMu.Lock()
+	cfg.DNS, cfg.DNSCustom = ids, cu
+	cfgMu.Unlock()
+	saveConfig()
+	applog("[i] DNS sunucusu: %s", dnsLabel())
+	go probe()
+	return nil
 }
 
 var apiLn net.Listener
