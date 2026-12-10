@@ -20,12 +20,12 @@
 <table align="center">
   <tr>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/windows-cam.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
+      <img src="docs/screenshots/windows-app.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
       <b>🖥️ Windows</b><br><sub>Discord modunda bağlı</sub>
     </td>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/android-cam.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli"><br>
-      <b>📱 Android</b><br><sub>Solda kapalı, sağda bağlı</sub>
+      <img src="docs/screenshots/android-app.png" width="420" alt="LocalDNS Android: ana sayfa ve loglar"><br>
+      <b>📱 Android</b><br><sub>Ana sayfa ve Loglar</sub>
     </td>
   </tr>
 </table>
@@ -51,8 +51,6 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
   UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
 - **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
-- **Cam görünümlü arayüz.** Windows'ta ve Android'de buzlu cam kartlar ve cam bir güç düğmesi. Windows penceresi
-  canlı bulanıklık ve sürekli animasyon kullanmaz; bu yüzden arka planda neredeyse hiç bellek ve işlemci harcamaz.
 
 <p align="center">
   <a href="https://utkuince07.github.io/LocalDNS/"><img src="docs/screenshots/site-cam.png" width="820" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>

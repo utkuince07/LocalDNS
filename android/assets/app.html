@@ -85,86 +85,8 @@ header{padding:14px 16px 0}
 .list span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list span:last-child{color:var(--mut);white-space:nowrap}
 pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:#c3cad4}
-
-/* LIQUID GLASS: arkada yavaşça akan renk lekeleri, önde buzlu cam yüzeyler */
-:root{--bg:#041314;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.12);--fg:#eefcf9;--mut:#9cbcb7;--acd:rgba(45,212,191,.16);
-  --gf:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.07));--gt:rgba(4,20,22,.42);
-  --gb:blur(20px) saturate(180%);--gs:inset 0 1px 1px rgba(255,255,255,.22),0 18px 40px -22px rgba(0,0,0,.8);
-  --liq:linear-gradient(180deg,#7af0dc,#2dd4bf 55%,#1fbfa9);--liqs:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -3px 8px rgba(3,42,38,.25),0 10px 26px -8px rgba(45,212,191,.75)}
-html,body{background:transparent}
-html{background:#041314}
-.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,#08302f,#041314 70%)}
-.bgfx i{position:absolute;border-radius:50%;will-change:transform}
-.bgfx .b1{width:120vw;height:120vw;left:-45vw;top:-35vw;background:radial-gradient(closest-side,rgba(45,212,191,.5),rgba(45,212,191,0));animation:fa 24s ease-in-out infinite alternate}
-.bgfx .b2{width:110vw;height:110vw;right:-55vw;top:40vh;background:radial-gradient(closest-side,rgba(56,140,248,.4),rgba(56,140,248,0));animation:fb 30s ease-in-out infinite alternate}
-.bgfx .b3{width:100vw;height:100vw;left:-30vw;bottom:-55vw;background:radial-gradient(closest-side,rgba(139,92,246,.34),rgba(139,92,246,0));animation:fc 34s ease-in-out infinite alternate}
-@keyframes fa{to{transform:translate(30vw,25vh) scale(1.15)}}
-@keyframes fb{to{transform:translate(-35vw,-20vh) scale(.9)}}
-@keyframes fc{to{transform:translate(35vw,-25vh) scale(1.2)}}
-body.on-bg .bgfx .b1{background:radial-gradient(closest-side,rgba(45,212,191,.7),rgba(45,212,191,0))}
-
-/* cam yüzey */
-.card,.tabs,.modes button,.tile,.stats div,.list,pre,.go,.tip,.dnsl button,#dnsc,.btn{position:relative;background:var(--gf),var(--gt);border:1px solid transparent;box-shadow:var(--gs)}
-.card,.tabs,.modes button,.tile,.stats div,.list,pre,.go{-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb)}
-.card::before,.tabs::before,.modes button::before,.tile::before,.stats div::before,.list::before,.go::before,.btn::before,.dnsl button::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.07) 72%,rgba(255,255,255,.32));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.card{border-radius:22px}
-.tip{border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03);box-shadow:none;border-radius:16px}
-
-/* üst çubuk ve sekmeler */
-header{position:relative;z-index:2;padding:14px 16px 12px;padding-top:max(14px,env(safe-area-inset-top))}
-.logo{background:var(--liq);box-shadow:var(--liqs)}
-.tabs{border-radius:16px;padding:5px}
-.tabs button{border-radius:12px;transition:background .3s,color .3s,box-shadow .3s}
-.tabs button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));color:var(--fg);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 4px 14px -4px rgba(0,0,0,.5)}
-.page{padding-top:4px}
-
-/* güç düğmesi: cam küre, bağlanınca sıvı turkuaz */
-.page>*{flex-shrink:0}
-.power{padding:30px 16px 22px;overflow:hidden;isolation:isolate}
-.power::after{content:"";position:absolute;left:50%;top:22px;width:200px;height:200px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,191,0),transparent);transition:background .5s;pointer-events:none;z-index:-1}
-.power:has(.go.on)::after{background:radial-gradient(closest-side,rgba(45,212,191,.35),transparent)}
-.go{width:132px;height:132px;color:var(--fg);border:0;
-  background:radial-gradient(60% 45% at 50% 18%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 120%,rgba(45,212,191,.25),transparent 60%),var(--gf),var(--gt);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -10px 24px rgba(0,0,0,.25),0 24px 50px -18px rgba(0,0,0,.85);transition:background .4s,color .3s,box-shadow .4s,transform .2s}
-.go:active{transform:scale(.95)}
-.go.on{color:#03241f;border:0;background:radial-gradient(60% 45% at 50% 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),linear-gradient(180deg,#7af0dc,#2dd4bf 55%,#16b29d);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.8),inset 0 -12px 24px rgba(3,42,38,.3),0 0 0 10px rgba(45,212,191,.12),0 20px 60px -10px rgba(45,212,191,.75)}
-.go.busy{color:#ffd28a;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 0 0 2px rgba(245,176,65,.7),0 24px 50px -18px rgba(0,0,0,.85);animation:pulse 1.2s ease-in-out infinite}
-.go.err{color:#ff9b9b;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 0 0 2px rgba(242,109,109,.7),0 24px 50px -18px rgba(0,0,0,.85)}
-@keyframes pulse{50%{box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 0 0 2px rgba(245,176,65,.7),0 0 0 14px rgba(245,176,65,.12)}}
-#big{font-size:26px;letter-spacing:-.01em}
-
-/* seçiciler */
-.modes button{border-radius:18px;transition:background .3s,box-shadow .3s}
-.modes button[aria-checked=true]{background:linear-gradient(160deg,rgba(45,212,191,.38),rgba(45,212,191,.1) 65%,rgba(56,140,248,.12)),var(--gt);border-color:transparent;box-shadow:var(--gs),0 0 0 1px rgba(45,212,191,.5),0 12px 30px -12px rgba(45,212,191,.6)}
-.modes button[aria-checked=true] svg{color:#7af0dc}
-.dnsl button{border-radius:14px;background:rgba(255,255,255,.06);box-shadow:none}
-.dnsl button[aria-checked=true]{background:linear-gradient(180deg,rgba(45,212,191,.32),rgba(45,212,191,.12));color:var(--fg);border-color:transparent;box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 0 0 1px rgba(45,212,191,.5)}
-#dnsc{border-radius:14px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
-#dnsc:focus{outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 0 0 2px rgba(45,212,191,.6)}
-.btn{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.3)}
-.btn:active{transform:scale(.97)}
-.btn.pri{background:var(--liq);color:#03241f;border-color:transparent;box-shadow:var(--liqs)}
-.tag{background:rgba(255,255,255,.1)}
-.tag.new{background:rgba(45,212,191,.2);color:#7af0dc}
-
-/* durum ve loglar */
-.tile{border-radius:16px}
-.stats div{border-radius:16px}
-.list{border-radius:16px}
-.list div{border-top-color:rgba(255,255,255,.07)}
-pre{border-radius:16px;--gt:rgba(0,10,12,.55);color:#cde7e2}
-.ecard{background:linear-gradient(160deg,rgba(242,109,109,.22),rgba(242,109,109,.06)),var(--gt)}
-.rel{border-top-color:rgba(255,255,255,.1)}
-
-/* cam desteği yoksa ya da hareket istenmiyorsa */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--gt:rgba(10,36,38,.94)}}
-@media(prefers-reduced-motion:reduce){.bgfx i,.go.busy{animation:none}}
 </style>
 <body>
-<div class=bgfx aria-hidden=true><i class=b1></i><i class=b2></i><i class=b3></i></div>
 <header>
   <div class=top>
     <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
@@ -323,7 +245,6 @@ function refresh(){
 
   const go = $("#go"), big = $("#big"), sub = $("#sub");
   go.className = "go"; big.className = "";
-  document.body.classList.toggle("on-bg", st.state === "on");
   const e = st.engine || {};
   const modeTxt = mode === "all" ? "Tüm uygulamalar" : "Discord uygulaması";
   if (st.state === "on") {

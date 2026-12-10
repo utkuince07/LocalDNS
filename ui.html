@@ -104,67 +104,6 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 .verd{margin:12px 0 8px;font-weight:600;font-size:13px}
 .srow{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
 .srow span{color:var(--mut);flex:none}.srow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
-
-/* LIQUID GLASS (hafif sürüm): arka plandaki renk lekeleri sabit ve zaten yumuşak; bu yüzden
-   canlı bulanıklık (backdrop-filter) ve sürekli animasyon yok. Yarı saydam yüzey + ışığı yakalayan
-   kenar cam görünümünü verir; ek GPU belleği ya da sürekli yeniden çizim gerektirmez. */
-:root{--bg:#041314;--card:rgba(255,255,255,.065);--card2:rgba(255,255,255,.11);--line:rgba(255,255,255,.1);--fg:#eefcf9;--mut:#9cbcb7;--acd:rgba(45,212,191,.16);
-  --gf:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));--gt:rgba(4,20,22,.38);
-  --rim:rgba(255,255,255,.1);--rimt:rgba(255,255,255,.24);--gs:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px -18px rgba(0,0,0,.8);
-  --liq:linear-gradient(180deg,#7af0dc,#2dd4bf 55%,#1fbfa9);--liqs:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -3px 8px rgba(3,42,38,.25),0 8px 22px -8px rgba(45,212,191,.75)}
-html{background:radial-gradient(70% 45% at 8% 0%,rgba(45,212,191,.42),transparent 70%),radial-gradient(65% 45% at 105% 45%,rgba(56,140,248,.3),transparent 70%),radial-gradient(70% 45% at 10% 105%,rgba(139,92,246,.26),transparent 70%),radial-gradient(120% 70% at 50% 0%,#08302f,#041314 70%) fixed #041314}
-html,body{background-color:transparent}
-html{background-color:#041314}
-
-.card,.tabs,.modes button,.tile,.stats div,pre,.seg,.btn,input{background:var(--gf),var(--gt);border:1px solid var(--rim);border-top-color:var(--rimt);box-shadow:var(--gs)}
-.card{border-radius:18px}
-.tile,.stats div,pre{border-radius:14px}
-.tip{border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03);border-radius:14px}
-.logo{background:var(--liq);box-shadow:var(--liqs)}
-.icon:hover{background:rgba(255,255,255,.08)}
-
-.tabs{border-radius:14px;padding:4px}
-.tabs button{border-radius:10px;transition:background .25s,color .25s,box-shadow .25s}
-.tabs button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px -3px rgba(0,0,0,.6)}
-
-/* güç düğmesi: cam küre, bağlanınca sıvı turkuaz damla */
-.go{border:0;color:var(--fg);
-  background:radial-gradient(60% 45% at 50% 18%,rgba(255,255,255,.32),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 120%,rgba(45,212,191,.22),transparent 60%),var(--gf),var(--gt);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.3),inset 0 -8px 18px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.12),0 18px 36px -16px rgba(0,0,0,.85);transition:background .35s,color .25s,box-shadow .35s,transform .15s}
-.go:hover{border:0;color:#fff;box-shadow:inset 0 2px 2px rgba(255,255,255,.4),inset 0 -8px 18px rgba(0,0,0,.25),0 0 0 1px rgba(45,212,191,.45),0 18px 36px -16px rgba(0,0,0,.85)}
-.go:active:not([disabled]){transform:scale(.96)}
-.go.on{color:#03241f;background:radial-gradient(60% 45% at 50% 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),linear-gradient(180deg,#7af0dc,#2dd4bf 55%,#16b29d);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.8),inset 0 -10px 20px rgba(3,42,38,.3),0 0 0 7px rgba(45,212,191,.13),0 14px 40px -10px rgba(45,212,191,.75)}
-.go.busy{color:#ffd28a;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 0 0 2px rgba(245,176,65,.7),0 18px 36px -16px rgba(0,0,0,.85)}
-.go.err{color:#ff9b9b;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 0 0 2px rgba(242,109,109,.7),0 18px 36px -16px rgba(0,0,0,.85)}
-@keyframes pulse{50%{box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 0 0 2px rgba(245,176,65,.7),0 0 0 10px rgba(245,176,65,.12)}}
-.power:has(.go.on){background:radial-gradient(130px circle at 62px 50%,rgba(45,212,191,.22),transparent 70%),var(--gf),var(--gt)}
-#gol{background:rgba(255,255,255,.08);border-radius:8px}
-
-/* seçiciler */
-.modes button{border-radius:16px;transition:background .25s,box-shadow .25s,border-color .25s}
-.modes button:hover{border-color:rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.32)}
-.modes button[aria-checked=true]{background:linear-gradient(160deg,rgba(45,212,191,.36),rgba(45,212,191,.1) 65%,rgba(56,140,248,.12)),var(--gt);border-color:rgba(45,212,191,.55);border-top-color:rgba(160,255,238,.7);box-shadow:var(--gs),0 10px 26px -12px rgba(45,212,191,.6)}
-.modes button[aria-checked=true] svg{color:#7af0dc}
-.seg{border-radius:12px}
-.seg button{border-radius:8px;transition:background .25s,color .25s}
-.seg button[aria-checked=true]{background:var(--liq);color:#03241f;box-shadow:var(--liqs)}
-input{border-radius:12px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
-input:focus{outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.35),0 0 0 2px rgba(45,212,191,.6)}
-.btn{border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));transition:box-shadow .2s,border-color .2s}
-.btn:hover{border-color:rgba(45,212,191,.6)}
-.btn:active:not([disabled]){transform:scale(.98)}
-.btn.pri{background:var(--liq);color:#03241f;border-color:transparent;box-shadow:var(--liqs)}
-.sw{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
-.sw::after{background:linear-gradient(180deg,#fff,#d9e6e3);box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.sw[aria-checked=true]{background:var(--liq);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 0 12px -2px rgba(45,212,191,.7)}
-.tag{background:rgba(255,255,255,.1)}
-.tag.new{background:rgba(45,212,191,.2);color:#7af0dc}
-pre{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(0,10,12,.55);color:#cde7e2}
-.rel,.srow{border-top-color:rgba(255,255,255,.08)}
-#off{background:rgba(4,19,20,.94)}
-.page::-webkit-scrollbar,pre::-webkit-scrollbar{width:8px}
-.page::-webkit-scrollbar-thumb,pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
 </style>
 <body>
 <header>
