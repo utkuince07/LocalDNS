@@ -386,20 +386,28 @@ func pacRestore() bool {
 	return true
 }
 
-// sysRestore: DNS yönlendirmesini ve proxy ayarını geri alır. Eski sürümlerden (PowerShell) kalan
-// ayarlar varsa ya da doğrudan geri alma başarısızsa PowerShell betiği de çalıştırılır.
+// sysRestore: DNS yönlendirmesini ve proxy ayarını geri alır. PowerShell ile kurulmuş kurallar (eski sürümler ya da
+// yedek yol) önce yine PowerShell ile kaldırılır: Windows'un DNS istemcisi bu yoldan haberdar edilir.
 func sysRestore() bool {
-	legacy := legacyRules()
+	ranPS, ok := false, true
+	if legacyRules() {
+		ranPS, ok = true, ps("restore", nil)
+	}
 	n, err := nrptClear()
 	if err != nil {
 		applog("[!] DNS yönlendirme kuralları silinemedi: %v", err)
+		ok = false
 	} else if n > 0 {
 		applog("[i] DNS yönlendirme kuralları kaldırıldı.")
+		nudgeDnscache()
 	}
-	ok := pacRestore() && err == nil
-	if legacy || !ok {
+	if !pacRestore() {
+		ok = false
+	}
+	if !ok && !ranPS {
 		ok = ps("restore", nil)
-	} else {
+	}
+	if ok {
 		_ = os.Remove(nrptMarkPath())
 	}
 	flushSystemDNS()
