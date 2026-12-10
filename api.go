@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -46,6 +47,14 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		send(200, "application/x-ns-proxy-autoconfig", pac())
 		return
+	case "/api/show": // ikinci kez açılan LocalDNS: pencere öne gelsin (Tauri penceresi durumu izler)
+		if r.Method == "POST" && r.Header.Get("x-localdns") == "1" {
+			showReq.Add(1)
+			js(map[string]bool{"ok": true})
+			return
+		}
+		send(404, "text/plain", "yok")
+		return
 	case "/api/ping":
 		js(map[string]string{"app": "localdns"})
 		return
@@ -74,7 +83,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "browserConns": browserConns.Load(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "showReq": showReq.Load(), "browserConns": browserConns.Load(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
@@ -165,6 +174,22 @@ func startAPI() error {
 		_ = (&http.Server{Handler: http.HandlerFunc(apiHandler), ReadHeaderTimeout: 10 * time.Second}).Serve(ln)
 	}()
 	return nil
+}
+
+// Pencereyi öne getirme istekleri (sayaç)
+var showReq atomic.Int64
+
+// requestShow: çalışan LocalDNS'ten penceresini göstermesini ister
+func requestShow() bool {
+	c := &http.Client{Timeout: 1500 * time.Millisecond, Transport: &http.Transport{Proxy: nil}}
+	req, _ := http.NewRequest("POST", fmt.Sprintf("http://127.0.0.1:%d/api/show", *uiPort), strings.NewReader("{}"))
+	req.Header.Set("x-localdns", "1")
+	resp, err := c.Do(req)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return resp.StatusCode == 200
 }
 
 // Zaten çalışan bir LocalDNS var mı?

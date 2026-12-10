@@ -16,7 +16,7 @@ func main() {
 	flag.Parse()
 	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
-		if !focusExisting() {
+		if !requestShow() && !focusExisting() {
 			msgBox("LocalDNS zaten çalışıyor.", false)
 		}
 		return
@@ -27,6 +27,9 @@ func main() {
 	}
 	defer eng.Shutdown()
 	go cleanupOldExe()
+	if runTauri() { // Tauri penceresi (gömülüyse); açılamazsa aşağıdaki yerleşik pencere
+		return
+	}
 
 	dpi := systemDPI()
 	wv, hv := 380*dpi/96, 720*dpi/96 // iç alan (arayüz 380x720 için tasarlandı)

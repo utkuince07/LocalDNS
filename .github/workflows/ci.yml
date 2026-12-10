@@ -22,6 +22,37 @@ jobs:
       - name: Testler
         run: go test ./...
 
+  tauri:
+    name: Tauri penceresi (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: clippy
+        working-directory: desktop
+        run: cargo clippy --release --locked -- -D warnings
+      - name: Derle
+        working-directory: desktop
+        run: cargo build --release --locked
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Motora göm (LocalDNS.exe)
+        shell: bash
+        run: |
+          mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
+          APP_VERSION=0.0.0 ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocalDNS-test
+          path: LocalDNS.exe
+          retention-days: 7
+
   web:
     name: Web sitesi
     runs-on: ubuntu-latest

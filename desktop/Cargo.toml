@@ -1,0 +1,25 @@
+[package]
+name = "localdns-ui"
+version = "2.1.0"
+description = "LocalDNS penceresi (Tauri). Motor LocalDNS.exe'dir; bu program yalnızca pencere ve sistem tepsisidir."
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+
+[[bin]]
+name = "LocalDNS-UI"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -152,10 +152,13 @@ başlatmadan önce özetleriyle karşılaştırılır. Ayrıntılar ve güvenlik
 
 ## Kaynaktan derleme
 
-Gerekenler: [Go](https://go.dev) (sürüm `go.mod`'da), Android için ayrıca JDK 17+, `curl`, `unzip`, `zip`.
+Gerekenler: [Go](https://go.dev) (sürüm `go.mod`'da); Tauri penceresi için [Rust](https://rustup.rs) ve Windows;
+Android için ayrıca JDK 17+, `curl`, `unzip`, `zip`.
 
 ```bash
-./build.sh                # Windows: LocalDNS.exe (Linux, macOS, WSL ya da Windows'ta çalışır)
+# Windows'ta: Tauri penceresini derle ve motora gömülmek üzere uiapp/ altına koy (isteğe bağlı)
+(cd desktop && cargo build --release) && mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
+./build.sh                # Windows: LocalDNS.exe (uiapp/ yoksa yerleşik WebView2 penceresiyle)
 android/build.sh          # Android: LocalDNS.apk (ilk seferde Android araçlarını indirir)
 go test ./...             # motor testleri
 cd web && npm ci && npm run dev   # tanıtım sitesi
@@ -167,14 +170,18 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
 
 | Yol | İçerik |
 |---|---|
-| `*.go` | Motor: DNS (DoH + önbellek), bölme yöntemleri, Windows arayüzü, tepsi, zapret, Android ağ yığını |
-| `ui.html` | Windows penceresinin arayüzü |
+| `*.go` | Motor: DNS (DoH + önbellek), DPI aşma yöntemleri, engel algılama, zapret, Android ağ yığını |
+| `desktop/` | Windows penceresi ve sistem tepsisi (Rust + Tauri); `LocalDNS.exe`'nin içine gömülür |
+| `ui.html` | Windows penceresinin arayüzü (motor sunar, Tauri penceresi gösterir) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
 | `web/` | Tanıtım sitesi (React + Vite), GitHub Pages'te yayınlanır |
 | `docs/` | Kullanım notları, ekran görüntüleri |
 
 ## Teşekkürler
 
+- [SpoofDPI](https://github.com/xvzc/SpoofDPI) (xvzc, Apache-2.0): SNI'yı bayt bayt bölme ve sıra bozma (TTL)
+  yöntemleri buradan uyarlandı (`desync.go`).
+- [Tauri](https://tauri.app) (MIT/Apache-2.0): Windows penceresi ve sistem tepsisi.
 - [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
   değildir; kullanıcı açınca resmi sürüm indirilir.
 - [WinDivert](https://github.com/basil00/WinDivert) (zapret ile gelir)
