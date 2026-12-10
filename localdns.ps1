@@ -2,6 +2,7 @@
 #   -Action nrpt -Domains "a.com,b.com"  Yalnizca bu alan adlarinin DNS sorgularini 127.0.0.1'e yonlendirir (NRPT).
 #                                        Sistem DNS'i degismez; diger her sey eski DNS'i kullanir. (Discord / Oyun modu)
 #   -Action pac                          Windows'a proxy betigi (PAC) verir (Web modu, tarayicilar).
+#   -Action web -Domains "."            nrpt + pac birlikte (tek PowerShell calismasi, daha hizli)
 #   -Action restore                      Hepsini geri alir (NRPT kurallari, eski surumlerden kalan DNS/proxy ayari).
 param([string]$Action = '', [string]$Domains = '')
 $ErrorActionPreference = 'Stop'
@@ -16,6 +17,9 @@ $inet   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 
 # Proxy ayari: Windows'un baglanti ayarina (DefaultConnectionSettings) WinINet ile yazilir. Chrome, Edge,
 # Opera, Brave ve Windows Ayarlar sayfasi bu ayari okur; yalnizca AutoConfigURL degerini yazmak yetmez.
+# C# kodunu derlemek (Add-Type) birkac saniye surer: yalnizca proxy ayari gerektiginde yapilir.
+function Use-LdProxy {
+  if ('LdProxy' -as [type]) { return }
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -67,6 +71,7 @@ public static class LdProxy {
   }
 }
 '@
+}
 
 function Set-LocalDns {
   # Eski ayar yalnizca bir kez yedeklenir; yedek varsa uzerine yazilmaz.
@@ -109,6 +114,7 @@ function Restore-LocalDns {
 # Windows'a "otomatik proxy betigi" adresini verir: Web modunda tarayicidaki tum siteler DPI proxy'sinden gecer.
 # Adrese her seferinde farkli bir ?v= eklenir; tarayicilar betigi onbellekten degil yeniden indirir.
 function Set-LocalPac {
+  Use-LdProxy
   if (-not (Test-Path $pacBackup)) {
     $cur = [LdProxy]::Get()
     $flags = [int]$cur[0]; $old = [string]$cur[1]
@@ -135,6 +141,7 @@ function Remove-LegacyPacValue {
 
 function Restore-LocalPac {
   if (-not (Test-Path $pacBackup)) { return }
+  Use-LdProxy
   $b = Get-Content -Path $pacBackup -Raw | ConvertFrom-Json
   $old = [string]$b.Value
   if ($null -ne $b.Flags) {
@@ -182,6 +189,7 @@ function Restore-All { try { Remove-LocalNrpt } finally { try { Restore-LocalDns
 
 if ($Action -eq 'nrpt') { Set-LocalNrpt; return }  # Discord: Discord adresleri, Web: "." (hepsi)
 if ($Action -eq 'pac') { Set-LocalPac; return }    # Web modu: tarayici proxy betigi
+if ($Action -eq 'web') { Set-LocalNrpt; Set-LocalPac; return }  # Web modu: ikisi tek PowerShell calismasinda
 if ($Action -eq 'restore') { Restore-All; return }
 
 throw "Bilinmeyen islem: $Action"

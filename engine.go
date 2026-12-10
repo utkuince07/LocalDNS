@@ -105,6 +105,7 @@ func (e *Engine) Start(mode string) {
 	saveConfig()
 
 	go func() {
+		waitBoot() // açılış temizliği bitmeden kurallara dokunma
 		resetVoice()
 		applog("--- %s modu başlatılıyor ---", modeNames[mode])
 		msg, err := e.apply(mode, domains)
@@ -154,8 +155,11 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		}
 		startHTTP80()
 		webOn.Store(true)
-		dnsOK := ps("nrpt", domains)
-		pacOK := ps("pac", nil)
+		dnsOK, pacOK := true, true
+		if !ps("web", domains) { // tek PowerShell çalışması; olmazsa hangisinin bozulduğunu ayrı ayrı dene
+			dnsOK = ps("nrpt", domains)
+			pacOK = ps("pac", nil)
+		}
 		if !dnsOK && !pacOK {
 			return "", errors.New("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı")
 		}
@@ -230,6 +234,7 @@ func (e *Engine) shutdown() {
 }
 
 func (e *Engine) Repair() {
+	waitBoot()
 	if e.snapshot().State == "açık" {
 		e.Stop()
 		for i := 0; i < 100 && e.snapshot().State != "kapalı"; i++ {

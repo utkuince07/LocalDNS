@@ -195,6 +195,20 @@ func boot(admin bool) error {
 		return err
 	}
 	applog("LocalDNS hazır%s.", map[bool]string{true: " (yönetici)", false: ""}[admin])
+	// Yavaş işler (klasör izinleri, önceki oturumdan kalanlar) pencereyi bekletmez; bağlanma bunları bekler.
+	go func() {
+		defer close(bootDone)
+		bootSlow(admin)
+	}()
+	return nil
+}
+
+// bootDone: açılıştaki arka plan işleri bitince kapanır
+var bootDone = make(chan struct{})
+
+func waitBoot() { <-bootDone }
+
+func bootSlow(admin bool) {
 	if admin {
 		if err := lockDir(secureDir()); err != nil { // ayar yedekleri ve zapret yalnızca yöneticilere açık
 			applog("[!] Güvenli klasör kilitlenemedi: %v", err)
@@ -205,5 +219,4 @@ func boot(admin bool) error {
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")
 		ps("restore", nil)
 	}
-	return nil
 }
