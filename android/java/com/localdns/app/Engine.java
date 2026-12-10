@@ -39,7 +39,12 @@ final class Engine {
     }
 
     void start(Context ctx, ParcelFileDescriptor tun, String mode) throws IOException {
-        final String name = "localdns-" + android.os.Process.myPid() + "-" + System.nanoTime();
+        // Tahmin edilemez soket adı (başka uygulamalar önceden bağlanmaya çalışmasın)
+        byte[] rnd = new byte[16];
+        new java.security.SecureRandom().nextBytes(rnd);
+        StringBuilder sb = new StringBuilder("localdns-");
+        for (byte b : rnd) sb.append(String.format("%02x", b));
+        final String name = sb.toString();
         LocalServerSocket srv = new LocalServerSocket(name); // soyut ad alanı
         try {
             String exe = ctx.getApplicationInfo().nativeLibraryDir + "/liblocaldns.so";
@@ -81,6 +86,9 @@ final class Engine {
             }
             watchdog.interrupt();
             try {
+                // Bağlanan taraf kendi uygulamamız değilse VPN arayüzünü asla verme
+                if (s.getPeerCredentials().getUid() != android.os.Process.myUid())
+                    throw new IOException("Yabancı bir uygulama motor soketine bağlandı");
                 if (!isAlive()) throw new IOException(fatal != null ? fatal : "Motor başlatılamadı");
                 s.setFileDescriptorsForSend(new FileDescriptor[]{tun.getFileDescriptor()});
                 s.getOutputStream().write(1);

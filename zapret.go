@@ -1,12 +1,19 @@
 // Discord ses (UDP) aşması: zapret/winws.
 // Bazı sağlayıcılar Discord uygulamasının UDP ses paketlerini (IP discovery) DPI ile engeller; tarayıcı (WebRTC)
 // etkilenmez. winws yalnızca Discord ses portlarında ilk paketten önce sahte paket göndererek bunu aşar.
-// Discord modunda winws yoksa resmi zapret sürümü GitHub'dan indirilir (%LOCALAPPDATA%\LocalDNS\zapret).
+// Ses aşması açılınca winws yoksa resmi zapret sürümü GitHub'dan indirilir.
+//
+// Güvenlik: winws yönetici olarak çalışır. Bu yüzden dosyaları yalnızca yöneticilerin yazabildiği
+// %ProgramData%\LocalDNS\zapret klasöründedir; kurulumda her dosyanın SHA-256 özeti kaydedilir ve her
+// çalıştırmadan önce kontrol edilir. Değişmiş ya da fazladan bir dosya varsa zapret çalıştırılmaz, yeniden indirilir.
 package main
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -31,6 +38,9 @@ var zapretAPI = func() string {
 	return "https://api.github.com/repos/bol-van/zapret/releases/latest"
 }()
 
+// zapret paketi yalnızca bu adresten indirilir (testte değiştirilebilir)
+var zapretDLPrefix = "https://github.com/"
+
 // Discord ses sunucuları UDP 50000-65535 (ve 19294-19344) kullanır.
 const zapretPorts = "19294-19344,50000-65535"
 
@@ -48,12 +58,12 @@ func zapretArgsFor(p int) []string {
 	return append([]string{"--wf-udp=" + zapretPorts, "--filter-udp=" + zapretPorts}, zapretProfiles[p-1]...)
 }
 
-func zapretHome() string { return filepath.Join(dataDir, "zapret") }
+func zapretHome() string { return filepath.Join(secureDir(), "zapret") }
 
-func zapretDirs() []string {
-	exe, _ := os.Executable()
-	return []string{filepath.Join(filepath.Dir(exe), "zapret"), zapretHome()}
-}
+// Eski sürümlerin kullandığı, kullanıcının yazabildiği klasör (yalnızca temizlik için)
+func oldZapretDir() string { return filepath.Join(dataDir, "zapret") }
+
+func zapretDirs() []string { return []string{zapretHome()} }
 
 func findWinws() string {
 	for _, d := range zapretDirs() {
@@ -127,27 +137,117 @@ func httpGet(link string, cb func(float64)) ([]byte, error) {
 type ghRelease struct {
 	Tag    string `json:"tag_name"`
 	Assets []struct {
-		Name string `json:"name"`
-		URL  string `json:"browser_download_url"`
+		Name   string `json:"name"`
+		URL    string `json:"browser_download_url"`
+		Digest string `json:"digest"` // "sha256:…" (GitHub doldurursa)
 	} `json:"assets"`
 }
 
 var mainZip = regexp.MustCompile(`(?i)^zapret-v?[\d.]+\.zip$`)
 var otherZip = regexp.MustCompile(`(?i)openwrt|embedded|android|linux|mac`)
 
-func pickAsset(r ghRelease) (name, url, version string, err error) {
+func pickAsset(r ghRelease) (name, url, version, digest string, err error) {
 	for _, a := range r.Assets {
 		if mainZip.MatchString(a.Name) {
-			return a.Name, a.URL, r.Tag, nil
+			return a.Name, a.URL, r.Tag, a.Digest, nil
 		}
 	}
 	for _, a := range r.Assets {
 		n := strings.ToLower(a.Name)
 		if strings.HasPrefix(n, "zapret") && strings.HasSuffix(n, ".zip") && !otherZip.MatchString(n) {
-			return a.Name, a.URL, r.Tag, nil
+			return a.Name, a.URL, r.Tag, a.Digest, nil
 		}
 	}
-	return "", "", "", errors.New("uygun zapret paketi bulunamadı")
+	return "", "", "", "", errors.New("uygun zapret paketi bulunamadı")
+}
+
+// checkDigest: GitHub'ın bildirdiği SHA-256 özeti indirilen dosyayla uyuşuyor mu? Özet yoksa nil.
+func checkDigest(data []byte, digest string) error {
+	if digest == "" {
+		return nil
+	}
+	want, ok := strings.CutPrefix(strings.ToLower(digest), "sha256:")
+	if !ok {
+		return nil // bilinmeyen özet türü: HTTPS'e güvenilir
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != want {
+		return errors.New("indirilen dosyanın özeti GitHub'daki ile uyuşmuyor (dosya bozuk ya da değiştirilmiş)")
+	}
+	return nil
+}
+
+// ---------- Dosya özetleri (files.sha256) ----------
+const manifestName = "files.sha256"
+
+func isBinary(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".exe", ".dll", ".sys":
+		return true
+	}
+	return false
+}
+
+func fileSHA(p string) (string, error) {
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+func writeManifest(dir string, files []string) error {
+	var sb strings.Builder
+	for _, f := range files {
+		h, err := fileSHA(filepath.Join(dir, f))
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(&sb, "%s  %s\n", h, f)
+	}
+	return os.WriteFile(filepath.Join(dir, manifestName), []byte(sb.String()), 0o644)
+}
+
+// verifyManifest: kayıtlı her dosya aynı mı, klasörde kayıtsız bir .exe/.dll/.sys var mı?
+func verifyManifest(dir string) error {
+	b, err := os.ReadFile(filepath.Join(dir, manifestName))
+	if err != nil {
+		return errors.New("dosya özetleri bulunamadı")
+	}
+	want := map[string][2]string{} // küçük harfli ad -> {gerçek ad, özet}
+	sc := bufio.NewScanner(bytes.NewReader(b))
+	for sc.Scan() {
+		f := strings.Fields(sc.Text())
+		if len(f) == 2 && !strings.ContainsAny(f[1], `/\:`) && f[1] != ".." {
+			want[strings.ToLower(f[1])] = [2]string{f[1], f[0]}
+		}
+	}
+	if len(want) == 0 {
+		return errors.New("dosya özetleri boş")
+	}
+	for _, w := range want {
+		name, h := w[0], w[1]
+		got, err := fileSHA(filepath.Join(dir, name))
+		if err != nil {
+			return fmt.Errorf("%s eksik", name)
+		}
+		if got != h {
+			return fmt.Errorf("%s değiştirilmiş", name)
+		}
+	}
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		if isBinary(e.Name()) {
+			if _, ok := want[strings.ToLower(e.Name())]; !ok {
+				return fmt.Errorf("tanınmayan dosya: %s", e.Name())
+			}
+		}
+	}
+	return nil
 }
 
 // zip içinden Windows x64 winws klasörünü bul ve .exe/.dll/.sys dosyalarını dest'e yaz
@@ -229,21 +329,29 @@ func installZapret(cb func(float64)) (string, error) {
 	if err := json.Unmarshal(b, &rel); err != nil {
 		return "", errors.New("geçersiz yanıt")
 	}
-	name, url, ver, err := pickAsset(rel)
+	name, url, ver, digest, err := pickAsset(rel)
 	if err != nil {
 		return "", err
+	}
+	if !strings.HasPrefix(url, zapretDLPrefix) {
+		return "", errors.New("beklenmeyen indirme adresi")
 	}
 	applog("[i] %s indiriliyor…", name)
 	zipData, err := httpGet(url, cb)
 	if err != nil {
 		return "", err
 	}
+	if err := checkDigest(zipData, digest); err != nil {
+		return "", err
+	}
+	if digest != "" {
+		applog("[OK] Paket özeti doğrulandı (%s).", digest)
+	}
 	dest := zapretHome()
 	// Geçici klasör zapret\ içinde: Defender istisnası açmayı da kapsasın.
 	tmp := filepath.Join(dest, ".yeni")
-	_ = os.RemoveAll(dest + ".yeni") // eski sürümlerden kalan
-	if err := os.MkdirAll(dest, 0o755); err != nil {
-		return "", err
+	if err := lockDir(dest); err != nil {
+		return "", fmt.Errorf("zapret klasörü korunamadı: %v", err)
 	}
 	_ = os.RemoveAll(tmp)
 	files, err := extractWinws(zipData, tmp)
@@ -254,7 +362,7 @@ func installZapret(cb func(float64)) (string, error) {
 	_ = os.WriteFile(filepath.Join(tmp, "version.txt"), []byte(ver), 0o644)
 	files = append(files, "version.txt")
 	// Klasör adı değiştirilmez: Windows'ta antivirüs taze dosyaları tararken klasör taşıma "Erişim engellendi"
-	// verir. Dosyalar tek tek, gerekirse tekrar denenerek taşınır; args.txt gibi kullanıcı dosyaları yerinde kalır.
+	// verir. Dosyalar tek tek, gerekirse tekrar denenerek taşınır; eski dosyalar aşağıda temizlenir.
 	killOrphanWinws()
 	for _, f := range files {
 		if err := moveWithRetry(filepath.Join(tmp, f), filepath.Join(dest, f), 15*time.Second); err != nil {
@@ -263,6 +371,22 @@ func installZapret(cb func(float64)) (string, error) {
 		}
 	}
 	_ = os.RemoveAll(tmp)
+	// Bu pakette olmayan eski .exe/.dll/.sys dosyalarını kaldır, özetleri kaydet, izinleri yeniden uygula
+	keep := map[string]bool{}
+	for _, f := range files {
+		keep[strings.ToLower(f)] = true
+	}
+	if ents, err := os.ReadDir(dest); err == nil {
+		for _, e := range ents {
+			if (isBinary(e.Name()) || strings.EqualFold(e.Name(), "args.txt")) && !keep[strings.ToLower(e.Name())] {
+				_ = os.Remove(filepath.Join(dest, e.Name()))
+			}
+		}
+	}
+	if err := writeManifest(dest, files); err != nil {
+		return "", err
+	}
+	_ = lockDir(dest)
 	// Antivirüs dosyaları hemen karantinaya alabilir: kısa süre sonra hâlâ yerinde mi?
 	time.Sleep(installCheckDelay)
 	for _, f := range files {
@@ -333,36 +457,28 @@ func killOrphanWinws() {
 		return
 	}
 	var conds []string
-	for _, d := range zapretDirs() {
+	for _, d := range append(zapretDirs(), oldZapretDir()) {
 		conds = append(conds, "$_.Path -like '"+strings.ReplaceAll(d, "'", "''")+"\\*'")
 	}
-	runHidden("powershell", "-NoProfile", "-Command",
-		"Get-Process winws -ErrorAction SilentlyContinue | Where-Object { "+strings.Join(conds, " -or ")+" } | Stop-Process -Force")
+	_ = psCommand("Get-Process winws -ErrorAction SilentlyContinue | Where-Object { " + strings.Join(conds, " -or ") + " } | Stop-Process -Force").Run()
 	runHidden("sc", "stop", "WinDivert") // takılı kalmış sürücüyü bırak (yoksa zararsız)
 	time.Sleep(500 * time.Millisecond)
 }
 
-// Kullanıcı isteğiyle: zapret klasörünü Windows Defender istisnalarına ekle.
+func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
+// Kullanıcı isteğiyle: zapret klasörünü Windows Defender istisnalarına ekle. Yalnızca yöneticilerin yazabildiği
+// klasör eklenir; böylece başka bir program bu istisnayı kendini gizlemek için kullanamaz.
 func addDefenderExclusion() error {
-	dirs := []string{zapretHome()}
-	if d := zapretDirs()[0]; d != dirs[0] {
-		if _, err := os.Stat(d); err == nil {
-			dirs = append(dirs, d)
-		}
+	dir := zapretHome()
+	if err := lockDir(dir); err != nil {
+		return fmt.Errorf("zapret klasörü korunamadı: %v", err)
 	}
-	dir := strings.Join(dirs, ", ")
 	if !isWindows {
 		applog("[test] Add-MpPreference -ExclusionPath %s", dir)
 		return nil
 	}
-	var q []string
-	for _, d := range dirs {
-		q = append(q, "'"+strings.ReplaceAll(d, "'", "''")+"'")
-	}
-	cmd := exec.Command("powershell", "-NoProfile", "-Command",
-		"Add-MpPreference -ExclusionPath "+strings.Join(q, ","))
-	hideWindow(cmd)
-	out, err := cmd.CombinedOutput()
+	out, err := psCommand("Add-MpPreference -ExclusionPath " + psQuote(dir)).CombinedOutput()
 	if err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
@@ -457,15 +573,25 @@ func startZapret() {
 			return
 		}
 	}
+	// Çalıştırmadan hemen önce: klasörü kilitle (artık yalnızca yöneticiler yazabilir), sonra dosyaları doğrula
+	if err := lockDir(zapretHome()); err != nil {
+		applog("[!] zapret klasörü korunamadı, güvenlik için çalıştırılmadı: %v", err)
+		eng.setZapret("hata", "zapret klasörü korunamadı; güvenlik için çalıştırılmadı.")
+		return
+	}
+	if err := verifyManifest(filepath.Dir(found)); err != nil {
+		applog("[!] zapret dosyaları doğrulanamadı (%v); güvenlik için yeniden indiriliyor.", err)
+		if !downloadZapret() || !eng.isActive() {
+			return
+		}
+		if found = findWinws(); found == "" || verifyManifest(filepath.Dir(found)) != nil {
+			eng.setZapret("hata", "zapret dosyaları doğrulanamadı; güvenlik için çalıştırılmadı.")
+			return
+		}
+	}
 	prof := zapretProfile()
 	args := zapretArgsFor(prof)
 	desc := fmt.Sprintf("yöntem %d", prof)
-	if b, err := os.ReadFile(filepath.Join(filepath.Dir(found), "args.txt")); err == nil { // istenirse özel parametreler
-		if f := strings.Fields(string(b)); len(f) > 0 {
-			args = f
-			desc = "args.txt"
-		}
-	}
 	cmd := exec.Command(found, args...)
 	cmd.Dir = filepath.Dir(found)
 	hideWindow(cmd)
@@ -516,6 +642,23 @@ func stopZapret() {
 		runHidden("taskkill", "/F", "/T", "/PID", fmt.Sprint(cmd.Process.Pid))
 	} else {
 		_ = cmd.Process.Kill()
+	}
+}
+
+// migrateOldZapret: eski sürümler zapret'i kullanıcının yazabildiği %LOCALAPPDATA%\LocalDNS\zapret klasörüne
+// kurup Defender istisnasına ekliyordu. O klasör ve istisnası kaldırılır; zapret gerekirse güvenli klasöre yeniden iner.
+func migrateOldZapret() {
+	old := oldZapretDir()
+	if _, err := os.Stat(old); err != nil {
+		return
+	}
+	applog("[i] Eski zapret klasörü güvenlik için kaldırılıyor: %s", old)
+	killOrphanWinws()
+	if isWindows {
+		_ = psCommand("Remove-MpPreference -ExclusionPath " + psQuote(old) + " -ErrorAction SilentlyContinue").Run()
+	}
+	if err := os.RemoveAll(old); err != nil {
+		applog("[!] Eski zapret klasörü silinemedi: %v", err)
 	}
 }
 

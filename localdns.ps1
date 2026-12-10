@@ -3,11 +3,10 @@
 #                                        Sistem DNS'i degismez; diger her sey eski DNS'i kullanir. (Discord / Oyun modu)
 #   -Action pac                          Windows'a proxy betigi (PAC) verir. (Web modu)
 #   -Action restore                      Hepsini geri alir (NRPT kurallari, PAC, eski surumden kalan DNS ayari).
-param([string]$Action = 'run', [string]$Domains = '')
+param([string]$Action = '', [string]$Domains = '')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
-$dir    = $PSScriptRoot
 $store  = Join-Path $env:ProgramData 'LocalDNS'
 $backup = Join-Path $store 'dns-backup.json'
 $ifaces = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
@@ -106,28 +105,8 @@ function Remove-LocalNrpt([switch]$Quiet) {
 
 function Restore-All { try { Remove-LocalNrpt } finally { try { Restore-LocalDns } finally { Restore-LocalPac } } }
 
-if ($Action -eq 'set') { Set-LocalDns; return }    # eski surum (tum sistem DNS'i); artik kullanilmiyor
 if ($Action -eq 'nrpt') { Set-LocalNrpt; return }  # Discord / Oyun modu
 if ($Action -eq 'pac') { Set-LocalPac; return }   # Web modu: yalnizca tarayici, DNS'e dokunulmaz
 if ($Action -eq 'restore') { Restore-All; return }
 
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Write-Host 'Node.js bulunamadi. https://nodejs.org adresinden kurup tekrar dene.'
-  Read-Host 'Kapatmak icin Enter'
-  return
-}
-
-$code = 0
-try {
-  Set-LocalDns
-  $env:LOCALDNS_RESTORE = $PSCommandPath   # server.js, konsol kapatilirsa bu script'i "restore" ile cagirir
-  Write-Host 'LocalDNS + Discord yonlendirmesi calisiyor. Panel: http://127.0.0.1:8053   Kapatmak icin Ctrl+C'
-  & node (Join-Path $dir 'server.js')
-  $code = $LASTEXITCODE
-} catch {
-  Write-Host "Hata: $_"
-  $code = 1
-} finally {
-  Restore-All
-}
-if ($code) { Read-Host 'Sunucu hata ile kapandi. Kapatmak icin Enter' } else { Start-Sleep -Seconds 2 }
+throw "Bilinmeyen islem: $Action"

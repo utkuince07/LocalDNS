@@ -181,7 +181,6 @@ func alreadyRunning() bool {
 func boot(admin bool) error {
 	initPaths()
 	loadConfig()
-	writePS1()
 	setDomains(cfg.Domains)
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
 	eng.ZapretVersion = zapretVersion()
@@ -192,6 +191,12 @@ func boot(admin bool) error {
 		return err
 	}
 	applog("LocalDNS hazır%s.", map[bool]string{true: " (yönetici)", false: ""}[admin])
+	if admin {
+		if err := lockDir(secureDir()); err != nil { // ayar yedekleri ve zapret yalnızca yöneticilere açık
+			applog("[!] Güvenli klasör kilitlenemedi: %v", err)
+		}
+		migrateOldZapret()
+	}
 	if hasLeftovers() { // önceki çalışma düzgün kapanmamış: kalan kuralları kaldır
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")
 		ps("restore", nil)

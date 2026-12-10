@@ -31,6 +31,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Hızlı ayar kutucuğunun "bağlan" isteği yalnızca bu dışa kapalı ad üzerinden gelir;
+             başka uygulamalar MainActivity'yi açabilir ama VPN'i başlatamaz. -->
+        <activity-alias
+            android:name=".ConnectFromTile"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <service
             android:name=".LocalVpnService"
             android:exported="false"

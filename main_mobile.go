@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"fmt"
 	"net"
 	"os"
 	"os/signal"
@@ -35,6 +36,10 @@ func receiveTun(name string) (*os.File, error) {
 	}
 	defer c.Close()
 	uc := c.(*net.UnixConn)
+	// Soketin karşı ucu yalnızca kendi uygulamamız olabilir (başka uygulama VPN arayüzünü veremez/çalamaz)
+	if err := checkPeerUID(uc); err != nil {
+		return nil, err
+	}
 	_ = uc.SetDeadline(time.Now().Add(10 * time.Second))
 	buf := make([]byte, 16)
 	oob := make([]byte, syscall.CmsgSpace(4*4))
@@ -55,6 +60,27 @@ func receiveTun(name string) (*os.File, error) {
 		}
 	}
 	return nil, errors.New("TUN tanıtıcısı gelmedi")
+}
+
+func checkPeerUID(uc *net.UnixConn) error {
+	rc, err := uc.SyscallConn()
+	if err != nil {
+		return err
+	}
+	var cred *syscall.Ucred
+	var serr error
+	if err := rc.Control(func(fd uintptr) {
+		cred, serr = syscall.GetsockoptUcred(int(fd), syscall.SOL_SOCKET, syscall.SO_PEERCRED)
+	}); err != nil {
+		return err
+	}
+	if serr != nil {
+		return serr
+	}
+	if int(cred.Uid) != os.Getuid() {
+		return fmt.Errorf("soket başka bir uygulamaya ait (uid %d)", cred.Uid)
+	}
+	return nil
 }
 
 func main() {

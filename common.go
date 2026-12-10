@@ -133,14 +133,34 @@ func validMode(m string) bool { return m == "discord" || m == "oyun" || m == "we
 var modeNames = map[string]string{"discord": "Discord", "oyun": "Oyun", "web": "Web"}
 
 // ---------- PowerShell betiği (NRPT / PAC ayarla, geri al) ----------
-var ps1Path string
+// Betik diske yazılmaz: yönetici olarak çalışan PowerShell'e ortam değişkeniyle verilir. Böylece başka bir
+// program betiği çalıştırılmadan önce değiştiremez. Modüller yalnızca Windows'un kendi klasöründen yüklenir
+// (kullanıcının Belgeler klasörüne konmuş sahte bir "DnsClient" modülü yüklenemez).
 
-func writePS1() {
-	ps1Path = filepath.Join(os.TempDir(), "localdns.ps1")
-	if err := os.WriteFile(ps1Path, ps1Source, 0o644); err != nil {
-		applog("[!] localdns.ps1 yazılamadı: %v", err)
+// psInvocation: powershell.exe'nin argümanları ve ek ortam değişkenleri (test edilebilsin diye ayrı).
+func psInvocation(script string, extraEnv ...string) (args []string, env []string) {
+	args = []string{"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+		"$env:PSModulePath = $PSHOME + '\\Modules'; " + script}
+	for _, kv := range os.Environ() {
+		k := strings.ToUpper(strings.SplitN(kv, "=", 2)[0])
+		if k == "PSMODULEPATH" || k == "PROGRAMDATA" || strings.HasPrefix(k, "LOCALDNS_") {
+			continue
+		}
+		env = append(env, kv)
 	}
+	env = append(env, "PSModulePath="+psModulePath(), "ProgramData="+programData())
+	return args, append(env, extraEnv...)
 }
+
+func psCommand(script string, extraEnv ...string) *exec.Cmd {
+	args, env := psInvocation(script, extraEnv...)
+	cmd := exec.Command(sysExe("powershell"), args...)
+	cmd.Env = env
+	hideWindow(cmd)
+	return cmd
+}
+
+const psRunScript = "& ([scriptblock]::Create($env:LOCALDNS_PS1)) -Action $env:LOCALDNS_ACTION -Domains $env:LOCALDNS_DOMAINS"
 
 // ps betiği çalıştırır; çıktısını kayda yazar. Başarılıysa true.
 func ps(action string, domains []string) bool {
@@ -152,13 +172,8 @@ func ps(action string, domains []string) bool {
 		applog("[test] ps %s%s", action, extra)
 		return true
 	}
-	args := []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1Path, "-Action", action}
-	if len(domains) > 0 {
-		args = append(args, "-Domains", strings.Join(domains, ","))
-	}
-	cmd := exec.Command("powershell", args...)
-	hideWindow(cmd)
-	out, err := cmd.CombinedOutput()
+	out, err := psCommand(psRunScript,
+		"LOCALDNS_PS1="+string(ps1Source), "LOCALDNS_ACTION="+action, "LOCALDNS_DOMAINS="+strings.Join(domains, ",")).CombinedOutput()
 	for _, l := range strings.Split(strings.ReplaceAll(string(out), "\r", ""), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			applog("    %s", l)
@@ -167,19 +182,16 @@ func ps(action string, domains []string) bool {
 	return err == nil
 }
 
+// runHidden: Windows'un kendi programını (System32'den, PATH'e bakmadan) penceresiz çalıştırır.
 func runHidden(name string, args ...string) {
-	cmd := exec.Command(name, args...)
+	cmd := exec.Command(sysExe(name), args...)
 	hideWindow(cmd)
 	_ = cmd.Run()
 }
 
 func hasLeftovers() bool {
-	pd := os.Getenv("ProgramData")
-	if pd == "" {
-		pd = `C:\ProgramData`
-	}
 	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active"} {
-		if _, err := os.Stat(filepath.Join(pd, "LocalDNS", f)); err == nil {
+		if _, err := os.Stat(filepath.Join(secureDir(), f)); err == nil {
 			return true
 		}
 	}

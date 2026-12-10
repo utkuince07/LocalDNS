@@ -59,7 +59,7 @@ mümkün değildir. LocalDNS bunun için zapret'i (açık kaynak, WinDivert sür
 kullanır) kullanır:
 
   - Ayarlar'dan açınca, Discord modunda ilk bağlanışta zapret'in resmi sürümü GitHub'dan otomatik
-    indirilir ve %LOCALAPPDATA%\LocalDNS\zapret klasörüne kurulur. Pencerede
+    indirilir ve C:\ProgramData\LocalDNS\zapret klasörüne kurulur. Pencerede
     "Ses (UDP) aşması: Açık" yazmalı.
   - Açıldıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
     "Discord'dan çık") yeniden aç ve ses kanalına gir.
@@ -77,13 +77,17 @@ Pencerede "Hata" yazıyorsa:
   - "Antivirüs engelledi": Windows Defender, zapret'in kullandığı WinDivert
     sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Ana ekranda çıkan
     "Defender istisnası ekle ve yeniden indir" düğmesine bas; yalnızca
-    %LOCALAPPDATA%\LocalDNS\zapret klasörü istisnaya eklenir. Başka bir antivirüs
+    C:\ProgramData\LocalDNS\zapret klasörü istisnaya eklenir. Başka bir antivirüs
     kullanıyorsan bu klasörü onun ayarlarından elle istisnaya ekle.
-  - "İndirilemedi": github.com'a erişim yoksa zapret'i elle indir
-    (github.com/bol-van/zapret/releases, zapret-vXX.zip), içindeki
-    binaries\windows-x86_64 (ya da binaries\win64) klasöründeki dosyaları
-    LocalDNS.exe'nin yanına açacağın "zapret" klasörüne kopyala.
-  - Parametreleri değiştirmek için zapret klasörüne args.txt koyabilirsin.
+  - "İndirilemedi": zapret yalnızca github.com'dan, resmi sürümden indirilir.
+    github.com açılmıyorsa önce LocalDNS'i Discord modunda bağlayıp tekrar dene.
+
+Güvenlik
+--------
+LocalDNS yönetici olarak çalıştığı için çalıştırdığı her şey yalnızca yöneticilerin
+yazabildiği C:\ProgramData\LocalDNS klasöründe durur. zapret'in dosyalarının özeti
+kurulumda kaydedilir ve her çalıştırmadan önce kontrol edilir; değişmiş bir dosya
+varsa zapret çalıştırılmaz, yeniden indirilir. Ayar betiği diske yazılmaz.
 
 İnternet gittiyse
 -----------------

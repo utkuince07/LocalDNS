@@ -12,7 +12,6 @@ import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -20,6 +19,8 @@ import org.json.JSONObject;
 /** Arayüz: assets/app.html (WebView) + küçük bir JS köprüsü ("LD"). */
 public class MainActivity extends Activity {
     static final String EXTRA_CONNECT = "connect";
+    static final String TILE_ALIAS = "com.localdns.app.ConnectFromTile";
+    private final LockedClient client = new LockedClient();
     private static final int REQ_VPN = 1;
     private WebView web;
     private String pendingMode = null;
@@ -37,8 +38,10 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient()); // bağlantılar uygulama içinde değil, hiç açılmaz
+        web.setWebViewClient(client); // yalnızca kendi sayfamız açılır; köprü başka sayfaya verilmez
         web.addJavascriptInterface(new Bridge(this), "LD");
         web.loadUrl("file:///android_asset/app.html");
         setContentView(web);
@@ -56,8 +59,10 @@ public class MainActivity extends Activity {
     }
 
     private void handleIntent(Intent i) {
-        if (i != null && i.getBooleanExtra(EXTRA_CONNECT, false)) {
-            i.removeExtra(EXTRA_CONNECT);
+        if (i == null || !i.getBooleanExtra(EXTRA_CONNECT, false)) return;
+        i.removeExtra(EXTRA_CONNECT);
+        // Yalnızca kendi kutucuğumuzdan (dışa kapalı ad) gelen istek bağlanır
+        if (i.getComponent() != null && TILE_ALIAS.equals(i.getComponent().getClassName())) {
             connect(LocalVpnService.savedMode(this));
         }
     }
@@ -112,8 +117,13 @@ public class MainActivity extends Activity {
             this.a = a;
         }
 
+        private boolean ok() {
+            return a.client.trusted;
+        }
+
         @JavascriptInterface
         public String state() {
+            if (!ok()) return "{}";
             JSONObject o = new JSONObject();
             try {
                 o.put("state", LocalVpnService.state);
@@ -131,6 +141,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void start(final String mode) {
+            if (!ok()) return;
             final String m = "all".equals(mode) ? "all" : "discord";
             a.runOnUiThread(() -> {
                     a.connect(m);
@@ -139,6 +150,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stop() {
+            if (!ok()) return;
             a.runOnUiThread(() -> {
                     LocalVpnService.stop(a);
             });
@@ -146,12 +158,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setMode(String mode) {
+            if (!ok()) return;
             String m = "all".equals(mode) ? "all" : "discord";
             LocalVpnService.prefs(a).edit().putString("mode", m).apply();
         }
 
         @JavascriptInterface
         public void openDiscord() {
+            if (!ok()) return;
             a.runOnUiThread(() -> {
                     Intent i = a.getPackageManager().getLaunchIntentForPackage(LocalVpnService.DISCORD);
                     if (i != null) a.startActivity(i);

@@ -29,7 +29,7 @@ public class ToggleTile extends TileService {
             LocalVpnService.stop(this);
         } else if (VpnService.prepare(this) != null) {
             // İlk sefer: VPN onayı uygulama penceresinde istenir
-            Intent i = new Intent(this, MainActivity.class)
+            Intent i = new Intent().setClassName(this, MainActivity.TILE_ALIAS)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     .putExtra(MainActivity.EXTRA_CONNECT, true);
             startActivityAndCollapse(i);

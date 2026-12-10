@@ -103,7 +103,9 @@ Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
 <details><summary><b>Windows Defender zapret'i engelledi</b></summary>
 
 zapret'in kullandığı WinDivert sürücüsü bazı antivirüslerce "HackTool" diye işaretlenir; bu bir yanlış alarmdır.
-Uygulamadaki **Defender istisnası ekle ve yeniden indir** düğmesi yalnızca LocalDNS'in zapret klasörünü istisnaya ekler.
+Uygulamadaki **Defender istisnası ekle ve yeniden indir** düğmesi yalnızca LocalDNS'in zapret klasörünü
+(`C:\ProgramData\LocalDNS\zapret`) istisnaya ekler. Bu klasöre yalnızca yöneticiler yazabilir, bu yüzden
+istisna başka programlarca kötüye kullanılamaz.
 zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
 </details>
 
@@ -117,6 +119,13 @@ Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
 Cloudflare 1.1.1.1'dir ve Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesidir.
+</details>
+
+<details><summary><b>Yönetici izni güvenli mi?</b></summary>
+
+LocalDNS yönetici iznini yalnızca Windows'un DNS kurallarını yazmak ve isteğe bağlı zapret'i çalıştırmak için kullanır.
+Yönetici olarak çalıştırdığı her şey yalnızca yöneticilerin yazabildiği yerlerden gelir; zapret dosyaları her
+başlatmadan önce özetleriyle karşılaştırılır. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
 </details>
 
 ## Kaynaktan derleme
