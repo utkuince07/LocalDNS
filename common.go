@@ -91,8 +91,10 @@ type Config struct {
 	// Ses aşma yöntemi (1-3); 0 = varsayılan (1)
 	ZapretProfile int `json:"zapretProfile,omitempty"`
 	// Seçili DNS sağlayıcıları (boşsa Cloudflare) ve isteğe bağlı özel DoH adresi
-	DNS       []string `json:"dns,omitempty"`
-	DNSCustom string   `json:"dnsCustom,omitempty"`
+	DNS []string `json:"dns,omitempty"`
+	// Web/Hepsi modunda tarayıcıdaki tüm siteler proxy'den geçsin mi (varsayılan evet)
+	WebAll    *bool  `json:"webAll,omitempty"`
+	DNSCustom string `json:"dnsCustom,omitempty"`
 }
 
 var (
@@ -114,6 +116,12 @@ func saveConfig() {
 	b, _ := json.MarshalIndent(cfg, "", "  ")
 	cfgMu.Unlock()
 	_ = os.WriteFile(filepath.Join(dataDir, "config.json"), b, 0o644)
+}
+
+func webAllEnabled() bool {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	return cfg.WebAll == nil || *cfg.WebAll
 }
 
 func zapretEnabled() bool {

@@ -6,6 +6,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -142,7 +143,19 @@ func getUserDomains() []string {
 	return append([]string{}, userDomains...)
 }
 
+// pac: tarayıcının proxy betiği. Varsayılan: yerel ağ dışındaki tüm siteler LocalDNS proxy'sinden geçer
+// (güvenli DNS + bölünmüş ClientHello). Ayarlardan yalnızca Discord ve oyun adreslerine daraltılabilir.
 func pac() string {
+	if webAllEnabled() {
+		return fmt.Sprintf(`function FindProxyForURL(url, host) {
+  host = host.toLowerCase();
+  if (isPlainHostName(host) || host === "localhost" || dnsDomainIs(host, ".local") || dnsDomainIs(host, ".lan") ||
+      dnsDomainIs(host, ".home.arpa") || host.indexOf(":") >= 0 || /^(127|10)\./.test(host) || /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host) || /^169\.254\./.test(host) || /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./.test(host))
+    return "DIRECT";
+  return "PROXY 127.0.0.1:%d; DIRECT";
+}`, *proxyPort)
+	}
 	domMu.RLock()
 	b, _ := json.Marshal(activeList)
 	domMu.RUnlock()
@@ -154,6 +167,58 @@ func pac() string {
   }
   return "DIRECT";
 }`, b, *proxyPort)
+}
+
+// ---------- Düz HTTP (http://) istekleri ----------
+// Tarayıcı http:// sayfaları için proxy'ye "GET http://…" gönderir. Adres güvenli DNS ile çözülür ve istek iletilir.
+var httpFwd = &http.Transport{
+	Proxy: nil,
+	DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+		h, p, err := net.SplitHostPort(addr)
+		if err != nil {
+			return nil, err
+		}
+		port, _ := strconv.Atoi(p)
+		ips := lookupIPs(strings.Trim(h, "[]"))
+		if len(ips) == 0 {
+			return nil, errors.New("adres çözülemedi")
+		}
+		return connectAny(ips, port)
+	},
+	MaxIdleConnsPerHost:   4,
+	IdleConnTimeout:       60 * time.Second,
+	ResponseHeaderTimeout: 30 * time.Second,
+	DisableCompression:    true,
+}
+
+func forwardHTTP(c net.Conn, br *bufio.Reader, req *http.Request) {
+	defer c.Close()
+	for {
+		t0 := time.Now()
+		if req.URL == nil || req.URL.Scheme != "http" || req.URL.Host == "" {
+			_, _ = io.WriteString(c, "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+			return
+		}
+		req.RequestURI = ""
+		req.Header.Del("Proxy-Connection")
+		req.Header.Del("Proxy-Authorization")
+		_ = c.SetDeadline(time.Time{})
+		resp, err := httpFwd.RoundTrip(req)
+		if err != nil {
+			_, _ = io.WriteString(c, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+			return
+		}
+		logQuery(req.URL.Host, "HTTP", "geçti", time.Since(t0).Milliseconds())
+		err = resp.Write(c)
+		resp.Body.Close()
+		if err != nil || req.Close || resp.Close {
+			return
+		}
+		_ = c.SetReadDeadline(time.Now().Add(60 * time.Second))
+		if req, err = http.ReadRequest(br); err != nil {
+			return
+		}
+	}
 }
 
 // ---------- DNS yardımcıları ----------
@@ -495,8 +560,7 @@ func handleConnect(c net.Conn) {
 		return
 	}
 	if req.Method != "CONNECT" {
-		_, _ = io.WriteString(c, "HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 13\r\n\r\nSadece CONNECT")
-		c.Close()
+		forwardHTTP(c, br, req)
 		return
 	}
 	host, portS, err := net.SplitHostPort(req.Host)

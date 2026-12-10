@@ -28,8 +28,10 @@ diğer bütün programlar ve siteler normal DNS'ini kullanmaya devam eder.
   Oyun - Yalnızca Ayarlar'dan eklediğin oyun adresleri (ör. riotgames.com).
      Discord dahil değildir. Yönetici izni ister. En az bir adres eklemelisin.
 
-  Web - Yalnızca tarayıcı. Windows'a bir proxy betiği verilir; Discord ve eklediğin
-     oyun adresleri tarayıcıda yerel proxy'den geçer. DNS'e dokunmaz, yönetici izni
+  Web - Yalnızca tarayıcı. Windows'a bir proxy betiği verilir; tarayıcıdaki tüm
+     siteler (erişim engelliler dahil, yerel ağ adresleri hariç) yerel proxy'den,
+     güvenli DNS ve bölünmüş bağlantıyla geçer. Ayarlar'daki "Web modu: tüm siteler"
+     kapatılırsa yalnızca Discord ve eklediğin oyun adresleri geçer. DNS'e dokunmaz, yönetici izni
      istemez. Tarayıcı açıksa tamamen kapatıp yeniden aç. Opera'da yerleşik VPN
      kapalı olmalı. Firefox'ta Ayarlar > Ağ Ayarları'nda "Sistem proxy ayarlarını
      kullan" seçili olmalı. Windows Ayarlar > Ağ ve İnternet > Proxy'de "Kurulum

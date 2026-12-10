@@ -67,7 +67,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "webAll": webAllEnabled(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
@@ -106,6 +106,16 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.setMode(mode)
 	case "/api/repair":
 		eng.Repair()
+	case "/api/webAll":
+		on := body.Enabled
+		cfgMu.Lock()
+		cfg.WebAll = &on
+		cfgMu.Unlock()
+		saveConfig()
+		applog("[i] Web modu: %s", map[bool]string{true: "tarayıcıdaki tüm siteler", false: "yalnızca Discord ve oyun adresleri"}[on])
+		if st := eng.snapshot(); st.State == "açık" && (st.Mode == "web" || st.Mode == "hepsi") {
+			go ps("pac", nil) // tarayıcılar yeni betiği alsın
+		}
 	case "/api/zapret":
 		eng.SetZapretEnabled(body.Enabled)
 	case "/api/zapret/update":

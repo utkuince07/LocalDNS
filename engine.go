@@ -122,7 +122,14 @@ func (e *Engine) Start(mode string) {
 		e.mu.Lock()
 		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
 		e.mu.Unlock()
-		applog("[OK] %s modu açık: %s", modeNames[mode], strings.Join(domains, ", "))
+		switch {
+		case mode == "web" && webAllEnabled():
+			applog("[OK] Web modu açık: tarayıcıdaki tüm siteler (yerel ağ hariç)")
+		case mode == "hepsi" && webAllEnabled():
+			applog("[OK] Hepsi modu açık: uygulamalarda %s; tarayıcıda tüm siteler", strings.Join(domains, ", "))
+		default:
+			applog("[OK] %s modu açık: %s", modeNames[mode], strings.Join(domains, ", "))
+		}
 		if hasDiscord(mode) {
 			go startZapret() // gerekirse indirir; bağlantıyı bekletmez
 		}

@@ -56,7 +56,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 |---|---|---|
 | **Discord** | Discord adresleri, ses dahil | Yönetici |
 | **Oyun** | Ayarlar'dan eklediğin oyun adresleri | Yönetici |
-| **Web** | Yalnızca tarayıcı (yerel proxy), DNS'e dokunmaz | Gerekmez |
+| **Web** | Tarayıcıda tüm siteler, erişim engelliler dahil (yerel proxy), DNS'e dokunmaz | Gerekmez |
 | **Hepsi** | Üçü birlikte: Discord (ses dahil) + oyun adresleri uygulamalarda, ayrıca tarayıcı | Yönetici |
 
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
@@ -124,6 +124,9 @@ zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman ge
 - Opera'da yerleşik **VPN** kapalı olmalı; Firefox'ta Ayarlar › Ağ Ayarları › **Sistem proxy ayarlarını kullan** seçili olmalı.
 - Windows Ayarlar › Ağ ve İnternet › Proxy'de **Kurulum betiği kullan: Açık** görünmeli.
 - Tarayıcıda başka bir proxy/VPN eklentisi varsa kapatın.
+- Ayarlar'da **Web modu: tüm siteler** açık olmalı (kapalıysa yalnızca Discord ve oyun adresleri geçer).
+- Loglar sekmesinde sitenin adı **TÜNEL** ile görünüyorsa tarayıcı LocalDNS'ten geçiyor demektir. Yine açılmıyorsa
+  site IP adresinden engellenmiş olabilir; bunu DNS ya da bölünmüş bağlantı aşamaz.
 </details>
 
 <details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
