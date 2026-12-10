@@ -1,0 +1,332 @@
+// Motor: Discord / Oyun / Web modlarını başlatır, durdurur, ayarları geri alır.
+//
+//	Discord: yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı), 443 yönlendirmesi
+//	         ve zapret ile ses (UDP) aşması açılır.
+//	Oyun   : yalnızca kullanıcının eklediği oyun adresleri için aynısı.
+//	Web    : yalnızca tarayıcı. Windows'a proxy betiği (PAC) verilir; DNS'e dokunulmaz.
+package main
+
+import (
+	"errors"
+	"strings"
+	"sync"
+	"time"
+)
+
+type Engine struct {
+	mu            sync.Mutex
+	State         string `json:"state"` // kapalı | başlıyor | açık | duruyor | hata
+	Mode          string `json:"mode"`
+	Msg           string `json:"msg"`
+	Admin         bool   `json:"admin"`
+	ZapretState   string `json:"zapretState"` // kapalı | indiriliyor | açık | hata
+	ZapretMsg     string `json:"zapretMsg"`
+	ZapretOn      bool   `json:"zapretOn"`
+	ZapretVersion string `json:"zapretVersion"`
+	Since         int64  `json:"-"`
+	applied       bool
+}
+
+var eng = &Engine{State: "kapalı", Mode: "discord", ZapretState: "kapalı"}
+
+func (e *Engine) snapshot() Engine {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return Engine{State: e.State, Mode: e.Mode, Msg: e.Msg, Admin: e.Admin, ZapretState: e.ZapretState,
+		ZapretMsg: e.ZapretMsg, ZapretOn: e.ZapretOn, ZapretVersion: e.ZapretVersion, Since: e.Since}
+}
+
+func (e *Engine) set(state, msg string) {
+	e.mu.Lock()
+	e.State, e.Msg = state, msg
+	e.mu.Unlock()
+}
+
+func (e *Engine) isActive() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.State == "açık" || e.State == "başlıyor"
+}
+
+func (e *Engine) setZapret(state, msg string) {
+	e.mu.Lock()
+	e.ZapretState, e.ZapretMsg = state, msg
+	e.mu.Unlock()
+}
+
+func (e *Engine) setZapretMsg(msg string) {
+	e.mu.Lock()
+	e.ZapretMsg = msg
+	e.mu.Unlock()
+}
+
+func (e *Engine) setZapretVersion(v string) {
+	e.mu.Lock()
+	e.ZapretVersion = v
+	e.mu.Unlock()
+}
+
+func (e *Engine) setMode(m string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.State != "kapalı" && e.State != "hata" {
+		return
+	}
+	e.Mode, e.Msg = m, ""
+	if e.State == "hata" {
+		e.State = "kapalı"
+	}
+	cfgMu.Lock()
+	cfg.Mode = m
+	cfgMu.Unlock()
+	go saveConfig()
+}
+
+// Start arka planda çalışır; ilerleme durum alanlarından izlenir.
+func (e *Engine) Start(mode string) {
+	e.mu.Lock()
+	if e.State != "kapalı" && e.State != "hata" {
+		e.mu.Unlock()
+		return
+	}
+	e.Mode = mode
+	domains := domainsFor(mode)
+	if len(domains) == 0 {
+		e.State, e.Msg = "hata", "Oyun modu için önce Ayarlar'dan en az bir oyun adresi ekle (ör. riotgames.com)."
+		e.mu.Unlock()
+		return
+	}
+	if mode != "web" && !e.Admin {
+		e.State, e.Msg = "hata", "Bu mod yönetici izni ister. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç."
+		e.mu.Unlock()
+		return
+	}
+	e.State, e.Msg = "başlıyor", ""
+	e.mu.Unlock()
+	cfgMu.Lock()
+	cfg.Mode = mode
+	cfgMu.Unlock()
+	saveConfig()
+
+	go func() {
+		resetVoice()
+		applog("--- %s modu başlatılıyor ---", modeNames[mode])
+		setActive(mode)
+		msg, err := e.apply(mode, domains)
+		if err != nil {
+			applog("[HATA] %v", err)
+			e.teardown()
+			e.set("hata", err.Error())
+			return
+		}
+		e.mu.Lock()
+		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
+		e.mu.Unlock()
+		applog("[OK] %s modu açık: %s", modeNames[mode], strings.Join(domains, ", "))
+		if mode == "discord" {
+			go startZapret() // gerekirse indirir; bağlantıyı bekletmez
+		}
+		go func() {
+			if !probe() {
+				applog("[!] DoH sunucularına (1.1.1.1) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et.")
+			}
+		}()
+	}()
+}
+
+func (e *Engine) apply(mode string, domains []string) (string, error) {
+	e.mu.Lock()
+	e.applied = true
+	e.mu.Unlock()
+	if mode == "web" {
+		if !ps("pac", nil) {
+			return "", errors.New("proxy ayarı yapılamadı")
+		}
+		return "Tarayıcı açıksa sayfayı yenile. Firefox: Ağ Ayarları > \"Sistem proxy ayarlarını kullan\".", nil
+	}
+	if err := startDNS(); err != nil {
+		return "", err
+	}
+	sni := startSNI()
+	if !ps("nrpt", domains) {
+		return "", errors.New("DNS yönlendirmesi kurulamadı")
+	}
+	if !sni {
+		return "443 portu başka bir program tarafından kullanılıyor: bağlantı kurulamayabilir.", nil
+	}
+	return "", nil
+}
+
+func (e *Engine) teardown() {
+	stopZapret()
+	e.setZapret("kapalı", "")
+	stopSNI()
+	stopDNS()
+	e.mu.Lock()
+	applied := e.applied
+	e.applied, e.Since = false, 0
+	e.mu.Unlock()
+	if applied {
+		ps("restore", nil)
+	}
+}
+
+func (e *Engine) Stop() {
+	e.mu.Lock()
+	if e.State != "açık" {
+		e.mu.Unlock()
+		return
+	}
+	e.State, e.Msg = "duruyor", ""
+	e.mu.Unlock()
+	go func() {
+		e.teardown()
+		flushCache()
+		applog("[OK] Bağlantı kesildi, ayarlar geri alındı.")
+		e.set("kapalı", "")
+	}()
+}
+
+// Kapanışta senkron temizlik
+var shutdownOnce sync.Once
+
+// Bir kez çalışır (Windows kapanırken ve program çıkarken ikisi de çağırabilir).
+func (e *Engine) Shutdown() { shutdownOnce.Do(e.shutdown) }
+
+func (e *Engine) shutdown() {
+	e.mu.Lock()
+	st := e.State
+	e.mu.Unlock()
+	applog("[i] Kapatılıyor…")
+	if st != "kapalı" && st != "hata" {
+		e.teardown()
+	} else {
+		stopZapret()
+	}
+}
+
+func (e *Engine) Repair() {
+	if e.snapshot().State == "açık" {
+		e.Stop()
+		for i := 0; i < 100 && e.snapshot().State != "kapalı"; i++ {
+			time.Sleep(100 * time.Millisecond)
+		}
+	}
+	applog("[i] DNS ve proxy ayarları geri alınıyor…")
+	ps("restore", nil)
+	if isWindows {
+		runHidden("ipconfig", "/flushdns")
+	}
+	applog("[OK] Onarım tamamlandı.")
+}
+
+func (e *Engine) SetZapretEnabled(on bool) {
+	cfgMu.Lock()
+	cfg.Zapret = &on
+	cfgMu.Unlock()
+	saveConfig()
+	e.mu.Lock()
+	e.ZapretOn = on
+	discordOn := e.State == "açık" && e.Mode == "discord"
+	e.mu.Unlock()
+	if on {
+		applog("[i] Ses düzeltmesi (zapret) açıldı.")
+	} else {
+		applog("[i] Ses düzeltmesi (zapret) kapatıldı.")
+	}
+	if !discordOn {
+		return
+	}
+	if on {
+		go startZapret()
+	} else {
+		stopZapret()
+		e.setZapret("kapalı", "Ayarlardan kapatıldı")
+	}
+}
+
+// Ses aşma yöntemini değiştir; winws çalışıyorsa yeni yöntemle yeniden başlat.
+func (e *Engine) SetZapretProfile(p int) {
+	if p < 1 || p > len(zapretProfiles) {
+		return
+	}
+	cfgMu.Lock()
+	cfg.ZapretProfile = p
+	cfgMu.Unlock()
+	saveConfig()
+	applog("[i] Ses aşma yöntemi: %d", p)
+	if !zapretRunning() {
+		return
+	}
+	go func() {
+		stopZapret()
+		e.setZapret("indiriliyor", "Yeniden başlatılıyor…")
+		time.Sleep(700 * time.Millisecond) // WinDivert bıraksın
+		s := e.snapshot()
+		if s.State == "açık" && s.Mode == "discord" && zapretEnabled() {
+			startZapret()
+		} else {
+			e.setZapret("kapalı", "")
+		}
+	}()
+}
+
+// Kullanıcı düğmeye bastığında: Defender istisnası ekle, sonra zapret'i yeniden indir.
+func (e *Engine) ExcludeZapret() error {
+	if !e.snapshot().Admin {
+		return errors.New("Yönetici izni gerekli.")
+	}
+	if err := addDefenderExclusion(); err != nil {
+		applog("[!] Defender istisnası eklenemedi: %v", err)
+		return errors.New("İstisna eklenemedi. Windows Güvenliği > Virüs ve tehdit koruması > Dışlamalar bölümünden " + zapretHome() + " klasörünü elle ekle.")
+	}
+	e.UpdateZapret()
+	return nil
+}
+
+func (e *Engine) UpdateZapret() {
+	go func() {
+		running := zapretRunning()
+		stopZapret()
+		e.setZapret("kapalı", "")
+		time.Sleep(500 * time.Millisecond) // WinDivert sürücüsü dosyayı bıraksın
+		ok := downloadZapret()
+		e.setZapretVersion(zapretVersion())
+		s := e.snapshot()
+		if s.State == "açık" && s.Mode == "discord" && zapretEnabled() {
+			startZapret()
+		} else if ok {
+			m := "Kuruldu: " + s.ZapretVersion
+			if !running {
+				m += ". Discord modunda bağlanınca açılır."
+			}
+			e.setZapret("kapalı", m)
+		}
+	}()
+}
+
+func (e *Engine) DomainsChanged(list []string) {
+	cfgMu.Lock()
+	cfg.Domains = list
+	cfgMu.Unlock()
+	saveConfig()
+	if len(list) == 0 {
+		applog("[i] Oyun alan adları: (yok)")
+	} else {
+		applog("[i] Oyun alan adları: %s", strings.Join(list, ", "))
+	}
+	s := e.snapshot()
+	if s.State != "açık" || s.Mode == "discord" {
+		return
+	}
+	go func() {
+		switch {
+		case s.Mode == "web":
+			ps("pac", nil) // tarayıcılara PAC'in değiştiğini bildir
+		case len(list) > 0:
+			ps("nrpt", list) // Oyun modu: yönlendirme kurallarını yenile
+		default:
+			e.Stop()
+		}
+	}()
+}

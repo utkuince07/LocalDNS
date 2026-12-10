@@ -1,0 +1,15 @@
+# Derleme çıktıları
+*.exe
+*.apk
+*.idsig
+*.zip
+*.syso
+/dist/
+android/out/
+web/dist/
+web/node_modules/
+
+# İmza anahtarı ve şifresi: ASLA yüklemeyin
+*.keystore
+*.jks
+*.keystore.pass

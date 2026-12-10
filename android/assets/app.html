@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LocalDNS</title>
+<style>
+:root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#2dd4bf;--acd:#2dd4bf22;--ok:#2dd4bf;--warn:#f5b041;--err:#f26d6d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+body{display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{padding:14px 16px 0}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--ac);display:grid;place-items:center;color:#0f2f2b}
+.logo svg{width:19px;height:19px;stroke-width:2.2}
+.top h1{flex:1;margin:0;font-size:17px;font-weight:650}
+.top small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;margin-top:14px;padding:4px;background:var(--card);border-radius:12px}
+.tabs button{all:unset;flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px #0005}
+
+.page{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lbl{font-size:12.5px;color:var(--mut);font-weight:600;margin:2px 2px -4px}
+
+.power{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 16px 20px}
+.go{all:unset;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);color:var(--mut);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
+.go svg{width:46px;height:46px;stroke-width:2.2}
+.go:active{transform:scale(.97)}
+.go.on{background:var(--ac);border-color:var(--ac);color:#0f2f2b;box-shadow:0 0 0 8px var(--acd),0 10px 36px #2dd4bf33}
+.go.busy{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s ease-in-out infinite}
+.go.err{border-color:var(--err);color:var(--err)}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #f5b04118}}
+#big{font-size:24px;font-weight:700;margin:0}
+#big.on{color:var(--ok)}#big.busy{color:var(--warn)}#big.err{color:var(--err)}
+#sub{margin:4px 0 0;color:var(--mut);font-size:13.5px;max-width:34ch}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{all:unset;display:flex;flex-direction:column;gap:8px;padding:13px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
+.modes button svg{width:23px;height:23px;color:var(--mut)}
+.modes b{font-size:15px;font-weight:650}
+.modes small{font-size:12px;color:var(--mut);line-height:1.35}
+.modes button[aria-checked=true]{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
+.modes button[aria-checked=true] svg{color:var(--ac)}
+.modes button.dis{opacity:.45}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile>span:first-child{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.tile>span:last-child{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.tile small{font-weight:400;color:var(--mut)}
+.tile.wide{grid-column:1/-1}
+.tip{color:var(--mut);font-size:13px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px}
+.ok{color:var(--ok)}.bad{color:var(--err)}.dim{color:var(--mut);font-weight:400}.wn{color:var(--warn)}
+
+.card h3{margin:0 0 6px;font-size:15px;font-weight:650}
+.card p,.card li{color:var(--mut);font-size:13.5px;margin:0}
+.card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.card b{color:var(--fg);font-weight:600}
+.btn{all:unset;display:block;text-align:center;padding:11px 16px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-weight:600;margin-top:10px}
+.btn:active{border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#0f2f2b}
+.ecard{border-color:#f26d6d55;background:linear-gradient(#f26d6d10,#f26d6d10),var(--card)}
+.ecard h3{color:var(--err)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stats span{color:var(--mut);font-size:12px}
+.list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list div{display:flex;gap:8px;padding:8px 11px;border-top:1px solid var(--line);font-size:12.5px}
+.list div:first-child{border-top:0}
+.list span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list span:last-child{color:var(--mut);white-space:nowrap}
+pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:#c3cad4}
+</style>
+<body>
+<header>
+  <div class=top>
+    <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
+    <h1>LocalDNS</h1>
+    <small id=ver></small>
+  </div>
+  <div class=tabs role=tablist>
+    <button role=tab data-t=home aria-selected=true>Ana sayfa</button>
+    <button role=tab data-t=log aria-selected=false>Loglar</button>
+    <button role=tab data-t=help aria-selected=false>Yardım</button>
+  </div>
+</header>
+
+<main class=page id=phome>
+  <div class="card power">
+    <button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
+    <div>
+      <p id=big role=status>Kapalı</p>
+      <p id=sub>Bağlanmak için dokun.</p>
+    </div>
+  </div>
+
+  <div class="card ecard" id=errc hidden><h3>Bağlanılamadı</h3><p id=errt></p></div>
+
+  <div class=lbl>Mod</div>
+  <div class=modes role=radiogroup aria-label="Kullanım modu">
+    <button role=radio data-m=discord aria-checked=true><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg><b>Discord</b><small id=dsm>Yalnızca Discord uygulaması, ses dahil</small></button>
+    <button role=radio data-m=all aria-checked=false><svg viewBox="0 0 24 24"><rect x=6 y=2.5 width=12 height=19 rx=2.5 /><path d="M11 18.5h2"/></svg><b>Tüm uygulamalar</b><small>Tarayıcı ve diğer uygulamalar da</small></button>
+  </div>
+
+  <div class=lbl>Durum</div>
+  <div class=tiles id=tiles hidden>
+    <div class=tile><span>Çalışma süresi</span><span id=up>—</span></div>
+    <div class=tile><span>DNS sorgusu</span><span id=qn>—</span></div>
+    <div class=tile><span>Korunan bağlantı</span><span id=tn>—</span></div>
+    <div class=tile><span>Veri</span><span id=dt>—</span></div>
+    <div class="tile wide"><span>Ses sunucusu</span><span id=vo>—</span></div>
+  </div>
+  <div class=tip id=tip>Bağlanınca durum bilgileri burada görünür.</div>
+
+  <div class=card id=after hidden>
+    <h3>Şimdi Discord'u yeniden aç</h3>
+    <p>Discord açıktıysa uygulamayı son kullanılanlardan <b>tamamen kapatıp</b> yeniden açın; eski bağlantılar ancak böyle yenilenir.</p>
+    <button class="btn pri" id=od>Discord'u aç</button>
+  </div>
+</main>
+
+<main class=page id=plog hidden>
+  <div class=stats>
+    <div><b id=s1>0</b><span>DNS sorgusu</span></div>
+    <div><b id=s2>0</b><span>Korunan</span></div>
+    <div><b id=s3>0</b><span>Başarısız</span></div>
+  </div>
+  <div class=lbl>Son bağlantılar</div>
+  <div class=list id=recent><div><span class=dim>Henüz kayıt yok.</span></div></div>
+  <div class=lbl>Kayıt</div>
+  <pre id=log>Bağlanınca kayıtlar burada görünür.</pre>
+</main>
+
+<main class=page id=phelp hidden>
+  <div class=card>
+    <h3>Nasıl çalışır?</h3>
+    <p>LocalDNS telefonda bir <b>yerel VPN</b> açar. Trafik hiçbir sunucuya gönderilmez, telefondan çıkmadan şunlar yapılır:</p>
+    <ol style="margin-top:8px">
+      <li><b>Güvenli DNS:</b> adres sorguları şifreli olarak Cloudflare 1.1.1.1'e sorulur (DNS engeli aşılır).</li>
+      <li><b>Bölünmüş bağlantı:</b> HTTPS bağlantısının ilk paketi parçalara ayrılır, böylece filtre adresi okuyamaz.</li>
+      <li><b>Ses:</b> sesli sohbet trafiği olduğu gibi, doğrudan gider.</li>
+    </ol>
+  </div>
+  <div class=card>
+    <h3>Modlar</h3>
+    <p><b>Discord:</b> yalnızca Discord uygulaması LocalDNS'ten geçer; diğer uygulamalar hiç etkilenmez. Önerilen budur.</p>
+    <p style="margin-top:6px"><b>Tüm uygulamalar:</b> tarayıcıda discord.com gibi siteler için. Bütün uygulamalar LocalDNS'ten geçer.</p>
+  </div>
+  <div class=card>
+    <h3>Ses bağlanmıyorsa</h3>
+    <ol>
+      <li>Discord'u son kullanılanlardan tamamen kapatıp yeniden açın.</li>
+      <li>Ayarlar › Ağ › <b>Özel DNS</b> "Kapalı" ya da "Otomatik" olsun.</li>
+      <li>Wi‑Fi ile mobil veri arasında geçiş yapıp tekrar deneyin.</li>
+      <li>Loglar sekmesindeki <b>Ses sunucusu</b> satırına bakın.</li>
+    </ol>
+  </div>
+  <div class=card>
+    <h3>Hızlı ayar kutucuğu</h3>
+    <p>Bildirim panelini aşağı çekip düzenle (kalem) simgesinden <b>LocalDNS</b> kutucuğunu ekleyin; tek dokunuşla bağlanır ya da kesersiniz.</p>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
+  _s: {state:"off", mode:"discord", since:0, err:"", discord:true, engine:{}, version:"önizleme"},
+  state(){ return JSON.stringify(this._s) },
+  start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now() }, 900) },
+  stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){}
+};
+let st = {}, mode = "discord", lastLog = "";
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  for (const p of ["home", "log", "help"]) $("#p" + p).hidden = p !== b.dataset.t;
+});
+
+document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
+  if (b.classList.contains("dis")) return;
+  const m = b.dataset.m;
+  if (m === mode) return;
+  mode = m; LD.setMode(m); paintModes();
+  if (st.state === "on") LD.start(m); // bağlıyken yeni modla yeniden kur
+});
+
+$("#go").onclick = () => {
+  if (st.state === "on" || st.state === "connecting") LD.stop();
+  else LD.start(mode);
+  setTimeout(refresh, 150);
+};
+$("#od").onclick = () => LD.openDiscord();
+
+function paintModes(){
+  document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-checked", b.dataset.m === mode));
+}
+function dur(ms){
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h} sa ${m} dk` : m ? `${m} dk ${s % 60} sn` : `${s} sn`;
+}
+function mb(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round((n || 0) / 1024) + " KB" }
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])) }
+
+function refresh(){
+  try { st = JSON.parse(LD.state()) } catch (e) { return }
+  if (st.state !== "on" && st.state !== "connecting") { if (st.mode) mode = st.mode } else mode = st.mode;
+  paintModes();
+  $("#ver").textContent = st.version ? "v" + st.version : "";
+  const dm = document.querySelector('.modes button[data-m=discord]');
+  dm.classList.toggle("dis", !st.discord);
+  $("#dsm").textContent = st.discord ? "Yalnızca Discord uygulaması, ses dahil" : "Discord uygulaması yüklü değil";
+
+  const go = $("#go"), big = $("#big"), sub = $("#sub");
+  go.className = "go"; big.className = "";
+  const e = st.engine || {};
+  const modeTxt = mode === "all" ? "Tüm uygulamalar" : "Discord uygulaması";
+  if (st.state === "on") {
+    go.classList.add("on"); big.classList.add("on"); big.textContent = "Bağlı";
+    sub.textContent = modeTxt + " LocalDNS üzerinden geçiyor.";
+  } else if (st.state === "connecting") {
+    go.classList.add("busy"); big.classList.add("busy"); big.textContent = "Bağlanıyor…";
+    sub.textContent = "VPN izni isteniyorsa onaylayın.";
+  } else if (st.state === "error") {
+    go.classList.add("err"); big.classList.add("err"); big.textContent = "Kapalı";
+    sub.textContent = "Tekrar denemek için dokun.";
+  } else {
+    big.textContent = "Kapalı"; sub.textContent = "Bağlanmak için dokun.";
+  }
+  $("#errc").hidden = st.state !== "error" || !st.err;
+  $("#errt").textContent = st.err || "";
+
+  const on = st.state === "on";
+  $("#tiles").hidden = !on; $("#tip").hidden = on;
+  $("#after").hidden = !(on && mode === "discord" && st.discord && Date.now() - st.since < 120000);
+  if (on) {
+    $("#up").textContent = dur(Date.now() - st.since);
+    $("#qn").innerHTML = (e.dns || 0) + (e.avgMs ? ` <small>· ort. ${e.avgMs} ms</small>` : "");
+    $("#tn").innerHTML = (e.tunnels || 0) + (e.failures ? ` <small class=wn>· ${e.failures} başarısız</small>` : "");
+    $("#dt").innerHTML = `↓ ${mb(e.in)} <small>· ↑ ${mb(e.out)}</small>`;
+    const v = e.voice || {};
+    $("#vo").innerHTML = v.ok === true ? `<span class=ok>Bağlandı</span> <small>· ${esc(v.host)}</small>`
+      : v.ok === false ? `<span class=bad>Bağlanamadı</span> <small>· ${esc(v.err)}</small>`
+      : `<span class=dim>Bir ses kanalına girince görünür</span>`;
+  }
+  $("#s1").textContent = e.dns || 0; $("#s2").textContent = e.tunnels || 0; $("#s3").textContent = e.failures || 0;
+  const rec = e.recent || [];
+  if (rec.length) $("#recent").innerHTML = rec.slice(0, 15).map(r =>
+    `<div><span>${esc(r.name)}</span><span>${esc(r.src)}${r.ms ? " · " + r.ms + " ms" : ""}</span></div>`).join("");
+  const log = (e.log || []).join("\n");
+  if (log && log !== lastLog) { lastLog = log; const p = $("#log"); const end = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; p.textContent = log; if (end) p.scrollTop = p.scrollHeight }
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

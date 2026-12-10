@@ -1,0 +1,51 @@
+LocalDNS - Android sürümü
+=========================
+
+KURULUM
+1. LocalDNS.apk dosyasını telefona atın ve açın.
+2. "Bilinmeyen uygulamaları yükle" izni sorulursa, dosyayı açtığınız uygulama
+   (Dosyalar, Chrome, Telegram...) için izin verin.
+3. Play Protect uyarı verirse "Yine de yükle"ye dokunun. Uygulama Play Store'dan
+   gelmediği için bu uyarı normaldir.
+   Gereksinim: Android 7.0 veya üstü.
+
+KULLANIM
+1. LocalDNS'i açın. Modu seçin:
+   - Discord (önerilen): yalnızca Discord uygulaması LocalDNS'ten geçer,
+     diğer uygulamalar hiç etkilenmez.
+   - Tüm uygulamalar: tarayıcıda discord.com gibi siteler de açılsın
+     isterseniz.
+2. Ortadaki düğmeye dokunun. İlk seferde Android "Bağlantı isteği" (VPN izni)
+   sorar; "Tamam" deyin.
+   LocalDNS gerçek bir VPN değildir: trafiğiniz hiçbir sunucuya gönderilmez.
+   Android bu izni, telefon içindeki yönlendirme için istiyor.
+3. Discord açıksa son kullanılanlardan TAMAMEN kapatıp yeniden açın.
+4. Bağlıyken bildirim çubuğunda "LocalDNS · Bağlı" görünür; oradaki
+   "Bağlantıyı kes" ile kapatabilirsiniz.
+
+İPUCU: Bildirim panelini aşağı çekin, kalem (düzenle) simgesine dokunun ve
+"LocalDNS" kutucuğunu ekleyin. Böylece tek dokunuşla bağlanıp kesersiniz.
+
+NASIL ÇALIŞIR
+- Güvenli DNS: adres sorguları şifreli olarak Cloudflare 1.1.1.1'e sorulur.
+- HTTPS bağlantılarının ilk paketi parçalara bölünür. Hangi bölme yönteminin
+  işe yaradığı her site için ayrıca öğrenilir. Bilgisayar sürümüyle aynı
+  yöntemdir.
+- Sesli sohbet (UDP) olduğu gibi, doğrudan gider. Bilgisayar sürümünde
+  sesin "doğrudan" gönderilince çalıştığını görmüştük.
+- IPv6 adres cevapları boş döner, böylece uygulamalar korunan IPv4 yolunu
+  kullanır.
+- QUIC (UDP 443) engellenir, böylece uygulamalar korunan TCP bağlantısına
+  geçer.
+
+SORUN OLURSA
+- Ses bağlanmıyor:
+  - Discord'u tamamen kapatıp açın.
+  - Ayarlar > Ağ > Özel DNS'i "Kapalı" ya da "Otomatik" yapın.
+  - Wi-Fi ile mobil veri arasında geçiş yapıp tekrar deneyin.
+- "Discord uygulaması bulunamadı": Discord yüklü değil ya da farklı bir
+  sürüm kullanılıyor. "Tüm uygulamalar" modunu deneyin.
+- Loglar sekmesindeki kayıtlar sorunu bulmaya yardımcı olur. Bir sorun
+  bildirirken oradaki satırları gönderin.
+- Başka bir VPN uygulaması açılınca LocalDNS kapanır; Android aynı anda
+  yalnızca bir VPN'e izin verir.

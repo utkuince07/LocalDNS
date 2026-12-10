@@ -1,0 +1,166 @@
+<p align="center">
+  <img src="winres/icon.png" width="88" alt="">
+</p>
+
+<h1 align="center">LocalDNS</h1>
+
+<p align="center">
+  Türkiye'de Discord'u <b>VPN'siz</b> açan küçük bir uygulama: mesajlar, sesli sohbet ve görüntü.<br>
+  Windows ve Android için. Hesap yok, sunucu yok; her şey kendi bilgisayarında ya da telefonunda çalışır.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ İndir (Windows · Android)</b></a> ·
+  <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
+  <a href="#sık-sorulanlar">SSS</a> ·
+  <a href="#kaynaktan-derleme">Derleme</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/windows.png" width="380" alt="LocalDNS Windows penceresi, bağlı durumda">
+  &nbsp;
+  <img src="docs/screenshots/android.png" width="420" alt="LocalDNS Android: ana sayfa ve loglar">
+</p>
+
+## İndir
+
+| | Dosya | Gereksinim |
+|---|---|---|
+| **Windows** | [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) | Windows 10 / 11, 64 bit |
+| **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0 ve üstü |
+
+Bütün sürümler ve değişiklikler: [Releases](../../releases). Dosyalar bu depodaki koddan GitHub Actions ile
+otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
+
+## Ne yapar?
+
+- **Yalnızca seçtiğin adresleri etkiler.** Discord modunda sadece Discord adresleri LocalDNS'ten geçer; bilgisayarının
+  ya da telefonunun geri kalanı her zamanki gibi çalışır.
+- **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (Cloudflare 1.1.1.1, DoH) ile çözülür.
+- **Bölünmüş bağlantı:** HTTPS bağlantısının ilk paketi parçalara ayrılarak gönderilir; böylece filtre hangi siteye
+  bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
+- **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
+  UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
+- **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
+
+## Kullanım
+
+### Windows
+
+1. `LocalDNS.zip`'i indir, sağ tıkla › **Tümünü ayıkla**.
+2. `LocalDNS.exe`'yi aç, yönetici iznine **Evet** de.
+3. Modu seç, güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç.
+
+| Mod | Ne geçer? | İzin |
+|---|---|---|
+| **Discord** | Discord adresleri, ses dahil | Yönetici |
+| **Oyun** | Ayarlar'dan eklediğin oyun adresleri | Yönetici |
+| **Web** | Yalnızca tarayıcı (yerel proxy), DNS'e dokunmaz | Gerekmez |
+
+Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
+tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
+
+### Android
+
+1. `LocalDNS.apk`'yı telefona indir ve aç ("bilinmeyen uygulamalar" izni sorulursa ver).
+2. Modu seç, düğmeye dokun, Android'in **VPN onayına** "Tamam" de.
+3. Discord'u son kullanılanlardan tamamen kapatıp yeniden aç.
+
+| Mod | Ne geçer? |
+|---|---|
+| **Discord** (önerilen) | Yalnızca Discord uygulaması |
+| **Tüm uygulamalar** | Tarayıcı dahil bütün uygulamalar |
+
+> Android bu izni "VPN" olarak adlandırır, ama LocalDNS trafiği hiçbir sunucuya göndermez: telefon içinde çalışan
+> yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
+> Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
+
+## Nasıl çalışır
+
+```
+Discord ──► LocalDNS (kendi cihazında)
+              ├─ DNS sorusu ──────► şifreli DNS (1.1.1.1)          → DNS engeli aşılır
+              ├─ HTTPS bağlantısı ─► ilk paket bölünerek gönderilir → SNI filtresi adı okuyamaz
+              └─ ses (UDP) ────────► doğrudan                        → gerekirse zapret (Windows)
+```
+
+- **Windows:** Seçili adresler için Windows'a yalnızca o adreslere özel DNS kuralları (NRPT) eklenir; bu adresler
+  yerel bir 443 dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Web modunda yalnızca tarayıcıya bir
+  proxy betiği (PAC) verilir. Arayüz WebView2 ile çizilir.
+- **Android:** `VpnService` ile telefonda yerel bir arayüz açılır; paketler aynı uygulamadaki Go motoruna verilir.
+  Motor, [gVisor](https://gvisor.dev) ağ yığınıyla bunları bağlantılara çevirir ve Windows sürümüyle **aynı kodu**
+  (DNS, bölme yöntemleri) kullanır.
+
+## Sık sorulanlar
+
+<details><summary><b>Discord uygulamasında ses "RTC Bağlanıyor"da kalıyor</b></summary>
+
+Önce Discord'u tamamen kapatıp yeniden aç. Windows'ta yine olmazsa **Ayarlar › Ses düzeltmesi**'ni aç ve gerekirse
+sıradaki yöntemi dene. Discord'da "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur. Android'de
+Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
+</details>
+
+<details><summary><b>Windows Defender zapret'i engelledi</b></summary>
+
+zapret'in kullandığı WinDivert sürücüsü bazı antivirüslerce "HackTool" diye işaretlenir; bu bir yanlış alarmdır.
+Uygulamadaki **Defender istisnası ekle ve yeniden indir** düğmesi yalnızca LocalDNS'in zapret klasörünü istisnaya ekler.
+zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
+</details>
+
+<details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
+
+Yalnızca seçili adresler için kural eklenir ve bağlantıyı kesince, Çıkış'ta ya da Windows kapanırken kaldırılır.
+Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa Ayarlar'daki **DNS'i onar** düğmesi var.
+</details>
+
+<details><summary><b>Verilerim bir yere gidiyor mu?</b></summary>
+
+Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
+Cloudflare 1.1.1.1'dir ve Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesidir.
+</details>
+
+## Kaynaktan derleme
+
+Gerekenler: [Go](https://go.dev) (sürüm `go.mod`'da), Android için ayrıca JDK 17+, `curl`, `unzip`, `zip`.
+
+```bash
+./build.sh                # Windows: LocalDNS.exe (Linux, macOS, WSL ya da Windows'ta çalışır)
+android/build.sh          # Android: LocalDNS.apk (ilk seferde Android araçlarını indirir)
+go test ./...             # motor testleri
+cd web && npm ci && npm run dev   # tanıtım sitesi
+```
+
+Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı oluşturur (git'e girmez).
+
+### Klasörler
+
+| Yol | İçerik |
+|---|---|
+| `*.go` | Motor: DNS (DoH + önbellek), bölme yöntemleri, Windows arayüzü, tepsi, zapret, Android ağ yığını |
+| `ui.html` | Windows penceresinin arayüzü |
+| `android/` | Android uygulaması (Java, Gradle'sız) |
+| `web/` | Tanıtım sitesi (React + Vite), GitHub Pages'te yayınlanır |
+| `docs/` | Kullanım notları, ekran görüntüleri |
+
+## Teşekkürler
+
+- [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
+  değildir; kullanıcı açınca resmi sürüm indirilir.
+- [WinDivert](https://github.com/basil00/WinDivert) (zapret ile gelir)
+- [gVisor](https://gvisor.dev) (Apache-2.0): Android'deki ağ yığını
+- [go-webview2](https://github.com/jchv/go-webview2) (MIT): Windows penceresi
+
+## Sorumluluk
+
+LocalDNS, erişimi engellenen hizmetlere kişisel olarak ulaşmak için yazılmış açık kaynaklı bir araçtır. Kullanımın
+bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Yazılım "olduğu gibi" sunulur; bkz. [LICENSE](LICENSE).
+
+---
+
+### English
+
+**LocalDNS** restores access to Discord (text, voice, video) in Turkey without a VPN. It runs entirely on your own
+Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (1.1.1.1), the TLS ClientHello
+is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
+(optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
+to the Discord app only. No servers, no accounts, no telemetry. MIT licensed.

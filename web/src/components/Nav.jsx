@@ -1,0 +1,57 @@
+import { useEffect, useRef, useState } from 'react';
+import Icon from './Icons.jsx';
+import { APP, NAV } from '../data.js';
+
+export default function Nav() {
+  const [active, setActive] = useState('');
+  const [open, setOpen] = useState(false);
+  const panel = useRef(null);
+  const toggleBtn = useRef(null);
+
+  // görünen bölümü menüde işaretle
+  useEffect(() => {
+    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // mobil menü: Escape ile kapanır, odak menü içinde kalır
+  useEffect(() => {
+    if (!open) return undefined;
+    const first = panel.current?.querySelector('a');
+    first?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setOpen(false); toggleBtn.current?.focus(); }
+      if (e.key === 'Tab' && panel.current) {
+        const items = [...panel.current.querySelectorAll('a'), toggleBtn.current];
+        const i = items.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <nav className={`nav ${open ? 'open' : ''}`} aria-label="Ana menü">
+      <div className="wrap navin">
+        <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
+        <div className="links">
+          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
+        </div>
+        <a className="btn sm" href={APP.file} download><Icon name="down" size={18} />İndir</a>
+        <button ref={toggleBtn} className="burger" aria-expanded={open} aria-controls="mmenu"
+          aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} onClick={() => setOpen((o) => !o)}>
+          <Icon name={open ? 'close' : 'menu'} size={22} />
+        </button>
+      </div>
+      <div id="mmenu" ref={panel} className="mmenu" hidden={!open}>
+        {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
+      </div>
+    </nav>
+  );
+}

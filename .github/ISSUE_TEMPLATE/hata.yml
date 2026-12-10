@@ -1,0 +1,41 @@
+name: Hata bildir
+description: Bir şey çalışmıyorsa
+labels: [hata]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Nerede?
+      options: [Windows, Android]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Hangi mod?
+      options: [Discord, Oyun, Web, Tüm uygulamalar (Android)]
+    validations:
+      required: true
+  - type: input
+    id: isp
+    attributes:
+      label: İnternet sağlayıcısı ve bağlantı türü
+      placeholder: ör. Türk Telekom, ev Wi-Fi'ı / Turkcell mobil veri
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne oldu?
+      description: Ne bekliyordun, ne oldu? (ör. ses "RTC Bağlanıyor"da kalıyor)
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Loglar
+      description: Uygulamadaki Loglar sekmesinden ilgili satırlar. Kişisel bilgi içermediğinden emin olun.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm
+      placeholder: ör. 2.0.0

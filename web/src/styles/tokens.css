@@ -1,0 +1,26 @@
+/* VOICE   product landing page, calm and confident, for Turkish Discord users
+   IDEA    the site is the app opened up: same slate cards, same teal power light, and it works when clicked
+   PICTURE the interactive LocalDNS window (live demo) with the Windows tray menu beside it
+   COLOUR  slate #14171c ground, #1d2127 cards, one teal #2dd4bf; light theme = white ground, deep teal
+   TYPE    Hanken Grotesk 800 for titles + Inter for text
+   LAYOUT  laptop: title and download across the top, live app window large beneath with the tray at its side;
+           phone: title, download, window, then one column */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3f6f7,#14171c);
+  --bg2:light-dark(#e8eef0,#101317);
+  --card:light-dark(#ffffff,#1d2127);
+  --line:light-dark(#d5dee1,#2a2f37);
+  --ink:light-dark(#10161b,#e6e9ee);
+  --mut:light-dark(#56636b,#8b939f);
+  --ac:light-dark(#0c8f7f,#2dd4bf);
+  --acbg:#2dd4bf;
+  --acink:#0f2f2b;
+  --soft:light-dark(#2dd4bf26,#2dd4bf1f);
+  --bad:light-dark(#c93b3b,#f26d6d);
+  --amber:#f5b041;
+  --r:16px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}

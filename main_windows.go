@@ -1,0 +1,53 @@
+//go:build windows
+
+// LocalDNS masaüstü uygulaması: kendi penceresi (WebView2), tarayıcı yok.
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	webview2 "github.com/jchv/go-webview2"
+)
+
+func main() {
+	flag.Parse()
+	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
+		if !focusExisting() {
+			msgBox("LocalDNS zaten çalışıyor.", false)
+		}
+		return
+	}
+	if err := boot(isElevated()); err != nil {
+		msgBox("LocalDNS başlatılamadı:\n"+err.Error(), true)
+		os.Exit(1)
+	}
+	defer eng.Shutdown()
+
+	dpi := systemDPI()
+	wv, hv := 380*dpi/96, 720*dpi/96 // iç alan (arayüz 380x720 için tasarlandı)
+	w := webview2.NewWithOptions(webview2.WebViewOptions{
+		DataPath:  filepath.Join(dataDir, "webview"),
+		AutoFocus: true,
+		WindowOptions: webview2.WindowOptions{
+			Title: "LocalDNS", Width: wv, Height: hv, IconId: 1, Center: true,
+		},
+	})
+	if w == nil {
+		applog("[HATA] WebView2 başlatılamadı.")
+		msgBox("LocalDNS penceresi açılamadı: Microsoft Edge WebView2 Runtime gerekli.\n\n"+
+			"Windows 10/11'de genelde hazır gelir. Yoksa Microsoft'un sitesinden \"WebView2 Runtime\" indirip kur.", true)
+		return
+	}
+	w.SetSize(int(wv), int(hv), webview2.HintFixed)
+	tr := setupTray(w) // pencereyi kapatmak = tepsiye gizle; Çıkış tepsi menüsünden
+	defer tr.remove()
+	quitFn = func() { w.Dispatch(tr.quit) }
+	w.Navigate(fmt.Sprintf("http://127.0.0.1:%d/", *uiPort))
+	if validMode(*startFlag) {
+		eng.Start(*startFlag)
+	}
+	w.Run() // Çıkış seçilince döner; defer'lar ayarları geri alır
+}

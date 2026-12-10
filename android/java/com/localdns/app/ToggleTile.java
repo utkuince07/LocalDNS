@@ -1,0 +1,54 @@
+package com.localdns.app;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.net.VpnService;
+import android.service.quicksettings.Tile;
+import android.service.quicksettings.TileService;
+
+/** Bildirim panelindeki hızlı ayar kutucuğu: tek dokunuşla bağlan / kes. */
+public class ToggleTile extends TileService {
+    static void refresh(Context c) {
+        try {
+            TileService.requestListeningState(c, new ComponentName(c, ToggleTile.class));
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onStartListening() {
+        update();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onClick() {
+        String s = LocalVpnService.state;
+        if ("on".equals(s) || "connecting".equals(s)) {
+            LocalVpnService.stop(this);
+        } else if (VpnService.prepare(this) != null) {
+            // İlk sefer: VPN onayı uygulama penceresinde istenir
+            Intent i = new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(MainActivity.EXTRA_CONNECT, true);
+            startActivityAndCollapse(i);
+        } else {
+            LocalVpnService.start(this, LocalVpnService.savedMode(this));
+        }
+        update();
+    }
+
+    private void update() {
+        Tile t = getQsTile();
+        if (t == null) return;
+        String s = LocalVpnService.state;
+        boolean on = "on".equals(s) || "connecting".equals(s);
+        t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+        t.setLabel("LocalDNS");
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            t.setSubtitle("on".equals(s) ? "Bağlı" : "connecting".equals(s) ? "Bağlanıyor…" : "Kapalı");
+        }
+        t.updateTile();
+    }
+}

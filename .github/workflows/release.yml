@@ -1,0 +1,65 @@
+# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows) ve LocalDNS.apk (Android)
+# derlenir ve GitHub Releases'a konur.
+#
+# Gerekli sırlar (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_B64   imza anahtarının base64 hâli
+#   ANDROID_KEYSTORE_PASS  anahtarın şifresi
+name: Sürüm
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android araçları önbelleği
+        uses: actions/cache@v4
+        with:
+          path: ~/android-sdk
+          key: android-sdk-34
+
+      - name: Windows (LocalDNS.zip)
+        run: |
+          ./build.sh
+          mkdir -p paket
+          cp LocalDNS.exe docs/OKUBENI.txt paket/
+          (cd paket && zip -q ../LocalDNS.zip LocalDNS.exe OKUBENI.txt)
+
+      - name: Android (LocalDNS.apk)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::ANDROID_KEYSTORE_B64 ve ANDROID_KEYSTORE_PASS sırları eklenmemiş."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/localdns.keystore"
+          export KEYSTORE_FILE="$RUNNER_TEMP/localdns.keystore"
+          export APP_VERSION="${GITHUB_REF_NAME#v}"
+          export APP_CODE=$((GITHUB_RUN_NUMBER + 10))
+          android/build.sh
+          rm -f "$KEYSTORE_FILE"
+
+      - name: Sağlama toplamları
+        run: sha256sum LocalDNS.zip LocalDNS.apk > SHA256SUMS.txt
+
+      - name: GitHub sürümünü oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk SHA256SUMS.txt \
+            --title "LocalDNS $GITHUB_REF_NAME" --generate-notes

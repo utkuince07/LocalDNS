@@ -1,0 +1,161 @@
+package com.localdns.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.VpnService;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Arayüz: assets/app.html (WebView) + küçük bir JS köprüsü ("LD"). */
+public class MainActivity extends Activity {
+    static final String EXTRA_CONNECT = "connect";
+    private static final int REQ_VPN = 1;
+    private WebView web;
+    private String pendingMode = null;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Window w = getWindow();
+        w.setStatusBarColor(Color.parseColor("#14171c"));
+        w.setNavigationBarColor(Color.parseColor("#14171c"));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#14171c"));
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        web.setWebViewClient(new WebViewClient()); // bağlantılar uygulama içinde değil, hiç açılmaz
+        web.addJavascriptInterface(new Bridge(this), "LD");
+        web.loadUrl("file:///android_asset/app.html");
+        setContentView(web);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        }
+        handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
+    }
+
+    private void handleIntent(Intent i) {
+        if (i != null && i.getBooleanExtra(EXTRA_CONNECT, false)) {
+            i.removeExtra(EXTRA_CONNECT);
+            connect(LocalVpnService.savedMode(this));
+        }
+    }
+
+    // Önce Android'in VPN onayı (yalnızca ilk sefer), sonra hizmet
+    private void connect(String mode) {
+        LocalVpnService.prefs(this).edit().putString("mode", mode).apply();
+        Intent consent = VpnService.prepare(this);
+        if (consent != null) {
+            pendingMode = mode;
+            LocalVpnService.state = "connecting";
+            LocalVpnService.error = "";
+            try {
+                startActivityForResult(consent, REQ_VPN);
+            } catch (Exception e) {
+                LocalVpnService.state = "error";
+                LocalVpnService.error = "VPN izni istenemedi: " + e.getMessage();
+            }
+            return;
+        }
+        LocalVpnService.start(this, mode);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_VPN) return;
+        if (res == RESULT_OK && pendingMode != null) {
+            LocalVpnService.start(this, pendingMode);
+        } else {
+            LocalVpnService.state = "error";
+            LocalVpnService.error = "VPN izni verilmedi. LocalDNS trafiği telefondan dışarı göndermez; izin yalnızca yerel yönlendirme için gerekir.";
+        }
+        pendingMode = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        moveTaskToBack(true); // bağlantı arka planda sürer
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+
+    static final class Bridge {
+        private final MainActivity a;
+
+        Bridge(MainActivity a) {
+            this.a = a;
+        }
+
+        @JavascriptInterface
+        public String state() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("state", LocalVpnService.state);
+                o.put("mode", LocalVpnService.state.equals("off") ? LocalVpnService.savedMode(a) : LocalVpnService.mode);
+                o.put("since", LocalVpnService.since);
+                o.put("err", LocalVpnService.error);
+                o.put("discord", LocalVpnService.discordInstalled(a));
+                Engine e = LocalVpnService.engine;
+                o.put("engine", e != null ? new JSONObject(e.status()) : new JSONObject());
+                o.put("version", BuildConfigVersion.NAME);
+            } catch (JSONException ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void start(final String mode) {
+            final String m = "all".equals(mode) ? "all" : "discord";
+            a.runOnUiThread(() -> {
+                    a.connect(m);
+            });
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            a.runOnUiThread(() -> {
+                    LocalVpnService.stop(a);
+            });
+        }
+
+        @JavascriptInterface
+        public void setMode(String mode) {
+            String m = "all".equals(mode) ? "all" : "discord";
+            LocalVpnService.prefs(a).edit().putString("mode", m).apply();
+        }
+
+        @JavascriptInterface
+        public void openDiscord() {
+            a.runOnUiThread(() -> {
+                    Intent i = a.getPackageManager().getLaunchIntentForPackage(LocalVpnService.DISCORD);
+                    if (i != null) a.startActivity(i);
+            });
+        }
+    }
+}

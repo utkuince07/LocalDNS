@@ -1,0 +1,109 @@
+LocalDNS
+========
+
+LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
+Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
+Ana sayfada modu (Discord / Oyun / Web) seç, büyük yuvarlak güç düğmesine bas.
+
+Sistem tepsisi:
+  - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
+    iner ve bağlantı açık kalır (Discord çalışmaya devam eder).
+  - Tepsi simgesine tıklayınca pencere geri gelir.
+  - Simgeye sağ tıklayınca: "LocalDNS'i aç", "Bağlan / Bağlantıyı kes", "Çıkış".
+  - Tamamen kapatmak için tepsi menüsünden "Çıkış"ı seç (ya da penceredeki sağ
+    üstteki çıkış düğmesine bas). Çıkınca yapılan bütün ayarlar geri alınır.
+  - Simge görünmüyorsa saatin yanındaki ^ okuna tıkla; oradan görev çubuğuna
+    sürükleyerek hep görünür yapabilirsin.
+
+Modlar
+------
+Her mod YALNIZCA kendi adreslerini yönlendirir. Bilgisayarın DNS ayarı değişmez;
+diğer bütün programlar ve siteler normal DNS'ini kullanmaya devam eder.
+
+  Discord - Yalnızca Discord adresleri (discord.com, discord.gg, discord.media ...).
+     Discord uygulaması ve sesli sohbet için. Windows'a "bu adresleri 127.0.0.1'e
+     sor" kuralı (NRPT) eklenir. Yönetici izni ister. Ses düzeltmesi Ayarlar'dan
+     açıldıysa ses (UDP) aşması da bu modda çalışır.
+
+  Oyun - Yalnızca Ayarlar'dan eklediğin oyun adresleri (ör. riotgames.com).
+     Discord dahil değildir. Yönetici izni ister. En az bir adres eklemelisin.
+
+  Web - Yalnızca tarayıcı. Windows'a bir proxy betiği verilir; Discord ve eklediğin
+     oyun adresleri tarayıcıda yerel proxy'den geçer. DNS'e dokunmaz, yönetici izni
+     istemez. Tarayıcı açıksa sayfayı yenile. Firefox'ta Ayarlar > Ağ Ayarları'nda
+     "Sistem proxy ayarlarını kullan" seçili olmalı.
+
+Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
+bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
+
+Son seçtiğin mod ve eklediğin alan adları hatırlanır.
+
+Oyun alan adları
+----------------
+Üstteki "Ayarlar" sekmesini aç ve engellenen oyunun giriş/başlatıcı
+adresini yaz (ör. riotgames.com). Alt alan adları da kapsanır. Yalnızca HTTPS
+(443) üzerinden bağlanan adresleri ekle. Oyun sunucularının kendisi (UDP) bu
+yöntemle yönlendirilmez.
+
+Discord uygulamasında ses (zapret)
+----------------------------------
+Ses sunucuları (discord.media) tünele alınmaz: güvenli DNS ile gerçek adresleri
+verilir ve Discord sese doğrudan bağlanır. Çoğu bağlantıda bu yeterlidir.
+
+"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Yalnızca LocalDNS açıkken
+Discord uygulamasında ses hâlâ "RTC Bağlanıyor"da kalıyorsa Ayarlar'dan aç.
+
+Bazı internet sağlayıcıları Discord UYGULAMASININ ses paketlerini (UDP) engeller;
+tarayıcıda ses çalışır, uygulamada "RTC Bağlanıyor"da kalır. Bunu DNS ile aşmak
+mümkün değildir. LocalDNS bunun için zapret'i (açık kaynak, WinDivert sürücüsü
+kullanır) kullanır:
+
+  - Ayarlar'dan açınca, Discord modunda ilk bağlanışta zapret'in resmi sürümü GitHub'dan otomatik
+    indirilir ve %LOCALAPPDATA%\LocalDNS\zapret klasörüne kurulur. Pencerede
+    "Ses (UDP) aşması: Açık" yazmalı.
+  - Açıldıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
+    "Discord'dan çık") yeniden aç ve ses kanalına gir.
+  - zapret yalnızca Discord ses portlarına (UDP 19294-19344, 50000-65535) dokunur.
+  - Ses aşması "Açık" olduğu hâlde Discord uygulamasında ses "RTC Bağlanıyor"da
+    kalıyorsa Ayarlar > Ses düzeltmesi > "Yöntem"den sıradakini seç
+    (1 Standart, 2 Güçlü, 3 Alternatif). Her seçimden sonra Discord'da ses
+    kanalından çıkıp tekrar gir. Hangisi sağlayıcında çalışıyorsa onda kalır.
+  - Discord'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket
+    Önceliğini Etkinleştir" seçeneğini kapatmak da ses sorununa iyi gelir.
+  - Ayarlar > "Ses düzeltmesi" ile açıp kapatabilir, "Yeniden indir" ile
+    güncelleyebilirsin.
+
+Pencerede "Hata" yazıyorsa:
+  - "Antivirüs engelledi": Windows Defender, zapret'in kullandığı WinDivert
+    sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Ana ekranda çıkan
+    "Defender istisnası ekle ve yeniden indir" düğmesine bas; yalnızca
+    %LOCALAPPDATA%\LocalDNS\zapret klasörü istisnaya eklenir. Başka bir antivirüs
+    kullanıyorsan bu klasörü onun ayarlarından elle istisnaya ekle.
+  - "İndirilemedi": github.com'a erişim yoksa zapret'i elle indir
+    (github.com/bol-van/zapret/releases, zapret-vXX.zip), içindeki
+    binaries\windows-x86_64 (ya da binaries\win64) klasöründeki dosyaları
+    LocalDNS.exe'nin yanına açacağın "zapret" klasörüne kopyala.
+  - Parametreleri değiştirmek için zapret klasörüne args.txt koyabilirsin.
+
+İnternet gittiyse
+-----------------
+LocalDNS çökerse ya da bilgisayar aniden kapanırsa yönlendirme kuralı Windows'ta kalabilir
+ve Discord/oyun adresleri açılmayabilir (diğer siteler etkilenmez). LocalDNS'i tekrar
+açman yeterli: açılışta bunu fark edip kuralı kaldırır. Olmazsa
+Ayarlar'daki "DNS'i onar" butonuna bas (yönetici izni ister).
+
+Kayıtlar
+--------
+Ayarlar ve kayıt dosyası: %LOCALAPPDATA%\LocalDNS\ (config.json, log.txt).
+Üstteki "Loglar" sekmesinde son DNS sorguları ve kayıt görünür.
+
+Gereksinim
+----------
+Windows 10/11 (64 bit). Pencere, Windows'ta hazır gelen "Microsoft Edge WebView2
+Runtime" bileşeniyle çizilir. Çok nadiren yoksa LocalDNS uyarır; Microsoft'un
+sitesinden "WebView2 Runtime" indirip kurman yeterli.
+
+Yeniden derleme
+---------------
+Kaynak kodu Go ile yazılmıştır (*.go, ui.html, localdns.ps1, winres/). ./build.sh
+komutu LocalDNS.exe'yi üretir (Go 1.24+ gerekir).

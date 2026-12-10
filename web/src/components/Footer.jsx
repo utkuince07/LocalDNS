@@ -1,0 +1,15 @@
+import Icon from './Icons.jsx';
+import { APP, NAV } from '../data.js';
+
+export default function Footer() {
+  return (
+    <footer className="foot">
+      <div className="wrap footin">
+        <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS {APP.version}</a>
+        {NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
+        {APP.github && <a href={APP.github}>GitHub</a>}
+        <span>Ses aşması için <a href="https://github.com/bol-van/zapret">zapret</a> kullanır.</span>
+      </div>
+    </footer>
+  );
+}
