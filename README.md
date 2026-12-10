@@ -17,11 +17,18 @@
   <a href="#kaynaktan-derleme">Derleme</a>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/windows-cam.png" width="380" alt="LocalDNS Windows penceresi: Discord modunda bağlı">
-  &nbsp;
-  <img src="docs/screenshots/android-cam.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli">
-</p>
+<table align="center">
+  <tr>
+    <td align="center" valign="bottom">
+      <img src="docs/screenshots/windows-cam.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
+      <b>🖥️ Windows</b><br><sub>Discord modunda bağlı</sub>
+    </td>
+    <td align="center" valign="bottom">
+      <img src="docs/screenshots/android-cam.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli"><br>
+      <b>📱 Android</b><br><sub>Solda kapalı, sağda bağlı</sub>
+    </td>
+  </tr>
+</table>
 
 ## İndir
 
