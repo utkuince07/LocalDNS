@@ -59,6 +59,7 @@ header{padding:16px 16px 0}
 .modes button.all span{display:flex;flex-direction:column;gap:2px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile.wide{grid-column:1/-1}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .tile>span:first-child{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px}
 .tile>span:last-child{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
@@ -142,6 +143,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=tiles id=tiles>
     <div class=tile id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
     <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
+    <div class="tile wide" id=brow hidden><span>Tarayıcı</span><span id=bo></span></div>
     <div class=tile id=urow hidden><span>Çalışma süresi</span><span id=up></span></div>
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
@@ -229,6 +231,10 @@ function render(){
   $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
   const vr=s.state==='açık'&&(s.mode==='discord'||s.mode==='hepsi'),v=s.voice;
   $('vrow').hidden=$('zrow').hidden=!vr;
+  const wb=s.state==='açık'&&(s.mode==='web'||s.mode==='hepsi');$('brow').hidden=!wb;
+  if(wb)$('bo').innerHTML=s.browserConns>0?'<span class=ok>LocalDNS\'ten geçiyor</span> <small class=dim>· '+s.browserConns+' bağlantı</small>'
+    :s.pacFetches>0?'<span class=wn>Ayarı aldı, henüz site açılmadı</span>'
+    :'<span class=bad>LocalDNS\'e uğramıyor</span> <small class=dim>· tarayıcıyı tamamen kapatıp aç</small>';
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
     $('up').textContent=h?h+' sa '+m+' dk':String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}

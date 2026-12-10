@@ -191,8 +191,15 @@ var httpFwd = &http.Transport{
 	DisableCompression:    true,
 }
 
+// Web teşhisi: tarayıcı proxy betiğini aldı mı, proxy'ye kaç bağlantı geldi?
+var (
+	pacFetches   atomic.Int64
+	browserConns atomic.Int64
+)
+
 func forwardHTTP(c net.Conn, br *bufio.Reader, req *http.Request) {
 	defer c.Close()
+	browserConns.Add(1)
 	for {
 		t0 := time.Now()
 		if req.URL == nil || req.URL.Scheme != "http" || req.URL.Host == "" {
@@ -572,7 +579,9 @@ func handleConnect(c net.Conn) {
 		port = 443
 	}
 	ips := lookupIPs(strings.Trim(host, "[]"))
+	browserConns.Add(1)
 	if len(ips) == 0 {
+		logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "BAŞARISIZ: ad çözülemedi (güvenli DNS)", time.Since(t0).Milliseconds())
 		_, _ = io.WriteString(c, "HTTP/1.1 502 Bad Gateway\r\n\r\n")
 		c.Close()
 		return

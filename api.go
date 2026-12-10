@@ -37,6 +37,13 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		send(200, "text/html; charset=utf-8", string(uiHTML))
 		return
 	case "/proxy.pac":
+		if pacFetches.Add(1) == 1 {
+			ua := r.Header.Get("User-Agent")
+			if len(ua) > 80 {
+				ua = ua[:80]
+			}
+			applog("[OK] Tarayıcı proxy betiğini aldı (%s)", ua)
+		}
 		send(200, "application/x-ns-proxy-autoconfig", pac())
 		return
 	case "/api/ping":
@@ -67,7 +74,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "webAll": webAllEnabled(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "webAll": webAllEnabled(), "pacFetches": pacFetches.Load(), "browserConns": browserConns.Load(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),

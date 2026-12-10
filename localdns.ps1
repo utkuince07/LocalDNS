@@ -120,7 +120,11 @@ function Set-LocalPac {
   # 1 = dogrudan, 4 = betik kullan. "Otomatik algila" (8) gecici kapatilir: once onu denemek tarayiciyi yavaslatir.
   [LdProxy]::Set(5, $url)
   Remove-LegacyPacValue
+  # Teshis: Windows'un simdi ne gordugunu geri oku
+  $chk = [LdProxy]::Get()
+  $on = (([int]$chk[0]) -band 4) -ne 0
   Write-Host "Tarayici icin proxy betigi ayarlandi: $url"
+  Write-Host ("Windows proxy durumu: kurulum betigi " + $(if ($on) { 'ACIK' } else { 'KAPALI (ayar tutmadi)' }) + ", bayraklar=" + $chk[0] + ", adres=" + $chk[1])
 }
 
 # Eski surumler yalnizca AutoConfigURL degerini yaziyordu; bize aitse kaldir.

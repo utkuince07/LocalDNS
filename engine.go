@@ -145,6 +145,8 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	e.mu.Lock()
 	e.applied = true
 	e.mu.Unlock()
+	pacFetches.Store(0)
+	browserConns.Store(0)
 	if mode == "web" {
 		if !ps("pac", nil) {
 			return "", errors.New("proxy ayarı yapılamadı")
