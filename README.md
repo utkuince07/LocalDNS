@@ -11,15 +11,16 @@
 
 <p align="center">
   <a href="../../releases/latest"><b>⬇ İndir (Windows · Android)</b></a> ·
+  <a href="https://utkuince07.github.io/LocalDNS/">Web sitesi</a> ·
   <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
   <a href="#sık-sorulanlar">SSS</a> ·
   <a href="#kaynaktan-derleme">Derleme</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/windows.png" width="380" alt="LocalDNS Windows penceresi, bağlı durumda">
+  <img src="docs/screenshots/windows.png" width="380" alt="LocalDNS Windows penceresi: Discord modunda bağlı">
   &nbsp;
-  <img src="docs/screenshots/android.png" width="420" alt="LocalDNS Android: ana sayfa ve loglar">
+  <img src="docs/screenshots/android.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli">
 </p>
 
 ## İndir
@@ -43,6 +44,13 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
   UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
 - **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
+- **Cam görünümlü arayüz.** Windows'ta ve Android'de buzlu cam kartlar ve cam bir güç düğmesi. Windows penceresi
+  canlı bulanıklık ve sürekli animasyon kullanmaz; bu yüzden arka planda neredeyse hiç bellek ve işlemci harcamaz.
+
+<p align="center">
+  <a href="https://utkuince07.github.io/LocalDNS/"><img src="docs/screenshots/site.png" width="820" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>
+  <sub>Nasıl çalıştığını adım adım anlatan tanıtım sitesi: <a href="https://utkuince07.github.io/LocalDNS/">utkuince07.github.io/LocalDNS</a></sub>
+</p>
 
 ## Kullanım
 
