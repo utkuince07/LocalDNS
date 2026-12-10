@@ -96,7 +96,13 @@ Discord ──► LocalDNS (kendi cihazında)
   yerel bir 443 dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Web modunda tek bir NRPT kuralı (`.`)
   bütün DNS sorgularını LocalDNS'e verir. Her ad hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı adı
   bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve Discord modundaki gibi yerel 443/80
-  dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir. Arayüz WebView2 ile çizilir.
+  dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir.
+  DNS kuralları ve proxy ayarı doğrudan Windows'a yazılır (PowerShell başlatılmaz), bu yüzden bağlanma ve kesme anında olur;
+  kuralın gerçekten çalıştığı her bağlanışta denetlenir.
+- **Bölme yöntemleri:** TLS kaydını bölme, TCP'den bölme, sıra bozma (TTL), SNI'yı bayt bayt bölme ve "acil veri"
+  (TCP OOB: sunucunun attığı ama DPI'ın atmadığı fazladan bir bayt). Yöntemler kademeli yarışla denenir: biri kısa
+  sürede cevap vermezse sıradaki paralel başlar, ilk cevap veren kazanır ve o site için hatırlanır. Düz `http://`
+  isteklerinde `Host` başlığı gizlenip bölünür.
 - **Android:** `VpnService` ile telefonda yerel bir arayüz açılır; paketler aynı uygulamadaki Go motoruna verilir.
   Motor, [gVisor](https://gvisor.dev) ağ yığınıyla bunları bağlantılara çevirir ve Windows sürümüyle **aynı kodu**
   (DNS, bölme yöntemleri) kullanır.
@@ -125,9 +131,11 @@ zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman ge
 - Tarayıcının kendi VPN'i (ör. Opera VPN) ya da proxy eklentisi açıksa kapatın.
 - Tarayıcının kendi **güvenli DNS / DNS-over-HTTPS** ayarını kapatın (Opera: Ayarlar › Gizlilik ve güvenlik ›
   "Sistemin DNS ayarları yerine DNS-over-HTTPS kullan"). Açıkken tarayıcı LocalDNS'e sormaz.
-- Ana sayfadaki **Engelli siteler** satırında sitenin adı görünmeli.
-- Loglar sekmesinde sitenin adı **TÜNEL** ile görünüp yine açılmıyorsa site IP adresinden engellenmiş olabilir;
-  bunu DNS ya da bölünmüş bağlantı aşamaz.
+- Ana sayfadaki **Tarayıcı** satırı "Proxy'yi kullanıyor" demeli; demiyorsa tarayıcı LocalDNS'in proxy ayarını
+  almamıştır (genellikle tarayıcı VPN'i açıktır ya da tarayıcı yeniden başlatılmamıştır).
+- **Ayarlar › Site testi**'ne sitenin adresini yazın: sağlayıcının DNS'i, siteye bağlantı ve her bölme yöntemi
+  tek tek denenir ve engelin türü söylenir. Sonuç Loglar'a da yazılır; sorun bildirirken oradan kopyalayın.
+- Site testi "siteye bağlanılamıyor" diyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz.
 </details>
 
 <details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
@@ -181,6 +189,7 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
 
 - [SpoofDPI](https://github.com/xvzc/SpoofDPI) (xvzc, Apache-2.0): SNI'yı bayt bayt bölme ve sıra bozma (TTL)
   yöntemleri buradan uyarlandı (`desync.go`).
+- [ByeDPI](https://github.com/hufrea/byedpi) (hufrea, MIT): "acil veri" (OOB) yöntemi fikri.
 - [Tauri](https://tauri.app) (MIT/Apache-2.0): Windows penceresi ve sistem tepsisi.
 - [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
   değildir; kullanıcı açınca resmi sürüm indirilir.

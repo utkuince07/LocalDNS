@@ -155,11 +155,8 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		}
 		startHTTP80()
 		webOn.Store(true)
-		dnsOK, pacOK := true, true
-		if !ps("web", domains) { // tek PowerShell çalışması; olmazsa hangisinin bozulduğunu ayrı ayrı dene
-			dnsOK = ps("nrpt", domains)
-			pacOK = ps("pac", nil)
-		}
+		dnsOK := routeOn(domains)
+		pacOK := pacOn()
 		if !dnsOK && !pacOK {
 			return "", errors.New("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı")
 		}
@@ -173,7 +170,7 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		return msg, nil
 	}
 	sni := startSNI()
-	if !ps("nrpt", domains) {
+	if !routeOn(domains) {
 		return "", errors.New("DNS yönlendirmesi kurulamadı")
 	}
 	var warn []string
@@ -195,7 +192,7 @@ func (e *Engine) teardown() {
 	e.applied, e.Since = false, 0
 	e.mu.Unlock()
 	if applied {
-		ps("restore", nil)
+		sysRestore()
 	}
 }
 
@@ -242,9 +239,9 @@ func (e *Engine) Repair() {
 		}
 	}
 	applog("[i] DNS ve proxy ayarları geri alınıyor…")
-	ps("restore", nil)
+	sysRestore()
 	if isWindows {
-		runHidden("ipconfig", "/flushdns")
+		ps("restore", nil) // eski sürümlerden kalmış olabilecek her şey için
 	}
 	applog("[OK] Onarım tamamlandı.")
 }

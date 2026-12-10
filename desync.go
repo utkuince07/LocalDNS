@@ -4,11 +4,16 @@
 // ve "sıra bozma" (disorder: bazı parçalar TTL=1 ile gönderilir, ilk yönlendiricide düşer ve işletim sistemi onları
 // sonra yeniden gönderir; DPI parçaları karışık sırada görür). Ham paket gerektirmezler, Windows'ta sürücüsüz çalışır.
 //
+// "Acil veri" (OOB) yöntemleri ByeDPI'deki (github.com/hufrea/byedpi) --oob seçeneğinin karşılığıdır: ilk parçaya
+// fazladan bir bayt eklenir ve parça TCP acil verisi olarak gönderilir. Sunucunun işletim sistemi bu baytı akıştan
+// çıkarır; DPI çıkarmaz ve ClientHello'yu bozuk görür.
+//
 // Her alan adı ailesi için çalışan yöntem öğrenilir; yeni adlarda önce başka sitelerde en çok işe yarayan denenir.
 package main
 
 import (
 	"encoding/binary"
+	"errors"
 	"net"
 	"sort"
 	"time"
@@ -17,7 +22,12 @@ import (
 type segment struct {
 	b    []byte
 	lazy bool // TTL=1 ile gönder (sıra bozma)
+	oob  bool // acil veri olarak gönder; son bayt fazladandır, sunucuya ulaşmaz
 }
+
+var errOOB = errors.New("acil veri gönderilemedi")
+
+const oobByte = 'a'
 
 type strategy struct {
 	id, tr string
@@ -30,6 +40,8 @@ var strategies = []strategy{
 	{"disorder", "sıra bozuldu", planDisorder},
 	{"sni", "SNI bayt bayt bölündü", planSNI},
 	{"recsni", "TLS kaydı + SNI bayt bayt", planRecordSNI},
+	{"oob", "acil veri (ilk bayt)", planOOB},
+	{"oobsni", "acil veri (ad içinde)", planOOBSNI},
 	{"plain", "bölünmeden", func(b []byte) []segment { return []segment{{b: b}} }},
 }
 
@@ -48,9 +60,9 @@ func strats(known string) []string {
 	base := []string{}
 	switch *fragFlag {
 	case "tcp":
-		base = []string{"tcp", "record", "disorder", "sni", "recsni", "plain"}
+		base = []string{"tcp", "record", "disorder", "sni", "recsni", "oob", "oobsni", "plain"}
 	case "none":
-		base = []string{"plain", "tcp", "record", "disorder", "sni", "recsni"}
+		base = []string{"plain", "tcp", "record", "disorder", "sni", "recsni", "oob", "oobsni"}
 	default:
 		for _, s := range strategies {
 			base = append(base, s.id)
@@ -180,6 +192,27 @@ func planRecordSNI(b []byte) []segment {
 	return segs
 }
 
+// İlk p bayt + fazladan bir bayt acil veri olarak, ardından kalan
+func oobAt(b []byte, p int) []segment {
+	if p <= 0 || p >= len(b) {
+		p = 1
+	}
+	first := append(append(make([]byte, 0, p+1), b[:p]...), oobByte)
+	return []segment{{b: first, oob: true}, {b: b[p:]}}
+}
+
+// Kayıt başlığının ilk baytından sonra: DPI daha ilk baytta TLS'i tanıyamaz
+func planOOB(b []byte) []segment { return oobAt(b, 1) }
+
+// Adın ilk baytından sonra
+func planOOBSNI(b []byte) []segment {
+	s, _, ok := sniRange(b)
+	if !ok {
+		return oobAt(b, 1)
+	}
+	return oobAt(b, s+1)
+}
+
 func planFor(mode string) func([]byte) []segment {
 	for _, s := range strategies {
 		if s.id == mode {
@@ -205,7 +238,12 @@ func sendHello(up net.Conn, b []byte, mode string) error {
 				setTTL(up, 1)
 			}
 		}
-		_, err := up.Write(sg.b)
+		var err error
+		if sg.oob {
+			err = sendOOB(up, sg.b)
+		} else {
+			_, err = up.Write(sg.b)
+		}
 		if sg.lazy && defTTL > 0 {
 			setTTL(up, defTTL)
 		}

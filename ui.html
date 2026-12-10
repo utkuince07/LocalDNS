@@ -100,6 +100,10 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--mut)}
 .tag.new{background:var(--acd);color:var(--ac)}
 .notes{margin:4px 0 8px;padding-left:18px;font-size:12.5px;max-height:150px;overflow:auto}.notes li{margin:3px 0}
+#str{user-select:text;-webkit-user-select:text}
+.verd{margin:12px 0 8px;font-weight:600;font-size:13px}
+.srow{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
+.srow span{color:var(--mut);flex:none}.srow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 </style>
 <body>
 <header>
@@ -136,6 +140,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=tile id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
     <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
     <div class="tile wide" id=brow hidden><span>Engelli siteler</span><span id=bo></span></div>
+    <div class="tile wide" id=prow hidden><span>Tarayıcı</span><span id=po></span></div>
     <div class=tile id=urow hidden><span>Çalışma süresi</span><span id=up></span></div>
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
@@ -173,6 +178,12 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <p class="hint zav" style="margin:8px 0 0" hidden>Windows Defender, zapret'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Düğme yalnızca LocalDNS\zapret klasörünü istisnaya ekler.</p>
   </div>
   <div class=card>
+    <h3>Site testi</h3>
+    <p class=hint>Açılmayan bir siteyi yaz: sağlayıcının DNS'i, sitenin adresi ve LocalDNS'in her yöntemi tek tek denenir, engelin türü bulunur. Sonuç Loglar'a da yazılır; oradan kopyalayıp paylaşabilirsin.</p>
+    <form id=stf><input id=sth placeholder="ornek.com" autocomplete=off spellcheck=false aria-label="Site adresi"><button class="btn pri" id=stb>Test et</button></form>
+    <div id=str hidden></div>
+  </div>
+  <div class=card>
     <h3>Onarım</h3>
     <p class=hint>Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.</p>
     <button class="btn wide" id=fix>DNS'i onar</button>
@@ -188,7 +199,6 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TR={record:'TLS kaydı bölündü',tcp:'TCP bölündü',plain:'bölünmeden'};
 const MN={discord:'Discord modu',web:'Web modu'};
 const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.',
  web:'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.'};
@@ -208,7 +218,10 @@ function render(){
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
   const vr=s.state==='açık'&&s.mode==='discord';
-  const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;
+  const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;$('prow').hidden=!wb;
+  if(wb)$('po').innerHTML=s.browserConns>0?'<span class=ok>Proxy\'yi kullanıyor</span> <small class=dim>· '+s.browserConns+' bağlantı tünelden geçti</small>'
+    :s.pacFetches>0?'<span class=dim>Proxy ayarını aldı, henüz site açılmadı</span>'
+    :'<span class=wn>Tarayıcı proxy ayarını henüz almadı</span> <small class=dim>· tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN\'i kapalı olmalı</small>';
   if(wb){const bl=s.webBlocked||[];$('bo').innerHTML=bl.length?'<span class=ok>'+bl.length+' engelli site tünelden açılıyor</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
     :'<span class=dim>Henüz engelli site açılmadı</span>'+(s.browserConns>0?' <small class=dim>· tarayıcı proxy\'de '+s.browserConns+' bağlantı</small>':'');}
   $('vrow').hidden=$('zrow').hidden=!vr;
@@ -297,6 +310,19 @@ async function install(v,label){
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
 }
 $('upk').onclick=()=>upd(true);
-tick();setInterval(tick,1000);
+$('stf').onsubmit=async e=>{e.preventDefault();const h=$('sth').value.trim(),b=$('stb'),o=$('str');if(!h||b.disabled)return;
+  b.disabled=true;b.textContent='Test ediliyor…';o.hidden=false;o.innerHTML='<p class=hint style="margin:10px 0 0">Test ediliyor… (en fazla 20 saniye)</p>';
+  const r=await post('/api/sitetest',{host:h});b.disabled=false;b.textContent='Test et';
+  if(!r||r.error){o.innerHTML='<p class="verd bad">'+esc(r?r.error:'LocalDNS motoru cevap vermedi.')+'</p>';return;}
+  const row=(k,v,c)=>'<div class=srow><span>'+esc(k)+'</span><b class="'+(c||'')+'">'+esc(v)+'</b></div>';
+  const isp=!(r.ispServers||[]).length?'bulunamadı':!r.ispAnswered?'cevap vermedi':(r.isp||[]).length?r.isp.join(', '):'adres yok';
+  let x='<p class="verd '+({ok:'ok',dns:'ok',sni:'ok',dpi:'bad',ip:'bad'}[r.kind]||'wn')+'">'+esc(r.verdict||'')+'</p>';
+  x+=row('Sağlayıcının DNS\'i',isp,r.dnsBlocked?'bad':'')+row('Güvenli DNS',(r.doh||[]).join(', ')||'adres yok');
+  if(r.tcp)x+=row('Siteye bağlantı',r.tcp,r.tcpOk?'ok':'bad');
+  (r.strats||[]).forEach(s=>x+=row(s.name,s.res+' · '+s.ms+' ms',s.ok?'ok':'bad'));
+  if(r.direct)x+=row('Yöntemsiz (doğrudan)',r.direct,r.directOk?'ok':'bad');
+  o.innerHTML=x;};
+// Bağlanırken/keserken durum 4 kat daha sık sorulur: değişiklik hemen görünür
+(async function loop(){await tick();setTimeout(loop,S&&['başlıyor','duruyor','yeniden'].includes(S.state)?250:1000);})();
 upd(false);
 </script>

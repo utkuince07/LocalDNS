@@ -638,11 +638,7 @@ func stopZapret() {
 	if cmd == nil || cmd.Process == nil {
 		return
 	}
-	if isWindows {
-		runHidden("taskkill", "/F", "/T", "/PID", fmt.Sprint(cmd.Process.Pid))
-	} else {
-		_ = cmd.Process.Kill()
-	}
+	_ = cmd.Process.Kill() // Windows'ta TerminateProcess: taskkill başlatmaktan çok daha hızlı
 }
 
 // migrateOldZapret: eski sürümler zapret'i kullanıcının yazabildiği %LOCALAPPDATA%\LocalDNS\zapret klasörüne

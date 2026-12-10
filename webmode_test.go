@@ -57,3 +57,23 @@ func TestPAC(t *testing.T) {
 		t.Fatalf("tüm siteler betiği bekleniyordu: %s", p)
 	}
 }
+
+// Düz HTTP isteğinde Host başlığı DPI'nın aradığı biçimde gitmez ve ad iki parçaya bölünür
+func TestHTTPSplitConn(t *testing.T) {
+	a, b := net.Pipe()
+	defer a.Close()
+	defer b.Close()
+	req := "GET / HTTP/1.1\r\nHost: pornhub.com\r\nUser-Agent: x\r\n\r\n"
+	go func() { _, _ = (httpSplitConn{a}).Write([]byte(req)) }()
+	buf := make([]byte, 200)
+	n1, _ := b.Read(buf)
+	first := string(buf[:n1])
+	n2, _ := io.ReadFull(b, buf[:len(req)-n1])
+	all := first + string(buf[:n2])
+	if strings.Contains(all, "Host: pornhub.com") || !strings.Contains(all, "\r\nhoSt: pornhub.com\r\n") || len(all) != len(req) {
+		t.Fatalf("istek: %q", all)
+	}
+	if strings.Contains(first, "pornhub.com") || !strings.HasSuffix(first, "hoSt: pornh") {
+		t.Fatalf("ilk parça adın ortasında bitmeli: %q", first)
+	}
+}

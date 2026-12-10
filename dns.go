@@ -536,6 +536,12 @@ func resolve(query []byte) []byte {
 
 // Yönlendirilen adlar için yerel cevap: A -> 127.0.0.1, diğer tipler -> kayıt yok (gerçek IP sızmasın)
 func answer(query []byte) []byte {
+	if n, _ := checkName.Load().(string); n != "" { // DNS yönlendirmesinin öz-denetimi
+		if q := parseQuestion(query); q != nil && q.name == n {
+			checkHits.Add(1)
+			return localAnswer(query, q, 2)
+		}
+	}
 	if !overrideOn.Load() {
 		return resolve(query)
 	}
@@ -546,11 +552,18 @@ func answer(query []byte) []byte {
 	if q == nil || !isOverridden(q.name) {
 		return resolve(query)
 	}
+	stats.total.Add(1)
+	logQuery(q.name, typeName(q.qtype), "yerel → tünel", 0)
+	return localAnswer(query, q, 1)
+}
+
+// localAnswer: A sorusuna 127.0.0.<last> ile, diğer türlere boş cevapla döner.
+func localAnswer(query []byte, q *question, last byte) []byte {
 	isA := q.qtype == 1
 	out := make([]byte, 12, q.end+16)
 	out = append(out, query[12:q.end]...)
 	if isA {
-		out = append(out, 0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 30, 0, 4, 127, 0, 0, 1)
+		out = append(out, 0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 30, 0, 4, 127, 0, 0, last)
 	}
 	copy(out[0:2], query[0:2])
 	out[2] = 0x80 | (query[2] & 0x79)
@@ -559,8 +572,6 @@ func answer(query []byte) []byte {
 	if isA {
 		binary.BigEndian.PutUint16(out[6:], 1)
 	}
-	stats.total.Add(1)
-	logQuery(q.name, typeName(q.qtype), "yerel → tünel", 0)
 	return out
 }
 

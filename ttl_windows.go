@@ -48,3 +48,29 @@ func setTTL(c net.Conn, ttl int) {
 	lvl, opt := ttlOpt(c)
 	_ = rc.Control(func(fd uintptr) { _ = syscall.SetsockoptInt(syscall.Handle(fd), lvl, opt, ttl) })
 }
+
+// sendOOB: b'yi "acil veri" (MSG_OOB) olarak gönderir; son bayt acil bayt sayılır ve sunucu onu akıştan çıkarır.
+func sendOOB(c net.Conn, b []byte) error {
+	tc, ok := c.(*net.TCPConn)
+	if !ok || len(b) == 0 {
+		return errOOB
+	}
+	rc, err := tc.SyscallConn()
+	if err != nil {
+		return err
+	}
+	var serr error
+	werr := rc.Write(func(fd uintptr) bool {
+		buf := windows.WSABuf{Len: uint32(len(b)), Buf: &b[0]}
+		var sent uint32
+		serr = windows.WSASend(windows.Handle(fd), &buf, 1, &sent, windows.MSG_OOB, nil, nil)
+		if serr == nil && int(sent) != len(b) {
+			serr = errOOB
+		}
+		return true
+	})
+	if werr != nil {
+		return werr
+	}
+	return serr
+}

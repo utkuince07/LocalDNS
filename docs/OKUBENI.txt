@@ -29,7 +29,20 @@ Modlar
      bölünmüş bağlantıyla (tünel) açılır. Engelsiz sitelere dokunulmaz. Yönetici
      izni ister. Tarayıcı açıksa tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i
      (ör. Opera VPN) ve kendi "DNS-over-HTTPS / güvenli DNS" ayarı kapalı olmalı.
+     Ana sayfadaki "Tarayıcı" satırı "Proxy'yi kullanıyor" demeli.
      IP adresinden engellenen siteleri açamaz.
+
+Site açılmıyorsa: Site testi
+----------------------------
+Ayarlar > "Site testi"ne sitenin adresini yaz (ör. ornek.com) ve "Test et"e bas.
+Sağlayıcının DNS'i ile güvenli DNS karşılaştırılır, siteye bağlanılır ve her bölme
+yöntemi tek tek denenir; sonunda engelin türü yazar:
+  - "yalnızca DNS ile engellenmiş"   -> Web modu açar.
+  - "adına (SNI) bakılarak engelleniyor" ve çalışan yöntemler -> Web modu o
+    yöntemlerle açar.
+  - "hiçbiri işe yaramadı"            -> sağlayıcının DPI'ı bu yöntemleri tanıyor.
+  - "siteye bağlanılamıyor"           -> IP engeli; LocalDNS bunu aşamaz.
+Sonuç Loglar sekmesine de yazılır; sorun bildirirken oradan kopyala.
 
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.

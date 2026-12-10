@@ -105,6 +105,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Version string   `json:"version"`
 		Servers []string `json:"servers"`
 		Custom  string   `json:"custom"`
+		Host    string   `json:"host"`
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 10000)).Decode(&body)
 	mode := body.Mode
@@ -151,6 +152,19 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			js(map[string]string{"error": err.Error()})
 			return
 		}
+	case "/api/sitetest":
+		h, err := normalizeHost(body.Host)
+		if err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		if !siteTestMu.TryLock() {
+			js(map[string]string{"error": "Başka bir test sürüyor, bitmesini bekle."})
+			return
+		}
+		defer siteTestMu.Unlock()
+		js(siteTest(h))
+		return
 	case "/api/quit":
 		js(map[string]bool{"ok": true})
 		go func() { time.Sleep(100 * time.Millisecond); quitFn() }()
@@ -242,6 +256,6 @@ func bootSlow(admin bool) {
 	}
 	if hasLeftovers() { // önceki çalışma düzgün kapanmamış: kalan kuralları kaldır
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")
-		ps("restore", nil)
+		sysRestore()
 	}
 }

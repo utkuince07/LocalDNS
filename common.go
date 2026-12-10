@@ -92,6 +92,8 @@ type Config struct {
 	// Seçili DNS sağlayıcıları (boşsa Cloudflare) ve isteğe bağlı özel DoH adresi
 	DNS       []string `json:"dns,omitempty"`
 	DNSCustom string   `json:"dnsCustom,omitempty"`
+	// Bu bilgisayarda doğrudan yazılan DNS yönlendirmesi tutmadı: PowerShell ile kurulur (Windows)
+	NrptPS bool `json:"nrptPS,omitempty"`
 }
 
 var (

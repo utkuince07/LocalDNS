@@ -6,6 +6,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/binary"
 	"errors"
@@ -88,12 +89,41 @@ var httpFwd = &http.Transport{
 		if len(ips) == 0 {
 			return nil, errors.New("adres çözülemedi")
 		}
-		return connectAny(ips, port)
+		c, err := connectAny(ips, port)
+		if err != nil {
+			return nil, err
+		}
+		return httpSplitConn{c}, nil
 	},
 	MaxIdleConnsPerHost:   4,
 	IdleConnTimeout:       60 * time.Second,
 	ResponseHeaderTimeout: 30 * time.Second,
 	DisableCompression:    true,
+}
+
+// httpSplitConn: düz HTTP isteğinde Host başlığı DPI'dan gizlenir (GoodbyeDPI'daki gibi): başlık adı "hoSt"
+// yazılır (sunucular büyük/küçük harfe bakmaz) ve istek adın ortasından iki TCP parçasına bölünür.
+type httpSplitConn struct{ net.Conn }
+
+func (c httpSplitConn) Write(b []byte) (int, error) {
+	i := bytes.Index(b, []byte("\r\nHost: "))
+	if i < 0 {
+		return c.Conn.Write(b)
+	}
+	out := append([]byte(nil), b...)
+	copy(out[i+2:], "hoSt")
+	hs := i + 8
+	cut := hs + 1
+	if he := bytes.Index(out[hs:], []byte("\r\n")); he > 1 {
+		cut = hs + he/2
+	}
+	n, err := c.Conn.Write(out[:cut])
+	if err != nil {
+		return n, err
+	}
+	time.Sleep(time.Duration(*delayMs) * time.Millisecond)
+	m, err := c.Conn.Write(out[cut:])
+	return n + m, err
 }
 
 // Web teşhisi: tarayıcı proxy betiğini aldı mı, proxy'ye kaç bağlantı geldi?
@@ -146,7 +176,10 @@ func buildQuery(host string) []byte {
 	return append(b, 0, 0, 1, 0, 1)
 }
 
-func parseA(b []byte) []string {
+func parseA(b []byte) []string { return parseAddrs(b, 1, 4) }
+
+// parseAddrs: cevaptaki typ türündeki (A: 1/4 bayt, AAAA: 28/16 bayt) adresler, karışık sırada
+func parseAddrs(b []byte, typ uint16, size int) []string {
 	var ips []string
 	if len(b) < 12 {
 		return nil
@@ -163,8 +196,8 @@ func parseA(b []byte) []string {
 			break
 		}
 		l := int(binary.BigEndian.Uint16(b[o+8:]))
-		if binary.BigEndian.Uint16(b[o:]) == 1 && l == 4 && o+14 <= len(b) {
-			ips = append(ips, net.IP(b[o+10:o+14]).String())
+		if binary.BigEndian.Uint16(b[o:]) == typ && l == size && o+10+size <= len(b) {
+			ips = append(ips, net.IP(b[o+10:o+10+size]).String())
 		}
 		o += 10 + l
 	}
@@ -177,6 +210,16 @@ func lookupIPs(host string) []string {
 		return []string{host}
 	}
 	return parseA(resolve(buildQuery(host)))
+}
+
+// lookupIP6: IPv6 adresleri (IPv4 adresine ulaşılamadığında denenir)
+func lookupIP6(host string) []string {
+	if net.ParseIP(host) != nil {
+		return nil
+	}
+	q := buildQuery(host)
+	q[len(q)-3] = 28 // AAAA
+	return parseAddrs(resolve(q), 28, 16)
 }
 
 // ---------- ClientHello ----------
@@ -217,16 +260,65 @@ func sniPos(b []byte) (start, n int, ok bool) {
 }
 
 func connectAny(ips []string, port int) (net.Conn, error) {
-	for _, ip := range ips {
-		c, err := net.DialTimeout("tcp", net.JoinHostPort(ip, strconv.Itoa(port)), 4*time.Second)
+	return (&dialer{ips: ips, port: port}).dial()
+}
+
+// dialer: bir sitenin adreslerine bağlanır; ulaşılabilen adres hatırlanır, sonraki denemeler önce ona gider.
+type dialer struct {
+	mu   sync.Mutex
+	ips  []string
+	port int
+	good string
+}
+
+func (d *dialer) dial() (net.Conn, error) {
+	d.mu.Lock()
+	list := d.ips
+	if d.good != "" {
+		list = []string{d.good}
+		for _, ip := range d.ips {
+			if ip != d.good {
+				list = append(list, ip)
+			}
+		}
+	}
+	d.mu.Unlock()
+	var last error
+	for _, ip := range list {
+		c, err := net.DialTimeout("tcp", net.JoinHostPort(ip, strconv.Itoa(d.port)), 4*time.Second)
 		if err == nil {
 			if tc, ok := c.(*net.TCPConn); ok {
 				_ = tc.SetNoDelay(true)
 			}
+			d.mu.Lock()
+			d.good = ip
+			d.mu.Unlock()
 			return c, nil
 		}
+		last = err
 	}
-	return nil, errors.New("TCP bağlantısı kurulamadı")
+	return nil, dialErr(last)
+}
+
+func (d *dialer) reachable() bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.good != ""
+}
+
+func dialErr(err error) error {
+	var ne net.Error
+	switch {
+	case err == nil:
+		return errors.New("TCP bağlantısı kurulamadı")
+	case errors.As(err, &ne) && ne.Timeout():
+		return errors.New("TCP bağlantısı zaman aşımına uğradı")
+	case strings.Contains(err.Error(), "refused"):
+		return errors.New("TCP bağlantısı reddedildi")
+	case strings.Contains(err.Error(), "unreachable"):
+		return errors.New("adrese ağ yolu yok")
+	}
+	return errors.New("TCP bağlantısı kurulamadı")
 }
 
 // Hello gönder, sunucunun ServerHello (0x16) ile cevap verip vermediğine bak
@@ -318,6 +410,103 @@ func pipe(a, b net.Conn) {
 	b.Close()
 }
 
+var helloFn = tryHello // testlerde değiştirilir
+
+type attempt struct {
+	mode  string
+	up    net.Conn
+	first []byte
+	err   error
+	dial  bool // TCP bağlantısı hiç kurulamadı
+}
+
+// raceHello: yöntemler sırayla başlatılır. Bir deneme hemen reddedilirse sıradaki başlar; kısa sürede cevap
+// gelmezse sıradaki ona paralel başlar (kademeli yarış). İlk ServerHello alan kazanır, diğerleri kapatılır.
+// Sitenin adresine hiç bağlanılamıyorsa yöntem denemek boşunadır.
+func raceHello(d *dialer, hello []byte, order []string, stagger time.Duration) (attempt, []attempt) {
+	res := make(chan attempt, len(order))
+	next, pending := 0, 0
+	launch := func() {
+		mode, wait := order[next], *helloTimeout
+		if next > 0 && wait > 3*time.Second { // ilk deneme tutmadıysa sonrakiler daha kısa bekler
+			wait = 3 * time.Second
+		}
+		next++
+		pending++
+		go func() {
+			up, err := d.dial()
+			if err != nil {
+				res <- attempt{mode: mode, err: err, dial: true}
+				return
+			}
+			first, err := helloFn(up, hello, mode, wait)
+			if err != nil {
+				up.Close()
+				up = nil
+			}
+			res <- attempt{mode: mode, up: up, first: first, err: err}
+		}()
+	}
+	launch()
+	tick := time.NewTicker(stagger)
+	defer tick.Stop()
+	var failed []attempt
+	stop := false
+	for pending > 0 {
+		select {
+		case a := <-res:
+			pending--
+			if a.err == nil {
+				if pending > 0 {
+					go func(n int) { // geç gelen cevapları kapat
+						for i := 0; i < n; i++ {
+							if x := <-res; x.up != nil {
+								x.up.Close()
+							}
+						}
+					}(pending)
+				}
+				return a, failed
+			}
+			failed = append(failed, a)
+			if a.dial {
+				stop = true
+			}
+			if !stop && next < len(order) {
+				launch()
+			}
+		case <-tick.C:
+			if !stop && next < len(order) && d.reachable() {
+				launch()
+			}
+		}
+	}
+	return attempt{}, failed
+}
+
+// failSummary: başarısız denemelerin kısa özeti (kayıt için)
+func failSummary(failed []attempt) string {
+	for _, a := range failed {
+		if a.dial {
+			return "siteye bağlanılamadı (" + a.err.Error() + "); site IP adresiyle engellenmiş olabilir"
+		}
+	}
+	count := map[string]int{}
+	var keys []string
+	for _, a := range failed {
+		e := a.err.Error()
+		if count[e] == 0 {
+			keys = append(keys, e)
+		}
+		count[e]++
+	}
+	parts := make([]string, len(keys))
+	for i, k := range keys {
+		parts[i] = fmt.Sprintf("%s ×%d", k, count[k])
+	}
+	return fmt.Sprintf("%d yöntem denendi: %s", len(failed), strings.Join(parts, ", "))
+}
+
 func openTunnel(client net.Conn, name string, port int, hello []byte, ips []string) {
 	t0 := time.Now()
 	fam := family(name)
@@ -325,46 +514,44 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	known := learned[fam]
 	learnMu.Unlock()
 	order := strats(known)
-	lastErr := "bağlantı yok"
-	for i, mode := range order {
-		up, err := connectAny(ips, port)
-		if err != nil { // IP'ye hiç ulaşılamıyor: diğer stratejiler de işe yaramaz
-			lastErr = err.Error()
-			break
-		}
-		wait := *helloTimeout
-		if i > 0 && wait > 3*time.Second { // ilk deneme tutmadıysa sonrakiler daha kısa bekler
-			wait = 3 * time.Second
-		}
-		first, err := tryHello(up, hello, mode, wait)
-		if err == nil {
-			learnMu.Lock()
-			learned[fam] = mode
-			stratWins[mode]++
-			learnMu.Unlock()
-			stats.tunnels.Add(1)
-			logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", stratTR[mode], time.Since(t0).Milliseconds())
-			noteVoice(name, true, mode, "")
-			if _, err := client.Write(first); err != nil {
-				up.Close()
-				client.Close()
-				return
-			}
-			pipe(client, up)
-			return
-		}
-		up.Close()
-		lastErr = err.Error()
-		learnMu.Lock()
-		if learned[fam] == mode {
-			delete(learned, fam)
-		}
-		learnMu.Unlock()
+	stagger := 700 * time.Millisecond
+	if known != "" {
+		stagger = 1500 * time.Millisecond // bu sitede çalışan yöntem belli: ona daha çok süre tanı
 	}
-	stats.failures.Add(1)
-	logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", "BAŞARISIZ: "+lastErr, time.Since(t0).Milliseconds())
-	noteVoice(name, false, "", lastErr)
-	client.Close()
+	d := &dialer{ips: ips, port: port}
+	a, failed := raceHello(d, hello, order, stagger)
+	if a.up == nil && !d.reachable() && len(ips) > 0 && net.ParseIP(ips[0]).To4() != nil {
+		// IPv4 adresine hiç ulaşılamadı: IPv6 adresi varsa onu dene (engeller çoğu zaman yalnızca IPv4'te)
+		if v6 := lookupIP6(name); len(v6) > 0 {
+			var f2 []attempt
+			a, f2 = raceHello(&dialer{ips: v6, port: port}, hello, order, stagger)
+			failed = append(failed, f2...)
+		}
+	}
+	if a.up == nil {
+		learnMu.Lock()
+		delete(learned, fam)
+		learnMu.Unlock()
+		stats.failures.Add(1)
+		why := failSummary(failed)
+		logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", "BAŞARISIZ: "+why, time.Since(t0).Milliseconds())
+		noteVoice(name, false, "", why)
+		client.Close()
+		return
+	}
+	learnMu.Lock()
+	learned[fam] = a.mode
+	stratWins[a.mode]++
+	learnMu.Unlock()
+	stats.tunnels.Add(1)
+	logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", stratTR[a.mode], time.Since(t0).Milliseconds())
+	noteVoice(name, true, a.mode, "")
+	if _, err := client.Write(a.first); err != nil {
+		a.up.Close()
+		client.Close()
+		return
+	}
+	pipe(client, a.up)
 }
 
 // İstemciden TLS kaydının tamamını oku (en fazla ~17 KB)
@@ -446,6 +633,9 @@ func handleConnect(c net.Conn) {
 		port = 443
 	}
 	ips := lookupIPs(strings.Trim(host, "[]"))
+	if len(ips) == 0 {
+		ips = lookupIP6(host)
+	}
 	browserConns.Add(1)
 	if len(ips) == 0 {
 		logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "BAŞARISIZ: ad çözülemedi (güvenli DNS)", time.Since(t0).Milliseconds())
@@ -537,6 +727,9 @@ func handleSNI(c net.Conn) {
 		return
 	}
 	ips := lookupIPs(name)
+	if len(ips) == 0 {
+		ips = lookupIP6(name)
+	}
 	if len(ips) == 0 {
 		stats.failures.Add(1)
 		logQuery(name+":443", "TÜNEL", "BAŞARISIZ: ad çözülemedi", time.Since(t0).Milliseconds())

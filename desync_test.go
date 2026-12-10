@@ -3,12 +3,16 @@ package main
 import (
 	"bytes"
 	"crypto/tls"
+	"errors"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 )
 
 // Her yöntemle parçalanan ClientHello'yu gerçek bir TLS sunucusu kabul etmeli ve sayfa açılmalı
@@ -102,6 +106,20 @@ func TestPlans(t *testing.T) {
 	if p := planDisorder(h); !p[0].lazy || len(p[0].b) != 1 {
 		t.Fatal("disorder: ilk bayt TTL=1 ile gitmeli")
 	}
+	// acil veri: ilk parça OOB ve sonunda fazladan bayt; o bayt atılınca aynı veri
+	for _, id := range []string{"oob", "oobsni"} {
+		p := planFor(id)(h)
+		if len(p) != 2 || !p[0].oob || p[0].b[len(p[0].b)-1] != oobByte {
+			t.Fatalf("%s: plan yanlış", id)
+		}
+		all := append(append([]byte(nil), p[0].b[:len(p[0].b)-1]...), p[1].b...)
+		if !bytes.Equal(all, h) {
+			t.Fatalf("%s: parçalar birleşince ClientHello'yu vermiyor", id)
+		}
+	}
+	if p := planOOBSNI(h); len(p[0].b) != s+2 {
+		t.Fatal("oobsni: kesim adın ilk baytından sonra olmalı")
+	}
 	// recsni: kayıtlar birleşince (başlıklar atılınca) aynı yük
 	var payload []byte
 	raw := []byte{}
@@ -157,5 +175,76 @@ func TestStratsOrder(t *testing.T) {
 	}
 	if o := strats("disorder"); o[0] != "disorder" || o[1] != "sni" {
 		t.Fatalf("bu ailede çalışan önce gelmeli: %v", o)
+	}
+}
+
+// Kademeli yarış: cevap vermeyen yöntemi beklemeden sıradakiler başlar, hemen reddedilen yöntemin yerine
+// sıradaki geçer; ilk ServerHello alan kazanır.
+func TestRaceHello(t *testing.T) {
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() { io.Copy(io.Discard, c); c.Close() }()
+		}
+	}()
+	old := helloFn
+	defer func() { helloFn = old }()
+	var mu sync.Mutex
+	var started []string
+	helloFn = func(up net.Conn, hello []byte, mode string, wait time.Duration) ([]byte, error) {
+		mu.Lock()
+		started = append(started, mode)
+		mu.Unlock()
+		switch mode {
+		case "yavas": // DPI paketi sessizce düşürüyor
+			time.Sleep(wait)
+			return nil, errors.New("zaman aşımı")
+		case "red": // DPI bağlantıyı kesiyor
+			return nil, errors.New("sunucu bağlantıyı kapattı")
+		}
+		return []byte{0x16, 3, 3}, nil
+	}
+	host, port, _ := net.SplitHostPort(ln.Addr().String())
+	p, _ := strconv.Atoi(port)
+	t0 := time.Now()
+	a, failed := raceHello(&dialer{ips: []string{host}, port: p}, []byte{0x16}, []string{"yavas", "red", "iyi", "son"}, 100*time.Millisecond)
+	if a.up == nil || a.mode != "iyi" {
+		t.Fatalf("kazanan: %+v, başarısız: %+v", a, failed)
+	}
+	a.up.Close()
+	if d := time.Since(t0); d > time.Second {
+		t.Fatalf("yarış çok sürdü: %v (yavaş yöntem beklenmemeli)", d)
+	}
+	if len(failed) != 1 || failed[0].mode != "red" {
+		t.Fatalf("başarısızlar: %+v", failed)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(started) != 3 || started[0] != "yavas" {
+		t.Fatalf("başlatılanlar: %v", started)
+	}
+
+	// Siteye hiç bağlanılamıyorsa diğer yöntemler denenmez
+	c, _ := net.Listen("tcp4", "127.0.0.1:0")
+	_, cport, _ := net.SplitHostPort(c.Addr().String())
+	c.Close()
+	cp, _ := strconv.Atoi(cport)
+	started = nil
+	mu.Unlock()
+	a, failed = raceHello(&dialer{ips: []string{"127.0.0.1"}, port: cp}, []byte{0x16}, []string{"iyi", "son"}, 50*time.Millisecond)
+	mu.Lock()
+	if a.up != nil || len(failed) != 1 || !failed[0].dial || len(started) != 0 {
+		t.Fatalf("kapalı port: %+v %+v %v", a, failed, started)
+	}
+	if s := failSummary(failed); !strings.Contains(s, "reddedildi") {
+		t.Fatalf("özet: %s", s)
 	}
 }
