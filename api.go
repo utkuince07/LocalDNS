@@ -67,7 +67,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion,
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
@@ -87,6 +87,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Remove  *string `json:"remove"`
 		Enabled bool    `json:"enabled"`
 		Profile int     `json:"profile"`
+		Force   bool    `json:"force"`
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 10000)).Decode(&body)
 	mode := body.Mode
@@ -108,6 +109,14 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.UpdateZapret()
 	case "/api/zapret/profile":
 		eng.SetZapretProfile(body.Profile)
+	case "/api/update":
+		js(checkUpdate(body.Force))
+		return
+	case "/api/update/apply":
+		if err := startUpdate(); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
 	case "/api/zapret/exclude":
 		if err := eng.ExcludeZapret(); err != nil {
 			js(map[string]string{"error": err.Error()})

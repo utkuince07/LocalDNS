@@ -163,6 +163,35 @@ public class MainActivity extends Activity {
             LocalVpnService.prefs(a).edit().putString("mode", m).apply();
         }
 
+        // Güncelleme denetimi arka planda; sonuç updateInfo() ile okunur (arayüz donmasın)
+        static volatile String updJson = "";
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            if (!ok()) return;
+            updJson = "";
+            Thread t = new Thread(() -> updJson = Updater.check(BuildConfigVersion.NAME), "localdns-update");
+            t.setDaemon(true);
+            t.start();
+        }
+
+        @JavascriptInterface
+        public String updateInfo() {
+            return ok() ? updJson : "";
+        }
+
+        // Yeni APK tarayıcıyla indirilir; aynı imzalı olduğu için üzerine kurulur, eski sürümü silmek gerekmez
+        @JavascriptInterface
+        public void openUpdate() {
+            if (!ok()) return;
+            a.runOnUiThread(() -> {
+                try {
+                    a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.APK)));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
         @JavascriptInterface
         public void openDiscord() {
             if (!ok()) return;

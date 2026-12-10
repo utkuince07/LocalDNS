@@ -14,6 +14,7 @@ import (
 
 func main() {
 	flag.Parse()
+	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
 		if !focusExisting() {
 			msgBox("LocalDNS zaten çalışıyor.", false)
@@ -25,6 +26,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer eng.Shutdown()
+	go cleanupOldExe()
 
 	dpi := systemDPI()
 	wv, hv := 380*dpi/96, 720*dpi/96 // iç alan (arayüz 380x720 için tasarlandı)

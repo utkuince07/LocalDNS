@@ -85,7 +85,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=tabs role=tablist>
     <button role=tab data-t=home aria-selected=true>Ana sayfa</button>
     <button role=tab data-t=log aria-selected=false>Loglar</button>
-    <button role=tab data-t=help aria-selected=false>Yardım</button>
+    <button role=tab data-t=help aria-selected=false>Yardım<i id=updot hidden style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:5px;vertical-align:middle"></i></button>
   </div>
 </header>
 
@@ -136,6 +136,14 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 </main>
 
 <main class=page id=phelp hidden>
+  <div class=card id=upc>
+    <h3>Güncelleme <span id=upv style="color:var(--mut);font-weight:400"></span></h3>
+    <p id=upt>Denetleniyor…</p>
+    <ul id=upn hidden style="margin:8px 0 0;padding-left:18px;max-height:200px;overflow:auto"></ul>
+    <button class="btn pri" id=upb hidden>Yeni sürümü indir</button>
+    <p id=uph hidden style="margin-top:8px;color:var(--mut);font-size:13px">İnen <b>LocalDNS.apk</b> dosyasına dokunup <b>Güncelle</b>'ye basın. Eski sürümü silmeniz gerekmez; ayarlarınız korunur.</p>
+    <button class=btn id=upk>Güncellemeleri denetle</button>
+  </div>
   <div class=card>
     <h3>Nasıl çalışır?</h3>
     <p>LocalDNS telefonda bir <b>yerel VPN</b> açar. Trafik hiçbir sunucuya gönderilmez, telefondan çıkmadan şunlar yapılır:</p>
@@ -171,7 +179,8 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   _s: {state:"off", mode:"discord", since:0, err:"", discord:true, engine:{}, version:"önizleme"},
   state(){ return JSON.stringify(this._s) },
   start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now() }, 900) },
-  stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){}
+  stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
+  checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",latest:"2.0.2",available:true,notes:["Örnek yenilik"]}) }, openUpdate(){}
 };
 let st = {}, mode = "discord", lastLog = "";
 
@@ -254,6 +263,27 @@ function refresh(){
   if (log && log !== lastLog) { lastLog = log; const p = $("#log"); const end = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; p.textContent = log; if (end) p.scrollTop = p.scrollHeight }
 }
 refresh();
+let lastUp = "";
+function paintUpd(){
+  let s = ""; try { s = LD.updateInfo ? LD.updateInfo() : "" } catch (e) {}
+  if (!s || s === lastUp) return;
+  lastUp = s;
+  let u; try { u = JSON.parse(s) } catch (e) { return }
+  $("#upk").disabled = false;
+  $("#upv").textContent = u.current ? "· v" + u.current : "";
+  $("#updot").hidden = !u.available;
+  $("#upt").innerHTML = u.error ? '<span style="color:var(--err)">' + esc(u.error) + "</span>"
+    : u.available ? '<b style="color:var(--ok)">Yeni sürüm: ' + esc(u.latest) + "</b>" + (u.notes && u.notes.length ? " · Yenilikler:" : "")
+    : "En son sürümü kullanıyorsunuz" + (u.latest ? " (" + esc(u.latest) + ")" : "") + ".";
+  $("#upn").hidden = !(u.available && u.notes && u.notes.length);
+  $("#upn").innerHTML = (u.notes || []).map(x => "<li>" + esc(x) + "</li>").join("");
+  $("#upb").hidden = $("#uph").hidden = !u.available;
+}
+$("#upk").onclick = () => { lastUp = ""; $("#upk").disabled = true; $("#upt").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); };
+$("#upb").onclick = () => { if (LD.openUpdate) LD.openUpdate(); };
+if (LD.checkUpdate) setTimeout(() => LD.checkUpdate(), 2000);
+setInterval(() => { if (LD.checkUpdate) LD.checkUpdate(); }, 6 * 3600 * 1000);
+setInterval(paintUpd, 1000);
 setInterval(refresh, 1000);
 </script>
 </body>

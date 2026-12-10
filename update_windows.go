@@ -1,0 +1,134 @@
+//go:build windows
+
+package main
+
+import (
+	"errors"
+	"flag"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+const canSelfUpdate = true
+
+var afterUpdate = flag.Bool("after-update", false, "güncellemeden sonra açılış (eski sürümün kapanmasını bekler)")
+
+// startUpdate: indirmeyi arka planda başlatır; ilerleme checkUpdate().State ile izlenir.
+func startUpdate() error {
+	u := checkUpdate(true)
+	if u.Error != "" {
+		return errors.New(u.Error)
+	}
+	if !u.CanApply {
+		return errors.New("Yeni sürüm yok")
+	}
+	updMu.Lock()
+	if updState == "indiriliyor" || updState == "yeniden başlatılıyor" {
+		updMu.Unlock()
+		return nil
+	}
+	updState, updErr = "indiriliyor", ""
+	updMu.Unlock()
+	go func() {
+		applog("[i] LocalDNS %s indiriliyor…", u.Latest)
+		if err := doUpdate(u); err != nil {
+			applog("[HATA] Güncelleme: %v", err)
+			setUpdState("hata", err.Error())
+		}
+	}()
+	return nil
+}
+
+func doUpdate(u updInfo) error {
+	// Yalnızca bu deponun GitHub sürümünden, GitHub'ın bildirdiği SHA-256 özetiyle
+	if !strings.HasPrefix(u.zipURL, appDLPrefix) {
+		return errors.New("beklenmeyen indirme adresi")
+	}
+	if u.zipDigest == "" {
+		return errors.New("GitHub dosya özeti vermedi; güvenlik için güncellenmedi")
+	}
+	data, err := httpGet(u.zipURL, nil)
+	if err != nil {
+		return err
+	}
+	if err := checkDigest(data, u.zipDigest); err != nil {
+		return err
+	}
+	exeData, err := exeFromZip(data)
+	if err != nil {
+		return err
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if p, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = p
+	}
+	newp, old := exe+".new", exe+".old"
+	if err := os.WriteFile(newp, exeData, 0o755); err != nil {
+		return err
+	}
+	_ = os.Remove(old)
+	// Çalışan .exe silinemez ama adı değiştirilebilir
+	if err := os.Rename(exe, old); err != nil {
+		_ = os.Remove(newp)
+		return err
+	}
+	if err := os.Rename(newp, exe); err != nil {
+		_ = os.Rename(old, exe)
+		return err
+	}
+	args := []string{"-after-update"}
+	if s := eng.snapshot(); s.State == "açık" {
+		args = append(args, "-start", s.Mode) // bağlıysa yeni sürüm de bağlanarak açılır
+	}
+	if err := exec.Command(exe, args...).Start(); err != nil {
+		_ = os.Rename(exe, exe+".bad")
+		_ = os.Rename(old, exe)
+		return err
+	}
+	applog("[OK] LocalDNS %s kuruldu, yeniden başlatılıyor…", u.Latest)
+	setUpdState("yeniden başlatılıyor", "")
+	time.Sleep(700 * time.Millisecond) // arayüz durumu görebilsin
+	if quitFn != nil {
+		quitFn()
+	}
+	return nil
+}
+
+// waitOldInstance: güncellemeden sonra eski sürümün kapanmasını bekler (en çok 30 sn)
+func waitOldInstance() {
+	if !*afterUpdate {
+		return
+	}
+	for i := 0; i < 60 && alreadyRunning(); i++ {
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
+// cleanupOldExe: önceki sürümün dosyasını siler (eski süreç kapanana dek birkaç kez dener)
+func cleanupOldExe() {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	if p, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = p
+	}
+	for i := 0; i < 20; i++ {
+		done := true
+		for _, f := range []string{exe + ".old", exe + ".new", exe + ".bad"} {
+			if err := os.Remove(f); err != nil && !os.IsNotExist(err) {
+				done = false
+			}
+		}
+		if done {
+			return
+		}
+		time.Sleep(3 * time.Second)
+	}
+}

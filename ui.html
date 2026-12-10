@@ -95,6 +95,9 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;user-select:text;color:#c3cad4}
 #off{position:fixed;inset:0;z-index:9;background:#14171cf0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 #off.show{display:flex}
+.updot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:5px;vertical-align:middle}
+.notes{margin:0 0 10px;padding-left:18px;font-size:12.5px;max-height:170px;overflow:auto}.notes li{margin:3px 0}
+#upb{margin-bottom:8px}
 </style>
 <body>
 <header>
@@ -105,7 +108,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   </div>
   <div class=tabs role=tablist>
     <button role=tab id=nhome data-t=home aria-selected=true>Ana sayfa</button>
-    <button role=tab id=nset data-t=set aria-selected=false>Ayarlar</button>
+    <button role=tab id=nset data-t=set aria-selected=false>Ayarlar<i class=updot id=updot hidden title="Yeni sürüm var"></i></button>
     <button role=tab id=nlog data-t=log aria-selected=false>Loglar</button>
   </div>
 </header>
@@ -139,6 +142,13 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 </main>
 
 <section class=page id=pset hidden>
+  <div class=card>
+    <div class=row><h3 style="margin:0">Güncelleme</h3><span class=dim id=upv></span></div>
+    <p class=hint id=upt>Denetleniyor…</p>
+    <ul class=notes id=upn hidden></ul>
+    <button class="btn wide pri" id=upb hidden>Şimdi güncelle</button>
+    <button class="btn wide" id=upk>Güncellemeleri denetle</button>
+  </div>
   <div class=card>
     <h3>Oyun alan adları</h3>
     <p class=hint>Oyun modu yalnızca buradaki adresleri yönlendirir (Web modu da bunları tarayıcıda açar). Engellenen oyunun giriş/başlatıcı adresini ekle (ör. <b>riotgames.com</b>); alt alan adları da kapsanır. Yalnızca HTTPS (443) ile bağlanan adresleri ekle.</p>
@@ -237,5 +247,31 @@ document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disable
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};
 $('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent='Onarılıyor…';await post('/api/repair');$('fix').disabled=false;$('fix').textContent="DNS'i onar";tick();};
 $('nquit').onclick=()=>{$('off').className='show';$('offt').textContent='Kapatılıyor…';post('/api/quit');};
+let U=null,upPoll=null;
+function renderUpd(){
+  const u=U;if(!u)return;
+  $('upv').textContent='Sürüm '+(u.current==='dev'?'geliştirici':u.current);
+  $('updot').hidden=!u.available;
+  const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
+  $('upt').innerHTML=u.error?'<span class=bad>'+esc(u.error)+'</span>'
+    :u.state==='indiriliyor'?'Yeni sürüm indiriliyor ve doğrulanıyor…'
+    :u.state==='yeniden başlatılıyor'?'<span class=ok>Kuruldu.</span> LocalDNS kapanıp yeni sürümle açılıyor…'
+    :u.state==='hata'?'<span class=bad>Güncellenemedi: '+esc(u.stateErr||'')+'</span>'
+    :u.available?'<b class=ok>Yeni sürüm: '+esc(u.latest)+'</b>'+(u.notes&&u.notes.length?' · Yenilikler:':'')
+    :'En son sürümü kullanıyorsun'+(u.latest?' ('+esc(u.latest)+')':'')+'.';
+  const n=$('upn');n.hidden=!(u.available&&u.notes&&u.notes.length);
+  n.innerHTML=(u.notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('upb').hidden=!u.canApply;$('upb').disabled=busy;$('upb').textContent=busy?'Güncelleniyor…':'Şimdi güncelle ('+u.latest+')';
+  if(!busy&&upPoll){clearInterval(upPoll);upPoll=null;}
+}
+async function upd(force){$('upk').disabled=true;const r=await post('/api/update',{force:!!force});$('upk').disabled=false;if(r){U=r;renderUpd();}}
+$('upk').onclick=()=>upd(true);
+$('upb').onclick=async()=>{
+  if(!confirm('LocalDNS '+U.latest+' indirilip kurulacak. Program kısa bir süre kapanıp yeniden açılır; bağlıysa yeniden bağlanır. Devam edilsin mi?'))return;
+  $('upb').disabled=true;const r=await post('/api/update/apply');
+  if(r&&r.error){alert(r.error);$('upb').disabled=false;return;}
+  if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
+};
 tick();setInterval(tick,1000);
+setTimeout(()=>upd(false),3000);setInterval(()=>upd(false),6*3600*1000);
 </script>

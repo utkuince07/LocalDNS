@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # yenilik listesi için önceki sürüm etiketine kadar geçmiş
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -33,7 +35,7 @@ jobs:
 
       - name: Windows (LocalDNS.zip)
         run: |
-          ./build.sh
+          APP_VERSION="${GITHUB_REF_NAME#v}" ./build.sh
           mkdir -p paket
           cp LocalDNS.exe docs/OKUBENI.txt paket/
           (cd paket && zip -q ../LocalDNS.zip LocalDNS.exe OKUBENI.txt)
@@ -54,6 +56,14 @@ jobs:
           android/build.sh
           rm -f "$KEYSTORE_FILE"
 
+      - name: Yenilikler
+        run: |
+          # Önceki sürümden bu yana yapılan değişikliklerin başlıkları (uygulamadaki Güncelleme kartı da bunu gösterir)
+          prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          range=${prev:+$prev..}$GITHUB_REF_NAME
+          { echo "## Yenilikler"; echo; git log --no-merges --format='- %s' "$range" | head -40; } > NOTES.md
+          cat NOTES.md
+
       - name: Sağlama toplamları
         run: sha256sum LocalDNS.zip LocalDNS.apk > SHA256SUMS.txt
 
@@ -64,7 +74,11 @@ jobs:
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk SHA256SUMS.txt --clobber
+            # Açıklama boş bırakıldıysa yenilik listesini yaz
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
+            fi
           else
             gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk SHA256SUMS.txt \
-              --title "LocalDNS $GITHUB_REF_NAME" --generate-notes
+              --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi

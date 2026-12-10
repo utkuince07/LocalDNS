@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 command -v go-winres >/dev/null || go install github.com/tc-hib/go-winres@latest
 PATH="$PATH:$(go env GOPATH)/bin"
-go-winres make --arch amd64 --in winres/winres.json      # simge, yönetici manifesti, sürüm bilgisi -> .syso
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o LocalDNS.exe .
+VERSION=${APP_VERSION:-dev}   # sürümde etiketten gelir (v2.0.2 -> 2.0.2); uygulama güncellemeyi buna göre denetler
+WINRES_VER=()
+[ "$VERSION" != dev ] && WINRES_VER=(--product-version "$VERSION.0" --file-version "$VERSION.0")
+go-winres make --arch amd64 --in winres/winres.json "${WINRES_VER[@]}"   # simge, yönetici manifesti, sürüm bilgisi -> .syso
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.appVersion=$VERSION" -o LocalDNS.exe .
 echo "Hazır: $(pwd)/LocalDNS.exe"

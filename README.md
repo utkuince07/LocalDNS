@@ -60,6 +60,9 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
 
+**Güncelleme:** Yeni sürüm çıkınca Ayarlar sekmesinde nokta belirir. **Güncelleme** kartında yenilikler listelenir;
+**Şimdi güncelle** yeni sürümü GitHub'dan indirir, doğrular, kurar ve LocalDNS'i yeniden açar. Silip yeniden kurmak gerekmez.
+
 ### Android
 
 1. `LocalDNS.apk`'yı telefona indir ve aç ("bilinmeyen uygulamalar" izni sorulursa ver).
@@ -74,6 +77,9 @@ tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](
 > Android bu izni "VPN" olarak adlandırır, ama LocalDNS trafiği hiçbir sunucuya göndermez: telefon içinde çalışan
 > yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
+
+**Güncelleme:** Yardım sekmesindeki **Güncelleme** kartı yenilikleri gösterir; **Yeni sürümü indir**'e basıp inen
+APK'ya dokunun ve **Güncelle** deyin. Eski sürümü silmeniz gerekmez, ayarlar korunur.
 
 ## Nasıl çalışır
 
