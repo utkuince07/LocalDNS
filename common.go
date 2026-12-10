@@ -90,6 +90,9 @@ type Config struct {
 	Zapret  *bool    `json:"zapret,omitempty"`
 	// Ses aşma yöntemi (1-3); 0 = varsayılan (1)
 	ZapretProfile int `json:"zapretProfile,omitempty"`
+	// Seçili DNS sağlayıcıları (boşsa Cloudflare) ve isteğe bağlı özel DoH adresi
+	DNS       []string `json:"dns,omitempty"`
+	DNSCustom string   `json:"dnsCustom,omitempty"`
 }
 
 var (

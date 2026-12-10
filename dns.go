@@ -1,16 +1,19 @@
-// DNS: DoH (1.1.1.1 / 1.0.0.1) üzerinden çözen, önbellekli, yalnızca 127.0.0.1'de dinleyen sunucu.
+// DNS: kullanıcının seçtiği DoH sunucularına (varsayılan Cloudflare) aynı anda soran, önbellekli, yalnızca
+// 127.0.0.1'de dinleyen sunucu.
 package main
 
 import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -18,27 +21,195 @@ import (
 )
 
 type upstream struct {
-	Name, Host  string
+	Name, URL   string
+	Group       string // sağlayıcı adı (durum satırında tek satır)
+	client      *http.Client
 	wins, fails atomic.Int64
 	mu          sync.Mutex
 	ms          float64
 }
 
-var upstreams = []*upstream{
-	{Name: "Cloudflare 1.1.1.1", Host: "1.1.1.1"},
-	{Name: "Cloudflare 1.0.0.1", Host: "1.0.0.1"}, // aynı servisin ikincil adresi
+// Seçilebilir DoH sağlayıcıları. IP adresiyle bağlanılır: sunucunun adını çözmek gerekmez ve TLS'te ad (SNI)
+// açıkta gönderilmez, filtre hangi DNS'in kullanıldığını addan anlayamaz. Sertifika yine de sağlayıcının
+// adına (ya da IP'sine) göre doğrulanır.
+type dnsProvider struct {
+	ID, Name, TLSName string
+	IPs               []string
 }
 
-// IP ile bağlanıldığı için DoH sunucusunun adını çözmek gerekmez; sistem proxy'si kullanılmaz.
-var dohClient = &http.Client{
-	Timeout: 3 * time.Second,
-	Transport: &http.Transport{
-		Proxy:               nil,
-		TLSClientConfig:     &tls.Config{MinVersion: tls.VersionTLS12},
+var dnsProviders = []dnsProvider{
+	{"cloudflare", "Cloudflare", "cloudflare-dns.com", []string{"1.1.1.1", "1.0.0.1"}},
+	{"google", "Google", "dns.google", []string{"8.8.8.8", "8.8.4.4"}},
+	{"quad9", "Quad9", "dns.quad9.net", []string{"9.9.9.9", "149.112.112.112"}},
+	{"adguard", "AdGuard", "dns.adguard-dns.com", []string{"94.140.14.14", "94.140.15.15"}},
+}
+
+const defaultDNS = "cloudflare"
+
+func providerByID(id string) *dnsProvider {
+	for i := range dnsProviders {
+		if dnsProviders[i].ID == id {
+			return &dnsProviders[i]
+		}
+	}
+	return nil
+}
+
+func newTransport(tc *tls.Config) *http.Transport {
+	return &http.Transport{
+		Proxy:               nil, // sistem proxy'si kullanılmaz
+		TLSClientConfig:     tc,
 		MaxIdleConnsPerHost: 8,
 		IdleConnTimeout:     90 * time.Second,
 		ForceAttemptHTTP2:   true,
-	},
+	}
+}
+
+// dohRoots: güvenilen kök sertifikalar (nil = sistemin; testte değiştirilir)
+var dohRoots *x509.CertPool
+
+// ipClient: IP'ye bağlanır (SNI gönderilmez), sertifikayı sağlayıcı adına ya da IP'ye göre doğrular.
+func ipClient(name, ip string) *http.Client {
+	tc := &tls.Config{
+		MinVersion:         tls.VersionTLS12,
+		InsecureSkipVerify: true, // varsayılan doğrulama yerine aşağıdaki (adla) doğrulama yapılır
+		VerifyConnection: func(cs tls.ConnectionState) error {
+			if len(cs.PeerCertificates) == 0 {
+				return errors.New("sertifika yok")
+			}
+			inter := x509.NewCertPool()
+			for _, c := range cs.PeerCertificates[1:] {
+				inter.AddCert(c)
+			}
+			leaf := cs.PeerCertificates[0]
+			_, err := leaf.Verify(x509.VerifyOptions{DNSName: name, Intermediates: inter, Roots: dohRoots})
+			if err != nil {
+				if _, err2 := leaf.Verify(x509.VerifyOptions{DNSName: ip, Intermediates: inter, Roots: dohRoots}); err2 == nil {
+					return nil
+				}
+			}
+			return err
+		},
+	}
+	return &http.Client{Timeout: 3 * time.Second, Transport: newTransport(tc)}
+}
+
+// cleanDoHURL: kullanıcının yazdığı özel DoH adresi (yalnızca https)
+func cleanDoHURL(s string) (string, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return "", nil
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || len(s) > 300 {
+		return "", errors.New("Özel DNS adresi https:// ile başlamalı (ör. https://dns.ornek.com/dns-query)")
+	}
+	if u.Path == "" || u.Path == "/" {
+		u.Path = "/dns-query"
+	}
+	u.RawQuery, u.Fragment = "", ""
+	return u.String(), nil
+}
+
+var (
+	upsMu     sync.RWMutex
+	upstreams []*upstream
+	dnsIDs    []string
+	dnsCustom string
+)
+
+// setDNSServers: seçili sağlayıcılar ve isteğe bağlı özel adres. Hiçbiri seçilmezse Cloudflare kullanılır.
+func setDNSServers(ids []string, custom string) ([]string, string, error) {
+	cu, err := cleanDoHURL(custom)
+	if err != nil {
+		return nil, "", err
+	}
+	var list []*upstream
+	var got []string
+	seen := map[string]bool{}
+	for _, id := range ids {
+		p := providerByID(id)
+		if p == nil || seen[id] {
+			continue
+		}
+		seen[id] = true
+		got = append(got, id)
+		for _, ip := range p.IPs {
+			list = append(list, &upstream{Name: p.Name + " " + ip, Group: p.Name, URL: "https://" + ip + "/dns-query", client: ipClient(p.TLSName, ip)})
+		}
+	}
+	if cu != "" {
+		u, _ := url.Parse(cu)
+		list = append(list, &upstream{Name: "Özel (" + u.Host + ")", Group: u.Host, URL: cu,
+			client: &http.Client{Timeout: 3 * time.Second, Transport: newTransport(&tls.Config{MinVersion: tls.VersionTLS12})}})
+	}
+	if len(list) == 0 {
+		return setDNSServers([]string{defaultDNS}, "")
+	}
+	upsMu.Lock()
+	upstreams, dnsIDs, dnsCustom = list, got, cu
+	upsMu.Unlock()
+	flushCache()
+	return got, cu, nil
+}
+
+func getUpstreams() []*upstream {
+	upsMu.RLock()
+	defer upsMu.RUnlock()
+	return upstreams
+}
+
+// dnsLabel: kayıtlarda görünen kısa ad, ör. "Cloudflare + Google"
+func dnsLabel() string {
+	upsMu.RLock()
+	defer upsMu.RUnlock()
+	var n []string
+	for _, id := range dnsIDs {
+		n = append(n, providerByID(id).Name)
+	}
+	if dnsCustom != "" {
+		u, _ := url.Parse(dnsCustom)
+		n = append(n, u.Host)
+	}
+	return strings.Join(n, " + ")
+}
+
+func dnsSelection() (ids []string, custom string) {
+	upsMu.RLock()
+	defer upsMu.RUnlock()
+	return append([]string(nil), dnsIDs...), dnsCustom
+}
+
+func init() { setDNSServers([]string{defaultDNS}, "") }
+
+// dnsStatus: arayüz için sağlayıcı listesi, seçim ve her sunucunun ortalama yanıt süresi
+func dnsStatus() map[string]any {
+	ids, cu := dnsSelection()
+	var provs []map[string]string
+	for _, p := range dnsProviders {
+		provs = append(provs, map[string]string{"id": p.ID, "name": p.Name, "ips": strings.Join(p.IPs, ", ")})
+	}
+	// Sağlayıcı başına: en hızlı adresin süresi; hiçbir adresi cevap vermediyse "ulaşılamıyor"
+	var ups []map[string]any
+	idx := map[string]int{}
+	for _, u := range getUpstreams() {
+		u.mu.Lock()
+		ms := int64(u.ms)
+		u.mu.Unlock()
+		i, ok := idx[u.Group]
+		if !ok {
+			i = len(ups)
+			idx[u.Group] = i
+			ups = append(ups, map[string]any{"name": u.Group, "ms": int64(0), "fails": int64(0), "wins": int64(0)})
+		}
+		g := ups[i]
+		if ms > 0 && (g["ms"].(int64) == 0 || ms < g["ms"].(int64)) {
+			g["ms"] = ms
+		}
+		g["fails"] = g["fails"].(int64) + u.fails.Load()
+		g["wins"] = g["wins"].(int64) + u.wins.Load()
+	}
+	return map[string]any{"providers": provs, "selected": ids, "custom": cu, "upstreams": ups}
 }
 
 var dnsTypes = map[uint16]string{1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 65: "HTTPS"}
@@ -249,10 +420,13 @@ func cacheSize() int {
 // ---------- DoH ----------
 func doh(ctx context.Context, u *upstream, query []byte) ([]byte, error) {
 	t0 := time.Now()
-	req, _ := http.NewRequestWithContext(ctx, "POST", "https://"+u.Host+"/dns-query", bytes.NewReader(query))
+	req, err := http.NewRequestWithContext(ctx, "POST", u.URL, bytes.NewReader(query))
+	if err != nil {
+		return nil, err
+	}
 	req.Header.Set("content-type", "application/dns-message")
 	req.Header.Set("accept", "application/dns-message")
-	resp, err := dohClient.Do(req)
+	resp, err := u.client.Do(req)
 	if err != nil {
 		if ctx.Err() == nil {
 			u.fails.Add(1)
@@ -284,8 +458,9 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 		b []byte
 		u *upstream
 	}
-	ch := make(chan res, len(upstreams))
-	for _, u := range upstreams {
+	ups := getUpstreams()
+	ch := make(chan res, len(ups))
+	for _, u := range ups {
 		go func(u *upstream) {
 			b, err := doh(ctx, u, query)
 			if err != nil {
@@ -294,7 +469,7 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 			ch <- res{b, u}
 		}(u)
 	}
-	for range upstreams {
+	for range ups {
 		r := <-ch
 		if r.b != nil {
 			cancel()
@@ -303,7 +478,7 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 			return r.b, r.u, nil
 		}
 	}
-	return nil, nil, errors.New("DoH sunucularına ulaşılamadı")
+	return nil, nil, errors.New("seçili DNS sunucularına ulaşılamadı")
 }
 
 func resolve(query []byte) []byte {

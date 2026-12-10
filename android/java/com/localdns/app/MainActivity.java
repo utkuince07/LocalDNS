@@ -134,6 +134,8 @@ public class MainActivity extends Activity {
                 Engine e = LocalVpnService.engine;
                 o.put("engine", e != null ? new JSONObject(e.status()) : new JSONObject());
                 o.put("version", BuildConfigVersion.NAME);
+                o.put("dns", LocalVpnService.prefs(a).getString("dns", "cloudflare"));
+                o.put("dnsCustom", LocalVpnService.prefs(a).getString("dnsCustom", ""));
             } catch (JSONException ignored) {
             }
             return o.toString();
@@ -161,6 +163,25 @@ public class MainActivity extends Activity {
             if (!ok()) return;
             String m = "all".equals(mode) ? "all" : "discord";
             LocalVpnService.prefs(a).edit().putString("mode", m).apply();
+        }
+
+        // DNS sağlayıcıları (virgülle) ve isteğe bağlı özel DoH adresi; boş dönerse kaydedildi, değilse hata metni
+        @JavascriptInterface
+        public String setDns(String ids, String custom) {
+            if (!ok()) return "";
+            StringBuilder sb = new StringBuilder();
+            for (String id : (ids == null ? "" : ids).split(",")) {
+                id = id.trim();
+                if (id.equals("cloudflare") || id.equals("google") || id.equals("quad9") || id.equals("adguard")) {
+                    if (sb.indexOf(id) < 0) sb.append(sb.length() > 0 ? "," : "").append(id);
+                }
+            }
+            String c = custom == null ? "" : custom.trim();
+            if (!c.isEmpty() && (!c.startsWith("https://") || c.length() > 300 || c.matches(".*\\s.*")))
+                return "Özel DNS adresi https:// ile başlamalı (ör. https://dns.ornek.com/dns-query)";
+            if (sb.length() == 0 && c.isEmpty()) sb.append("cloudflare");
+            LocalVpnService.prefs(a).edit().putString("dns", sb.toString()).putString("dnsCustom", c).apply();
+            return "";
         }
 
         // Güncelleme denetimi arka planda; sonuç updateInfo() ile okunur (arayüz donmasın)

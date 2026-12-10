@@ -128,7 +128,7 @@ func (e *Engine) Start(mode string) {
 		}
 		go func() {
 			if !probe() {
-				applog("[!] DoH sunucularına (1.1.1.1) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et.")
+				applog("[!] DNS sunucularına (%s) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", dnsLabel())
 			}
 		}()
 	}()

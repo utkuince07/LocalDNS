@@ -89,6 +89,8 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .seg button:hover{color:var(--fg)}
 .seg button[aria-checked=true]{background:var(--ac);color:#0f2f2b}
 .seg button:focus-visible{outline:2px solid var(--ac)}
+.seg.dns{grid-template-columns:1fr 1fr}
+#dnss{font-size:11.5px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
 .stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stats span{color:var(--mut);font-size:12px}
@@ -148,6 +150,14 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <ul class=notes id=upn hidden></ul>
     <button class="btn wide pri" id=upb hidden>Şimdi güncelle</button>
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
+  </div>
+  <div class=card>
+    <h3>DNS sunucusu</h3>
+    <p class=hint>Adres sorguları şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır. Birden fazla seçebilirsin; biri engellenirse diğeri çalışır.</p>
+    <div class="seg dns" id=dnsl role=group aria-label="DNS sunucuları"></div>
+    <div class=lbl style="margin:4px 2px 6px">Özel DoH adresi (isteğe bağlı)</div>
+    <form id=dnsf><input id=dnsc placeholder="https://dns.ornek.com/dns-query" autocomplete=off spellcheck=false aria-label="Özel DoH adresi"><button class="btn pri">Kaydet</button></form>
+    <p class=hint id=dnss style="margin:8px 0 0"></p>
   </div>
   <div class=card>
     <h3>Oyun alan adları</h3>
@@ -219,6 +229,7 @@ function render(){
   }
   document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
   document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
+  renderDNS(s);
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
   $('zver').textContent=s.zapretVersion?'Kurulu: '+s.zapretVersion+'.':'Henüz kurulmadı.';
   $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||'İndiriliyor…'):(s.zapretVersion?'Yeniden indir':'Şimdi indir');
@@ -247,6 +258,25 @@ document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disable
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};
 $('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent='Onarılıyor…';await post('/api/repair');$('fix').disabled=false;$('fix').textContent="DNS'i onar";tick();};
 $('nquit').onclick=()=>{$('off').className='show';$('offt').textContent='Kapatılıyor…';post('/api/quit');};
+let dnsBuilt=false;
+function renderDNS(s){
+  const d=s.dns;if(!d)return;
+  if(!dnsBuilt){
+    $('dnsl').innerHTML=d.providers.map(p=>'<button role=checkbox data-d="'+esc(p.id)+'" title="'+esc(p.ips)+'">'+esc(p.name)+'</button>').join('');
+    $('dnsl').querySelectorAll('button').forEach(b=>b.onclick=()=>toggleDNS(b.dataset.d));dnsBuilt=true;
+  }
+  $('dnsl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',d.selected.includes(b.dataset.d)));
+  if(document.activeElement!==$('dnsc'))$('dnsc').value=d.custom||'';
+  $('dnss').innerHTML=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>ulaşılamıyor</span>':'—')).join(' · ');
+}
+async function saveDNS(ids,custom){const r=await post('/api/dns',{servers:ids,custom});if(r&&r.error){$('dnsc').focus();$('dnsc').setCustomValidity(r.error);$('dnsc').reportValidity();}tick();return r;}
+function toggleDNS(id){
+  const d=S.dns,ids=d.selected.includes(id)?d.selected.filter(x=>x!==id):[...d.selected,id];
+  if(!ids.length&&!d.custom){alert('En az bir DNS sunucusu seçili kalmalı.');return;}
+  saveDNS(ids,d.custom);
+}
+$('dnsf').onsubmit=async e=>{e.preventDefault();const r=await saveDNS(S.dns.selected,$('dnsc').value.trim());if(!(r&&r.error))$('dnsc').blur();};
+$('dnsc').oninput=()=>$('dnsc').setCustomValidity('');
 let U=null,upPoll=null;
 function renderUpd(){
   const u=U;if(!u)return;

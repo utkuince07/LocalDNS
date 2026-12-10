@@ -14,6 +14,7 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -22,6 +23,8 @@ var (
 	sockFlag = flag.String("sock", "", "TUN tanıtıcısının alınacağı soyut unix soketi")
 	modeFlag = flag.String("mode", "discord", "discord|all")
 	tzFlag   = flag.Int("tz", 0, "yerel saat farkı (saniye); kayıt saatleri için")
+	dnsFlag  = flag.String("dns", "", "DNS sağlayıcıları, virgülle (cloudflare,google,quad9,adguard)")
+	dnsURL   = flag.String("dns-custom", "", "isteğe bağlı özel DoH adresi (https://…)")
 )
 
 func emit(v any) {
@@ -92,12 +95,22 @@ func main() {
 	if modeName == "" {
 		modeName = *modeFlag
 	}
+	var ids []string
+	for _, id := range strings.Split(*dnsFlag, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			ids = append(ids, id)
+		}
+	}
+	if _, _, err := setDNSServers(ids, *dnsURL); err != nil {
+		applog("[!] %v", err)
+		_, _, _ = setDNSServers(ids, "")
+	}
 	tun, err := receiveTun(*sockFlag)
 	if err != nil {
 		emit(map[string]any{"fatal": "VPN arayüzü alınamadı: " + err.Error()})
 		os.Exit(2)
 	}
-	applog("[OK] LocalDNS telefon motoru başladı (%s). Güvenli DNS: Cloudflare 1.1.1.1", modeName)
+	applog("[OK] LocalDNS telefon motoru başladı (%s). Güvenli DNS: %s", modeName, dnsLabel())
 	if *modeFlag == "discord" {
 		applog("[i] Discord açıksa tamamen kapatıp yeniden açın; eski bağlantılar ancak böyle yenilenir.")
 	}

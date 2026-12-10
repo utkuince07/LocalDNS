@@ -36,7 +36,8 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 
 - **Yalnızca seçtiğin adresleri etkiler.** Discord modunda sadece Discord adresleri LocalDNS'ten geçer; bilgisayarının
   ya da telefonunun geri kalanı her zamanki gibi çalışır.
-- **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (Cloudflare 1.1.1.1, DoH) ile çözülür.
+- **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Sunucuyu sen seçersin:
+  Cloudflare (varsayılan), Google, Quad9, AdGuard ya da kendi DoH adresin; birden fazlası seçilirse aynı anda sorulur.
 - **Bölünmüş bağlantı:** HTTPS bağlantısının ilk paketi parçalara ayrılarak gönderilir; böylece filtre hangi siteye
   bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
@@ -85,7 +86,7 @@ APK'ya dokunun ve **Güncelle** deyin. Eski sürümü silmeniz gerekmez, ayarlar
 
 ```
 Discord ──► LocalDNS (kendi cihazında)
-              ├─ DNS sorusu ──────► şifreli DNS (1.1.1.1)          → DNS engeli aşılır
+              ├─ DNS sorusu ──────► şifreli DNS (seçtiğin sunucu)   → DNS engeli aşılır
               ├─ HTTPS bağlantısı ─► ilk paket bölünerek gönderilir → SNI filtresi adı okuyamaz
               └─ ses (UDP) ────────► doğrudan                        → gerekirse zapret (Windows)
 ```
@@ -132,7 +133,7 @@ Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa
 <details><summary><b>Verilerim bir yere gidiyor mu?</b></summary>
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
-Cloudflare 1.1.1.1'dir ve Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesidir.
+seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1) ve Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesidir.
 </details>
 
 <details><summary><b>Yönetici izni güvenli mi?</b></summary>
@@ -183,7 +184,7 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 ### English
 
 **LocalDNS** restores access to Discord (text, voice, video) in Turkey without a VPN. It runs entirely on your own
-Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (1.1.1.1), the TLS ClientHello
+Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL), the TLS ClientHello
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
 (optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. No servers, no accounts, no telemetry. MIT licensed.

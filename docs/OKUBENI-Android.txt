@@ -27,7 +27,8 @@ KULLANIM
 "LocalDNS" kutucuğunu ekleyin. Böylece tek dokunuşla bağlanıp kesersiniz.
 
 NASIL ÇALIŞIR
-- Güvenli DNS: adres sorguları şifreli olarak Cloudflare 1.1.1.1'e sorulur.
+- Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ana sayfa >
+  DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da özel DoH adresi).
 - HTTPS bağlantılarının ilk paketi parçalara bölünür. Hangi bölme yönteminin
   işe yaradığı her site için ayrıca öğrenilir. Bilgisayar sürümüyle aynı
   yöntemdir.

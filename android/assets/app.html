@@ -59,6 +59,12 @@ header{padding:14px 16px 0}
 .card p,.card li{color:var(--mut);font-size:13.5px;margin:0}
 .card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .card b{color:var(--fg);font-weight:600}
+.dnsl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dnsl button{all:unset;text-align:center;padding:10px 4px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mut)}
+.dnsl button[aria-checked=true]{border-color:var(--ac);color:var(--fg);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
+#dnsf{display:flex;gap:8px;margin-top:8px}
+#dnsc{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+#dnsf .btn{margin:0;padding:10px 14px}
 .btn{all:unset;display:block;text-align:center;padding:11px 16px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-weight:600;margin-top:10px}
 .btn:active{border-color:var(--ac)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#0f2f2b}
@@ -106,6 +112,15 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <button role=radio data-m=all aria-checked=false><svg viewBox="0 0 24 24"><rect x=6 y=2.5 width=12 height=19 rx=2.5 /><path d="M11 18.5h2"/></svg><b>Tüm uygulamalar</b><small>Tarayıcı ve diğer uygulamalar da</small></button>
   </div>
 
+  <div class=lbl>DNS sunucusu</div>
+  <div class=dnsl id=dnsl role=group aria-label="DNS sunucuları">
+    <button role=checkbox data-d=cloudflare aria-checked=true>Cloudflare</button>
+    <button role=checkbox data-d=google aria-checked=false>Google</button>
+    <button role=checkbox data-d=quad9 aria-checked=false>Quad9</button>
+    <button role=checkbox data-d=adguard aria-checked=false>AdGuard</button>
+  </div>
+  <form id=dnsf><input id=dnsc placeholder="Özel DoH: https://…/dns-query" autocomplete=off spellcheck=false aria-label="Özel DoH adresi"><button class=btn>Kaydet</button></form>
+
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles hidden>
     <div class=tile><span>Çalışma süresi</span><span id=up>—</span></div>
@@ -148,7 +163,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <h3>Nasıl çalışır?</h3>
     <p>LocalDNS telefonda bir <b>yerel VPN</b> açar. Trafik hiçbir sunucuya gönderilmez, telefondan çıkmadan şunlar yapılır:</p>
     <ol style="margin-top:8px">
-      <li><b>Güvenli DNS:</b> adres sorguları şifreli olarak Cloudflare 1.1.1.1'e sorulur (DNS engeli aşılır).</li>
+      <li><b>Güvenli DNS:</b> adres sorguları şifreli olarak seçtiğiniz sunuculara (varsayılan Cloudflare) sorulur; DNS engeli aşılır.</li>
       <li><b>Bölünmüş bağlantı:</b> HTTPS bağlantısının ilk paketi parçalara ayrılır, böylece filtre adresi okuyamaz.</li>
       <li><b>Ses:</b> sesli sohbet trafiği olduğu gibi, doğrudan gider.</li>
     </ol>
@@ -180,6 +195,7 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   state(){ return JSON.stringify(this._s) },
   start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now() }, 900) },
   stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
+  setDns(i,c){ this._s.dns=i; this._s.dnsCustom=c; return "" },
   checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",latest:"2.0.2",available:true,notes:["Örnek yenilik"]}) }, openUpdate(){}
 };
 let st = {}, mode = "discord", lastLog = "";
@@ -263,6 +279,30 @@ function refresh(){
   if (log && log !== lastLog) { lastLog = log; const p = $("#log"); const end = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; p.textContent = log; if (end) p.scrollTop = p.scrollHeight }
 }
 refresh();
+// DNS seçimi: birden fazla sağlayıcı seçilebilir, aynı anda sorulur; bağlıyken değişince yeniden bağlanır
+function dnsSel(){ return (st.dns || "cloudflare").split(",").filter(Boolean) }
+function paintDns(){
+  const sel = dnsSel();
+  document.querySelectorAll("#dnsl button").forEach(b => b.setAttribute("aria-checked", sel.includes(b.dataset.d)));
+  if (document.activeElement !== $("#dnsc")) $("#dnsc").value = st.dnsCustom || "";
+}
+function saveDns(ids, custom){
+  const err = LD.setDns ? LD.setDns(ids.join(","), custom) : "";
+  if (err) { alert(err); return false; }
+  try { st = JSON.parse(LD.state()) } catch (e) {}
+  paintDns();
+  if (st.state === "on") LD.start(mode); // yeni DNS ile yeniden kur
+  return true;
+}
+document.querySelectorAll("#dnsl button").forEach(b => b.onclick = () => {
+  const sel = dnsSel(), id = b.dataset.d;
+  const ids = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id);
+  if (!ids.length && !st.dnsCustom) { alert("En az bir DNS sunucusu seçili kalmalı."); return; }
+  saveDns(ids, st.dnsCustom || "");
+});
+$("#dnsf").onsubmit = e => { e.preventDefault(); if (saveDns(dnsSel(), $("#dnsc").value.trim())) $("#dnsc").blur(); };
+setInterval(paintDns, 1000);
+
 let lastUp = "";
 function paintUpd(){
   let s = ""; try { s = LD.updateInfo ? LD.updateInfo() : "" } catch (e) {}

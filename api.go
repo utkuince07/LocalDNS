@@ -67,7 +67,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion,
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
@@ -82,12 +82,14 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Mode    string  `json:"mode"`
-		Add     *string `json:"add"`
-		Remove  *string `json:"remove"`
-		Enabled bool    `json:"enabled"`
-		Profile int     `json:"profile"`
-		Force   bool    `json:"force"`
+		Mode    string   `json:"mode"`
+		Add     *string  `json:"add"`
+		Remove  *string  `json:"remove"`
+		Enabled bool     `json:"enabled"`
+		Profile int      `json:"profile"`
+		Force   bool     `json:"force"`
+		Servers []string `json:"servers"`
+		Custom  string   `json:"custom"`
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 10000)).Decode(&body)
 	mode := body.Mode
@@ -109,6 +111,18 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.UpdateZapret()
 	case "/api/zapret/profile":
 		eng.SetZapretProfile(body.Profile)
+	case "/api/dns":
+		ids, cu, err := setDNSServers(body.Servers, body.Custom)
+		if err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		cfgMu.Lock()
+		cfg.DNS, cfg.DNSCustom = ids, cu
+		cfgMu.Unlock()
+		saveConfig()
+		applog("[i] DNS sunucusu: %s", dnsLabel())
+		go probe()
 	case "/api/update":
 		js(checkUpdate(body.Force))
 		return
@@ -191,6 +205,9 @@ func boot(admin bool) error {
 	initPaths()
 	loadConfig()
 	setDomains(cfg.Domains)
+	if _, _, err := setDNSServers(cfg.DNS, cfg.DNSCustom); err != nil {
+		_, _, _ = setDNSServers(cfg.DNS, "")
+	}
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {

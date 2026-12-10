@@ -49,7 +49,9 @@ final class Engine {
         try {
             String exe = ctx.getApplicationInfo().nativeLibraryDir + "/liblocaldns.so";
             int tz = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000;
-            ProcessBuilder pb = new ProcessBuilder(exe, "-sock", name, "-mode", mode, "-tz", String.valueOf(tz));
+            android.content.SharedPreferences pr = LocalVpnService.prefs(ctx);
+            ProcessBuilder pb = new ProcessBuilder(exe, "-sock", name, "-mode", mode, "-tz", String.valueOf(tz),
+                    "-dns", pr.getString("dns", "cloudflare"), "-dns-custom", pr.getString("dnsCustom", ""));
             pb.environment().put("LOCALAPPDATA", ctx.getFilesDir().getAbsolutePath());
             pb.environment().put("TMPDIR", ctx.getCacheDir().getAbsolutePath());
             pb.environment().put("SSL_CERT_DIR", "/apex/com.android.conscrypt/cacerts:/system/etc/security/cacerts");

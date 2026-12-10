@@ -34,7 +34,7 @@ istekler web sitelerinin gönderemeyeceği özel bir başlık ister.
   olduğunu doğrular; başka uygulamalar VPN arayüzünü alamaz.
 - VPN'i başlatan "bağlan" isteği yalnızca uygulamanın kendi hızlı ayar kutucuğundan (dışa kapalı) kabul edilir.
 - Arayüz (WebView) yalnızca uygulamanın kendi sayfasını açar; başka adreslere gidilemez.
-- Uygulama yalnızca Cloudflare 1.1.1.1 ile konuşur; sunucusu, hesabı, istatistiği yoktur.
+- Uygulama yalnızca kullanıcının seçtiği DNS sunucusuyla (varsayılan Cloudflare 1.1.1.1) ve güncelleme denetimi için GitHub ile konuşur; sunucusu, hesabı, istatistiği yoktur. DNS sunucularının sertifikası her bağlantıda sağlayıcının adına göre doğrulanır.
 
 ## English
 
