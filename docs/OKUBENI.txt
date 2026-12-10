@@ -30,8 +30,10 @@ diğer bütün programlar ve siteler normal DNS'ini kullanmaya devam eder.
 
   Web - Yalnızca tarayıcı. Windows'a bir proxy betiği verilir; Discord ve eklediğin
      oyun adresleri tarayıcıda yerel proxy'den geçer. DNS'e dokunmaz, yönetici izni
-     istemez. Tarayıcı açıksa sayfayı yenile. Firefox'ta Ayarlar > Ağ Ayarları'nda
-     "Sistem proxy ayarlarını kullan" seçili olmalı.
+     istemez. Tarayıcı açıksa tamamen kapatıp yeniden aç. Opera'da yerleşik VPN
+     kapalı olmalı. Firefox'ta Ayarlar > Ağ Ayarları'nda "Sistem proxy ayarlarını
+     kullan" seçili olmalı. Windows Ayarlar > Ağ ve İnternet > Proxy'de "Kurulum
+     betiği kullan" açık görünmeli.
 
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.

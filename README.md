@@ -109,6 +109,14 @@ istisna başka programlarca kötüye kullanılamaz.
 zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
 </details>
 
+<details><summary><b>Web modu açık ama site açılmıyor</b></summary>
+
+- Tarayıcıyı **tamamen** kapatıp yeniden açın (sistem tepsisinde de açık kalmasın).
+- Opera'da yerleşik **VPN** kapalı olmalı; Firefox'ta Ayarlar › Ağ Ayarları › **Sistem proxy ayarlarını kullan** seçili olmalı.
+- Windows Ayarlar › Ağ ve İnternet › Proxy'de **Kurulum betiği kullan: Açık** görünmeli.
+- Tarayıcıda başka bir proxy/VPN eklentisi varsa kapatın.
+</details>
+
 <details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
 
 Yalnızca seçili adresler için kural eklenir ve bağlantıyı kesince, Çıkış'ta ya da Windows kapanırken kaldırılır.

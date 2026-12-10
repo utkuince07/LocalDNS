@@ -14,12 +14,59 @@ $pacBackup = Join-Path $store 'pac-backup.json'
 $inet   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 $pacUrl = 'http://127.0.0.1:8053/proxy.pac'
 
-# Proxy ayari degisince calisan uygulamalara haber verir (Chrome, Edge, Discord vb.)
-Add-Type -Namespace W -Name N -MemberDefinition '[DllImport("wininet.dll")] public static extern bool InternetSetOption(IntPtr h, int o, IntPtr b, int l);'
-function Update-Inet {
-  [W.N]::InternetSetOption([IntPtr]::Zero, 39, [IntPtr]::Zero, 0) | Out-Null
-  [W.N]::InternetSetOption([IntPtr]::Zero, 37, [IntPtr]::Zero, 0) | Out-Null
+# Proxy ayari: Windows'un baglanti ayarina (DefaultConnectionSettings) WinINet ile yazilir. Chrome, Edge,
+# Opera, Brave ve Windows Ayarlar sayfasi bu ayari okur; yalnizca AutoConfigURL degerini yazmak yetmez.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class LdProxy {
+  [StructLayout(LayoutKind.Sequential)] struct Opt { public int Option; public IntPtr Value; }
+  [StructLayout(LayoutKind.Sequential)] struct OptList { public int Size; public IntPtr Conn; public int Count; public int Error; public IntPtr Opts; }
+  [DllImport("wininet.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  static extern bool InternetSetOptionW(IntPtr h, int o, IntPtr b, int l);
+  [DllImport("wininet.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  static extern bool InternetQueryOptionW(IntPtr h, int o, IntPtr b, ref int l);
+  [DllImport("kernel32.dll")] static extern IntPtr GlobalFree(IntPtr p);
+  const int PerConn = 75, Flags = 1, FlagsUI = 10, PacUrl = 4;
+
+  static bool Call(bool set, Opt[] opts, out Opt[] result) {
+    int os = Marshal.SizeOf(typeof(Opt));
+    IntPtr arr = Marshal.AllocHGlobal(os * opts.Length);
+    for (int i = 0; i < opts.Length; i++) Marshal.StructureToPtr(opts[i], arr + i * os, false);
+    var l = new OptList { Size = Marshal.SizeOf(typeof(OptList)), Conn = IntPtr.Zero, Count = opts.Length, Opts = arr };
+    IntPtr lp = Marshal.AllocHGlobal(l.Size);
+    Marshal.StructureToPtr(l, lp, false);
+    int n = l.Size;
+    bool ok = set ? InternetSetOptionW(IntPtr.Zero, PerConn, lp, n) : InternetQueryOptionW(IntPtr.Zero, PerConn, lp, ref n);
+    result = new Opt[opts.Length];
+    for (int i = 0; i < opts.Length; i++) result[i] = (Opt)Marshal.PtrToStructure(arr + i * os, typeof(Opt));
+    Marshal.FreeHGlobal(lp);
+    Marshal.FreeHGlobal(arr);
+    return ok;
+  }
+
+  // Simdiki ayar: bayraklar (1 dogrudan, 2 elle proxy, 4 betik, 8 otomatik algila) ve betik adresi
+  public static object[] Get() {
+    Opt[] r;
+    if (!Call(false, new[] { new Opt { Option = FlagsUI }, new Opt { Option = PacUrl } }, out r) &&
+        !Call(false, new[] { new Opt { Option = Flags }, new Opt { Option = PacUrl } }, out r))
+      throw new InvalidOperationException("Proxy ayari okunamadi: " + Marshal.GetLastWin32Error());
+    string url = r[1].Value == IntPtr.Zero ? "" : Marshal.PtrToStringUni(r[1].Value);
+    if (r[1].Value != IntPtr.Zero) GlobalFree(r[1].Value);
+    return new object[] { r[0].Value.ToInt32(), url };
+  }
+
+  public static void Set(int flags, string url) {
+    IntPtr u = string.IsNullOrEmpty(url) ? IntPtr.Zero : Marshal.StringToHGlobalUni(url);
+    Opt[] r;
+    bool ok = Call(true, new[] { new Opt { Option = Flags, Value = new IntPtr(flags) }, new Opt { Option = PacUrl, Value = u } }, out r);
+    if (u != IntPtr.Zero) Marshal.FreeHGlobal(u);
+    if (!ok) throw new InvalidOperationException("Proxy ayari yazilamadi: " + Marshal.GetLastWin32Error());
+    InternetSetOptionW(IntPtr.Zero, 39, IntPtr.Zero, 0); // ayarlar degisti
+    InternetSetOptionW(IntPtr.Zero, 37, IntPtr.Zero, 0); // yenile
+  }
 }
+'@
 
 function Set-LocalDns {
   # Eski ayar yalnizca bir kez yedeklenir; yedek varsa uzerine yazilmaz.
@@ -60,25 +107,46 @@ function Restore-LocalDns {
 }
 
 # Windows'a "otomatik proxy betigi" adresini verir: yalnizca Discord alan adlari DPI proxy'sinden gecer.
+# Adrese her seferinde farkli bir ?v= eklenir; tarayicilar betigi onbellekten degil yeniden indirir.
 function Set-LocalPac {
   if (-not (Test-Path $pacBackup)) {
-    $old = "$((Get-ItemProperty -Path $inet -Name AutoConfigURL -ErrorAction SilentlyContinue).AutoConfigURL)"
-    if ($old -like 'http://127.0.0.1:*') { $old = '' }
+    $cur = [LdProxy]::Get()
+    $flags = [int]$cur[0]; $old = [string]$cur[1]
+    if ($old -like 'http://127.0.0.1:*') { $old = ''; $flags = $flags -band (-bnot 4) }
     New-Item -ItemType Directory -Force -Path $store | Out-Null
-    ConvertTo-Json -InputObject @{ Value = $old } | Set-Content -Path $pacBackup -Encoding UTF8
+    ConvertTo-Json -InputObject @{ Value = $old; Flags = $flags } | Set-Content -Path $pacBackup -Encoding UTF8
   }
-  Set-ItemProperty -Path $inet -Name AutoConfigURL -Value $pacUrl
-  Update-Inet
-  Write-Host "Tarayici icin proxy betigi ayarlandi: $pacUrl"
+  $url = "${pacUrl}?v=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+  # 1 = dogrudan, 4 = betik kullan. "Otomatik algila" (8) gecici kapatilir: once onu denemek tarayiciyi yavaslatir.
+  [LdProxy]::Set(5, $url)
+  Remove-LegacyPacValue
+  Write-Host "Tarayici icin proxy betigi ayarlandi: $url"
+}
+
+# Eski surumler yalnizca AutoConfigURL degerini yaziyordu; bize aitse kaldir.
+function Remove-LegacyPacValue {
+  $v = "$((Get-ItemProperty -Path $inet -Name AutoConfigURL -ErrorAction SilentlyContinue).AutoConfigURL)"
+  if ($v -like 'http://127.0.0.1:*') { Remove-ItemProperty -Path $inet -Name AutoConfigURL -ErrorAction SilentlyContinue }
 }
 
 function Restore-LocalPac {
   if (-not (Test-Path $pacBackup)) { return }
-  $old = (Get-Content -Path $pacBackup -Raw | ConvertFrom-Json).Value
-  if ($old) { Set-ItemProperty -Path $inet -Name AutoConfigURL -Value $old }
-  else { Remove-ItemProperty -Path $inet -Name AutoConfigURL -ErrorAction SilentlyContinue }
+  $b = Get-Content -Path $pacBackup -Raw | ConvertFrom-Json
+  $old = [string]$b.Value
+  if ($null -ne $b.Flags) {
+    $f = [int]$b.Flags
+    if (-not $f) { $f = 1 }
+    [LdProxy]::Set($f, $old)
+  } else {
+    # Eski surumun yedegi: yalnizca betik adresini geri koy ya da kaldir
+    $cur = [LdProxy]::Get()
+    if ($old) { [LdProxy]::Set(([int]$cur[0]) -bor 4, $old) }
+    else { [LdProxy]::Set((([int]$cur[0]) -band (-bnot 4)) -bor 1, '') }
+    Remove-LegacyPacValue
+    if ($old) { Set-ItemProperty -Path $inet -Name AutoConfigURL -Value $old }
+  }
+  Remove-LegacyPacValue
   Remove-Item -Path $pacBackup -ErrorAction SilentlyContinue
-  Update-Inet
   Write-Host 'Proxy ayari geri alindi.'
 }
 

@@ -142,7 +142,7 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		if !ps("pac", nil) {
 			return "", errors.New("proxy ayarı yapılamadı")
 		}
-		return "Tarayıcı açıksa sayfayı yenile. Firefox: Ağ Ayarları > \"Sistem proxy ayarlarını kullan\".", nil
+		return "Tarayıcın açıksa tamamen kapatıp yeniden aç. Opera'da yerleşik VPN kapalı olmalı; Firefox: Ağ Ayarları > \"Sistem proxy ayarlarını kullan\".", nil
 	}
 	if err := startDNS(); err != nil {
 		return "", err
