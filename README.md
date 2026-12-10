@@ -18,9 +18,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/windows.png" width="380" alt="LocalDNS Windows penceresi: Discord modunda bağlı">
+  <img src="docs/screenshots/windows-cam.png" width="380" alt="LocalDNS Windows penceresi: Discord modunda bağlı">
   &nbsp;
-  <img src="docs/screenshots/android.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli">
+  <img src="docs/screenshots/android-cam.png" width="420" alt="LocalDNS Android: kapalı ve bağlı hâli">
 </p>
 
 ## İndir
@@ -48,7 +48,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   canlı bulanıklık ve sürekli animasyon kullanmaz; bu yüzden arka planda neredeyse hiç bellek ve işlemci harcamaz.
 
 <p align="center">
-  <a href="https://utkuince07.github.io/LocalDNS/"><img src="docs/screenshots/site.png" width="820" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>
+  <a href="https://utkuince07.github.io/LocalDNS/"><img src="docs/screenshots/site-cam.png" width="820" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>
   <sub>Nasıl çalıştığını adım adım anlatan tanıtım sitesi: <a href="https://utkuince07.github.io/LocalDNS/">utkuince07.github.io/LocalDNS</a></sub>
 </p>
 
