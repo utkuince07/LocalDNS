@@ -34,6 +34,9 @@ diğer bütün programlar ve siteler normal DNS'ini kullanmaya devam eder.
      kapalı olmalı. Firefox'ta Ayarlar > Ağ Ayarları'nda "Sistem proxy ayarlarını
      kullan" seçili olmalı. Windows Ayarlar > Ağ ve İnternet > Proxy'de "Kurulum
      betiği kullan" açık görünmeli.
+  Hepsi - Üçü birlikte: Discord (ses dahil) ve eklediğin oyun adresleri
+     uygulamalarda yönlendirilir, ayrıca tarayıcıya da proxy betiği verilir.
+     Yönetici izni ister.
 
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.

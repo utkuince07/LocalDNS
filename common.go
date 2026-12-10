@@ -131,9 +131,13 @@ func zapretProfile() int {
 	return cfg.ZapretProfile
 }
 
-func validMode(m string) bool { return m == "discord" || m == "oyun" || m == "web" }
+// Modlar: discord | oyun | web | hepsi (üçü birlikte: Discord + oyun adresleri uygulamalarda, ayrıca tarayıcı)
+func validMode(m string) bool { return m == "discord" || m == "oyun" || m == "web" || m == "hepsi" }
 
-var modeNames = map[string]string{"discord": "Discord", "oyun": "Oyun", "web": "Web"}
+var modeNames = map[string]string{"discord": "Discord", "oyun": "Oyun", "web": "Web", "hepsi": "Hepsi"}
+
+// hasDiscord: bu modda Discord uygulaması (ses ve zapret dahil) yönlendiriliyor mu?
+func hasDiscord(m string) bool { return m == "discord" || m == "hepsi" }
 
 // ---------- PowerShell betiği (NRPT / PAC ayarla, geri al) ----------
 // Betik diske yazılmaz: yönetici olarak çalışan PowerShell'e ortam değişkeniyle verilir. Böylece başka bir

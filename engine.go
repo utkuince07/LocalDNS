@@ -123,7 +123,7 @@ func (e *Engine) Start(mode string) {
 		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
 		e.mu.Unlock()
 		applog("[OK] %s modu açık: %s", modeNames[mode], strings.Join(domains, ", "))
-		if mode == "discord" {
+		if hasDiscord(mode) {
 			go startZapret() // gerekirse indirir; bağlantıyı bekletmez
 		}
 		go func() {
@@ -151,10 +151,18 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	if !ps("nrpt", domains) {
 		return "", errors.New("DNS yönlendirmesi kurulamadı")
 	}
+	var warn []string
 	if !sni {
-		return "443 portu başka bir program tarafından kullanılıyor: bağlantı kurulamayabilir.", nil
+		warn = append(warn, "443 portu başka bir program tarafından kullanılıyor: bağlantı kurulamayabilir.")
 	}
-	return "", nil
+	if mode == "hepsi" { // uygulamalara ek olarak tarayıcılar (kendi güvenli DNS'ini kullananlar dahil)
+		if ps("pac", nil) {
+			warn = append(warn, "Tarayıcın açıksa tamamen kapatıp yeniden aç.")
+		} else {
+			warn = append(warn, "Tarayıcı proxy ayarı yapılamadı; uygulamalar yine çalışır.")
+		}
+	}
+	return strings.Join(warn, " "), nil
 }
 
 func (e *Engine) teardown() {
@@ -227,7 +235,7 @@ func (e *Engine) SetZapretEnabled(on bool) {
 	saveConfig()
 	e.mu.Lock()
 	e.ZapretOn = on
-	discordOn := e.State == "açık" && e.Mode == "discord"
+	discordOn := e.State == "açık" && hasDiscord(e.Mode)
 	e.mu.Unlock()
 	if on {
 		applog("[i] Ses düzeltmesi (zapret) açıldı.")
@@ -263,7 +271,7 @@ func (e *Engine) SetZapretProfile(p int) {
 		e.setZapret("indiriliyor", "Yeniden başlatılıyor…")
 		time.Sleep(700 * time.Millisecond) // WinDivert bıraksın
 		s := e.snapshot()
-		if s.State == "açık" && s.Mode == "discord" && zapretEnabled() {
+		if s.State == "açık" && hasDiscord(s.Mode) && zapretEnabled() {
 			startZapret()
 		} else {
 			e.setZapret("kapalı", "")
@@ -293,12 +301,12 @@ func (e *Engine) UpdateZapret() {
 		ok := downloadZapret()
 		e.setZapretVersion(zapretVersion())
 		s := e.snapshot()
-		if s.State == "açık" && s.Mode == "discord" && zapretEnabled() {
+		if s.State == "açık" && hasDiscord(s.Mode) && zapretEnabled() {
 			startZapret()
 		} else if ok {
 			m := "Kuruldu: " + s.ZapretVersion
 			if !running {
-				m += ". Discord modunda bağlanınca açılır."
+				m += ". Discord ya da Hepsi modunda bağlanınca açılır."
 			}
 			e.setZapret("kapalı", m)
 		}
@@ -323,6 +331,9 @@ func (e *Engine) DomainsChanged(list []string) {
 		switch {
 		case s.Mode == "web":
 			ps("pac", nil) // tarayıcılara PAC'in değiştiğini bildir
+		case s.Mode == "hepsi": // Discord + oyun adresleri için kurallar, ardından tarayıcı
+			ps("nrpt", domainsFor("hepsi"))
+			ps("pac", nil)
 		case len(list) > 0:
 			ps("nrpt", list) // Oyun modu: yönlendirme kurallarını yenile
 		default:

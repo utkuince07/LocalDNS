@@ -57,6 +57,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 | **Discord** | Discord adresleri, ses dahil | Yönetici |
 | **Oyun** | Ayarlar'dan eklediğin oyun adresleri | Yönetici |
 | **Web** | Yalnızca tarayıcı (yerel proxy), DNS'e dokunmaz | Gerekmez |
+| **Hepsi** | Üçü birlikte: Discord (ses dahil) + oyun adresleri uygulamalarda, ayrıca tarayıcı | Yönetici |
 
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)

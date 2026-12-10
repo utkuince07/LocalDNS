@@ -55,6 +55,8 @@ header{padding:16px 16px 0}
 .modes button[aria-checked=true] svg{color:var(--ac)}
 .modes button[disabled]{cursor:default}.modes button[disabled]:not([aria-checked=true]){opacity:.4}
 .modes button:focus-visible{outline:2px solid var(--ac)}
+.modes button.all{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:11px 13px}
+.modes button.all span{display:flex;flex-direction:column;gap:2px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
@@ -133,6 +135,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <button role=radio data-m=discord aria-checked=false><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg><b>Discord</b><small>Sadece Discord, ses dahil</small></button>
     <button role=radio data-m=oyun aria-checked=false><svg viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6z"/></svg><b>Oyun</b><small>Seçtiğin oyun adresleri</small></button>
     <button role=radio data-m=web aria-checked=false><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Web</b><small>Yalnızca tarayıcı</small></button>
+    <button role=radio data-m=hepsi aria-checked=false class=all><svg viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><rect x=14 y=14 width=7 height=7 rx=1.5 /></svg><span><b>Hepsi</b><small>Discord + oyunlar + tarayıcı birlikte</small></span></button>
   </div>
 
   <div class=lbl>Durum</div>
@@ -169,7 +172,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   </div>
   <div class=card>
     <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
-    <p class=hint>Varsayılan olarak kapalı. Yalnızca LocalDNS açıkken Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
+    <p class=hint>Varsayılan olarak kapalı. Yalnızca LocalDNS açıkken Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord ya da Hepsi modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
     <div class="lbl" style="margin:0 0 6px">Yöntem</div>
     <div class="seg prof" role=radiogroup aria-label="Ses aşma yöntemi">
       <button role=radio data-p=1 aria-checked=true>1 · Standart</button>
@@ -198,10 +201,11 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TR={record:'TLS kaydı bölündü',tcp:'TCP bölündü',plain:'bölünmeden'};
-const MN={discord:'Discord modu',oyun:'Oyun modu',web:'Web modu'};
+const MN={discord:'Discord modu',oyun:'Oyun modu',web:'Web modu',hepsi:'Hepsi modu'};
 const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.',
  oyun:'Yalnızca Ayarlar\'dan eklediğin oyun adresleri yönlendirilir. Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.',
- web:'Yalnızca tarayıcı: Discord ve oyun adresleri tarayıcıda açılır. DNS ayarına dokunmaz.'};
+ web:'Yalnızca tarayıcı: Discord ve oyun adresleri tarayıcıda açılır. DNS ayarına dokunmaz.',
+ hepsi:'Üçü birlikte: Discord (ses dahil) ve eklediğin oyun adresleri uygulamalarda, ayrıca tarayıcıda da yönlendirilir. Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.'};
 let S=null,sel=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
@@ -212,13 +216,14 @@ function render(){
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
   $('big').textContent={'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı';
-  const act=s.mode==='discord'?'Discord adresleri':s.mode==='oyun'?(s.domains.join(', ')||'oyun adresleri'):'Tarayıcıda Discord ve oyun adresleri';
+  const act=s.mode==='discord'?'Discord adresleri':s.mode==='oyun'?(s.domains.join(', ')||'oyun adresleri')
+    :s.mode==='hepsi'?'Discord, oyun adresleri ve tarayıcı':'Tarayıcıda Discord ve oyun adresleri';
   $('sub').textContent=s.msg||(s.state==='açık'?MN[s.mode]+' etkin. '+act+' yönlendiriliyor; diğer her şey normal.'
     :s.state==='yeniden'?MN[s.mode]+' için Windows yönetici izni istiyor.'
     :DESC[sel]);
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
-  const vr=s.state==='açık'&&s.mode==='discord',v=s.voice;
+  const vr=s.state==='açık'&&(s.mode==='discord'||s.mode==='hepsi'),v=s.voice;
   $('vrow').hidden=$('zrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
