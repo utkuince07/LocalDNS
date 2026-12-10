@@ -540,6 +540,9 @@ func answer(query []byte) []byte {
 		return resolve(query)
 	}
 	q := parseQuestion(query)
+	if q != nil && webOn.Load() && (q.qtype == 1 || q.qtype == 28 || q.qtype == 65) {
+		classify(q.name) // Web modu: engelli mi? (sağlayıcı DNS'i ile karşılaştırılır)
+	}
 	if q == nil || !isOverridden(q.name) {
 		return resolve(query)
 	}

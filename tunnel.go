@@ -58,7 +58,7 @@ func isOverridden(n string) bool {
 			return true
 		}
 	}
-	return false
+	return webOn.Load() && webBlocked(n)
 }
 
 // pac: tarayıcının proxy betiği (Web modu). Yerel ağ dışındaki tüm siteler LocalDNS proxy'sinden geçer
@@ -107,6 +107,9 @@ func forwardHTTP(c net.Conn, br *bufio.Reader, req *http.Request) {
 	browserConns.Add(1)
 	for {
 		t0 := time.Now()
+		if req.URL != nil && req.URL.Host == "" && req.Host != "" { // yerel 80 dinleyicisi: "GET /yol" + Host başlığı
+			req.URL.Scheme, req.URL.Host = "http", req.Host
+		}
 		if req.URL == nil || req.URL.Scheme != "http" || req.URL.Host == "" {
 			_, _ = io.WriteString(c, "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
 			return

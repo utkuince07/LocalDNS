@@ -1,0 +1,2 @@
+2026-12-10 20:42:22  [i] Engelli site algılandı: engelli.test → tünelden açılacak
+2026-12-10 20:42:22  [i] Engelli site algılandı: yok.test → tünelden açılacak

@@ -118,7 +118,7 @@ func (e *Engine) Start(mode string) {
 		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
 		e.mu.Unlock()
 		if mode == "web" {
-			applog("[OK] Web modu açık: bütün adresler güvenli DNS'ten (%s) çözülüyor; tarayıcıda tüm siteler bölünmüş bağlantıyla.", dnsLabel())
+			applog("[OK] Web modu açık: adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())
 		} else {
 			applog("[OK] Discord modu açık: %s", strings.Join(domains, ", "))
 			go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
@@ -141,12 +141,25 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		return "", err
 	}
 	if mode == "web" {
+		resetWebBlock()
+		isp := systemDNSServers()
+		setISPDNS(isp)
+		if len(isp) == 0 {
+			applog("[!] Sağlayıcının DNS sunucusu bulunamadı; engelli siteler kendiliğinden algılanamaz.")
+		} else {
+			applog("[i] Engel algılama için sağlayıcı DNS'i: %s", strings.Join(isp, ", "))
+		}
+		if !startSNI() {
+			return "", errors.New("443 portu başka bir program tarafından kullanılıyor; Web modu açılamadı")
+		}
+		startHTTP80()
+		webOn.Store(true)
 		dnsOK := ps("nrpt", domains)
 		pacOK := ps("pac", nil)
 		if !dnsOK && !pacOK {
 			return "", errors.New("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı")
 		}
-		msg := "Tarayıcın açıksa tamamen kapatıp yeniden aç."
+		msg := "Tarayıcın açıksa tamamen kapatıp yeniden aç. Tarayıcıda \"güvenli DNS / DNS-over-HTTPS\" ve tarayıcı VPN'i kapalı olmalı."
 		if !dnsOK {
 			msg = "Bütün DNS yönlendirmesi kurulamadı; yalnızca proxy ayarını kullanan tarayıcılar çalışır. " + msg
 		}
@@ -169,6 +182,8 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 func (e *Engine) teardown() {
 	stopZapret()
 	e.setZapret("kapalı", "")
+	webOn.Store(false)
+	stopHTTP80()
 	stopSNI()
 	stopDNS()
 	e.mu.Lock()

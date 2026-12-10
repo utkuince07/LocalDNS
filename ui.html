@@ -135,7 +135,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=tiles id=tiles>
     <div class=tile id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
     <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
-    <div class="tile wide" id=brow hidden><span>Tarayıcı</span><span id=bo></span></div>
+    <div class="tile wide" id=brow hidden><span>Engelli siteler</span><span id=bo></span></div>
     <div class=tile id=urow hidden><span>Çalışma süresi</span><span id=up></span></div>
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
@@ -191,7 +191,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&
 const TR={record:'TLS kaydı bölündü',tcp:'TCP bölündü',plain:'bölünmeden'};
 const MN={discord:'Discord modu',web:'Web modu'};
 const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.',
- web:'Erişim engelli siteler için: bütün adresler güvenli DNS\'ten çözülür, tarayıcıda bağlantı bölünerek gönderilir. Yönetici izni ister.'};
+ web:'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.'};
 let S=null,sel=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
@@ -202,16 +202,15 @@ function render(){
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
   $('big').textContent={'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı';
-  $('sub').textContent=s.msg||(s.state==='açık'?(s.mode==='web'?'Web modu etkin. Siteler güvenli DNS ve bölünmüş bağlantıyla açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
+  $('sub').textContent=s.msg||(s.state==='açık'?(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
     :s.state==='yeniden'?MN[s.mode]+' için Windows yönetici izni istiyor.'
     :DESC[sel]);
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
   const vr=s.state==='açık'&&s.mode==='discord';
   const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;
-  if(wb)$('bo').innerHTML=s.browserConns>0?'<span class=ok>LocalDNS\'ten geçiyor</span> <small class=dim>· '+s.browserConns+' bağlantı</small>'
-    :s.pacFetches>0?'<span class=wn>Ayarı aldı, henüz site açılmadı</span>'
-    :'<span class=wn>Proxy kullanmıyor</span> <small class=dim>· güvenli DNS yine çalışır; tarayıcıyı tamamen kapatıp aç</small>';
+  if(wb){const bl=s.webBlocked||[];$('bo').innerHTML=bl.length?'<span class=ok>'+bl.length+' engelli site tünelden açılıyor</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
+    :'<span class=dim>Henüz engelli site açılmadı</span>'+(s.browserConns>0?' <small class=dim>· tarayıcı proxy\'de '+s.browserConns+' bağlantı</small>':'');}
   $('vrow').hidden=$('zrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;

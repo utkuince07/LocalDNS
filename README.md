@@ -55,7 +55,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 | Mod | Ne yapar? | İzin |
 |---|---|---|
 | **Discord** | Yalnızca Discord adresleri, ses dahil; diğer her şeye dokunmaz | Yönetici |
-| **Web** | Erişim engelli siteler: bütün adresler güvenli DNS'ten çözülür, tarayıcıda bağlantı bölünür | Yönetici |
+| **Web** | Erişim engelli siteler: adresler güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden açılır | Yönetici |
 
 
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
@@ -94,8 +94,9 @@ Discord ──► LocalDNS (kendi cihazında)
 
 - **Windows:** Discord modunda Windows'a yalnızca Discord adreslerine özel DNS kuralları (NRPT) eklenir; bu adresler
   yerel bir 443 dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Web modunda tek bir NRPT kuralı (`.`)
-  bütün DNS sorgularını LocalDNS'in güvenli DNS'ine verir; ayrıca tarayıcıya bir proxy betiği (PAC) verilir ve
-  tarayıcı bağlantıları yerel proxy'de bölünür. Arayüz WebView2 ile çizilir.
+  bütün DNS sorgularını LocalDNS'e verir. Her ad hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı adı
+  bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve Discord modundaki gibi yerel 443/80
+  dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir. Arayüz WebView2 ile çizilir.
 - **Android:** `VpnService` ile telefonda yerel bir arayüz açılır; paketler aynı uygulamadaki Go motoruna verilir.
   Motor, [gVisor](https://gvisor.dev) ağ yığınıyla bunları bağlantılara çevirir ve Windows sürümüyle **aynı kodu**
   (DNS, bölme yöntemleri) kullanır.
@@ -122,7 +123,9 @@ zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman ge
 
 - Tarayıcıyı **tamamen** kapatıp yeniden açın (sistem tepsisinde de açık kalmasın).
 - Tarayıcının kendi VPN'i (ör. Opera VPN) ya da proxy eklentisi açıksa kapatın.
-- Tarayıcıda "Güvenli DNS kullan" özel bir sağlayıcıya ayarlıysa sorun değil; yine de açılmazsa kapatıp deneyin.
+- Tarayıcının kendi **güvenli DNS / DNS-over-HTTPS** ayarını kapatın (Opera: Ayarlar › Gizlilik ve güvenlik ›
+  "Sistemin DNS ayarları yerine DNS-over-HTTPS kullan"). Açıkken tarayıcı LocalDNS'e sormaz.
+- Ana sayfadaki **Engelli siteler** satırında sitenin adı görünmeli.
 - Loglar sekmesinde sitenin adı **TÜNEL** ile görünüp yine açılmıyorsa site IP adresinden engellenmiş olabilir;
   bunu DNS ya da bölünmüş bağlantı aşamaz.
 </details>

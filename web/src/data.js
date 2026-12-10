@@ -24,7 +24,7 @@ export const MODES = [
     tag: 'Yönetici izni ister' },
   { id: 'web', icon: 'globe', name: 'Web', short: 'Erişim engelli siteler',
     lead: 'Erişim engeli konmuş sitelere girmek için.',
-    points: ["Bütün adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Tarayıcıda bağlantının ilk paketi bölünerek gönderilir', 'IP adresinden engellenen siteleri açamaz'],
+    points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve bölünmüş bağlantıyla açılır', 'IP adresinden engellenen siteleri açamaz'],
     tag: 'Yönetici izni ister' },
 ];
 
@@ -71,6 +71,6 @@ export const FAQ = [
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
   { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
-  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç. Tarayıcının kendi VPN'i ya da proxy eklentisi açıksa kapat. Loglar sekmesinde site TÜNEL ile görünüp yine açılmıyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz." },
+  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç. Tarayıcının kendi VPN'ini ve \"DNS-over-HTTPS / güvenli DNS\" ayarını kapat. Loglar sekmesinde site TÜNEL ile görünüp yine açılmıyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz." },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

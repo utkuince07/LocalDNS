@@ -64,3 +64,44 @@ func systemDPI() uint {
 }
 
 func isElevated() bool { return windows.GetCurrentProcessToken().IsElevated() }
+
+// systemDNSServers: çalışan ağ bağdaştırıcılarının DNS sunucuları (IPv4; LocalDNS'in kendisi hariç).
+// Web modunda engel algılamak için sağlayıcının DNS'ine doğrudan sorulur.
+func systemDNSServers() []string {
+	size := uint32(15000)
+	var buf []byte
+	for i := 0; i < 3; i++ {
+		buf = make([]byte, size)
+		err := windows.GetAdaptersAddresses(windows.AF_UNSPEC, windows.GAA_FLAG_SKIP_ANYCAST|windows.GAA_FLAG_SKIP_MULTICAST, 0,
+			(*windows.IpAdapterAddresses)(unsafe.Pointer(&buf[0])), &size)
+		if err == nil {
+			break
+		}
+		if err != windows.ERROR_BUFFER_OVERFLOW {
+			return nil
+		}
+		buf = nil
+	}
+	if buf == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for a := (*windows.IpAdapterAddresses)(unsafe.Pointer(&buf[0])); a != nil; a = a.Next {
+		if a.OperStatus != windows.IfOperStatusUp || a.IfType == windows.IF_TYPE_SOFTWARE_LOOPBACK {
+			continue
+		}
+		for d := a.FirstDnsServerAddress; d != nil; d = d.Next {
+			ip := d.Address.IP()
+			if ip == nil || ip.To4() == nil || ip.IsLoopback() || ip.IsUnspecified() {
+				continue
+			}
+			s := ip.String()
+			if !seen[s] {
+				seen[s] = true
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
