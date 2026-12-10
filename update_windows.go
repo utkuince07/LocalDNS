@@ -16,25 +16,28 @@ const canSelfUpdate = true
 
 var afterUpdate = flag.Bool("after-update", false, "güncellemeden sonra açılış (eski sürümün kapanmasını bekler)")
 
-// startUpdate: indirmeyi arka planda başlatır; ilerleme checkUpdate().State ile izlenir.
-func startUpdate() error {
-	u := checkUpdate(true)
-	if u.Error != "" {
-		return errors.New(u.Error)
+// startUpdate: kullanıcının seçtiği sürümü arka planda indirip kurar; ilerleme checkUpdate().State ile izlenir.
+func startUpdate(version string) error {
+	r, ok := findRelease(version)
+	if !ok {
+		return errors.New("Önce Güncellemeleri denetle'ye basın")
 	}
-	if !u.CanApply {
-		return errors.New("Yeni sürüm yok")
+	if r.Current {
+		return errors.New("Bu sürümü zaten kullanıyorsunuz")
+	}
+	if r.zipURL == "" {
+		return errors.New("Bu sürümde Windows paketi yok")
 	}
 	updMu.Lock()
 	if updState == "indiriliyor" || updState == "yeniden başlatılıyor" {
 		updMu.Unlock()
-		return nil
+		return errors.New("Bir kurulum zaten sürüyor")
 	}
-	updState, updErr = "indiriliyor", ""
+	updState, updErr, updTarget = "indiriliyor", "", r.Version
 	updMu.Unlock()
 	go func() {
-		applog("[i] LocalDNS %s indiriliyor…", u.Latest)
-		if err := doUpdate(u); err != nil {
+		applog("[i] LocalDNS %s indiriliyor (kullanıcı seçti)…", r.Version)
+		if err := doUpdate(r); err != nil {
 			applog("[HATA] Güncelleme: %v", err)
 			setUpdState("hata", err.Error())
 		}
@@ -42,7 +45,7 @@ func startUpdate() error {
 	return nil
 }
 
-func doUpdate(u updInfo) error {
+func doUpdate(u relInfo) error {
 	// Yalnızca bu deponun GitHub sürümünden, GitHub'ın bildirdiği SHA-256 özetiyle
 	if !strings.HasPrefix(u.zipURL, appDLPrefix) {
 		return errors.New("beklenmeyen indirme adresi")
@@ -91,7 +94,7 @@ func doUpdate(u updInfo) error {
 		_ = os.Rename(old, exe)
 		return err
 	}
-	applog("[OK] LocalDNS %s kuruldu, yeniden başlatılıyor…", u.Latest)
+	applog("[OK] LocalDNS %s kuruldu, yeniden başlatılıyor…", u.Version)
 	setUpdState("yeniden başlatılıyor", "")
 	time.Sleep(700 * time.Millisecond) // arayüz durumu görebilsin
 	if quitFn != nil {

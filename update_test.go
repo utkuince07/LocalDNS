@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNewer(t *testing.T) {
@@ -33,20 +34,25 @@ func TestNotesFromBody(t *testing.T) {
 	}
 }
 
-func TestFetchUpdate(t *testing.T) {
+func TestFetchReleases(t *testing.T) {
 	old := appVersion
-	defer func() { appVersion = old }()
+	defer func() { appVersion = old; updCache, updTime = nil, time.Time{} }()
 	appVersion = "2.0.1"
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case strings.HasSuffix(r.URL.Path, "/releases/latest"):
-			json.NewEncoder(w).Encode(map[string]any{"tag_name": "v2.0.3", "body": "## Yenilikler\n- sadece son sürüm",
-				"assets": []map[string]string{{"name": "LocalDNS.zip", "browser_download_url": "https://github.com/x/LocalDNS.zip", "digest": "sha256:ab"}}})
-		case strings.Contains(r.URL.Path, "/compare/v2.0.1...v2.0.3"):
+		case strings.HasSuffix(r.URL.Path, "/releases"):
+			json.NewEncoder(w).Encode([]map[string]any{
+				{"tag_name": "v2.0.1", "body": "", "published_at": "2026-12-10T16:00:00Z"},
+				{"tag_name": "v2.02", "body": "bozuk etiket"},
+				{"tag_name": "v2.1.0", "body": "taslak", "draft": true},
+				{"tag_name": "v2.0.3", "body": "## Yenilikler\n- DNS seçimi", "published_at": "2026-12-11T10:00:00Z",
+					"assets": []map[string]string{{"name": "LocalDNS.zip", "browser_download_url": "https://github.com/x/LocalDNS.zip", "digest": "sha256:ab"}}},
+				{"tag_name": "v2.0.0", "body": "- ilk sürüm"},
+			})
+		case strings.Contains(r.URL.Path, "/compare/v2.0.0...v2.0.1"):
 			json.NewEncoder(w).Encode(map[string]any{"commits": []map[string]any{
-				{"commit": map[string]string{"message": "Web modu düzeltildi\n\nayrıntı"}},
+				{"commit": map[string]string{"message": "Güvenlik sıkılaştırması\n\nayrıntı"}},
 				{"commit": map[string]string{"message": "Merge pull request #1"}},
-				{"commit": map[string]string{"message": "Güncelleme tuşu eklendi\n\nCo-Authored-By: x"}},
 			}})
 		default:
 			http.NotFound(w, r)
@@ -54,20 +60,36 @@ func TestFetchUpdate(t *testing.T) {
 	}))
 	defer ts.Close()
 	updateAPI = ts.URL
-	u, err := fetchUpdate()
-	if err != nil {
-		t.Fatal(err)
+	u := checkUpdate(false)
+	if u.Checked || len(u.Releases) != 0 {
+		t.Fatal("denetle'ye basılmadan GitHub'a soruldu")
 	}
-	if !u.Available || u.Latest != "2.0.3" || u.zipDigest != "sha256:ab" {
-		t.Fatalf("yanlış bilgi: %+v", u)
+	u = checkUpdate(true)
+	var got []string
+	for _, r := range u.Releases {
+		got = append(got, r.Version)
 	}
-	// Atlanan sürümler dahil, en yeni önce, birleştirmeler ve ayrıntılar hariç
-	if strings.Join(u.Notes, "|") != "Güncelleme tuşu eklendi|Web modu düzeltildi" {
-		t.Fatalf("yanlış notlar: %q", u.Notes)
+	if strings.Join(got, ",") != "2.0.3,2.0.1,2.0.0" {
+		t.Fatalf("sürüm listesi yanlış: %v", got)
 	}
-	appVersion = "2.0.3"
-	if u, _ = fetchUpdate(); u.Available {
-		t.Fatal("aynı sürümde güncelleme gösterildi")
+	r0, r1, r2 := u.Releases[0], u.Releases[1], u.Releases[2]
+	if !r0.Newer || r0.Current || r0.zipDigest != "sha256:ab" || strings.Join(r0.Notes, "|") != "DNS seçimi" || r0.Date != "2026-12-11" {
+		t.Fatalf("2.0.3 yanlış: %+v", r0)
+	}
+	if !r1.Current || r1.Newer || strings.Join(r1.Notes, "|") != "Güvenlik sıkılaştırması" {
+		t.Fatalf("2.0.1 yanlış: %+v", r1)
+	}
+	if r2.Newer || r2.Current {
+		t.Fatalf("2.0.0 yanlış: %+v", r2)
+	}
+	if !u.Available || u.Latest != "2.0.3" {
+		t.Fatalf("özet yanlış: %+v", u)
+	}
+	if _, ok := findRelease("2.0.3"); !ok {
+		t.Fatal("seçilen sürüm bulunamadı")
+	}
+	if _, ok := findRelease("2.02"); ok {
+		t.Fatal("bozuk etiket kurulabilir göründü")
 	}
 }
 

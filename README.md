@@ -61,8 +61,9 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
 
-**Güncelleme:** Yeni sürüm çıkınca Ayarlar sekmesinde nokta belirir. **Güncelleme** kartında yenilikler listelenir;
-**Şimdi güncelle** yeni sürümü GitHub'dan indirir, doğrular, kurar ve LocalDNS'i yeniden açar. Silip yeniden kurmak gerekmez.
+**Güncelleme:** LocalDNS kendiliğinden hiçbir şey indirmez. Ayarlar › **Güncelleme** › **Güncellemeleri denetle**'ye
+basınca yayımlanmış sürümler yenilikleriyle listelenir. İstediğin sürümün **Bu sürümü kur** düğmesi onu GitHub'dan
+indirir, doğrular, kurar ve LocalDNS'i yeniden açar (eski bir sürüme geri dönmek de mümkün). Silip yeniden kurmak gerekmez.
 
 ### Android
 
@@ -79,8 +80,8 @@ tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](
 > yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
 
-**Güncelleme:** Yardım sekmesindeki **Güncelleme** kartı yenilikleri gösterir; **Yeni sürümü indir**'e basıp inen
-APK'ya dokunun ve **Güncelle** deyin. Eski sürümü silmeniz gerekmez, ayarlar korunur.
+**Güncelleme:** Yardım › **Güncellemeleri denetle**'ye basınca sürümler yenilikleriyle listelenir. İstediğin sürümde
+**Bu sürümü indir**'e basıp inen APK'ya dokun ve **Güncelle** de. Eski sürümü silmen gerekmez, ayarlar korunur.
 
 ## Nasıl çalışır
 

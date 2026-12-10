@@ -88,6 +88,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Enabled bool     `json:"enabled"`
 		Profile int      `json:"profile"`
 		Force   bool     `json:"force"`
+		Version string   `json:"version"`
 		Servers []string `json:"servers"`
 		Custom  string   `json:"custom"`
 	}
@@ -127,7 +128,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		js(checkUpdate(body.Force))
 		return
 	case "/api/update/apply":
-		if err := startUpdate(); err != nil {
+		if err := startUpdate(body.Version); err != nil {
 			js(map[string]string{"error": err.Error()})
 			return
 		}

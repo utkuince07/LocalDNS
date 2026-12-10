@@ -98,8 +98,11 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 #off{position:fixed;inset:0;z-index:9;background:#14171cf0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 #off.show{display:flex}
 .updot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:5px;vertical-align:middle}
-.notes{margin:0 0 10px;padding-left:18px;font-size:12.5px;max-height:170px;overflow:auto}.notes li{margin:3px 0}
-#upb{margin-bottom:8px}
+.rel{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.rel .row{margin-bottom:4px}.rel b{font-size:14px}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--mut)}
+.tag.new{background:var(--acd);color:var(--ac)}
+.notes{margin:4px 0 8px;padding-left:18px;font-size:12.5px;max-height:150px;overflow:auto}.notes li{margin:3px 0}
 </style>
 <body>
 <header>
@@ -146,10 +149,9 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 <section class=page id=pset hidden>
   <div class=card>
     <div class=row><h3 style="margin:0">Güncelleme</h3><span class=dim id=upv></span></div>
-    <p class=hint id=upt>Denetleniyor…</p>
-    <ul class=notes id=upn hidden></ul>
-    <button class="btn wide pri" id=upb hidden>Şimdi güncelle</button>
+    <p class=hint id=upt>LocalDNS kendiliğinden hiçbir şey indirmez. Denetleyince yayımlanmış sürümler yenilikleriyle listelenir; istediğini sen seçip kurarsın.</p>
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
+    <div id=upl></div>
   </div>
   <div class=card>
     <h3>DNS sunucusu</h3>
@@ -280,28 +282,33 @@ $('dnsc').oninput=()=>$('dnsc').setCustomValidity('');
 let U=null,upPoll=null;
 function renderUpd(){
   const u=U;if(!u)return;
-  $('upv').textContent='Sürüm '+(u.current==='dev'?'geliştirici':u.current);
+  $('upv').textContent='Kullandığın: '+(u.current==='dev'?'geliştirici sürümü':u.current);
   $('updot').hidden=!u.available;
   const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
-  $('upt').innerHTML=u.error?'<span class=bad>'+esc(u.error)+'</span>'
-    :u.state==='indiriliyor'?'Yeni sürüm indiriliyor ve doğrulanıyor…'
-    :u.state==='yeniden başlatılıyor'?'<span class=ok>Kuruldu.</span> LocalDNS kapanıp yeni sürümle açılıyor…'
-    :u.state==='hata'?'<span class=bad>Güncellenemedi: '+esc(u.stateErr||'')+'</span>'
-    :u.available?'<b class=ok>Yeni sürüm: '+esc(u.latest)+'</b>'+(u.notes&&u.notes.length?' · Yenilikler:':'')
-    :'En son sürümü kullanıyorsun'+(u.latest?' ('+esc(u.latest)+')':'')+'.';
-  const n=$('upn');n.hidden=!(u.available&&u.notes&&u.notes.length);
-  n.innerHTML=(u.notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
-  $('upb').hidden=!u.canApply;$('upb').disabled=busy;$('upb').textContent=busy?'Güncelleniyor…':'Şimdi güncelle ('+u.latest+')';
+  let t='LocalDNS kendiliğinden hiçbir şey indirmez. Denetleyince yayımlanmış sürümler yenilikleriyle listelenir; istediğini sen seçip kurarsın.';
+  if(u.error)t='<span class=bad>'+esc(u.error)+'</span>';
+  else if(u.state==='indiriliyor')t='<span class=wn>'+esc(u.target)+' indiriliyor ve doğrulanıyor…</span>';
+  else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+' kuruldu.</span> LocalDNS kapanıp yeni sürümle açılıyor…';
+  else if(u.state==='hata')t='<span class=bad>Kurulamadı: '+esc(u.stateErr||'')+'</span>';
+  else if(u.checked)t=u.available?'<b class=ok>Yeni sürüm var.</b> Aşağıdan istediğin sürümü seçip kurabilirsin.':'En son sürümü kullanıyorsun. Aşağıda önceki sürümler de var.';
+  $('upt').innerHTML=t;
+  $('upl').innerHTML=(u.releases||[]).map(r=>
+    '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
+    +(r.current?'<span class=tag>Kullandığın</span>':r.newer?'<span class="tag new">Yeni</span>':'<span class=tag>Eski</span>')+'</div>'
+    +(r.notes&&r.notes.length?'<ul class=notes>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class=hint>Değişiklik notu yok.</p>')
+    +(r.current||!u.canApply?'':'<button class="btn wide'+(r.newer?' pri':'')+'" data-v="'+esc(r.version)+'"'+(busy?' disabled':'')+'>'+(r.newer?'Bu sürümü kur':'Bu sürüme geri dön')+'</button>')
+    +'</div>').join('');
+  $('upl').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>install(b.dataset.v,b.textContent));
   if(!busy&&upPoll){clearInterval(upPoll);upPoll=null;}
 }
-async function upd(force){$('upk').disabled=true;const r=await post('/api/update',{force:!!force});$('upk').disabled=false;if(r){U=r;renderUpd();}}
-$('upk').onclick=()=>upd(true);
-$('upb').onclick=async()=>{
-  if(!confirm('LocalDNS '+U.latest+' indirilip kurulacak. Program kısa bir süre kapanıp yeniden açılır; bağlıysa yeniden bağlanır. Devam edilsin mi?'))return;
-  $('upb').disabled=true;const r=await post('/api/update/apply');
-  if(r&&r.error){alert(r.error);$('upb').disabled=false;return;}
+async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent='Denetleniyor…';const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent='Güncellemeleri denetle';if(r){U=r;renderUpd();}}
+async function install(v,label){
+  if(!confirm('LocalDNS '+v+' indirilip kurulacak. Program kısa bir süre kapanıp bu sürümle yeniden açılır; bağlıysa yeniden bağlanır. Devam edilsin mi?'))return;
+  const r=await post('/api/update/apply',{version:v});
+  if(r&&r.error){alert(r.error);return;}
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
-};
+}
+$('upk').onclick=()=>upd(true);
 tick();setInterval(tick,1000);
-setTimeout(()=>upd(false),3000);setInterval(()=>upd(false),6*3600*1000);
+upd(false);
 </script>

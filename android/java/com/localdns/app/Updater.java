@@ -10,10 +10,18 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** GitHub'daki son sürümü denetler; yenilik listesini sürüm açıklamasından alır. */
+/** Kullanıcı "Güncellemeleri denetle"ye basınca GitHub'daki sürümleri yenilikleriyle listeler; hiçbir şey kendiliğinden indirilmez. */
 final class Updater {
-    static final String API = "https://api.github.com/repos/utkuince07/LocalDNS/releases/latest";
-    static final String APK = "https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS.apk";
+    static final String API = "https://api.github.com/repos/utkuince07/LocalDNS/releases?per_page=20";
+    static final String DL = "https://github.com/utkuince07/LocalDNS/releases/download/v";
+
+    static boolean validVersion(String v) {
+        return v != null && v.matches("\\d+\\.\\d+\\.\\d+");
+    }
+
+    static String apkUrl(String v) {
+        return DL + v + "/LocalDNS.apk";
+    }
 
     static String check(String cur) {
         JSONObject o = new JSONObject();
@@ -27,24 +35,41 @@ final class Updater {
             try {
                 int code = c.getResponseCode();
                 if (code != 200) throw new IOException("HTTP " + code);
-                JSONObject r = new JSONObject(read(c.getInputStream()));
-                String latest = r.optString("tag_name").replaceFirst("^v", "");
-                o.put("latest", latest);
-                o.put("available", newer(latest, cur));
-                JSONArray notes = new JSONArray();
-                for (String l : r.optString("body").replace("\r", "").split("\n")) {
-                    l = l.trim();
-                    if (l.isEmpty() || l.startsWith("#") || l.startsWith("**Full Changelog")) continue;
-                    l = l.replaceFirst("^[-*•]\\s*", "");
-                    if (!l.isEmpty() && notes.length() < 40) notes.put(l);
+                JSONArray rs = new JSONArray(read(c.getInputStream()));
+                JSONArray out = new JSONArray();
+                boolean available = false;
+                for (int i = 0; i < rs.length(); i++) {
+                    JSONObject r = rs.getJSONObject(i);
+                    String tag = r.optString("tag_name");
+                    if (r.optBoolean("draft") || r.optBoolean("prerelease") || !tag.startsWith("v")) continue;
+                    String v = tag.substring(1);
+                    if (!validVersion(v)) continue; // biçimi bozuk etiketler (ör. v2.02) listelenmez
+                    boolean hasApk = false;
+                    JSONArray as = r.optJSONArray("assets");
+                    for (int j = 0; as != null && j < as.length(); j++) {
+                        if ("LocalDNS.apk".equals(as.getJSONObject(j).optString("name"))) hasApk = true;
+                    }
+                    JSONArray notes = new JSONArray();
+                    for (String l : r.optString("body").replace("\r", "").split("\n")) {
+                        l = l.trim();
+                        if (l.isEmpty() || l.startsWith("#") || l.startsWith("**Full Changelog")) continue;
+                        l = l.replaceFirst("^[-*•]\\s*", "");
+                        if (!l.isEmpty() && notes.length() < 40) notes.put(l);
+                    }
+                    boolean nw = newer(v, cur);
+                    available |= nw;
+                    String date = r.optString("published_at");
+                    out.put(new JSONObject().put("version", v).put("date", date.length() >= 10 ? date.substring(0, 10) : "")
+                            .put("notes", notes).put("newer", nw).put("current", v.equals(cur)).put("apk", hasApk));
                 }
-                o.put("notes", notes);
+                o.put("releases", out);
+                o.put("available", available);
             } finally {
                 c.disconnect();
             }
         } catch (IOException | JSONException | RuntimeException e) {
             try {
-                o.put("error", "Güncelleme denetlenemedi: " + e.getMessage());
+                o.put("error", "Güncellemeler denetlenemedi: " + e.getMessage());
             } catch (JSONException ignored) {
             }
         }

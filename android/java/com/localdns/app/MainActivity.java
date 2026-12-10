@@ -201,13 +201,13 @@ public class MainActivity extends Activity {
             return ok() ? updJson : "";
         }
 
-        // Yeni APK tarayıcıyla indirilir; aynı imzalı olduğu için üzerine kurulur, eski sürümü silmek gerekmez
+        // Kullanıcının seçtiği sürümün APK'sı tarayıcıyla indirilir; aynı imzalı olduğu için üzerine kurulur
         @JavascriptInterface
-        public void openUpdate() {
-            if (!ok()) return;
+        public void openUpdate(final String version) {
+            if (!ok() || !Updater.validVersion(version)) return;
             a.runOnUiThread(() -> {
                 try {
-                    a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.APK)));
+                    a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.apkUrl(version))));
                 } catch (Exception ignored) {
                 }
             });

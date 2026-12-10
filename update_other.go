@@ -6,7 +6,7 @@ import "errors"
 
 const canSelfUpdate = false
 
-func startUpdate() error { return errors.New("Otomatik güncelleme yalnızca Windows'ta") }
+func startUpdate(string) error { return errors.New("Otomatik güncelleme yalnızca Windows'ta") }
 
 func waitOldInstance() {}
 

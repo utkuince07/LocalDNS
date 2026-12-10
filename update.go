@@ -1,4 +1,5 @@
-// Uygulama güncellemesi: GitHub'daki son sürümü denetler, yenilikleri listeler; Windows'ta tek tuşla günceller.
+// Uygulama güncellemesi: kullanıcı "Güncellemeleri denetle"ye basınca GitHub'daki sürümleri yenilikleriyle
+// listeler. Hiçbir şey kendiliğinden indirilmez; kullanıcı istediği sürümü seçip kurar.
 package main
 
 import (
@@ -8,6 +9,8 @@ import (
 	"errors"
 	"io"
 	"path"
+	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,39 +23,56 @@ var appVersion = "dev"
 const appRepo = "utkuince07/LocalDNS"
 
 var (
-	updateAPI    = "https://api.github.com/repos/" + appRepo // testte değiştirilebilir
-	appDLPrefix  = "https://github.com/" + appRepo + "/releases/download/"
-	updMu        sync.Mutex
-	updCache     *updInfo
-	updCacheTime time.Time
-	updState     string // "" | "indiriliyor" | "yeniden başlatılıyor" | "hata"
-	updErr       string
+	updateAPI   = "https://api.github.com/repos/" + appRepo // testte değiştirilebilir
+	appDLPrefix = "https://github.com/" + appRepo + "/releases/download/"
+	updMu       sync.Mutex
+	updCache    []relInfo
+	updTime     time.Time
+	updState    string // "" | "indiriliyor" | "yeniden başlatılıyor" | "hata"
+	updErr      string
+	updTarget   string // kurulmakta olan sürüm
 )
 
-type updInfo struct {
-	Current   string   `json:"current"`
-	Latest    string   `json:"latest"`
-	Available bool     `json:"available"`
-	Notes     []string `json:"notes"`
-	Page      string   `json:"page"`
-	Error     string   `json:"error,omitempty"`
-	State     string   `json:"state"`
-	StateErr  string   `json:"stateErr,omitempty"`
-	CanApply  bool     `json:"canApply"`
+// relInfo: arayüzde listelenen bir sürüm
+type relInfo struct {
+	Version string   `json:"version"`
+	Date    string   `json:"date"`
+	Notes   []string `json:"notes"`
+	Page    string   `json:"page"`
+	Newer   bool     `json:"newer"`
+	Current bool     `json:"current"`
 
 	zipURL, zipDigest string
 }
 
+type updInfo struct {
+	Current   string    `json:"current"`
+	Available bool      `json:"available"` // kullanılandan yeni bir sürüm var mı
+	Latest    string    `json:"latest"`
+	Releases  []relInfo `json:"releases"`
+	Checked   bool      `json:"checked"`
+	Error     string    `json:"error,omitempty"`
+	State     string    `json:"state"`
+	StateErr  string    `json:"stateErr,omitempty"`
+	Target    string    `json:"target,omitempty"`
+	CanApply  bool      `json:"canApply"` // bu cihazda tek tuşla kurulabilir mi (Windows)
+}
+
 type appRelease struct {
-	Tag    string `json:"tag_name"`
-	Body   string `json:"body"`
-	Page   string `json:"html_url"`
-	Assets []struct {
+	Tag        string `json:"tag_name"`
+	Body       string `json:"body"`
+	Page       string `json:"html_url"`
+	Draft      bool   `json:"draft"`
+	Prerelease bool   `json:"prerelease"`
+	Published  string `json:"published_at"`
+	Assets     []struct {
 		Name   string `json:"name"`
 		URL    string `json:"browser_download_url"`
 		Digest string `json:"digest"`
 	} `json:"assets"`
 }
+
+var validTag = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
 // verParts: "v2.0.10" -> [2 0 10]; sayı olmayan kısım 0 sayılır
 func verParts(v string) []int {
@@ -126,35 +146,54 @@ func notesFromCompare(data []byte) []string {
 	return out
 }
 
-func fetchUpdate() (*updInfo, error) {
-	b, err := httpGet(updateAPI+"/releases/latest", nil)
+// fetchReleases: son 20 sürüm (en yenisi önce). Açıklaması boş olanların yenilikleri bir önceki sürümle
+// karşılaştırılarak bulunur.
+func fetchReleases() ([]relInfo, error) {
+	b, err := httpGet(updateAPI+"/releases?per_page=20", nil)
 	if err != nil {
 		return nil, err
 	}
-	var r appRelease
-	if err := json.Unmarshal(b, &r); err != nil || r.Tag == "" {
-		return nil, errNoRelease
+	var rs []appRelease
+	if err := json.Unmarshal(b, &rs); err != nil {
+		return nil, err
 	}
-	u := &updInfo{Current: appVersion, Latest: strings.TrimPrefix(r.Tag, "v"), Page: r.Page}
-	u.Available = newer(u.Latest, appVersion)
-	for _, a := range r.Assets {
-		if strings.EqualFold(a.Name, "LocalDNS.zip") {
-			u.zipURL, u.zipDigest = a.URL, a.Digest
+	var out []relInfo
+	var tags []string
+	for _, r := range rs {
+		if r.Draft || r.Prerelease || !validTag.MatchString(r.Tag) {
+			continue // biçimi bozuk etiketler (ör. v2.02) listelenmez
+		}
+		v := strings.TrimPrefix(r.Tag, "v")
+		ri := relInfo{Version: v, Page: r.Page, Notes: notesFromBody(r.Body),
+			Newer: newer(v, appVersion), Current: v == appVersion}
+		if len(r.Published) >= 10 {
+			ri.Date = r.Published[:10]
+		}
+		for _, a := range r.Assets {
+			if strings.EqualFold(a.Name, "LocalDNS.zip") {
+				ri.zipURL, ri.zipDigest = a.URL, a.Digest
+			}
+		}
+		out = append(out, ri)
+		tags = append(tags, r.Tag)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return newer(out[i].Version, out[j].Version) })
+	for i := range out {
+		tags[i] = "v" + out[i].Version
+	}
+	compares := 0
+	for i := range out {
+		if len(out[i].Notes) == 0 && i+1 < len(out) && compares < 6 {
+			compares++
+			if cb, err := httpGet(updateAPI+"/compare/"+tags[i+1]+"..."+tags[i], nil); err == nil {
+				out[i].Notes = notesFromCompare(cb)
+			}
+		}
+		if len(out[i].Notes) > 40 {
+			out[i].Notes = out[i].Notes[:40]
 		}
 	}
-	if u.Available && appVersion != "dev" {
-		// Kullanıcının sürümünden bu yana yapılan her şey (birkaç sürüm atlanmış olabilir)
-		if cb, err := httpGet(updateAPI+"/compare/v"+appVersion+"..."+r.Tag, nil); err == nil {
-			u.Notes = notesFromCompare(cb)
-		}
-	}
-	if len(u.Notes) == 0 {
-		u.Notes = notesFromBody(r.Body)
-	}
-	if len(u.Notes) > 40 {
-		u.Notes = u.Notes[:40]
-	}
-	return u, nil
+	return out, nil
 }
 
 type updError string
@@ -163,27 +202,50 @@ func (e updError) Error() string { return string(e) }
 
 const errNoRelease = updError("GitHub'da yayımlanmış sürüm bulunamadı")
 
-// checkUpdate: sonucu 10 dakika saklar (GitHub saatte 60 istek sınırı koyar)
+// checkUpdate: force ise GitHub'a sorar (en çok dakikada bir); değilse son sonucu döndürür.
+// Sonuç 30 dakika saklanır (GitHub saatte 60 istek sınırı koyar).
 func checkUpdate(force bool) updInfo {
 	updMu.Lock()
-	c, t := updCache, updCacheTime
+	list, t := updCache, updTime
 	updMu.Unlock()
-	if c == nil || force || time.Since(t) > 10*time.Minute {
-		if n, err := fetchUpdate(); err != nil {
-			c = &updInfo{Current: appVersion, Error: "Güncelleme denetlenemedi: " + err.Error()}
+	var errMsg string
+	if force && time.Since(t) > time.Minute || list == nil && force {
+		if l, err := fetchReleases(); err != nil {
+			errMsg = "Güncellemeler denetlenemedi: " + err.Error()
+		} else if len(l) == 0 {
+			errMsg = string(errNoRelease)
 		} else {
-			c = n
+			list = l
 			updMu.Lock()
-			updCache, updCacheTime = n, time.Now()
+			updCache, updTime = l, time.Now()
 			updMu.Unlock()
 		}
 	}
-	out := *c
+	u := updInfo{Current: appVersion, Releases: list, Checked: list != nil, Error: errMsg, CanApply: canSelfUpdate}
+	for _, r := range list {
+		if r.Newer {
+			u.Available = true
+		}
+	}
+	if len(list) > 0 {
+		u.Latest = list[0].Version
+	}
 	updMu.Lock()
-	out.State, out.StateErr = updState, updErr
+	u.State, u.StateErr, u.Target = updState, updErr, updTarget
 	updMu.Unlock()
-	out.CanApply = canSelfUpdate && out.Available && out.zipURL != ""
-	return out
+	return u
+}
+
+// findRelease: listedeki bir sürüm (önce denetlenmiş olmalı)
+func findRelease(v string) (relInfo, bool) {
+	updMu.Lock()
+	defer updMu.Unlock()
+	for _, r := range updCache {
+		if r.Version == v {
+			return r, true
+		}
+	}
+	return relInfo{}, false
 }
 
 func setUpdState(s, e string) {
