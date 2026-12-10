@@ -13,3 +13,4 @@ web/node_modules/
 *.keystore
 *.jks
 *.keystore.pass
+/localdns
