@@ -1,7 +1,9 @@
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
-import RouteDiagram from './components/RouteDiagram.jsx';
+import How from './components/How.jsx';
+import Demo from './components/Demo.jsx';
 import Modes from './components/Modes.jsx';
+import SiteTest from './components/SiteTest.jsx';
 import Voice from './components/Voice.jsx';
 import Safety from './components/Safety.jsx';
 import Install from './components/Install.jsx';
@@ -17,9 +19,11 @@ export default function App() {
       <a className="skip" href="#icerik">İçeriğe geç</a>
       <Nav />
       <main id="icerik">
-        <Hero demo={demo} />
-        <RouteDiagram />
+        <Hero />
+        <How />
+        <Demo demo={demo} />
         <Modes />
+        <SiteTest />
         <Voice />
         <Safety />
         <Install />

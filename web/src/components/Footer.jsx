@@ -8,7 +8,7 @@ export default function Footer() {
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS {APP.version}</a>
         {NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
         {APP.github && <a href={APP.github}>GitHub</a>}
-        <span>Ses aşması için <a href="https://github.com/bol-van/zapret">zapret</a> kullanır.</span>
+        <span>Ses aşması için <a href="https://github.com/bol-van/zapret">zapret</a>, pencere için <a href="https://tauri.app">Tauri</a> kullanır.</span>
       </div>
     </footer>
   );

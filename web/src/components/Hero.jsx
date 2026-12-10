@@ -1,18 +1,15 @@
 import Icon from './Icons.jsx';
-import AppDemo from './AppDemo.jsx';
-import TrayMenu from './TrayMenu.jsx';
+import PacketScene from './PacketScene.jsx';
 import { APP } from '../data.js';
 
-export default function Hero({ demo }) {
+export default function Hero() {
   return (
     <header className="band hero" id="top">
       <div className="wrap">
-        <div className="top">
-          <div>
-            <h1>Discord'a sesli bağlan, sistemin aynı kalsın.</h1>
-            <p className="lead">LocalDNS Discord'un adreslerini güvenli DNS'ten çözer, engeli aşar ve uygulamadaki ses bağlantısını düzeltir. Web moduyla erişim engelli sitelere de girersin.</p>
-          </div>
-          <div className="dl">
+        <div className="htop">
+          <h1>Discord'a ve engelli sitelere VPN'siz bağlan.</h1>
+          <div className="hside">
+            <p className="lead">LocalDNS kendi bilgisayarında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Sunucu yok, hesap yok.</p>
             <div className="dlrow">
               <a className="btn big" href={APP.file} download><Icon name="down" />Windows için indir</a>
               <a className="btn big ghost" href={APP.apk} download><Icon name="phone" />Android</a>
@@ -20,15 +17,7 @@ export default function Hero({ demo }) {
             <span className="meta">Sürüm {APP.version} · {APP.os} · {APP.apkOs}</span>
           </div>
         </div>
-        <div className="stage">
-          <div className="demo">
-            <AppDemo demo={demo} />
-          </div>
-          <div className="side">
-            <p className="hint"><span className="dot" />Canlı demo: güç düğmesine, modlara ve sekmelere tıkla. Gerçek bağlantı yapmaz.</p>
-            <TrayMenu demo={demo} />
-          </div>
-        </div>
+        <PacketScene />
       </div>
     </header>
   );

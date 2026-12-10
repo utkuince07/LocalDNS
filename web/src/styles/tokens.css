@@ -1,26 +1,31 @@
-/* VOICE   product landing page, calm and confident, for Turkish Discord users
-   IDEA    the site is the app opened up: same slate cards, same teal power light, and it works when clicked
-   PICTURE the interactive LocalDNS window (live demo) with the Windows tray menu beside it
-   COLOUR  slate #14171c ground, #1d2127 cards, one teal #2dd4bf; light theme = white ground, deep teal
-   TYPE    Hanken Grotesk 800 for titles + Inter for text
-   LAYOUT  laptop: title and download across the top, live app window large beneath with the tray at its side;
-           phone: title, download, window, then one column */
+/* VOICE   ürün sitesi; kendinden emin, teknik ama sade. Okuyan: Türkiye'de Discord'a ve engelli sitelere girmek isteyen kullanıcı
+   IDEA    bir ağ izi: sayfa, bağlantının ilk paketinin sağlayıcının filtresinden nasıl geçtiğini gösterir
+   PICTURE hero'da tam genişlikte paket sahnesi: bilgisayar → filtre → sunucu; ClientHello bölünür ya da kesilir
+   COLOUR  derin turkuaz zemin #061b1c, uygulamanın nane yeşili #2dd4bf (çalışan yol), mercan #ff7a5c (engel), açık nane kâğıt bandı
+   TYPE    Space Grotesk 700 başlıklar + Inter metin; paket baytları JetBrains Mono
+   LAYOUT  dizüstü: başlık solda, açıklama ve indirme sağda, altında tam genişlik sahne; telefon: başlık, indirme, sahne alt alta */
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#f3f6f7,#14171c);
-  --bg2:light-dark(#e8eef0,#101317);
-  --card:light-dark(#ffffff,#1d2127);
-  --line:light-dark(#d5dee1,#2a2f37);
-  --ink:light-dark(#10161b,#e6e9ee);
-  --mut:light-dark(#56636b,#8b939f);
-  --ac:light-dark(#0c8f7f,#2dd4bf);
+  color-scheme:dark;
+  --bg:#061b1c;
+  --bg2:#082224;
+  --deep:#0a2e2e;
+  --card:#0c2a2b;
+  --card2:#113637;
+  --line:#1d4644;
+  --ink:#e8faf6;
+  --mut:#94b9b3;
+  --ac:#2dd4bf;
   --acbg:#2dd4bf;
-  --acink:#0f2f2b;
-  --soft:light-dark(#2dd4bf26,#2dd4bf1f);
-  --bad:light-dark(#c93b3b,#f26d6d);
+  --acink:#032a26;
+  --soft:#2dd4bf1f;
+  --coral:#ff7a5c;
+  --bad:#ff7a5c;
+  --paper:#e4f4ef;
+  --pink:#072624;
+  --pmut:#3e605b;
   --amber:#f5b041;
-  --r:16px;
+  --r:18px;
   --ease:cubic-bezier(.2,.7,.2,1);
+  --disp:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}

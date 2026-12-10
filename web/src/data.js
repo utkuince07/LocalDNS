@@ -11,6 +11,7 @@ export const APP = {
 
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
+  { id: 'uygulama', label: 'Uygulama' },
   { id: 'modlar', label: 'Modlar' },
   { id: 'ses', label: 'Ses' },
   { id: 'kurulum', label: 'Kurulum' },
@@ -19,19 +20,46 @@ export const NAV = [
 
 export const MODES = [
   { id: 'discord', icon: 'head', name: 'Discord', short: 'Sadece Discord, ses dahil',
-    lead: 'Discord uygulaması ve sesli sohbet için.',
-    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Diğer sitelere ve programlara dokunmaz', 'Gerekirse ses aşması (zapret) bu modda açılır'],
-    tag: 'Yönetici izni ister' },
+    lead: 'Discord uygulaması, tarayıcıda Discord ve sesli sohbet.',
+    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Diğer sitelere ve programlara dokunmaz', 'Ses yine de bağlanmazsa isteğe bağlı UDP aşması (zapret)'] },
   { id: 'web', icon: 'globe', name: 'Web', short: 'Erişim engelli siteler',
-    lead: 'Erişim engeli konmuş sitelere girmek için.',
-    points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve bölünmüş bağlantıyla açılır', 'IP adresinden engellenen siteleri açamaz'],
-    tag: 'Yönetici izni ister' },
+    lead: 'Erişim engeli konmuş sitelere tarayıcıdan girmek için.',
+    points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve tünelden açılır', 'Tarayıcının LocalDNS\'i kullanıp kullanmadığı ana sayfada görünür', 'IP adresinden engellenen siteleri açamaz'] },
 ];
 
-export const STEPS = [
-  { title: 'Güvenli DNS', text: "Discord adresleri sağlayıcının DNS'i yerine şifreli DNS (1.1.1.1) üzerinden çözülür." },
-  { title: 'Engeli aşan bağlantı', text: 'Bağlantının ilk paketi bölünerek gönderilir; LocalDNS her sunucu için çalışan yöntemi öğrenir ve hatırlar.' },
-  { title: 'Doğrudan ses', text: 'Ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Yine de bağlanmazsa isteğe bağlı UDP aşması (zapret) açılabilir.' },
+// Bölme yöntemleri: uygulamadaki adlarıyla
+export const STRATS = [
+  { id: 'record', name: 'TLS kaydı bölme', text: 'ClientHello iki TLS kaydına ayrılır; ad ikisinin arasında kalır.' },
+  { id: 'tcp', name: 'TCP bölme', text: 'Paket adın ortasından iki TCP parçasına bölünür.' },
+  { id: 'disorder', name: 'Sıra bozma', text: 'İlk bayt TTL=1 ile yolda düşer, sonra yeniden gider; filtre parçaları karışık görür.' },
+  { id: 'sni', name: 'SNI bayt bayt', text: 'Adın her harfi ayrı bir TCP parçası olur.' },
+  { id: 'oob', name: 'Acil veri (OOB)', text: 'Fazladan bir bayt "acil veri" olarak eklenir: sunucu onu atar, filtre atmaz ve paketi tanıyamaz.' },
+];
+
+// Kademeli yarış örneği (ms): her satır bir deneme
+export const RACE = [
+  { name: 'TLS kaydı bölme', start: 0, end: 52, res: 'kesildi' },
+  { name: 'TCP bölme', start: 52, end: 101, res: 'kesildi' },
+  { name: 'Sıra bozma', start: 101, end: 230, res: 'durduruldu' },
+  { name: 'Acil veri', start: 150, end: 212, res: 'ServerHello', win: true },
+];
+
+export const SITETEST = [
+  ["Sağlayıcının DNS'i", '195.175.254.2', 'bad'],
+  ['Güvenli DNS', '104.18.12.33', ''],
+  ['Siteye bağlantı', 'bağlandı · 48 ms', 'ok'],
+  ['TLS kaydı bölme', 'bağlantı kesildi', 'bad'],
+  ['TCP bölme', 'bağlantı kesildi', 'bad'],
+  ['Acil veri (ilk bayt)', 'açıldı · 61 ms', 'ok'],
+  ['Acil veri (ad içinde)', 'açıldı · 63 ms', 'ok'],
+  ['Yöntemsiz (doğrudan)', 'bağlantı kesildi', 'bad'],
+];
+
+export const VERDICTS = [
+  { k: 'ok', t: 'Yalnızca DNS engeli', d: 'Web modu açar.' },
+  { k: 'ok', t: 'Ada (SNI) bakan engel', d: 'Çalışan yöntemler listelenir; tünel onları kullanır.' },
+  { k: 'bad', t: 'Hiçbir yöntem işe yaramadı', d: 'Sağlayıcının filtresi bu yöntemleri tanıyor.' },
+  { k: 'bad', t: 'Siteye bağlanılamıyor', d: 'IP engeli. Bunu DNS ya da bölme aşamaz.' },
 ];
 
 const PORTS = '19294-19344,50000-65535';
@@ -46,7 +74,8 @@ export const METHODS = [
 ];
 
 export const SAFETY = [
-  { icon: 'tray', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Simgeye tıklayınca pencere geri gelir; sağ tık menüsünden bağlanıp kesebilirsin.' },
+  { icon: 'bolt', title: 'Anında bağlanır', text: "DNS kuralı ve proxy ayarı doğrudan Windows'a yazılır, kuralın çalıştığı her bağlanışta denetlenir. Kesince her şey aynı anda geri alınır." },
+  { icon: 'tray', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Sağ tık menüsünden bağlanıp kesebilirsin.' },
   { icon: 'undo', title: 'Her şeyi geri alır', text: "Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken eklediği bütün kuralları kaldırır. Program çökerse bir sonraki açılışta kendisi temizler." },
   { icon: 'shield', title: 'Kurulum yok', text: 'Tek bir .exe dosyası; kurulum sihirbazı yok. Ayarlar ve kayıtlar yalnızca kendi klasöründe durur, ses aşmasının sürücüsü de yalnızca LocalDNS çalışırken kullanılır.' },
 ];
@@ -71,6 +100,6 @@ export const FAQ = [
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
   { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
-  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç. Tarayıcının kendi VPN'ini ve \"DNS-over-HTTPS / güvenli DNS\" ayarını kapat. Loglar sekmesinde site TÜNEL ile görünüp yine açılmıyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz." },
+  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

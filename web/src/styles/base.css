@@ -1,33 +1,38 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(36px,5.4vw,60px);font-weight:800}
-h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
-h3{font-size:19px;font-weight:700;line-height:1.25}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6.2vw,76px);font-weight:700}
+h2{font-size:clamp(30px,3.8vw,46px);font-weight:700}
+h3{font-size:20px;font-weight:700;line-height:1.2}
 p{margin:0}
 a{color:var(--ac)}
 button{font:inherit;color:inherit}
+img{max-width:100%}
 .ico{flex:none}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(56px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(60px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .alt{background:var(--bg2)}
-.lead{font-size:17px;color:var(--mut);max-width:62ch}
-.mt{margin-top:14px}
+.lead{font-size:17.5px;color:var(--mut);max-width:62ch}
+.mt{margin-top:16px}
+.shead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 56px;align-items:end;margin-bottom:clamp(32px,4vw,48px)}
 .skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--acbg);color:var(--acink);padding:10px 14px;border-radius:10px;font-weight:600}
 .skip:focus{top:12px}
 :focus-visible{outline:3px solid var(--ac);outline-offset:3px;border-radius:6px}
 
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:12px;background:var(--acbg);color:var(--acink);font-weight:600;text-decoration:none;border:0;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease),filter .2s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px #2dd4bf40}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:14px;background:var(--acbg);color:var(--acink);font-weight:600;text-decoration:none;border:0;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #2dd4bf47}
 .btn:active{transform:none}
-.btn.big{min-height:52px;padding:0 24px;font-size:17px}
+.btn.big{min-height:54px;padding:0 24px;font-size:17px}
 .btn.sm{min-height:40px;padding:0 16px;font-size:15px}
-.btn.dark{background:#0f2f2b;color:#e6fffb}
-.btn.dark:hover{box-shadow:0 8px 24px #0f2f2b55}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.btn.dark{background:var(--pink);color:#e6fffb}
+.btn.dark:hover{box-shadow:0 10px 30px #07262466}
+.dlrow{display:flex;flex-wrap:wrap;gap:10px}
 
 .logo{width:32px;height:32px;border-radius:9px;background:var(--acbg);color:var(--acink);display:grid;place-items:center;flex:none}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px "Hanken Grotesk",sans-serif;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--disp);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

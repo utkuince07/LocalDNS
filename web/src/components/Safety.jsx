@@ -5,8 +5,8 @@ export default function Safety() {
   return (
     <section className="band" id="guvenli">
       <div className="wrap">
-        <h2>Arka planda çalışır, iz bırakmaz</h2>
-        <div className="grid3">
+        <h2>Hızlı, sessiz, geri alınabilir</h2>
+        <div className="grid4">
           {SAFETY.map((s) => (
             <article className="card lift" key={s.title}>
               <div className="cic"><Icon name={s.icon} size={22} /></div>

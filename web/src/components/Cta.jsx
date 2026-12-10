@@ -5,7 +5,7 @@ export default function Cta() {
   return (
     <section className="band cta">
       <div className="wrap ctain">
-        <div><h2>Discord'a geri dön.</h2><p>Tek dosya, kurulum yok, kapatınca her şey eski hâline döner.</p></div>
+        <div><h2>Bir dakikada hazır.</h2><p>Tek dosya, kurulum yok. Bağlantıyı kesince bilgisayarın eski hâline döner.</p></div>
         <div className="dlrow">
           <a className="btn big dark" href={APP.file} download><Icon name="down" />Windows</a>
           <a className="btn big dark" href={APP.apk} download><Icon name="phone" />Android</a>
