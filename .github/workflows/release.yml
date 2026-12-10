@@ -17,6 +17,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Etiket biçimi
+        run: |
+          # Uygulamanın güncelleme denetimi sürümleri sayı sayı karşılaştırır: etiket v2.0.3 gibi olmalı (v2.03 değil)
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Etiket '$GITHUB_REF_NAME' geçersiz. v2.0.3 biçiminde olmalı (üç sayı, aralarında nokta)."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # yenilik listesi için önceki sürüm etiketine kadar geçmiş
