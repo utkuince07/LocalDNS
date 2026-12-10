@@ -1,4 +1,4 @@
-// LocalDNS: Discord / Oyun / Web modlu, yalnızca seçili adresleri yönlendiren DNS + DPI aşma uygulaması.
+// LocalDNS: Discord engelini aşan, yalnızca Discord adreslerini yönlendiren DNS + DPI aşma uygulaması.
 // Ortak parçalar: bayraklar, yollar, kayıt, ayarlar, PowerShell betiği.
 package main
 
@@ -25,12 +25,11 @@ var uiHTML []byte
 var (
 	dnsPort      = flag.Int("port", 53, "DNS portu")
 	uiPort       = flag.Int("ui", 8053, "arayüz/API portu")
-	proxyPort    = flag.Int("proxy", 8153, "CONNECT proxy portu")
 	tlsPort      = flag.Int("tls", 443, "yerel 443 dinleyicisi")
 	fragFlag     = flag.String("frag", "both", "ilk denenecek parçalama: both|tcp|none")
 	delayMs      = flag.Int("delay", 5, "parçalar arası bekleme (ms)")
 	helloTimeout = flag.Duration("hello-timeout", 5*time.Second, "ServerHello bekleme süresi")
-	startFlag    = flag.String("start", "", "açılınca başlat: discord|oyun|web")
+	startFlag    = flag.String("start", "", "açılınca başlat: discord")
 )
 
 var dataDir string
@@ -85,16 +84,13 @@ func recentLog(n int) []string {
 
 // ---------- Ayarlar (%LOCALAPPDATA%\LocalDNS\config.json) ----------
 type Config struct {
-	Mode    string   `json:"mode"`
-	Domains []string `json:"domains"`
-	Zapret  *bool    `json:"zapret,omitempty"`
+	Mode   string `json:"mode"` // yalnızca "discord" (eski sürümlerden kalan değerler yok sayılır)
+	Zapret *bool  `json:"zapret,omitempty"`
 	// Ses aşma yöntemi (1-3); 0 = varsayılan (1)
 	ZapretProfile int `json:"zapretProfile,omitempty"`
 	// Seçili DNS sağlayıcıları (boşsa Cloudflare) ve isteğe bağlı özel DoH adresi
-	DNS []string `json:"dns,omitempty"`
-	// Web/Hepsi modunda tarayıcıdaki tüm siteler proxy'den geçsin mi (varsayılan evet)
-	WebAll    *bool  `json:"webAll,omitempty"`
-	DNSCustom string `json:"dnsCustom,omitempty"`
+	DNS       []string `json:"dns,omitempty"`
+	DNSCustom string   `json:"dnsCustom,omitempty"`
 }
 
 var (
@@ -118,12 +114,6 @@ func saveConfig() {
 	_ = os.WriteFile(filepath.Join(dataDir, "config.json"), b, 0o644)
 }
 
-func webAllEnabled() bool {
-	cfgMu.Lock()
-	defer cfgMu.Unlock()
-	return cfg.WebAll == nil || *cfg.WebAll
-}
-
 func zapretEnabled() bool {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
@@ -139,13 +129,12 @@ func zapretProfile() int {
 	return cfg.ZapretProfile
 }
 
-// Modlar: discord | oyun | web | hepsi (üçü birlikte: Discord + oyun adresleri uygulamalarda, ayrıca tarayıcı)
-func validMode(m string) bool { return m == "discord" || m == "oyun" || m == "web" || m == "hepsi" }
+// Tek mod: discord
+func validMode(m string) bool { return m == "discord" }
 
-var modeNames = map[string]string{"discord": "Discord", "oyun": "Oyun", "web": "Web", "hepsi": "Hepsi"}
+var modeNames = map[string]string{"discord": "Discord"}
 
-// hasDiscord: bu modda Discord uygulaması (ses ve zapret dahil) yönlendiriliyor mu?
-func hasDiscord(m string) bool { return m == "discord" || m == "hepsi" }
+func hasDiscord(m string) bool { return m == "discord" }
 
 // ---------- PowerShell betiği (NRPT / PAC ayarla, geri al) ----------
 // Betik diske yazılmaz: yönetici olarak çalışan PowerShell'e ortam değişkeniyle verilir. Böylece başka bir

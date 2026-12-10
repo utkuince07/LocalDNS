@@ -3,7 +3,7 @@ LocalDNS
 
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
-Ana sayfada modu (Discord / Oyun / Web) seç, büyük yuvarlak güç düğmesine bas.
+Ana sayfadaki büyük yuvarlak güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç.
 
 Sistem tepsisi:
   - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
@@ -15,42 +15,8 @@ Sistem tepsisi:
   - Simge görünmüyorsa saatin yanındaki ^ okuna tıkla; oradan görev çubuğuna
     sürükleyerek hep görünür yapabilirsin.
 
-Modlar
-------
-Her mod YALNIZCA kendi adreslerini yönlendirir. Bilgisayarın DNS ayarı değişmez;
-diğer bütün programlar ve siteler normal DNS'ini kullanmaya devam eder.
-
-  Discord - Yalnızca Discord adresleri (discord.com, discord.gg, discord.media ...).
-     Discord uygulaması ve sesli sohbet için. Windows'a "bu adresleri 127.0.0.1'e
-     sor" kuralı (NRPT) eklenir. Yönetici izni ister. Ses düzeltmesi Ayarlar'dan
-     açıldıysa ses (UDP) aşması da bu modda çalışır.
-
-  Oyun - Yalnızca Ayarlar'dan eklediğin oyun adresleri (ör. riotgames.com).
-     Discord dahil değildir. Yönetici izni ister. En az bir adres eklemelisin.
-
-  Web - Yalnızca tarayıcı. Windows'a bir proxy betiği verilir; tarayıcıdaki tüm
-     siteler (erişim engelliler dahil, yerel ağ adresleri hariç) yerel proxy'den,
-     güvenli DNS ve bölünmüş bağlantıyla geçer. Ayarlar'daki "Web modu: tüm siteler"
-     kapatılırsa yalnızca Discord ve eklediğin oyun adresleri geçer. DNS'e dokunmaz, yönetici izni
-     istemez. Tarayıcı açıksa tamamen kapatıp yeniden aç. Opera'da yerleşik VPN
-     kapalı olmalı. Firefox'ta Ayarlar > Ağ Ayarları'nda "Sistem proxy ayarlarını
-     kullan" seçili olmalı. Windows Ayarlar > Ağ ve İnternet > Proxy'de "Kurulum
-     betiği kullan" açık görünmeli.
-  Hepsi - Üçü birlikte: Discord (ses dahil) ve eklediğin oyun adresleri
-     uygulamalarda yönlendirilir, ayrıca tarayıcıya da proxy betiği verilir.
-     Yönetici izni ister.
-
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
-
-Son seçtiğin mod ve eklediğin alan adları hatırlanır.
-
-Oyun alan adları
-----------------
-Üstteki "Ayarlar" sekmesini aç ve engellenen oyunun giriş/başlatıcı
-adresini yaz (ör. riotgames.com). Alt alan adları da kapsanır. Yalnızca HTTPS
-(443) üzerinden bağlanan adresleri ekle. Oyun sunucularının kendisi (UDP) bu
-yöntemle yönlendirilmez.
 
 Discord uygulamasında ses (zapret)
 ----------------------------------
@@ -65,7 +31,7 @@ tarayıcıda ses çalışır, uygulamada "RTC Bağlanıyor"da kalır. Bunu DNS i
 mümkün değildir. LocalDNS bunun için zapret'i (açık kaynak, WinDivert sürücüsü
 kullanır) kullanır:
 
-  - Ayarlar'dan açınca, Discord modunda ilk bağlanışta zapret'in resmi sürümü GitHub'dan otomatik
+  - Ayarlar'dan açınca, ilk bağlanışta zapret'in resmi sürümü GitHub'dan otomatik
     indirilir ve C:\ProgramData\LocalDNS\zapret klasörüne kurulur. Pencerede
     "Ses (UDP) aşması: Açık" yazmalı.
   - Açıldıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
@@ -87,7 +53,7 @@ Pencerede "Hata" yazıyorsa:
     C:\ProgramData\LocalDNS\zapret klasörü istisnaya eklenir. Başka bir antivirüs
     kullanıyorsan bu klasörü onun ayarlarından elle istisnaya ekle.
   - "İndirilemedi": zapret yalnızca github.com'dan, resmi sürümden indirilir.
-    github.com açılmıyorsa önce LocalDNS'i Discord modunda bağlayıp tekrar dene.
+    github.com açılmıyorsa önce LocalDNS'i bağlayıp tekrar dene.
 
 Güvenlik
 --------
@@ -99,7 +65,7 @@ varsa zapret çalıştırılmaz, yeniden indirilir. Ayar betiği diske yazılmaz
 İnternet gittiyse
 -----------------
 LocalDNS çökerse ya da bilgisayar aniden kapanırsa yönlendirme kuralı Windows'ta kalabilir
-ve Discord/oyun adresleri açılmayabilir (diğer siteler etkilenmez). LocalDNS'i tekrar
+ve Discord açılmayabilir (diğer siteler etkilenmez). LocalDNS'i tekrar
 açman yeterli: açılışta bunu fark edip kuralı kaldırır. Olmazsa
 Ayarlar'daki "DNS'i onar" butonuna bas (yönetici izni ister).
 

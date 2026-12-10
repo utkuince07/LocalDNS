@@ -1,9 +1,7 @@
-// Motor: Discord / Oyun / Web modlarını başlatır, durdurur, ayarları geri alır.
+// Motor: Discord bağlantısını başlatır, durdurur, ayarları geri alır.
 //
-//	Discord: yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı), 443 yönlendirmesi
-//	         ve zapret ile ses (UDP) aşması açılır.
-//	Oyun   : yalnızca kullanıcının eklediği oyun adresleri için aynısı.
-//	Web    : yalnızca tarayıcı. Windows'a proxy betiği (PAC) verilir; DNS'e dokunulmaz.
+// Yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı); 443 yönlendirmesi
+// ve isteğe bağlı zapret ile ses (UDP) aşması açılır. Diğer sitelere ve uygulamalara dokunulmaz.
 package main
 
 import (
@@ -91,13 +89,8 @@ func (e *Engine) Start(mode string) {
 	}
 	e.Mode = mode
 	domains := domainsFor(mode)
-	if len(domains) == 0 {
-		e.State, e.Msg = "hata", "Oyun modu için önce Ayarlar'dan en az bir oyun adresi ekle (ör. riotgames.com)."
-		e.mu.Unlock()
-		return
-	}
-	if mode != "web" && !e.Admin {
-		e.State, e.Msg = "hata", "Bu mod yönetici izni ister. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç."
+	if !e.Admin {
+		e.State, e.Msg = "hata", "Yönetici izni gerekli. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç."
 		e.mu.Unlock()
 		return
 	}
@@ -110,8 +103,7 @@ func (e *Engine) Start(mode string) {
 
 	go func() {
 		resetVoice()
-		applog("--- %s modu başlatılıyor ---", modeNames[mode])
-		setActive(mode)
+		applog("--- Bağlanılıyor ---")
 		msg, err := e.apply(mode, domains)
 		if err != nil {
 			applog("[HATA] %v", err)
@@ -122,17 +114,8 @@ func (e *Engine) Start(mode string) {
 		e.mu.Lock()
 		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
 		e.mu.Unlock()
-		switch {
-		case mode == "web" && webAllEnabled():
-			applog("[OK] Web modu açık: tarayıcıdaki tüm siteler (yerel ağ hariç)")
-		case mode == "hepsi" && webAllEnabled():
-			applog("[OK] Hepsi modu açık: uygulamalarda %s; tarayıcıda tüm siteler", strings.Join(domains, ", "))
-		default:
-			applog("[OK] %s modu açık: %s", modeNames[mode], strings.Join(domains, ", "))
-		}
-		if hasDiscord(mode) {
-			go startZapret() // gerekirse indirir; bağlantıyı bekletmez
-		}
+		applog("[OK] Bağlandı: %s", strings.Join(domains, ", "))
+		go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
 		go func() {
 			if !probe() {
 				applog("[!] DNS sunucularına (%s) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", dnsLabel())
@@ -145,14 +128,6 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	e.mu.Lock()
 	e.applied = true
 	e.mu.Unlock()
-	pacFetches.Store(0)
-	browserConns.Store(0)
-	if mode == "web" {
-		if !ps("pac", nil) {
-			return "", errors.New("proxy ayarı yapılamadı")
-		}
-		return "Tarayıcın açıksa tamamen kapatıp yeniden aç. Opera'da yerleşik VPN kapalı olmalı; Firefox: Ağ Ayarları > \"Sistem proxy ayarlarını kullan\".", nil
-	}
 	if err := startDNS(); err != nil {
 		return "", err
 	}
@@ -163,13 +138,6 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	var warn []string
 	if !sni {
 		warn = append(warn, "443 portu başka bir program tarafından kullanılıyor: bağlantı kurulamayabilir.")
-	}
-	if mode == "hepsi" { // uygulamalara ek olarak tarayıcılar (kendi güvenli DNS'ini kullananlar dahil)
-		if ps("pac", nil) {
-			warn = append(warn, "Tarayıcın açıksa tamamen kapatıp yeniden aç.")
-		} else {
-			warn = append(warn, "Tarayıcı proxy ayarı yapılamadı; uygulamalar yine çalışır.")
-		}
 	}
 	return strings.Join(warn, " "), nil
 }
@@ -315,38 +283,9 @@ func (e *Engine) UpdateZapret() {
 		} else if ok {
 			m := "Kuruldu: " + s.ZapretVersion
 			if !running {
-				m += ". Discord ya da Hepsi modunda bağlanınca açılır."
+				m += ". Bağlanınca açılır."
 			}
 			e.setZapret("kapalı", m)
-		}
-	}()
-}
-
-func (e *Engine) DomainsChanged(list []string) {
-	cfgMu.Lock()
-	cfg.Domains = list
-	cfgMu.Unlock()
-	saveConfig()
-	if len(list) == 0 {
-		applog("[i] Oyun alan adları: (yok)")
-	} else {
-		applog("[i] Oyun alan adları: %s", strings.Join(list, ", "))
-	}
-	s := e.snapshot()
-	if s.State != "açık" || s.Mode == "discord" {
-		return
-	}
-	go func() {
-		switch {
-		case s.Mode == "web":
-			ps("pac", nil) // tarayıcılara PAC'in değiştiğini bildir
-		case s.Mode == "hepsi": // Discord + oyun adresleri için kurallar, ardından tarayıcı
-			ps("nrpt", domainsFor("hepsi"))
-			ps("pac", nil)
-		case len(list) > 0:
-			ps("nrpt", list) // Oyun modu: yönlendirme kurallarını yenile
-		default:
-			e.Stop()
 		}
 	}()
 }

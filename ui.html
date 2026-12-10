@@ -45,19 +45,6 @@ header{padding:16px 16px 0}
 #sub{margin:4px 0 0;color:var(--mut);font-size:12.5px}
 #gol{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 8px}
 
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.modes button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px 11px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
-.modes button svg{width:22px;height:22px;color:var(--mut)}
-.modes b{font-size:14px;font-weight:650}
-.modes small{font-size:11.5px;color:var(--mut);line-height:1.3}
-.modes button:hover{border-color:#3a414c}
-.modes button[aria-checked=true]{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
-.modes button[aria-checked=true] svg{color:var(--ac)}
-.modes button[disabled]{cursor:default}.modes button[disabled]:not([aria-checked=true]){opacity:.4}
-.modes button:focus-visible{outline:2px solid var(--ac)}
-.modes button.all{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:11px 13px}
-.modes button.all span{display:flex;flex-direction:column;gap:2px}
-
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile.wide{grid-column:1/-1}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
@@ -69,10 +56,6 @@ header{padding:16px 16px 0}
 
 .card h3{margin:0 0 6px;font-size:14px;font-weight:650}
 .hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 5px 3px 10px;font-size:13px}
-.chip button{all:unset;cursor:pointer;width:18px;height:18px;text-align:center;border-radius:5px;color:var(--mut)}
-.chip button:hover{background:var(--line);color:var(--fg)}
 form{display:flex;gap:8px}
 input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
 input:focus{outline:2px solid var(--ac);outline-offset:-1px}
@@ -126,24 +109,15 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
     <div class=pw>
       <p id=big role=status>Kapalı</p>
-      <p id=sub>Bağlanmak için bir mod seç.</p>
+      <p id=sub></p>
       <span id=gol>Bağlanmak için dokun</span>
     </div>
-  </div>
-
-  <div class=lbl>Mod</div>
-  <div class=modes role=radiogroup aria-label="Kullanım modu">
-    <button role=radio data-m=discord aria-checked=false><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg><b>Discord</b><small>Sadece Discord, ses dahil</small></button>
-    <button role=radio data-m=oyun aria-checked=false><svg viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6z"/></svg><b>Oyun</b><small>Seçtiğin oyun adresleri</small></button>
-    <button role=radio data-m=web aria-checked=false><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Web</b><small>Tarayıcıda tüm siteler</small></button>
-    <button role=radio data-m=hepsi aria-checked=false class=all><svg viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><rect x=14 y=14 width=7 height=7 rx=1.5 /></svg><span><b>Hepsi</b><small>Discord + oyunlar + tarayıcı birlikte</small></span></button>
   </div>
 
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles>
     <div class=tile id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
     <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
-    <div class="tile wide" id=brow hidden><span>Tarayıcı</span><span id=bo></span></div>
     <div class=tile id=urow hidden><span>Çalışma süresi</span><span id=up></span></div>
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
@@ -167,18 +141,8 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <p class=hint id=dnss style="margin:8px 0 0"></p>
   </div>
   <div class=card>
-    <div class=row><h3 style="margin:0">Web modu: tüm siteler</h3><button class=sw id=wsw role=switch aria-checked=true aria-label="Web modunda tüm siteler"></button></div>
-    <p class=hint style="margin:0">Açıkken Web ve Hepsi modunda tarayıcıdaki <b>tüm siteler</b> güvenli DNS ve bölünmüş bağlantıyla açılır (erişim engelli siteler dahil; yerel ağ adresleri hariç). Kapalıyken yalnızca Discord ve eklediğin oyun adresleri. Değiştirince tarayıcıyı yeniden aç.</p>
-  </div>
-  <div class=card>
-    <h3>Oyun alan adları</h3>
-    <p class=hint>Oyun modu yalnızca buradaki adresleri yönlendirir (Web modu da bunları tarayıcıda açar). Engellenen oyunun giriş/başlatıcı adresini ekle (ör. <b>riotgames.com</b>); alt alan adları da kapsanır. Yalnızca HTTPS (443) ile bağlanan adresleri ekle.</p>
-    <div class=chips id=chips></div>
-    <form id=add><input id=dom placeholder="ornek-oyun.com" autocomplete=off spellcheck=false aria-label="Alan adı"><button class="btn pri">Ekle</button></form>
-  </div>
-  <div class=card>
     <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
-    <p class=hint>Varsayılan olarak kapalı. Yalnızca LocalDNS açıkken Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord ya da Hepsi modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
+    <p class=hint>Varsayılan olarak kapalı. Yalnızca LocalDNS açıkken Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
     <div class="lbl" style="margin:0 0 6px">Yöntem</div>
     <div class="seg prof" role=radiogroup aria-label="Ses aşma yöntemi">
       <button role=radio data-p=1 aria-checked=true>1 · Standart</button>
@@ -192,7 +156,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   </div>
   <div class=card>
     <h3>Onarım</h3>
-    <p class=hint>Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.</p>
+    <p class=hint>Program çökerse ya da internet gitmişse DNS ayarını eski hâline döndürür.</p>
     <button class="btn wide" id=fix>DNS'i onar</button>
   </div>
 </section>
@@ -207,34 +171,22 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TR={record:'TLS kaydı bölündü',tcp:'TCP bölündü',plain:'bölünmeden'};
-const MN={discord:'Discord modu',oyun:'Oyun modu',web:'Web modu',hepsi:'Hepsi modu'};
-const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.',
- oyun:'Yalnızca Ayarlar\'dan eklediğin oyun adresleri yönlendirilir. Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.',
- web:'Yalnızca tarayıcı: erişim engelli siteler dahil tüm siteler tarayıcıda güvenli DNS ve bölünmüş bağlantıyla açılır. DNS ayarına dokunmaz.',
- hepsi:'Üçü birlikte: Discord (ses dahil) ve eklediğin oyun adresleri uygulamalarda, ayrıca tarayıcıda da yönlendirilir. Diğer her şey normal DNS\'i kullanır. Yönetici izni ister.'};
-let S=null,sel=null,fails=0;
+const DESC='Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.';
+let S=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
 function render(){
   const s=S,busy=['başlıyor','duruyor','yeniden'].includes(s.state),run=busy||s.state==='açık';
-  if(!sel||run)sel=s.mode;
-  document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.m===sel);b.disabled=run;});
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
   $('big').textContent={'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı';
-  const act=s.mode==='discord'?'Discord adresleri':s.mode==='oyun'?(s.domains.join(', ')||'oyun adresleri')
-    :s.mode==='hepsi'?'Discord, oyun adresleri ve tarayıcı':(s.webAll!==false?'Tarayıcıdaki tüm siteler':'Tarayıcıda Discord ve oyun adresleri');
-  $('sub').textContent=s.msg||(s.state==='açık'?MN[s.mode]+' etkin. '+act+' yönlendiriliyor; diğer her şey normal.'
-    :s.state==='yeniden'?MN[s.mode]+' için Windows yönetici izni istiyor.'
-    :DESC[sel]);
+  $('sub').textContent=s.msg||(s.state==='açık'?'Discord adresleri yönlendiriliyor; diğer her şey normal.'
+    :s.state==='yeniden'?'Windows yönetici izni istiyor.'
+    :DESC);
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
-  const vr=s.state==='açık'&&(s.mode==='discord'||s.mode==='hepsi'),v=s.voice;
+  const vr=s.state==='açık';
   $('vrow').hidden=$('zrow').hidden=!vr;
-  const wb=s.state==='açık'&&(s.mode==='web'||s.mode==='hepsi');$('brow').hidden=!wb;
-  if(wb)$('bo').innerHTML=s.browserConns>0?'<span class=ok>LocalDNS\'ten geçiyor</span> <small class=dim>· '+s.browserConns+' bağlantı</small>'
-    :s.pacFetches>0?'<span class=wn>Ayarı aldı, henüz site açılmadı</span>'
-    :'<span class=bad>LocalDNS\'e uğramıyor</span> <small class=dim>· tarayıcıyı tamamen kapatıp aç</small>';
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
     $('up').textContent=h?h+' sa '+m+' dk':String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}
@@ -247,11 +199,9 @@ function render(){
   document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
   document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
   renderDNS(s);
-  $('wsw').setAttribute('aria-checked',s.webAll!==false);
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
   $('zver').textContent=s.zapretVersion?'Kurulu: '+s.zapretVersion+'.':'Henüz kurulmadı.';
   $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||'İndiriliyor…'):(s.zapretVersion?'Yeniden indir':'Şimdi indir');
-  $('chips').innerHTML=s.domains.map(d=>'<span class=chip>'+esc(d)+'<button data-d="'+esc(d)+'" aria-label="'+esc(d)+' sil">×</button></span>').join('')||'<span class=hint style="margin:0">Henüz eklenmedi.</span>';
   $('sts').innerHTML=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('');
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
   lg.textContent=s.log.join('\n');if(bottom)lg.scrollTop=lg.scrollHeight;
@@ -261,17 +211,12 @@ async function tick(){
   catch(e){if(++fails>1){$('off').className='show';$('offt').textContent='LocalDNS motoruna ulaşılamıyor…';}}
 }
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
-document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.m;post('/api/mode',{mode:sel});if(S)render();});
-$('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:sel});tick();};
+$('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:'discord'});tick();};
 const tab=t=>{document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   ['home','set','log'].forEach(n=>$('p'+n).hidden=n!==t);if(t==='log'){const l=$('lg');l.scrollTop=l.scrollHeight;}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 addEventListener('keydown',e=>{if(e.key==='Escape')tab('home');if(e.key==='F5'||(e.ctrlKey&&['r','f','p','u','s','+','-','='].includes(e.key.toLowerCase())))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
-$('add').onsubmit=async e=>{e.preventDefault();const d=$('dom').value.trim();if(!d)return;const r=await post('/api/domains',{add:d});if(r&&r.error){$('dom').setCustomValidity(r.error);$('dom').reportValidity();}else $('dom').value='';tick();};
-$('dom').oninput=()=>$('dom').setCustomValidity('');
-$('chips').onclick=async e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){await post('/api/domains',{remove:d});tick();}};
-$('wsw').onclick=async()=>{await post('/api/webAll',{enabled:!(S&&S.webAll!==false)});tick();};
 $('zsw').onclick=async()=>{await post('/api/zapret',{enabled:!(S&&S.zapretOn)});tick();};
 document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)alert(r.error);tick();});
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};

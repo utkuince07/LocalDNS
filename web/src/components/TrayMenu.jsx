@@ -1,18 +1,15 @@
-import { MODES } from '../data.js';
-
 // Windows sistem tepsisi menüsü: demo ile aynı durumu gösterir ve yönetir
 export default function TrayMenu({ demo }) {
-  const { state, mode } = demo;
+  const { state } = demo;
   const on = state === 'açık';
   const busy = state === 'başlıyor' || state === 'duruyor';
-  const name = MODES.find((m) => m.id === mode).name;
-  const tip = on ? `LocalDNS – Bağlı (${name} modu)` : busy ? 'LocalDNS – Bekleyin…' : 'LocalDNS – Kapalı';
+  const tip = on ? 'LocalDNS – Bağlı (Discord)' : busy ? 'LocalDNS – Bekleyin…' : 'LocalDNS – Kapalı';
   return (
     <div className="tray">
       <div className="tt" aria-live="polite">{tip}</div>
       <div className="menu" role="menu" aria-label="Tepsi menüsü">
         <button role="menuitem" className="d" onClick={() => demo.setTab('home')}>LocalDNS'i aç</button>
-        <button role="menuitem" disabled={busy} onClick={demo.toggle}>{on ? 'Bağlantıyı kes' : `Bağlan (${name} modu)`}</button>
+        <button role="menuitem" disabled={busy} onClick={demo.toggle}>{on ? 'Bağlantıyı kes' : 'Discord için bağlan'}</button>
         <hr />
         <button role="menuitem" disabled={!on} onClick={demo.disconnect} title="Demo: bağlantıyı keser">Çıkış</button>
       </div>

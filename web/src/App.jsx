@@ -1,7 +1,6 @@
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import RouteDiagram from './components/RouteDiagram.jsx';
-import Modes from './components/Modes.jsx';
 import Voice from './components/Voice.jsx';
 import Safety from './components/Safety.jsx';
 import Install from './components/Install.jsx';
@@ -19,7 +18,6 @@ export default function App() {
       <main id="icerik">
         <Hero demo={demo} />
         <RouteDiagram />
-        <Modes />
         <Voice />
         <Safety />
         <Install />

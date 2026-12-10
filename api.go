@@ -1,4 +1,4 @@
-// Arayüz ve API (yalnızca 127.0.0.1). Pencere bu adresi içeriden yükler; Web modunda PAC dosyasını da verir.
+// Arayüz ve API (yalnızca 127.0.0.1). Pencere bu adresi içeriden yükler.
 package main
 
 import (
@@ -36,16 +36,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/":
 		send(200, "text/html; charset=utf-8", string(uiHTML))
 		return
-	case "/proxy.pac":
-		if pacFetches.Add(1) == 1 {
-			ua := r.Header.Get("User-Agent")
-			if len(ua) > 80 {
-				ua = ua[:80]
-			}
-			applog("[OK] Tarayıcı proxy betiğini aldı (%s)", ua)
-		}
-		send(200, "application/x-ns-proxy-autoconfig", pac())
-		return
 	case "/api/ping":
 		js(map[string]string{"app": "localdns"})
 		return
@@ -74,12 +64,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "webAll": webAllEnabled(), "pacFetches": pacFetches.Load(), "browserConns": browserConns.Load(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
-			"domains": getUserDomains(), "voice": v, "strategies": strat, "recent": recent, "log": recentLog(60),
+			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60),
 		})
 		return
 	}
@@ -90,8 +80,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		Mode    string   `json:"mode"`
-		Add     *string  `json:"add"`
-		Remove  *string  `json:"remove"`
 		Enabled bool     `json:"enabled"`
 		Profile int      `json:"profile"`
 		Force   bool     `json:"force"`
@@ -113,16 +101,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.setMode(mode)
 	case "/api/repair":
 		eng.Repair()
-	case "/api/webAll":
-		on := body.Enabled
-		cfgMu.Lock()
-		cfg.WebAll = &on
-		cfgMu.Unlock()
-		saveConfig()
-		applog("[i] Web modu: %s", map[bool]string{true: "tarayıcıdaki tüm siteler", false: "yalnızca Discord ve oyun adresleri"}[on])
-		if st := eng.snapshot(); st.State == "açık" && (st.Mode == "web" || st.Mode == "hepsi") {
-			go ps("pac", nil) // tarayıcılar yeni betiği alsın
-		}
 	case "/api/zapret":
 		eng.SetZapretEnabled(body.Enabled)
 	case "/api/zapret/update":
@@ -157,33 +135,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/api/quit":
 		js(map[string]bool{"ok": true})
 		go func() { time.Sleep(100 * time.Millisecond); quitFn() }()
-		return
-	case "/api/domains":
-		list := getUserDomains()
-		if body.Add != nil {
-			d := cleanDomain(*body.Add)
-			if d == "" {
-				js(map[string]string{"error": "Geçerli bir alan adı yaz (ör. ornek-oyun.com)."})
-				return
-			}
-			if isDiscord(d) {
-				js(map[string]string{"error": "Discord zaten dahil."})
-				return
-			}
-			list = append(list, d)
-		}
-		if body.Remove != nil {
-			var keep []string
-			for _, x := range list {
-				if x != *body.Remove {
-					keep = append(keep, x)
-				}
-			}
-			list = keep
-		}
-		out := setDomains(list)
-		eng.DomainsChanged(out)
-		js(map[string]any{"ok": true, "domains": out})
 		return
 	default:
 		send(404, "text/plain", "yok")
@@ -222,16 +173,12 @@ func alreadyRunning() bool {
 func boot(admin bool) error {
 	initPaths()
 	loadConfig()
-	setDomains(cfg.Domains)
 	if _, _, err := setDNSServers(cfg.DNS, cfg.DNSCustom); err != nil {
 		_, _, _ = setDNSServers(cfg.DNS, "")
 	}
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
-		return err
-	}
-	if err := startProxy(); err != nil {
 		return err
 	}
 	applog("LocalDNS hazır%s.", map[bool]string{true: " (yönetici)", false: ""}[admin])

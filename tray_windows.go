@@ -172,7 +172,7 @@ func trayTip() string {
 	s := eng.snapshot()
 	switch s.State {
 	case "açık":
-		return "LocalDNS – Bağlı (" + modeNames[s.Mode] + " modu)"
+		return "LocalDNS – Bağlı (Discord)"
 	case "başlıyor":
 		return "LocalDNS – Bağlanıyor…"
 	case "duruyor":
@@ -201,7 +201,7 @@ func (t *tray) menu() {
 	appendMenu(m, mfString, cmdOpen, "LocalDNS'i aç")
 	pSetMenuDefaultItem.Call(m, cmdOpen, 0)
 	busy := s.State == "başlıyor" || s.State == "duruyor"
-	label := "Bağlan (" + modeNames[s.Mode] + " modu)"
+	label := "Discord için bağlan"
 	if s.State == "açık" {
 		label = "Bağlantıyı kes"
 	}

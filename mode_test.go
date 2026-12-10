@@ -5,18 +5,17 @@ import (
 	"testing"
 )
 
-func TestHepsiMode(t *testing.T) {
-	if !validMode("hepsi") || validMode("tümü") {
-		t.Fatal("mod listesi yanlış")
+func TestDiscordOnly(t *testing.T) {
+	for _, m := range []string{"oyun", "web", "hepsi", ""} {
+		if validMode(m) {
+			t.Fatalf("%q artık geçerli bir mod olmamalı", m)
+		}
 	}
-	if !hasDiscord("hepsi") || !hasDiscord("discord") || hasDiscord("oyun") || hasDiscord("web") {
-		t.Fatal("hasDiscord yanlış")
+	if !validMode("discord") || !hasDiscord("discord") {
+		t.Fatal("discord modu geçerli olmalı")
 	}
-	old := getUserDomains()
-	defer setDomains(old)
-	setDomains([]string{"riotgames.com"})
-	d := strings.Join(domainsFor("hepsi"), ",")
-	if !strings.Contains(d, "discord.com") || !strings.Contains(d, "riotgames.com") {
-		t.Fatalf("Hepsi modu adresleri eksik: %s", d)
+	d := strings.Join(domainsFor("discord"), ",")
+	if !strings.Contains(d, "discord.com") || !isOverridden("cdn.discordapp.com") || isOverridden("example.com") {
+		t.Fatalf("Discord adresleri yanlış: %s", d)
 	}
 }

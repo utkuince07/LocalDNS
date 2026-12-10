@@ -10,7 +10,7 @@ export default function Hero({ demo }) {
         <div className="top">
           <div>
             <h1>Discord'a sesli bağlan, sistemin aynı kalsın.</h1>
-            <p className="lead">LocalDNS yalnızca Discord'un ve seçtiğin oyunların adreslerini güvenli DNS'ten çözer, engeli aşar ve uygulamadaki ses bağlantısını düzeltir. Bilgisayarının geri kalanı her zamanki gibi çalışır.</p>
+            <p className="lead">LocalDNS yalnızca Discord'un adreslerini güvenli DNS'ten çözer, engeli aşar ve uygulamadaki ses bağlantısını düzeltir. Bilgisayarının geri kalanı her zamanki gibi çalışır.</p>
           </div>
           <div className="dl">
             <div className="dlrow">
@@ -25,7 +25,7 @@ export default function Hero({ demo }) {
             <AppDemo demo={demo} />
           </div>
           <div className="side">
-            <p className="hint"><span className="dot" />Canlı demo: güç düğmesine, modlara ve sekmelere tıkla. Gerçek bağlantı yapmaz.</p>
+            <p className="hint"><span className="dot" />Canlı demo: güç düğmesine ve sekmelere tıkla. Gerçek bağlantı yapmaz.</p>
             <TrayMenu demo={demo} />
           </div>
         </div>

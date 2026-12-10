@@ -11,25 +11,9 @@ export const APP = {
 
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
-  { id: 'modlar', label: 'Modlar' },
   { id: 'ses', label: 'Ses' },
   { id: 'kurulum', label: 'Kurulum' },
   { id: 'sss', label: 'SSS' },
-];
-
-export const MODES = [
-  { id: 'discord', icon: 'head', name: 'Discord', short: 'Sadece Discord, ses dahil',
-    lead: 'Discord uygulaması ve sesli sohbet için.',
-    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Ses doğrudan gider; gerekirse ses aşması bu modda açılabilir'],
-    tag: 'Yönetici izni ister' },
-  { id: 'oyun', icon: 'pad', name: 'Oyun', short: 'Seçtiğin oyun adresleri',
-    lead: 'Engellenen bir oyunun giriş ya da başlatıcı adresi için.',
-    points: ["Ayarlar'dan eklediğin adresler (ör. riotgames.com), alt alan adlarıyla", 'En fazla 100 adres'],
-    tag: 'Yönetici izni ister' },
-  { id: 'web', icon: 'globe', name: 'Web', short: 'Yalnızca tarayıcı',
-    lead: "Yalnızca tarayıcı için; DNS'e hiç dokunmaz.",
-    points: ["Discord ve oyun adreslerin tarayıcıda yerel proxy'den geçer", 'Firefox\'ta "Sistem proxy ayarlarını kullan" seçili olmalı'],
-    tag: 'İzin istemez' },
 ];
 
 export const STEPS = [
@@ -59,7 +43,7 @@ export const INSTALL = [
   { title: 'İndir', text: 'LocalDNS.zip dosyasını indir.' },
   { title: 'Çıkar', text: 'Zip\'e sağ tıkla, "Tümünü ayıkla"yı seç.' },
   { title: 'Aç', text: 'LocalDNS.exe\'ye çift tıkla, yönetici iznine "Evet" de.' },
-  { title: 'Bağlan', text: "Modu seç, büyük güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç." },
+  { title: 'Bağlan', text: "Büyük güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç." },
 ];
 
 export const ANDROID_INSTALL = [
@@ -68,13 +52,13 @@ export const ANDROID_INSTALL = [
   { title: 'Yeniden aç', text: "Discord'u son kullanılanlardan tamamen kapatıp yeniden aç." },
 ];
 
-export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Discord ve Oyun modları için yönetici izni'];
+export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
 
 export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord modunda yalnızca Discord uygulaması, "Tüm uygulamalar" modunda tarayıcı da LocalDNS\'ten geçer. Ses doğrudan gider.' },
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
-  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Hayır. Discord ve Oyun modlarında Windows'a yalnızca seçili adresler için kural eklenir; Web modunda ise yalnızca tarayıcıya bir proxy betiği verilir. Diğer bütün trafik normal DNS'ini kullanır." },
+  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Hayır. Windows'a yalnızca Discord adresleri için kural eklenir; diğer bütün siteler ve uygulamalar normal DNS'ini kullanır. Bağlantıyı kesince kural kaldırılır." },
+  { q: 'Başka siteleri ya da oyunları da açıyor mu?', a: 'Hayır. LocalDNS yalnızca Discord için yapıldı; Discord dışındaki adreslere dokunmaz.' },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
-  { q: 'Web modunda sayfa açılmıyor.', a: 'Tarayıcı açıksa sayfayı yenile. Firefox kullanıyorsan Ayarlar > Ağ Ayarları\'nda "Sistem proxy ayarlarını kullan" seçili olmalı.' },
 ];

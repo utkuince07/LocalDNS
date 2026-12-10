@@ -34,7 +34,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 
 ## Ne yapar?
 
-- **Yalnızca seçtiğin adresleri etkiler.** Discord modunda sadece Discord adresleri LocalDNS'ten geçer; bilgisayarının
+- **Yalnızca Discord.** Sadece Discord adresleri LocalDNS'ten geçer; diğer siteler, oyunlar ve bilgisayarının
   ya da telefonunun geri kalanı her zamanki gibi çalışır.
 - **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Sunucuyu sen seçersin:
   Cloudflare (varsayılan), Google, Quad9, AdGuard ya da kendi DoH adresin; birden fazlası seçilirse aynı anda sorulur.
@@ -50,14 +50,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 
 1. `LocalDNS.zip`'i indir, sağ tıkla › **Tümünü ayıkla**.
 2. `LocalDNS.exe`'yi aç, yönetici iznine **Evet** de.
-3. Modu seç, güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç.
-
-| Mod | Ne geçer? | İzin |
-|---|---|---|
-| **Discord** | Discord adresleri, ses dahil | Yönetici |
-| **Oyun** | Ayarlar'dan eklediğin oyun adresleri | Yönetici |
-| **Web** | Tarayıcıda tüm siteler, erişim engelliler dahil (yerel proxy), DNS'e dokunmaz | Gerekmez |
-| **Hepsi** | Üçü birlikte: Discord (ses dahil) + oyun adresleri uygulamalarda, ayrıca tarayıcı | Yönetici |
+3. Güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç.
 
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
@@ -93,9 +86,8 @@ Discord ──► LocalDNS (kendi cihazında)
               └─ ses (UDP) ────────► doğrudan                        → gerekirse zapret (Windows)
 ```
 
-- **Windows:** Seçili adresler için Windows'a yalnızca o adreslere özel DNS kuralları (NRPT) eklenir; bu adresler
-  yerel bir 443 dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Web modunda yalnızca tarayıcıya bir
-  proxy betiği (PAC) verilir. Arayüz WebView2 ile çizilir.
+- **Windows:** Windows'a yalnızca Discord adreslerine özel DNS kuralları (NRPT) eklenir; bu adresler yerel bir 443
+  dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Arayüz WebView2 ile çizilir.
 - **Android:** `VpnService` ile telefonda yerel bir arayüz açılır; paketler aynı uygulamadaki Go motoruna verilir.
   Motor, [gVisor](https://gvisor.dev) ağ yığınıyla bunları bağlantılara çevirir ve Windows sürümüyle **aynı kodu**
   (DNS, bölme yöntemleri) kullanır.
@@ -118,20 +110,9 @@ istisna başka programlarca kötüye kullanılamaz.
 zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
 </details>
 
-<details><summary><b>Web modu açık ama site açılmıyor</b></summary>
-
-- Tarayıcıyı **tamamen** kapatıp yeniden açın (sistem tepsisinde de açık kalmasın).
-- Opera'da yerleşik **VPN** kapalı olmalı; Firefox'ta Ayarlar › Ağ Ayarları › **Sistem proxy ayarlarını kullan** seçili olmalı.
-- Windows Ayarlar › Ağ ve İnternet › Proxy'de **Kurulum betiği kullan: Açık** görünmeli.
-- Tarayıcıda başka bir proxy/VPN eklentisi varsa kapatın.
-- Ayarlar'da **Web modu: tüm siteler** açık olmalı (kapalıysa yalnızca Discord ve oyun adresleri geçer).
-- Loglar sekmesinde sitenin adı **TÜNEL** ile görünüyorsa tarayıcı LocalDNS'ten geçiyor demektir. Yine açılmıyorsa
-  site IP adresinden engellenmiş olabilir; bunu DNS ya da bölünmüş bağlantı aşamaz.
-</details>
-
 <details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
 
-Yalnızca seçili adresler için kural eklenir ve bağlantıyı kesince, Çıkış'ta ya da Windows kapanırken kaldırılır.
+Yalnızca Discord adresleri için kural eklenir ve bağlantıyı kesince, Çıkış'ta ya da Windows kapanırken kaldırılır.
 Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa Ayarlar'daki **DNS'i onar** düğmesi var.
 </details>
 

@@ -1,20 +1,15 @@
-// DPI aşma: TLS ClientHello'yu SNI'nın ortasından bölerek gönderen tüneller.
-//   - CONNECT proxy (127.0.0.1:8153): Web modunda tarayıcı PAC dosyası sayesinde yalnızca seçili adresler için kullanır.
-//   - Yerel 443 dinleyicisi: Discord / Oyun modunda DNS seçili adlara 127.0.0.1 döndürür; dinleyici SNI'dan
-//     gerçek adı okur, gerçek IP'yi DoH ile bulur ve ClientHello'yu parçalayarak iletir. TLS çözülmez.
+// DPI aşma: TLS ClientHello'yu SNI'nın ortasından bölerek gönderen tünel.
+// Yerel 443 dinleyicisi: DNS Discord adlarına 127.0.0.1 döndürür; dinleyici SNI'dan gerçek adı okur,
+// gerçek IP'yi DoH ile bulur ve ClientHello'yu parçalayarak iletir. TLS çözülmez.
 package main
 
 import (
-	"bufio"
-	"context"
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"math/rand"
 	"net"
-	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -40,192 +35,20 @@ func isDirect(n string) bool {
 	return false
 }
 
-var (
-	domMu       sync.RWMutex
-	userDomains []string
-	activeMode  = "discord"
-	activeList  = append([]string(nil), discordDomains...)
-	overrideOn  atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapılır
-)
+var overrideOn atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapılır
 
-func domainsFor(m string) []string {
-	domMu.RLock()
-	defer domMu.RUnlock()
-	switch m {
-	case "discord":
-		return append([]string(nil), discordDomains...)
-	case "oyun":
-		return append([]string(nil), userDomains...)
-	}
-	return append(append([]string(nil), discordDomains...), userDomains...)
-}
-
-func setActive(m string) {
-	l := domainsFor(m)
-	domMu.Lock()
-	activeMode, activeList = m, l
-	domMu.Unlock()
-}
+func domainsFor(string) []string { return append([]string(nil), discordDomains...) }
 
 func isOverridden(n string) bool {
 	if isDirect(n) {
 		return false
 	}
-	domMu.RLock()
-	defer domMu.RUnlock()
-	for _, d := range activeList {
+	for _, d := range discordDomains {
 		if n == d || strings.HasSuffix(n, "."+d) {
 			return true
 		}
 	}
 	return false
-}
-
-func cleanDomain(d string) string {
-	d = strings.ToLower(strings.TrimSpace(d))
-	if i := strings.Index(d, "://"); i >= 0 {
-		d = d[i+3:]
-	}
-	if i := strings.IndexAny(d, "/:?#"); i >= 0 {
-		d = d[:i]
-	}
-	d = strings.TrimPrefix(strings.TrimPrefix(d, "*."), ".")
-	d = strings.TrimPrefix(d, "www.")
-	if len(d) < 3 || len(d) > 253 || !strings.Contains(d, ".") {
-		return ""
-	}
-	parts := strings.Split(d, ".")
-	for i, p := range parts {
-		if p == "" || len(p) > 63 || p[0] == '-' || p[len(p)-1] == '-' {
-			return ""
-		}
-		for _, c := range p {
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
-				return ""
-			}
-		}
-		if i == len(parts)-1 && (len(p) < 2 || strings.Trim(p, "abcdefghijklmnopqrstuvwxyz") != "") {
-			return ""
-		}
-	}
-	return d
-}
-
-func isDiscord(d string) bool {
-	for _, x := range discordDomains {
-		if x == d {
-			return true
-		}
-	}
-	return false
-}
-
-func setDomains(list []string) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, d := range list {
-		if d = cleanDomain(d); d != "" && !seen[d] && !isDiscord(d) && len(out) < 100 {
-			seen[d] = true
-			out = append(out, d)
-		}
-	}
-	domMu.Lock()
-	userDomains = out
-	m := activeMode
-	domMu.Unlock()
-	setActive(m)
-	return append([]string(nil), out...)
-}
-
-func getUserDomains() []string {
-	domMu.RLock()
-	defer domMu.RUnlock()
-	return append([]string{}, userDomains...)
-}
-
-// pac: tarayıcının proxy betiği. Varsayılan: yerel ağ dışındaki tüm siteler LocalDNS proxy'sinden geçer
-// (güvenli DNS + bölünmüş ClientHello). Ayarlardan yalnızca Discord ve oyun adreslerine daraltılabilir.
-func pac() string {
-	if webAllEnabled() {
-		return fmt.Sprintf(`function FindProxyForURL(url, host) {
-  host = host.toLowerCase();
-  if (isPlainHostName(host) || host === "localhost" || dnsDomainIs(host, ".local") || dnsDomainIs(host, ".lan") ||
-      dnsDomainIs(host, ".home.arpa") || host.indexOf(":") >= 0 || /^(127|10)\./.test(host) || /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host) || /^169\.254\./.test(host) || /^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\./.test(host))
-    return "DIRECT";
-  return "PROXY 127.0.0.1:%d; DIRECT";
-}`, *proxyPort)
-	}
-	domMu.RLock()
-	b, _ := json.Marshal(activeList)
-	domMu.RUnlock()
-	return fmt.Sprintf(`function FindProxyForURL(url, host) {
-  var d = %s;
-  host = host.toLowerCase();
-  for (var i = 0; i < d.length; i++) {
-    if (host === d[i] || dnsDomainIs(host, "." + d[i])) return "PROXY 127.0.0.1:%d; DIRECT";
-  }
-  return "DIRECT";
-}`, b, *proxyPort)
-}
-
-// ---------- Düz HTTP (http://) istekleri ----------
-// Tarayıcı http:// sayfaları için proxy'ye "GET http://…" gönderir. Adres güvenli DNS ile çözülür ve istek iletilir.
-var httpFwd = &http.Transport{
-	Proxy: nil,
-	DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-		h, p, err := net.SplitHostPort(addr)
-		if err != nil {
-			return nil, err
-		}
-		port, _ := strconv.Atoi(p)
-		ips := lookupIPs(strings.Trim(h, "[]"))
-		if len(ips) == 0 {
-			return nil, errors.New("adres çözülemedi")
-		}
-		return connectAny(ips, port)
-	},
-	MaxIdleConnsPerHost:   4,
-	IdleConnTimeout:       60 * time.Second,
-	ResponseHeaderTimeout: 30 * time.Second,
-	DisableCompression:    true,
-}
-
-// Web teşhisi: tarayıcı proxy betiğini aldı mı, proxy'ye kaç bağlantı geldi?
-var (
-	pacFetches   atomic.Int64
-	browserConns atomic.Int64
-)
-
-func forwardHTTP(c net.Conn, br *bufio.Reader, req *http.Request) {
-	defer c.Close()
-	browserConns.Add(1)
-	for {
-		t0 := time.Now()
-		if req.URL == nil || req.URL.Scheme != "http" || req.URL.Host == "" {
-			_, _ = io.WriteString(c, "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-			return
-		}
-		req.RequestURI = ""
-		req.Header.Del("Proxy-Connection")
-		req.Header.Del("Proxy-Authorization")
-		_ = c.SetDeadline(time.Time{})
-		resp, err := httpFwd.RoundTrip(req)
-		if err != nil {
-			_, _ = io.WriteString(c, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-			return
-		}
-		logQuery(req.URL.Host, "HTTP", "geçti", time.Since(t0).Milliseconds())
-		err = resp.Write(c)
-		resp.Body.Close()
-		if err != nil || req.Close || resp.Close {
-			return
-		}
-		_ = c.SetReadDeadline(time.Now().Add(60 * time.Second))
-		if req, err = http.ReadRequest(br); err != nil {
-			return
-		}
-	}
 }
 
 // ---------- DNS yardımcıları ----------
@@ -529,91 +352,8 @@ func readHello(r io.Reader, buf []byte) ([]byte, error) {
 func isTLS(b []byte) bool { return len(b) >= 5 && b[0] == 0x16 && b[1] == 3 }
 
 // bufio.Reader'dan okunmuş baytları kaybetmeden net.Conn olarak kullanmak için
-type bufConn struct {
-	net.Conn
-	r *bufio.Reader
-}
 
-func (c *bufConn) Read(p []byte) (int, error) { return c.r.Read(p) }
-
-// ---------- CONNECT proxy (her zaman açık) ----------
-var proxyLn net.Listener
-
-func startProxy() error {
-	ln, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", *proxyPort))
-	if err != nil {
-		return portErr("DPI proxy", *proxyPort, err)
-	}
-	proxyLn = ln
-	go func() {
-		for {
-			c, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			go handleConnect(c)
-		}
-	}()
-	return nil
-}
-
-func handleConnect(c net.Conn) {
-	t0 := time.Now()
-	_ = c.SetDeadline(time.Now().Add(15 * time.Second))
-	br := bufio.NewReader(c)
-	req, err := http.ReadRequest(br)
-	if err != nil {
-		c.Close()
-		return
-	}
-	if req.Method != "CONNECT" {
-		forwardHTTP(c, br, req)
-		return
-	}
-	host, portS, err := net.SplitHostPort(req.Host)
-	if err != nil {
-		host, portS = req.Host, "443"
-	}
-	port, _ := strconv.Atoi(portS)
-	if port == 0 {
-		port = 443
-	}
-	ips := lookupIPs(strings.Trim(host, "[]"))
-	browserConns.Add(1)
-	if len(ips) == 0 {
-		logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "BAŞARISIZ: ad çözülemedi (güvenli DNS)", time.Since(t0).Milliseconds())
-		_, _ = io.WriteString(c, "HTTP/1.1 502 Bad Gateway\r\n\r\n")
-		c.Close()
-		return
-	}
-	_, _ = io.WriteString(c, "HTTP/1.1 200 Connection Established\r\n\r\n")
-	_ = c.SetDeadline(time.Time{})
-	client := &bufConn{c, br}
-	buf, err := readHello(client, nil)
-	if err != nil {
-		c.Close()
-		return
-	}
-	if isTLS(buf) {
-		name := host
-		if n, _, ok := sniInfo(buf); ok {
-			name = n
-		}
-		openTunnel(client, name, port, buf, ips)
-		return
-	}
-	up, err := connectAny(ips, port)
-	if err != nil {
-		c.Close()
-		return
-	}
-	_, _ = up.Write(buf)
-	stats.tunnels.Add(1)
-	logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "geçti", time.Since(t0).Milliseconds())
-	pipe(client, up)
-}
-
-// ---------- Yerel 443 dinleyicisi (Discord / Oyun modu) ----------
+// ---------- Yerel 443 dinleyicisi ----------
 var (
 	sniMu sync.Mutex
 	sniLn net.Listener

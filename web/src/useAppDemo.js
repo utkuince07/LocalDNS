@@ -2,12 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { METHODS } from './data.js';
 
 // Canlı demo: uygulamanın durum akışını taklit eder, gerçek bağlantı yapmaz.
-const MODE_NAMES = { discord: 'Discord', oyun: 'Oyun', web: 'Web' };
 const stamp = () => new Date().toLocaleTimeString('tr-TR', { hour12: false });
 
 export function useAppDemo() {
   const [state, setState] = useState('kapalı'); // kapalı | başlıyor | açık | duruyor
-  const [mode, setModeRaw] = useState('discord');
   const [tab, setTab] = useState('home');
   const [method, setMethodRaw] = useState(1);
   const [uptime, setUptime] = useState(0);
@@ -36,23 +34,17 @@ export function useAppDemo() {
     setUptime(0);
     setQueries(0);
     setVoice(null);
-    log(`[i] ${MODE_NAMES[mode]} modu başlatılıyor…`);
+    log('--- Bağlanılıyor ---');
     later(() => {
       setState('açık');
       setQueries(6);
-      if (mode === 'web') {
-        log('[OK] Web modu açık: tarayıcı proxy betiği ayarlandı.');
-        return;
-      }
-      log(`[OK] ${MODE_NAMES[mode]} modu açık: ${mode === 'discord' ? 'discord.com, discord.gg, discord.media …' : 'riotgames.com'}`);
-      if (mode === 'discord') {
-        later(() => {
-          setVoice(true);
-          log('[OK] Ses sunucusu doğrudan bağlandı (güvenli DNS ile çözüldü).');
-        }, 2600);
-      }
+      log('[OK] Bağlandı: discord.com, discord.gg, discord.media …');
+      later(() => {
+        setVoice(true);
+        log('[OK] Ses sunucusu doğrudan bağlandı (güvenli DNS ile çözüldü).');
+      }, 2600);
     }, 1300);
-  }, [state, mode, method, log]);
+  }, [state, method, log]);
 
   const disconnect = useCallback(() => {
     if (state !== 'açık') return;
@@ -69,17 +61,13 @@ export function useAppDemo() {
 
   const toggle = useCallback(() => (state === 'açık' ? disconnect() : connect()), [state, connect, disconnect]);
 
-  const setMode = useCallback((m) => {
-    if (state === 'kapalı') setModeRaw(m);
-  }, [state]);
-
   const setMethod = useCallback((n) => {
     setMethodRaw(n);
     log(`[i] Ses aşma yöntemi: ${n} (${METHODS[n - 1].name})`);
-    if (state === 'açık' && mode === 'discord') log(`[OK] Ses (UDP) aşması yeniden başlatıldı (yöntem ${n}).`);
-  }, [state, mode, log]);
+    if (state === 'açık') log(`[OK] Ses (UDP) aşması yeniden başlatıldı (yöntem ${n}).`);
+  }, [state, log]);
 
-  return { state, mode, tab, method, uptime, queries, voice, logs, connect, disconnect, toggle, setMode, setTab, setMethod };
+  return { state, tab, method, uptime, queries, voice, logs, connect, disconnect, toggle, setTab, setMethod };
 }
 
 export function formatUptime(t) {
