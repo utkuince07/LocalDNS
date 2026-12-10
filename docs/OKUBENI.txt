@@ -3,7 +3,7 @@ LocalDNS
 
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
-Ana sayfadaki büyük yuvarlak güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç.
+Ana sayfada modu (Discord / Web) seç, büyük yuvarlak güç düğmesine bas.
 
 Sistem tepsisi:
   - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
@@ -15,6 +15,21 @@ Sistem tepsisi:
   - Simge görünmüyorsa saatin yanındaki ^ okuna tıkla; oradan görev çubuğuna
     sürükleyerek hep görünür yapabilirsin.
 
+Modlar
+------
+  Discord - Yalnızca Discord adresleri (discord.com, discord.gg, discord.media ...).
+     Windows'a "bu adresleri 127.0.0.1'e sor" kuralı (NRPT) eklenir. Diğer bütün
+     programlar ve siteler normal DNS'ini kullanmaya devam eder. Yönetici izni ister.
+     Ses düzeltmesi Ayarlar'dan açıldıysa ses (UDP) aşması da bu modda çalışır.
+     Bağlandıktan sonra Discord'u tamamen kapatıp yeniden aç.
+
+  Web - Erişim engelli siteler için. Bilgisayarın bütün DNS sorguları LocalDNS'in
+     güvenli DNS'inden çözülür; böylece sağlayıcının "erişim engellendi" adresi
+     dönmez. Ayrıca tarayıcıya bir proxy betiği verilir ve tarayıcı bağlantılarının
+     ilk paketi bölünerek gönderilir. Yönetici izni ister. Tarayıcı açıksa tamamen
+     kapatıp yeniden aç; tarayıcının kendi VPN'i (ör. Opera VPN) kapalı olmalı.
+     IP adresinden engellenen siteleri açamaz.
+
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
 
@@ -23,7 +38,7 @@ Discord uygulamasında ses (zapret)
 Ses sunucuları (discord.media) tünele alınmaz: güvenli DNS ile gerçek adresleri
 verilir ve Discord sese doğrudan bağlanır. Çoğu bağlantıda bu yeterlidir.
 
-"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Yalnızca LocalDNS açıkken
+"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Yalnızca Discord modu açıkken
 Discord uygulamasında ses hâlâ "RTC Bağlanıyor"da kalıyorsa Ayarlar'dan aç.
 
 Bazı internet sağlayıcıları Discord UYGULAMASININ ses paketlerini (UDP) engeller;
@@ -65,7 +80,7 @@ varsa zapret çalıştırılmaz, yeniden indirilir. Ayar betiği diske yazılmaz
 İnternet gittiyse
 -----------------
 LocalDNS çökerse ya da bilgisayar aniden kapanırsa yönlendirme kuralı Windows'ta kalabilir
-ve Discord açılmayabilir (diğer siteler etkilenmez). LocalDNS'i tekrar
+ve Discord açılmayabilir (Web modundaysan hiçbir site açılmayabilir). LocalDNS'i tekrar
 açman yeterli: açılışta bunu fark edip kuralı kaldırır. Olmazsa
 Ayarlar'daki "DNS'i onar" butonuna bas (yönetici izni ister).
 

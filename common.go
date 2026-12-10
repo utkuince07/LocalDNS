@@ -1,4 +1,4 @@
-// LocalDNS: Discord engelini aşan, yalnızca Discord adreslerini yönlendiren DNS + DPI aşma uygulaması.
+// LocalDNS: Discord'u ve erişim engelli siteleri açan DNS + DPI aşma uygulaması (Discord ve Web modu).
 // Ortak parçalar: bayraklar, yollar, kayıt, ayarlar, PowerShell betiği.
 package main
 
@@ -26,10 +26,11 @@ var (
 	dnsPort      = flag.Int("port", 53, "DNS portu")
 	uiPort       = flag.Int("ui", 8053, "arayüz/API portu")
 	tlsPort      = flag.Int("tls", 443, "yerel 443 dinleyicisi")
+	proxyPort    = flag.Int("proxy", 8153, "CONNECT proxy portu (Web modu)")
 	fragFlag     = flag.String("frag", "both", "ilk denenecek parçalama: both|tcp|none")
 	delayMs      = flag.Int("delay", 5, "parçalar arası bekleme (ms)")
 	helloTimeout = flag.Duration("hello-timeout", 5*time.Second, "ServerHello bekleme süresi")
-	startFlag    = flag.String("start", "", "açılınca başlat: discord")
+	startFlag    = flag.String("start", "", "açılınca başlat: discord|web")
 )
 
 var dataDir string
@@ -84,7 +85,7 @@ func recentLog(n int) []string {
 
 // ---------- Ayarlar (%LOCALAPPDATA%\LocalDNS\config.json) ----------
 type Config struct {
-	Mode   string `json:"mode"` // yalnızca "discord" (eski sürümlerden kalan değerler yok sayılır)
+	Mode   string `json:"mode"` // discord | web (eski sürümlerden kalan diğer değerler yok sayılır)
 	Zapret *bool  `json:"zapret,omitempty"`
 	// Ses aşma yöntemi (1-3); 0 = varsayılan (1)
 	ZapretProfile int `json:"zapretProfile,omitempty"`
@@ -129,10 +130,10 @@ func zapretProfile() int {
 	return cfg.ZapretProfile
 }
 
-// Tek mod: discord
-func validMode(m string) bool { return m == "discord" }
+// Modlar: discord (yalnızca Discord, ses dahil) | web (erişim engelli siteler)
+func validMode(m string) bool { return m == "discord" || m == "web" }
 
-var modeNames = map[string]string{"discord": "Discord"}
+var modeNames = map[string]string{"discord": "Discord", "web": "Web"}
 
 func hasDiscord(m string) bool { return m == "discord" }
 

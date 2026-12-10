@@ -30,7 +30,7 @@
 .pc small{display:block;color:#8b939f;font-size:12px;margin-top:2px}
 .pc u{display:inline-block;text-decoration:none;margin-top:7px;font-size:11px;color:#8b939f;background:#23282f;border-radius:6px;padding:1px 7px}
 .lb{font-size:11.5px;color:#8b939f;font-weight:600;margin-bottom:-5px}
-.md{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.md{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .md button{background:#1d2127;border:1.5px solid #2a2f37;border-radius:12px;padding:10px 9px;display:flex;flex-direction:column;gap:5px;color:#8b939f;transition:border-color .2s,background .2s,opacity .2s}
 .md button:hover:not([disabled]){border-color:#3a414c}
 .md button.on{border-color:#2dd4bf;background:linear-gradient(#2dd4bf22,#2dd4bf22),#1d2127}
@@ -43,6 +43,7 @@
 .ti span{display:block;font-size:10.5px;color:#8b939f}
 .ti b{font-size:12.5px;font-variant-numeric:tabular-nums}
 .ti b i{font-style:normal;color:#2dd4bf}
+.ti div.w{grid-column:1/-1}
 .ti b small{font-weight:400;color:#8b939f}
 .tip0{color:#8b939f;font-size:12px;text-align:center;padding:14px;border:1px dashed #2a2f37;border-radius:11px}
 .sc{background:#1d2127;border:1px solid #2a2f37;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}

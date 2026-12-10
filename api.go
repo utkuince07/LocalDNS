@@ -1,4 +1,4 @@
-// Arayüz ve API (yalnızca 127.0.0.1). Pencere bu adresi içeriden yükler.
+// Arayüz ve API (yalnızca 127.0.0.1). Pencere bu adresi içeriden yükler; Web modunda PAC dosyasını da verir.
 package main
 
 import (
@@ -36,6 +36,16 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/":
 		send(200, "text/html; charset=utf-8", string(uiHTML))
 		return
+	case "/proxy.pac":
+		if pacFetches.Add(1) == 1 {
+			ua := r.Header.Get("User-Agent")
+			if len(ua) > 80 {
+				ua = ua[:80]
+			}
+			applog("[OK] Tarayıcı proxy betiğini aldı (%s)", ua)
+		}
+		send(200, "application/x-ns-proxy-autoconfig", pac())
+		return
 	case "/api/ping":
 		js(map[string]string{"app": "localdns"})
 		return
@@ -64,7 +74,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(),
+			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "browserConns": browserConns.Load(),
 			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
@@ -179,6 +189,9 @@ func boot(admin bool) error {
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
+		return err
+	}
+	if err := startProxy(); err != nil {
 		return err
 	}
 	applog("LocalDNS hazır%s.", map[bool]string{true: " (yönetici)", false: ""}[admin])

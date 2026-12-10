@@ -1,6 +1,7 @@
 # LocalDNS ayar betigi (LocalDNS.exe tarafindan cagrilir).
 #   -Action nrpt -Domains "a.com,b.com"  Yalnizca bu alan adlarinin DNS sorgularini 127.0.0.1'e yonlendirir (NRPT).
 #                                        Sistem DNS'i degismez; diger her sey eski DNS'i kullanir. (Discord / Oyun modu)
+#   -Action pac                          Windows'a proxy betigi (PAC) verir (Web modu, tarayicilar).
 #   -Action restore                      Hepsini geri alir (NRPT kurallari, eski surumlerden kalan DNS/proxy ayari).
 param([string]$Action = '', [string]$Domains = '')
 $ErrorActionPreference = 'Stop'
@@ -10,6 +11,7 @@ $store  = Join-Path $env:ProgramData 'LocalDNS'
 $backup = Join-Path $store 'dns-backup.json'
 $ifaces = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
 $pacBackup = Join-Path $store 'pac-backup.json'
+$pacUrl = 'http://127.0.0.1:8053/proxy.pac'
 $inet   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
 
 # Proxy ayari: Windows'un baglanti ayarina (DefaultConnectionSettings) WinINet ile yazilir. Chrome, Edge,
@@ -104,7 +106,27 @@ function Restore-LocalDns {
   Clear-DnsClientCache
 }
 
-# Eski surumlerin (Web modu) biraktigi proxy betigi ayarini geri alma
+# Windows'a "otomatik proxy betigi" adresini verir: Web modunda tarayicidaki tum siteler DPI proxy'sinden gecer.
+# Adrese her seferinde farkli bir ?v= eklenir; tarayicilar betigi onbellekten degil yeniden indirir.
+function Set-LocalPac {
+  if (-not (Test-Path $pacBackup)) {
+    $cur = [LdProxy]::Get()
+    $flags = [int]$cur[0]; $old = [string]$cur[1]
+    if ($old -like 'http://127.0.0.1:*') { $old = ''; $flags = $flags -band (-bnot 4) }
+    New-Item -ItemType Directory -Force -Path $store | Out-Null
+    ConvertTo-Json -InputObject @{ Value = $old; Flags = $flags } | Set-Content -Path $pacBackup -Encoding UTF8
+  }
+  $url = "${pacUrl}?v=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+  # 1 = dogrudan, 4 = betik kullan. "Otomatik algila" (8) gecici kapatilir: once onu denemek tarayiciyi yavaslatir.
+  [LdProxy]::Set(5, $url)
+  Remove-LegacyPacValue
+  # Teshis: Windows'un simdi ne gordugunu geri oku
+  $chk = [LdProxy]::Get()
+  $on = (([int]$chk[0]) -band 4) -ne 0
+  Write-Host "Tarayici icin proxy betigi ayarlandi: $url"
+  Write-Host ("Windows proxy durumu: kurulum betigi " + $(if ($on) { 'ACIK' } else { 'KAPALI (ayar tutmadi)' }) + ", bayraklar=" + $chk[0] + ", adres=" + $chk[1])
+}
+
 # Eski surumler yalnizca AutoConfigURL degerini yaziyordu; bize aitse kaldir.
 function Remove-LegacyPacValue {
   $v = "$((Get-ItemProperty -Path $inet -Name AutoConfigURL -ErrorAction SilentlyContinue).AutoConfigURL)"
@@ -141,10 +163,13 @@ function Set-LocalNrpt {
   New-Item -ItemType Directory -Force -Path $store | Out-Null
   Set-Content -Path $nrptMark -Value ($list -join ',')
   foreach ($d in $list) {
-    Add-DnsClientNrptRule -Namespace @(".$d", $d) -NameServers '127.0.0.1' -Comment 'LocalDNS' | Out-Null
+    # "." = butun adlar (Web modu): bilgisayarin tum DNS sorgulari LocalDNS'in guvenli DNS'ine gider
+    $ns = if ($d -eq '.') { @('.') } else { @(".$d", $d) }
+    Add-DnsClientNrptRule -Namespace $ns -NameServers '127.0.0.1' -Comment 'LocalDNS' | Out-Null
   }
   Clear-DnsClientCache
-  Write-Host "Yalnizca su adresler LocalDNS'ten geciyor: $($list -join ', ')"
+  if ($list -contains '.') { Write-Host "Butun DNS sorgulari LocalDNS'ten (guvenli DNS) geciyor." }
+  else { Write-Host "Yalnizca su adresler LocalDNS'ten geciyor: $($list -join ', ')" }
 }
 function Remove-LocalNrpt([switch]$Quiet) {
   $rules = @(Get-DnsClientNrptRule -ErrorAction SilentlyContinue | Where-Object { $_.Comment -eq 'LocalDNS' })
@@ -155,7 +180,8 @@ function Remove-LocalNrpt([switch]$Quiet) {
 
 function Restore-All { try { Remove-LocalNrpt } finally { try { Restore-LocalDns } finally { Restore-LocalPac } } }
 
-if ($Action -eq 'nrpt') { Set-LocalNrpt; return }
+if ($Action -eq 'nrpt') { Set-LocalNrpt; return }  # Discord: Discord adresleri, Web: "." (hepsi)
+if ($Action -eq 'pac') { Set-LocalPac; return }    # Web modu: tarayici proxy betigi
 if ($Action -eq 'restore') { Restore-All; return }
 
 throw "Bilinmeyen islem: $Action"

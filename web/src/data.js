@@ -11,9 +11,21 @@ export const APP = {
 
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
+  { id: 'modlar', label: 'Modlar' },
   { id: 'ses', label: 'Ses' },
   { id: 'kurulum', label: 'Kurulum' },
   { id: 'sss', label: 'SSS' },
+];
+
+export const MODES = [
+  { id: 'discord', icon: 'head', name: 'Discord', short: 'Sadece Discord, ses dahil',
+    lead: 'Discord uygulaması ve sesli sohbet için.',
+    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Diğer sitelere ve programlara dokunmaz', 'Gerekirse ses aşması (zapret) bu modda açılır'],
+    tag: 'Yönetici izni ister' },
+  { id: 'web', icon: 'globe', name: 'Web', short: 'Erişim engelli siteler',
+    lead: 'Erişim engeli konmuş sitelere girmek için.',
+    points: ["Bütün adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Tarayıcıda bağlantının ilk paketi bölünerek gönderilir', 'IP adresinden engellenen siteleri açamaz'],
+    tag: 'Yönetici izni ister' },
 ];
 
 export const STEPS = [
@@ -43,7 +55,7 @@ export const INSTALL = [
   { title: 'İndir', text: 'LocalDNS.zip dosyasını indir.' },
   { title: 'Çıkar', text: 'Zip\'e sağ tıkla, "Tümünü ayıkla"yı seç.' },
   { title: 'Aç', text: 'LocalDNS.exe\'ye çift tıkla, yönetici iznine "Evet" de.' },
-  { title: 'Bağlan', text: "Büyük güç düğmesine bas. Discord'u tamamen kapatıp yeniden aç." },
+  { title: 'Bağlan', text: "Modu seç (Discord ya da Web), güç düğmesine bas. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç." },
 ];
 
 export const ANDROID_INSTALL = [
@@ -58,7 +70,7 @@ export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord modunda yalnızca Discord uygulaması, "Tüm uygulamalar" modunda tarayıcı da LocalDNS\'ten geçer. Ses doğrudan gider.' },
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
-  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Hayır. Windows'a yalnızca Discord adresleri için kural eklenir; diğer bütün siteler ve uygulamalar normal DNS'ini kullanır. Bağlantıyı kesince kural kaldırılır." },
-  { q: 'Başka siteleri ya da oyunları da açıyor mu?', a: 'Hayır. LocalDNS yalnızca Discord için yapıldı; Discord dışındaki adreslere dokunmaz.' },
+  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
+  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç. Tarayıcının kendi VPN'i ya da proxy eklentisi açıksa kapat. Loglar sekmesinde site TÜNEL ile görünüp yine açılmıyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz." },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

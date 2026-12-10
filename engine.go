@@ -1,7 +1,10 @@
-// Motor: Discord bağlantısını başlatır, durdurur, ayarları geri alır.
+// Motor: modları başlatır, durdurur, ayarları geri alır.
 //
-// Yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı); 443 yönlendirmesi
-// ve isteğe bağlı zapret ile ses (UDP) aşması açılır. Diğer sitelere ve uygulamalara dokunulmaz.
+//	Discord: yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı); 443 yönlendirmesi
+//	         ve isteğe bağlı zapret ile ses (UDP) aşması açılır. Diğer sitelere dokunulmaz.
+//	Web    : erişim engelli siteler için. Bütün DNS sorguları güvenli DNS'ten çözülür (NRPT "." kuralı), böylece
+//	         sağlayıcının engel sayfası adresi hiç dönmez. Ayrıca tarayıcıya proxy betiği (PAC) verilir; proxy'yi
+//	         kullanan tarayıcılarda bağlantının ilk paketi bölünerek ad (SNI) engeli de aşılır.
 package main
 
 import (
@@ -103,7 +106,7 @@ func (e *Engine) Start(mode string) {
 
 	go func() {
 		resetVoice()
-		applog("--- Bağlanılıyor ---")
+		applog("--- %s modu başlatılıyor ---", modeNames[mode])
 		msg, err := e.apply(mode, domains)
 		if err != nil {
 			applog("[HATA] %v", err)
@@ -114,8 +117,12 @@ func (e *Engine) Start(mode string) {
 		e.mu.Lock()
 		e.State, e.Msg, e.Since = "açık", msg, time.Now().Unix()
 		e.mu.Unlock()
-		applog("[OK] Bağlandı: %s", strings.Join(domains, ", "))
-		go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
+		if mode == "web" {
+			applog("[OK] Web modu açık: bütün adresler güvenli DNS'ten (%s) çözülüyor; tarayıcıda tüm siteler bölünmüş bağlantıyla.", dnsLabel())
+		} else {
+			applog("[OK] Discord modu açık: %s", strings.Join(domains, ", "))
+			go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
+		}
 		go func() {
 			if !probe() {
 				applog("[!] DNS sunucularına (%s) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", dnsLabel())
@@ -128,8 +135,25 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	e.mu.Lock()
 	e.applied = true
 	e.mu.Unlock()
+	pacFetches.Store(0)
+	browserConns.Store(0)
 	if err := startDNS(); err != nil {
 		return "", err
+	}
+	if mode == "web" {
+		dnsOK := ps("nrpt", domains)
+		pacOK := ps("pac", nil)
+		if !dnsOK && !pacOK {
+			return "", errors.New("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı")
+		}
+		msg := "Tarayıcın açıksa tamamen kapatıp yeniden aç."
+		if !dnsOK {
+			msg = "Bütün DNS yönlendirmesi kurulamadı; yalnızca proxy ayarını kullanan tarayıcılar çalışır. " + msg
+		}
+		if !pacOK {
+			msg = "Tarayıcı proxy ayarı yapılamadı; adresler yine güvenli DNS'ten çözülür. " + msg
+		}
+		return msg, nil
 	}
 	sni := startSNI()
 	if !ps("nrpt", domains) {
