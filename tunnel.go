@@ -182,9 +182,18 @@ func lookupIPs(host string) []string {
 // ---------- ClientHello ----------
 // SNI adı ve adın ortasının konumu
 func sniInfo(b []byte) (name string, mid int, ok bool) {
+	s, n, ok := sniPos(b)
+	if !ok {
+		return "", -1, false
+	}
+	return strings.ToLower(string(b[s : s+n])), s + n/2, true
+}
+
+// sniPos: ClientHello içinde adın başladığı yer ve uzunluğu
+func sniPos(b []byte) (start, n int, ok bool) {
 	defer func() {
 		if recover() != nil {
-			name, mid, ok = "", -1, false
+			start, n, ok = 0, 0, false
 		}
 	}()
 	o := 5 + 4 + 2 + 32
@@ -197,51 +206,14 @@ func sniInfo(b []byte) (name string, mid int, ok bool) {
 		typ, l := binary.BigEndian.Uint16(b[o:]), int(binary.BigEndian.Uint16(b[o+2:]))
 		if typ == 0 {
 			n := int(binary.BigEndian.Uint16(b[o+7:]))
-			return strings.ToLower(string(b[o+9 : o+9+n])), o + 9 + n/2, true
+			if n == 0 || o+9+n > len(b) {
+				return 0, 0, false
+			}
+			return o + 9, n, true
 		}
 		o += 4 + l
 	}
-	return "", -1, false
-}
-
-var stratTR = map[string]string{"record": "TLS kaydı bölündü", "tcp": "TCP bölündü", "plain": "bölünmeden"}
-
-// Stratejiler: record = TLS kaydını SNI'nın ortasından böl (+ ayrı TCP paketleri) | tcp = yalnızca TCP'yi böl | plain = bölme
-func sendHello(up net.Conn, b []byte, mode string) error {
-	if mode == "plain" {
-		_, err := up.Write(b)
-		return err
-	}
-	L := int(binary.BigEndian.Uint16(b[3:]))
-	_, mid, _ := sniInfo(b)
-	p := mid - 5 // kayıt yükü içinde SNI'nın ortası
-	var pieces [][]byte
-	if mode == "record" && p > 0 && p < L && len(b) >= 5+L {
-		rec := func(a, z int) []byte {
-			h := append([]byte(nil), b[:5]...)
-			binary.BigEndian.PutUint16(h[3:], uint16(z-a))
-			return append(h, b[5+a:5+z]...)
-		}
-		pieces = [][]byte{rec(0, p), rec(p, L)}
-		if len(b) > 5+L {
-			pieces = append(pieces, b[5+L:])
-		}
-	} else {
-		cut := 1
-		if p > 0 && p+5 < len(b) {
-			cut = p + 5
-		}
-		pieces = [][]byte{b[:cut], b[cut:]}
-	}
-	for i, pc := range pieces {
-		if _, err := up.Write(pc); err != nil {
-			return err
-		}
-		if i < len(pieces)-1 {
-			time.Sleep(time.Duration(*delayMs) * time.Millisecond)
-		}
-	}
-	return nil
+	return 0, 0, false
 }
 
 func connectAny(ips []string, port int) (net.Conn, error) {
@@ -258,11 +230,11 @@ func connectAny(ips []string, port int) (net.Conn, error) {
 }
 
 // Hello gönder, sunucunun ServerHello (0x16) ile cevap verip vermediğine bak
-func tryHello(up net.Conn, hello []byte, mode string) ([]byte, error) {
+func tryHello(up net.Conn, hello []byte, mode string, wait time.Duration) ([]byte, error) {
 	if err := sendHello(up, hello, mode); err != nil {
 		return nil, err
 	}
-	_ = up.SetReadDeadline(time.Now().Add(*helloTimeout))
+	_ = up.SetReadDeadline(time.Now().Add(wait))
 	buf := make([]byte, 16384)
 	n, err := up.Read(buf)
 	_ = up.SetReadDeadline(time.Time{})
@@ -289,16 +261,6 @@ var (
 	learnMu sync.Mutex
 	learned = map[string]string{} // alan adı ailesi -> çalışan strateji
 )
-
-func strats() []string {
-	switch *fragFlag {
-	case "tcp":
-		return []string{"tcp", "record", "plain"}
-	case "none":
-		return []string{"plain", "tcp", "record"}
-	}
-	return []string{"record", "tcp", "plain"}
-}
 
 func family(h string) string {
 	p := strings.Split(h, ".")
@@ -362,27 +324,23 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	learnMu.Lock()
 	known := learned[fam]
 	learnMu.Unlock()
-	order := strats()
-	if known != "" {
-		o := []string{known}
-		for _, s := range order {
-			if s != known {
-				o = append(o, s)
-			}
-		}
-		order = o
-	}
+	order := strats(known)
 	lastErr := "bağlantı yok"
-	for _, mode := range order {
+	for i, mode := range order {
 		up, err := connectAny(ips, port)
 		if err != nil { // IP'ye hiç ulaşılamıyor: diğer stratejiler de işe yaramaz
 			lastErr = err.Error()
 			break
 		}
-		first, err := tryHello(up, hello, mode)
+		wait := *helloTimeout
+		if i > 0 && wait > 3*time.Second { // ilk deneme tutmadıysa sonrakiler daha kısa bekler
+			wait = 3 * time.Second
+		}
+		first, err := tryHello(up, hello, mode, wait)
 		if err == nil {
 			learnMu.Lock()
 			learned[fam] = mode
+			stratWins[mode]++
 			learnMu.Unlock()
 			stats.tunnels.Add(1)
 			logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", stratTR[mode], time.Since(t0).Milliseconds())
