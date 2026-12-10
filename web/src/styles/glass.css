@@ -1,0 +1,158 @@
+/* LIQUID GLASS
+   Sayfanın arkasında yavaşça akan renk lekeleri (.bgfx) var; her kart, düğme ve menü
+   bu lekeleri bulanıklaştırıp büken buzlu bir cam. Camın kenarı ışığı yakalar (::before),
+   imleç üstündeyken ışık imleci izler (::after, Backdrop.jsx --mx/--my verir). */
+:root{
+  --gfill:linear-gradient(160deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));
+  --gtint:rgba(5,22,24,.38);
+  --gblur:blur(24px) saturate(185%);
+  --gshadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -14px 30px -18px rgba(255,255,255,.12),0 30px 70px -28px rgba(0,0,0,.7);
+  --line:rgba(255,255,255,.11);
+  --card:rgba(255,255,255,.06);
+  --card2:rgba(255,255,255,.09);
+  --soft:rgba(45,212,191,.14);
+}
+body{background:#041314}
+
+/* arka plan: akan renk lekeleri */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#07282a,#041314 70%)}
+.bgfx i{position:absolute;border-radius:50%;will-change:transform}
+.bgfx .b1{width:62vmax;height:62vmax;left:-14vmax;top:-18vmax;background:radial-gradient(closest-side,rgba(45,212,191,.55),rgba(45,212,191,0));animation:fa 26s ease-in-out infinite alternate}
+.bgfx .b2{width:54vmax;height:54vmax;right:-16vmax;top:6vmax;background:radial-gradient(closest-side,rgba(56,140,248,.42),rgba(56,140,248,0));animation:fb 32s ease-in-out infinite alternate}
+.bgfx .b3{width:48vmax;height:48vmax;left:18vmax;bottom:-22vmax;background:radial-gradient(closest-side,rgba(139,92,246,.34),rgba(139,92,246,0));animation:fc 36s ease-in-out infinite alternate}
+.bgfx .b4{width:26vmax;height:26vmax;right:14vmax;bottom:4vmax;background:radial-gradient(closest-side,rgba(255,122,92,.26),rgba(255,122,92,0));animation:fa 22s ease-in-out infinite alternate-reverse}
+@keyframes fa{to{transform:translate(18vmax,14vmax) scale(1.15)}}
+@keyframes fb{to{transform:translate(-20vmax,18vmax) scale(.9)}}
+@keyframes fc{to{transform:translate(-14vmax,-20vmax) scale(1.2)}}
+.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* bantlar şeffaf: arka plan her yerde görünsün */
+.hero,.alt,.deep,.paper,.cta,.band{background:transparent}
+
+/* ---- cam yüzey ---- */
+.scene,.hcard,.card,.inst li,.andr,.qa,.tcard,.mode,.mcard,.ctain,.nav,.sseg,.seg,.read,.sic,.burger,.code,.note,.btn.ghost,.btn.dark,.tin span,.gl{
+  position:relative;
+  background:var(--gfill),var(--gtint);
+  -webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);
+  border:1px solid transparent;
+  box-shadow:var(--gshadow);
+}
+.read{position:absolute}
+.st .sic{position:relative}
+/* ışığı yakalayan kenar */
+.scene::before,.hcard::before,.card::before,.inst li::before,.andr::before,.qa::before,.tcard::before,.mode::before,.mcard::before,.ctain::before,.nav::before,.sseg::before,.seg::before,.read::before,.sic::before,.burger::before,.code::before,.btn::before,.gl::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 72%,rgba(255,255,255,.38));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+/* imleci izleyen yansıma */
+.scene::after,.hcard::after,.card::after,.inst li::after,.andr::after,.qa::after,.tcard::after,.mode::after,.mcard::after,.ctain::after,.btn::after,.gl::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 60%);
+}
+.btn::after{background:radial-gradient(120px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.35),transparent 70%)}
+.lit-on::after{opacity:1}
+
+/* hafif yükselen kartlar */
+.lift{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.lift:hover{transform:translateY(-4px);border-color:transparent;box-shadow:var(--gshadow),0 40px 80px -30px rgba(45,212,191,.35)}
+
+/* ---- menü: yüzen cam hap ---- */
+.nav{--gtint:rgba(4,20,22,.55);--gblur:blur(28px) saturate(190%);position:sticky;top:12px;margin:12px auto 0;width:min(1240px,calc(100% - 24px));border-radius:22px;border-bottom:1px solid transparent}
+.navin{padding:10px 10px 10px 18px}
+.links a.on{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.burger{border-radius:14px}
+.mmenu{padding:4px 18px 14px}
+.mmenu a{border-bottom-color:rgba(255,255,255,.08)}
+
+/* ---- düğmeler: sıvı damla ---- */
+.btn{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#7af0dc,#2dd4bf 55%,#1fbfa9);color:#03241f;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -3px 8px rgba(3,42,38,.25),0 10px 30px -8px rgba(45,212,191,.7)}
+.btn::before{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.1) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.45))}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -3px 8px rgba(3,42,38,.25),0 16px 40px -8px rgba(45,212,191,.85)}
+.btn:active{transform:scale(.97)}
+.btn.ghost,.btn.dark{color:var(--ink);background:var(--gfill),rgba(5,22,24,.3)}
+.btn.ghost:hover,.btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -12px rgba(0,0,0,.6)}
+.btn.ghost::before,.btn.dark::before{background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 35%,rgba(255,255,255,0) 55%,rgba(255,255,255,.35))}
+.logo{background:linear-gradient(180deg,#7af0dc,#2dd4bf);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 18px -4px rgba(45,212,191,.7)}
+.num{background:linear-gradient(180deg,#7af0dc,#2dd4bf);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 18px -6px rgba(45,212,191,.8)}
+
+/* seçiciler: içindeki seçili düğme sıvı bir damla gibi */
+.sseg,.seg{border-radius:16px;padding:5px}
+.sseg button,.seg button{position:relative;border-radius:12px;transition:background .3s var(--ease),color .3s,box-shadow .3s var(--ease)}
+.sseg button.on,.seg button.on{background:linear-gradient(180deg,#7af0dc,#2dd4bf);color:#03241f;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -2px 6px rgba(3,42,38,.2),0 6px 18px -6px rgba(45,212,191,.8)}
+.sseg button:first-child.on{background:linear-gradient(180deg,#ffa58e,#ff7a5c);color:#2b0a02;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 6px 18px -6px rgba(255,122,92,.8)}
+
+/* ---- hero ---- */
+.hero h1{background:linear-gradient(180deg,#ffffff 30%,#a9efe2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scene{border-radius:30px;--gtint:rgba(5,22,24,.5)}
+.track{background-color:rgba(0,0,0,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.05)}
+.read{border-radius:16px;--gtint:rgba(4,18,20,.6)}
+.read.bad{box-shadow:var(--gshadow),0 0 0 1px rgba(255,122,92,.45)}
+.sic{border-radius:20px}
+.st.right.lit .sic{background:linear-gradient(180deg,#7af0dc,#2dd4bf);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 0 8px rgba(45,212,191,.12),0 12px 40px rgba(45,212,191,.45)}
+.wall{background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14)),rgba(120,160,155,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 1px rgba(255,255,255,.14);border-radius:11px 11px 0 0}
+.c{box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 8px 20px -6px rgba(0,0,0,.6);background:linear-gradient(180deg,#7af0dc,#2dd4bf)}
+.c.x{background:rgba(6,23,24,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* ---- nasıl çalışır: kâğıt yerine cam ---- */
+.paper{color:var(--ink)}
+.paper .lead,.paper p{color:var(--mut)}
+.hcard{border-radius:24px;gap:10px}
+.dnsv div{border:1px solid rgba(255,255,255,.08)}
+.dnsv .bad{background:rgba(255,122,92,.13);color:#ffb7a5}
+.dnsv .ok{background:rgba(45,212,191,.13);color:#a9f3e5}
+.strip span{background:rgba(255,255,255,.07);color:var(--mut)}
+.strip span.nm{background:rgba(45,212,191,.18);color:#a9f3e5}
+.strats li{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.rr span{color:var(--ink)}
+.rt{background:rgba(255,255,255,.08)}
+.rt i{background:rgba(255,255,255,.3)}
+.rr.cut b{color:var(--coral)}
+.rr.win .rt i{background:linear-gradient(90deg,#2dd4bf,#7af0dc);box-shadow:0 0 12px rgba(45,212,191,.6)}
+.rr.win b{color:var(--ac)}
+.rr.stop b,.rax{color:var(--mut)}
+
+/* ---- modlar ---- */
+.mode{border-radius:28px}
+.mode.m-discord{--gtint:rgba(20,120,108,.35);background:linear-gradient(160deg,rgba(45,212,191,.42),rgba(45,212,191,.12) 60%,rgba(56,140,248,.14)),var(--gtint);color:var(--ink);border-color:transparent}
+.m-discord .ml{color:#d4faf3}
+.m-discord li .ico{color:#7af0dc}
+.mic{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
+.m-discord .mic{background:rgba(255,255,255,.16)}
+
+/* ---- diğer kartlar ---- */
+.tcard{border-radius:26px}
+.tin span{border-radius:14px;--gtint:rgba(0,0,0,.25)}
+.tin b{background:linear-gradient(180deg,#7af0dc,#2dd4bf);color:#03241f;box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.card,.inst li,.andr{border-radius:24px}
+.cic{background:rgba(45,212,191,.14);box-shadow:inset 0 1px 1px rgba(255,255,255,.2)}
+.qa{border-radius:20px}
+.qa.open{border-color:transparent;box-shadow:var(--gshadow),0 0 0 1px rgba(45,212,191,.35)}
+.code{border-radius:16px;--gtint:rgba(0,10,12,.55)}
+.chead{background:rgba(255,255,255,.04)}
+.chead button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.note{border-radius:16px;--gtint:rgba(20,120,108,.25)}
+.mcard{border-radius:18px}
+.dstage::before{background:radial-gradient(closest-side,rgba(45,212,191,.28),transparent)}
+.dstage .app{box-shadow:0 50px 100px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1)}
+
+/* ---- çağrı: renkli cam pano ---- */
+.ctain{padding:clamp(28px,4vw,56px);border-radius:34px;--gtint:rgba(20,120,108,.3);background:linear-gradient(120deg,rgba(45,212,191,.4),rgba(56,140,248,.22) 60%,rgba(139,92,246,.2)),var(--gtint);color:var(--ink)}
+.cta h2{color:#fff}
+.cta p{color:#d4faf3}
+.foot{border-top:1px solid rgba(255,255,255,.08);background:rgba(2,12,13,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+
+/* cam desteği yoksa ya da kullanıcı şeffaflığı azaltmak istiyorsa: düz, okunaklı yüzeyler */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--gtint:rgba(8,34,36,.92)}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root{--gtint:rgba(8,34,36,.96)}
+  .bgfx i{opacity:.4}
+}
+@media(max-width:600px){
+  .nav{top:8px;margin-top:8px;width:calc(100% - 16px);border-radius:18px}
+  .bgfx .b1{width:90vmax;height:90vmax}
+}

@@ -5,6 +5,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app-window.css';
 import './styles/sections.css';
+import './styles/glass.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

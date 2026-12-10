@@ -1,3 +1,4 @@
+import Backdrop from './components/Backdrop.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import How from './components/How.jsx';
@@ -16,6 +17,7 @@ export default function App() {
   const demo = useAppDemo(); // canlı demo durumu: pencere ve tepsi menüsü aynı durumu paylaşır
   return (
     <>
+      <Backdrop />
       <a className="skip" href="#icerik">İçeriğe geç</a>
       <Nav />
       <main id="icerik">
