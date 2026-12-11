@@ -139,9 +139,7 @@ func setDNSServers(ids []string, custom string) ([]string, string, error) {
 		}
 	}
 	if cu != "" {
-		u, _ := url.Parse(cu)
-		list = append(list, &upstream{Name: "Özel (" + u.Host + ")", Group: u.Host, URL: cu,
-			client: &http.Client{Timeout: 3 * time.Second, Transport: newTransport(&tls.Config{MinVersion: tls.VersionTLS12})}})
+		list = append(list, customUpstream(cu))
 	}
 	if len(list) == 0 {
 		return setDNSServers([]string{defaultDNS}, "")
@@ -151,6 +149,13 @@ func setDNSServers(ids []string, custom string) ([]string, string, error) {
 	upsMu.Unlock()
 	flushCache()
 	return got, cu, nil
+}
+
+// customUpstream: kullanıcının yazdığı DoH adresi (adı sistemin DNS'iyle çözülür, sertifika adla doğrulanır)
+func customUpstream(cu string) *upstream {
+	u, _ := url.Parse(cu)
+	return &upstream{Name: "Özel (" + u.Host + ")", Group: u.Host, URL: cu,
+		client: &http.Client{Timeout: 3 * time.Second, Transport: newTransport(&tls.Config{MinVersion: tls.VersionTLS12})}}
 }
 
 func getUpstreams() []*upstream {
@@ -517,10 +522,11 @@ func resolve(query []byte) []byte {
 	if q == nil {
 		return servfail(query, nil)
 	}
-	if adBlocked(q.name) {
-		adBlocks.Add(1)
+	if f := listedBy(q.name); f != nil {
+		f.blocks.Add(1)
 		stats.total.Add(1)
-		logQuery(q.name, typeName(q.qtype), "reklam engellendi", 0)
+		logQuery(q.name, typeName(q.qtype), f.src, 0)
+		noteBlocked(f, q.name)
 		return adAnswer(query, q)
 	}
 	id := query[0:2]
@@ -582,7 +588,7 @@ func answer(query []byte) []byte {
 		return resolve(query)
 	}
 	q := parseQuestion(query)
-	if q != nil && adBlocked(q.name) { // reklam adresi: engel cevabı (tünele de alınmaz)
+	if q != nil && adBlocked(q.name) { // reklam ya da zararlı site adresi: engel cevabı (tünele de alınmaz)
 		return resolve(query)
 	}
 	if q != nil && webOn.Load() && (q.qtype == 1 || q.qtype == 28 || q.qtype == 65) {

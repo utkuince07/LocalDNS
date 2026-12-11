@@ -105,3 +105,22 @@ func systemDNSServers() []string {
 	}
 	return out
 }
+
+// downloadsDir: kullanıcının İndirilenler klasörü
+func downloadsDir() string {
+	d, err := windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)
+	if err != nil {
+		return ""
+	}
+	return d
+}
+
+// revealFile: dosyayı Dosya Gezgini'nde seçili gösterir
+func revealFile(p string) {
+	win, err := windows.GetWindowsDirectory()
+	if err != nil || win == "" {
+		win = `C:\Windows`
+	}
+	cmd := exec.Command(win+`\explorer.exe`, "/select,"+p)
+	_ = cmd.Start()
+}

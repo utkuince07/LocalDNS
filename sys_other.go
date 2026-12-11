@@ -32,3 +32,6 @@ func systemDNSServers() []string {
 	}
 	return out
 }
+
+func downloadsDir() string { return "" }
+func revealFile(string)    {}

@@ -43,14 +43,7 @@ var adLevels = []adLevel{
 	}},
 }
 
-func adLevelByID(id string) *adLevel {
-	for i := range adLevels {
-		if adLevels[i].id == id {
-			return &adLevels[i]
-		}
-	}
-	return nil
-}
+func adLevelByID(id string) *adLevel { return adF.levelByID(id) }
 
 // blocklist: sıralı adlar tek bayt dizisinde; offs[i] i. adın başı, son ad dizinin sonuna kadar.
 type blocklist struct {
@@ -124,18 +117,49 @@ func validDomain(n string) bool {
 }
 
 // ---------- Durum ----------
+// filter: bir engel listesi (reklam ya da zararlı siteler) ve durumu.
+type filter struct {
+	key, label, src string // dosya adı, kayıtlardaki adı, sorgu kaydındaki sonuç
+	levels          []adLevel
+	list            atomic.Pointer[blocklist]
+	on              atomic.Bool
+	blocks          atomic.Int64 // engellenen sorgu sayısı (bu oturum)
+	mu              sync.Mutex
+	level           string
+	state           string // "" | indiriliyor | hazır | hata
+	err             string
+	updated         time.Time // listenin indirildiği zaman
+	loading         bool
+}
+
+// Zararlı site koruması: Hagezi "Threat Intelligence Feeds" (orta boy): dolandırıcılık, oltalama, kötü amaçlı
+// yazılım ve kripto madenciliği adresleri. Tam liste ~1 milyon ad; telefonda da sığsın diye orta boy kullanılır.
+var threatLevels = []adLevel{
+	{"tif", "Zararlı siteler", []string{
+		"https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt",
+		"https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/wildcard/tif.medium-onlydomains.txt",
+	}},
+}
+
 var (
-	adList    atomic.Pointer[blocklist]
-	adOn      atomic.Bool
-	adBlocks  atomic.Int64 // engellenen sorgu sayısı (bu oturum)
-	adMu      sync.Mutex
-	adAllow   []string // kullanıcının izin verdiği adlar (alt adlarıyla)
-	adLevelID = "normal"
-	adState   string // "" | indiriliyor | hazır | hata
-	adErr     string
-	adUpdated time.Time // listenin indirildiği zaman
-	adLoading bool
+	adF  = &filter{key: "reklam", label: "Reklam engelleyici", src: "reklam engellendi", levels: adLevels, level: "normal"}
+	thrF = &filter{key: "tehdit", label: "Zararlı site koruması", src: "zararlı site engellendi", levels: threatLevels, level: "tif"}
+	// Kullanıcının izin verdiği adlar (alt adlarıyla): iki listede de engellenmez
+	allowMu sync.Mutex
+	adAllow []string
 )
+
+func (f *filter) levelByID(id string) *adLevel {
+	for i := range f.levels {
+		if f.levels[i].id == id {
+			return &f.levels[i]
+		}
+	}
+	return nil
+}
+
+// filtersOn: reklam engelleyici ya da zararlı site koruması açık mı (bütün DNS sorguları LocalDNS'e gelmeli)
+func filtersOn() bool { return adF.on.Load() || thrF.on.Load() }
 
 // Engellenmeyecek adlar: LocalDNS'in kendi işi ve listeyi indirdiği yerler
 var adNever = []string{"raw.githubusercontent.com", "gitlab.com", "github.com", "api.github.com",
@@ -150,23 +174,13 @@ func suffixMatch(n string, list []string) bool {
 	return false
 }
 
-// adBlocked: ad (ya da üst adlarından biri) listede mi?
-func adBlocked(n string) bool {
-	if !adOn.Load() {
+// has: ad (ya da üst adlarından biri) bu listede mi?
+func (f *filter) has(n string) bool {
+	if !f.on.Load() {
 		return false
 	}
-	b := adList.Load()
+	b := f.list.Load()
 	if b == nil || b.len() == 0 {
-		return false
-	}
-	n = strings.TrimSuffix(strings.ToLower(n), ".")
-	if suffixMatch(n, discordDomains) || suffixMatch(n, adNever) {
-		return false
-	}
-	adMu.Lock()
-	allow := adAllow
-	adMu.Unlock()
-	if suffixMatch(n, allow) {
 		return false
 	}
 	for {
@@ -180,6 +194,31 @@ func adBlocked(n string) bool {
 		n = n[i+1:]
 	}
 }
+
+// listedBy: adı engelleyen liste (önce zararlı siteler), yoksa nil
+func listedBy(n string) *filter {
+	if !filtersOn() {
+		return nil
+	}
+	n = strings.TrimSuffix(strings.ToLower(n), ".")
+	if suffixMatch(n, discordDomains) || suffixMatch(n, adNever) {
+		return nil
+	}
+	allowMu.Lock()
+	allow := adAllow
+	allowMu.Unlock()
+	if suffixMatch(n, allow) {
+		return nil
+	}
+	for _, f := range []*filter{thrF, adF} {
+		if f.has(n) {
+			return f
+		}
+	}
+	return nil
+}
+
+func adBlocked(n string) bool { return listedBy(n) != nil }
 
 // adAnswer: engellenen ad için cevap. A -> 0.0.0.0, AAAA -> ::, diğerleri -> kayıt yok.
 func adAnswer(query []byte, q *question) []byte {
@@ -219,89 +258,107 @@ func normalizeAllow(list []string) []string {
 	return out
 }
 
-func adFile(level string) string { return filepath.Join(dataDir, "reklam-"+level+".txt") }
+func (f *filter) file(level string) string { return filepath.Join(dataDir, f.key+"-"+level+".txt") }
 
-// setAdblock: ayarları uygular; açıksa listeyi diskten yükler, yoksa ya da eskiyse indirir (arka planda).
-func setAdblock(on bool, level string, allow []string) {
-	if adLevelByID(level) == nil {
-		level = "normal"
+func adFile(level string) string { return adF.file(level) }
+
+func setAllow(allow []string) {
+	allowMu.Lock()
+	adAllow = normalizeAllow(allow)
+	allowMu.Unlock()
+}
+
+// set: açık/kapalı ve liste seviyesi; açıksa listeyi diskten yükler, yoksa ya da eskiyse indirir (arka planda).
+func (f *filter) set(on bool, level string) {
+	if f.levelByID(level) == nil {
+		level = f.levels[0].id
 	}
-	adMu.Lock()
-	changed := level != adLevelID
-	adLevelID, adAllow = level, normalizeAllow(allow)
-	adMu.Unlock()
+	f.mu.Lock()
+	changed := level != f.level
+	f.level = level
+	f.mu.Unlock()
 	if changed {
-		adList.Store(nil)
+		f.list.Store(nil)
 	}
-	adOn.Store(on)
+	f.on.Store(on)
 	if on {
-		go loadAdList(false)
+		go f.load(false)
 	}
 }
 
+func setAdblock(on bool, level string, allow []string) {
+	setAllow(allow)
+	adF.set(on, level)
+}
+
+func setThreat(on bool) { thrF.set(on, "tif") }
+
 const adMaxAge = 7 * 24 * time.Hour
 
-// loadAdList: diskteki listeyi yükler; yoksa, eskiyse ya da force ile indirir.
-func loadAdList(force bool) {
-	adMu.Lock()
-	if adLoading {
-		adMu.Unlock()
+func loadAdList(force bool) { adF.load(force) }
+
+// load: diskteki listeyi yükler; yoksa, eskiyse ya da force ile indirir.
+func (f *filter) load(force bool) {
+	f.mu.Lock()
+	if f.loading {
+		f.mu.Unlock()
 		return
 	}
-	adLoading = true
-	level := adLevelID
-	adMu.Unlock()
-	defer func() { adMu.Lock(); adLoading = false; adMu.Unlock() }()
+	f.loading = true
+	level := f.level
+	f.mu.Unlock()
+	defer func() { f.mu.Lock(); f.loading = false; f.mu.Unlock() }()
+	lv := f.levelByID(level)
 
-	f := adFile(level)
-	st, statErr := os.Stat(f)
-	if adList.Load() == nil && statErr == nil {
-		if data, err := os.ReadFile(f); err == nil {
+	path := f.file(level)
+	st, statErr := os.Stat(path)
+	if f.list.Load() == nil && statErr == nil {
+		if data, err := os.ReadFile(path); err == nil {
 			if b := parseBlocklist(data); b.len() > 1000 {
-				adList.Store(b)
-				adMu.Lock()
-				adState, adErr, adUpdated = "hazır", "", st.ModTime()
-				adMu.Unlock()
-				applog("[OK] Reklam engelleyici: %d adres (%s liste).", b.len(), adLevelByID(level).name)
+				f.list.Store(b)
+				f.mu.Lock()
+				f.state, f.err, f.updated = "hazır", "", st.ModTime()
+				f.mu.Unlock()
+				applog("[OK] %s: %d adres (%s).", f.label, b.len(), lv.name)
 			}
 		}
 	}
-	if !force && statErr == nil && time.Since(st.ModTime()) < adMaxAge && adList.Load() != nil {
+	if !force && statErr == nil && time.Since(st.ModTime()) < adMaxAge && f.list.Load() != nil {
 		return
 	}
-	adMu.Lock()
-	if adList.Load() == nil {
-		adState = "indiriliyor"
+	f.mu.Lock()
+	if f.list.Load() == nil {
+		f.state = "indiriliyor"
 	}
-	adMu.Unlock()
-	data, err := downloadAdList(adLevelByID(level))
+	f.mu.Unlock()
+	data, err := downloadAdList(lv)
 	if err == nil {
 		b := parseBlocklist(data)
 		if b.len() < 1000 {
 			err = errors.New("liste bozuk ya da boş geldi")
 		} else {
-			_ = os.WriteFile(f+".tmp", data, 0o644)
-			_ = os.Rename(f+".tmp", f)
-			adMu.Lock()
-			same := adLevelID == level
+			_ = os.WriteFile(path+".tmp", data, 0o644)
+			_ = os.Rename(path+".tmp", path)
+			f.mu.Lock()
+			same := f.level == level
 			if same {
-				adState, adErr, adUpdated = "hazır", "", time.Now()
+				f.state, f.err, f.updated = "hazır", "", time.Now()
 			}
-			adMu.Unlock()
+			f.mu.Unlock()
 			if same {
-				adList.Store(b)
-				applog("[OK] Reklam engel listesi indirildi: %d adres (%s).", b.len(), adLevelByID(level).name)
+				f.list.Store(b)
+				applog("[OK] %s listesi indirildi: %d adres (%s).", f.label, b.len(), lv.name)
 			}
 			return
 		}
 	}
-	applog("[!] Reklam engel listesi indirilemedi: %v", err)
-	adMu.Lock()
-	if adList.Load() == nil {
-		adState = "hata"
+	applog("[!] %s listesi indirilemedi: %v", f.label, err)
+	f.mu.Lock()
+	if f.list.Load() == nil {
+		f.state = "hata"
 	}
-	adErr = "Liste indirilemedi: " + err.Error()
-	adMu.Unlock()
+	f.err = "Liste indirilemedi: " + err.Error()
+	f.mu.Unlock()
 }
 
 // adClient: adları güvenli DNS'ten çözerek bağlanır (sağlayıcının DNS'i ya da telefonda sistem DNS'i gerekmez).
@@ -361,7 +418,7 @@ func downloadAdList(l *adLevel) ([]byte, error) {
 	return nil, last
 }
 
-// adRefresher: açıkken günde bir listenin yaşına bakar, bir haftadan eskiyse yeniler.
+// adRefresher: açıkken günde bir listelerin yaşına bakar, bir haftadan eskiyse yeniler.
 func adRefresher(ctx context.Context) {
 	t := time.NewTicker(24 * time.Hour)
 	defer t.Stop()
@@ -370,8 +427,10 @@ func adRefresher(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			if adOn.Load() {
-				loadAdList(false)
+			for _, f := range []*filter{adF, thrF} {
+				if f.on.Load() {
+					f.load(false)
+				}
 			}
 		}
 	}
@@ -388,16 +447,21 @@ type adStatus struct {
 	Updated string   `json:"updated,omitempty"`
 }
 
-func adSnapshot() adStatus {
-	adMu.Lock()
-	defer adMu.Unlock()
-	s := adStatus{On: adOn.Load(), Level: adLevelID, Allow: append([]string{}, adAllow...), State: adState, Err: adErr,
-		Blocked: adBlocks.Load()}
-	if b := adList.Load(); b != nil {
+func (f *filter) snapshot() adStatus {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	allowMu.Lock()
+	allow := append([]string{}, adAllow...)
+	allowMu.Unlock()
+	s := adStatus{On: f.on.Load(), Level: f.level, Allow: allow, State: f.state, Err: f.err, Blocked: f.blocks.Load()}
+	if b := f.list.Load(); b != nil {
 		s.Count = b.len()
 	}
-	if !adUpdated.IsZero() {
-		s.Updated = adUpdated.Format("2006-01-02")
+	if !f.updated.IsZero() {
+		s.Updated = f.updated.Format("2006-01-02")
 	}
 	return s
 }
+
+func adSnapshot() adStatus     { return adF.snapshot() }
+func threatSnapshot() adStatus { return thrF.snapshot() }

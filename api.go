@@ -8,6 +8,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync/atomic"
@@ -90,7 +91,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
 			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60), "adblock": adSnapshot(),
+			"threat": threatSnapshot(), "alert": alertSnapshot(), "wizard": zapretWizardSnapshot(), "speed": speedSnapshot(),
+			"prefs": uiPrefs(),
 		})
+		return
+	case "/api/history":
+		js(historyView())
 		return
 	}
 	// Durum değiştiren istekler yalnızca arayüzden: özel başlık, başka sitelerin istek atmasını engeller
@@ -98,7 +104,23 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		send(404, "text/plain", "yok")
 		return
 	}
+	if r.URL.Path == "/api/settings/import" && r.Method == "POST" && r.Header.Get("x-localdns") == "1" {
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 64<<10))
+		st, err := parseSettings(b)
+		if err == nil {
+			err = eng.importSettings(st)
+		}
+		if err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		js(map[string]bool{"ok": true})
+		return
+	}
 	var body struct {
+		Theme   string   `json:"theme"`
+		Lang    string   `json:"lang"`
+		Path    string   `json:"path"`
 		Mode    string   `json:"mode"`
 		Enabled bool     `json:"enabled"`
 		Profile int      `json:"profile"`
@@ -161,6 +183,95 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case "/api/adblock/update":
 		go loadAdList(true)
+		if thrF.on.Load() {
+			go thrF.load(true)
+		}
+	case "/api/threat":
+		eng.SetThreat(body.Enabled)
+		js(threatSnapshot())
+		return
+	case "/api/dns/auto":
+		cfgMu.Lock()
+		cfg.DNSAuto = body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+		if body.Enabled {
+			applog("%s", tr("[i] DNS sunucusu otomatik seçilecek (en hızlı iki sunucu).", "[i] DNS server will be picked automatically (fastest two)."))
+			res := autoPickDNS()
+			js(res)
+			return
+		}
+		cfgMu.Lock()
+		ids, cu := cfg.DNS, cfg.DNSCustom
+		cfgMu.Unlock()
+		_, _, _ = setDNSServers(ids, cu)
+		applog(tr("[i] DNS sunucusu: %s", "[i] DNS server: %s"), dnsLabel())
+	case "/api/dns/speed":
+		_, cu := dnsSelection()
+		res := dnsSpeedTest(cu)
+		speedMu.Lock()
+		lastSpeed = res
+		speedMu.Unlock()
+		js(res)
+		return
+	case "/api/autostart":
+		if err := setAutostart(body.Enabled); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		cfgMu.Lock()
+		cfg.AutoStart = body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+		applog(tr("[i] Windows açılınca başlatma: %s", "[i] Start with Windows: %s"), onOff(body.Enabled))
+	case "/api/autoconnect":
+		cfgMu.Lock()
+		cfg.AutoConnect = body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+	case "/api/notify":
+		cfgMu.Lock()
+		cfg.NoNotify = !body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+	case "/api/prefs":
+		cfgMu.Lock()
+		if validTheme(body.Theme) {
+			cfg.Theme = body.Theme
+		}
+		if validLang(body.Lang) {
+			cfg.Lang = body.Lang
+		}
+		cfgMu.Unlock()
+		saveConfig()
+		js(uiPrefs())
+		return
+	case "/api/history/reset":
+		resetHistory()
+	case "/api/zapret/auto":
+		if !body.Enabled {
+			stopZapretWizard()
+			break
+		}
+		if err := eng.StartZapretWizard(); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+	case "/api/zapret/auto/ok":
+		eng.ConfirmZapretWizard()
+	case "/api/settings/export":
+		p, err := writeExport()
+		if err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		applog(tr("[OK] Ayarlar dışa aktarıldı: %s", "[OK] Settings exported: %s"), p)
+		js(map[string]string{"path": p})
+		return
+	case "/api/settings/reveal":
+		if p := exportPath(); body.Path != "" && sameDir(body.Path, p) {
+			revealFile(body.Path)
+		}
 	case "/api/sitetest":
 		h, err := normalizeHost(body.Host)
 		if err != nil {
@@ -236,7 +347,9 @@ func boot(admin bool) error {
 	}
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
 	setAdblock(cfg.AdBlock, cfg.AdLevel, cfg.AdAllow)
+	setThreat(cfg.Threat)
 	go adRefresher(context.Background())
+	loadHistory()
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
 		return err
@@ -253,6 +366,47 @@ func boot(admin bool) error {
 	return nil
 }
 
+func onOff(b bool) string {
+	if b {
+		return tr("açık", "on")
+	}
+	return tr("kapalı", "off")
+}
+
+// sameDir: dışa aktarılan dosya beklenen klasörde mi (yalnızca orası gösterilir)
+func sameDir(a, b string) bool {
+	return strings.EqualFold(filepath.Dir(filepath.Clean(a)), filepath.Dir(filepath.Clean(b))) &&
+		strings.HasSuffix(strings.ToLower(a), ".json")
+}
+
+// uiPrefs: arayüzün görünüm ve açılış ayarları
+func uiPrefs() map[string]any {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	th, lg := cfg.Theme, cfg.Lang
+	if !validTheme(th) {
+		th = "dark"
+	}
+	if !validLang(lg) {
+		lg = "tr"
+	}
+	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
+		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": isWindows}
+}
+
+// launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı
+func launchMode() string {
+	if validMode(*startFlag) {
+		return *startFlag
+	}
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	if cfg.AutoConnect {
+		return cfg.Mode
+	}
+	return ""
+}
+
 // bootDone: açılıştaki arka plan işleri bitince kapanır
 var bootDone = make(chan struct{})
 
@@ -264,6 +418,7 @@ func bootSlow(admin bool) {
 			applog("[!] Güvenli klasör kilitlenemedi: %v", err)
 		}
 		migrateOldZapret()
+		syncAutostart()
 	}
 	if hasLeftovers() { // önceki çalışma düzgün kapanmamış: kalan kuralları kaldır
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")

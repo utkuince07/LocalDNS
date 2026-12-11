@@ -1,0 +1,137 @@
+// Ayarları dışa / içe aktarma: Windows ve Android aynı dosya biçimini kullanır. Bir platformda olmayan
+// ayarlar (ör. Android'deki uygulama listesi, Windows'taki ses düzeltmesi) diğerinde yok sayılır.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+type settingsFile struct {
+	App           string   `json:"app"`
+	Format        int      `json:"format"`
+	Mode          string   `json:"mode,omitempty"`
+	DNS           []string `json:"dns,omitempty"`
+	DNSCustom     string   `json:"dnsCustom,omitempty"`
+	DNSAuto       *bool    `json:"dnsAuto,omitempty"`
+	AdBlock       *bool    `json:"adBlock,omitempty"`
+	AdLevel       string   `json:"adLevel,omitempty"`
+	AdAllow       []string `json:"adAllow,omitempty"`
+	Threat        *bool    `json:"threat,omitempty"`
+	Zapret        *bool    `json:"zapret,omitempty"`
+	ZapretProfile int      `json:"zapretProfile,omitempty"`
+	AutoStart     *bool    `json:"autoStart,omitempty"`
+	AutoConnect   *bool    `json:"autoConnect,omitempty"`
+	Notify        *bool    `json:"notify,omitempty"`
+	Theme         string   `json:"theme,omitempty"`
+	Lang          string   `json:"lang,omitempty"`
+	Apps          []string `json:"apps,omitempty"` // Android: seçili uygulamalar
+}
+
+func bp(b bool) *bool { return &b }
+
+func exportSettings() settingsFile {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	return settingsFile{App: "LocalDNS", Format: 1, Mode: cfg.Mode, DNS: cfg.DNS, DNSCustom: cfg.DNSCustom,
+		DNSAuto: bp(cfg.DNSAuto), AdBlock: bp(cfg.AdBlock), AdLevel: cfg.AdLevel, AdAllow: cfg.AdAllow,
+		Threat: bp(cfg.Threat), Zapret: bp(cfg.Zapret != nil && *cfg.Zapret), ZapretProfile: cfg.ZapretProfile,
+		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify),
+		Theme: cfg.Theme, Lang: cfg.Lang}
+}
+
+func parseSettings(b []byte) (settingsFile, error) {
+	var s settingsFile
+	if err := json.Unmarshal(b, &s); err != nil || s.App != "LocalDNS" {
+		return s, errors.New(tr("Bu bir LocalDNS ayar dosyası değil.", "This is not a LocalDNS settings file."))
+	}
+	return s, nil
+}
+
+func validTheme(t string) bool { return t == "dark" || t == "light" || t == "system" }
+func validLang(l string) bool  { return l == "tr" || l == "en" }
+
+// exportPath: Windows'ta İndirilenler klasörü (yoksa LocalDNS klasörü)
+func exportPath() string {
+	name := "LocalDNS-ayarlar-" + time.Now().Format("2006-01-02") + ".json"
+	if d := downloadsDir(); d != "" {
+		return filepath.Join(d, name)
+	}
+	return filepath.Join(dataDir, name)
+}
+
+func writeExport() (string, error) {
+	b, _ := json.MarshalIndent(exportSettings(), "", "  ")
+	p := exportPath()
+	return p, os.WriteFile(p, b, 0o644)
+}
+
+// importSettings: dosyadaki ayarları uygular (bağlıysa gerekenler yeniden kurulur)
+func (e *Engine) importSettings(s settingsFile) error {
+	if s.Mode != "" && validMode(s.Mode) {
+		e.setMode(s.Mode)
+	}
+	if s.DNS != nil || s.DNSCustom != "" {
+		ids, cu, err := setDNSServers(s.DNS, s.DNSCustom)
+		if err != nil {
+			ids, cu, _ = setDNSServers(s.DNS, "")
+		}
+		cfgMu.Lock()
+		cfg.DNS, cfg.DNSCustom = ids, cu
+		cfgMu.Unlock()
+	}
+	cfgMu.Lock()
+	if s.DNSAuto != nil {
+		cfg.DNSAuto = *s.DNSAuto
+	}
+	if s.AutoConnect != nil {
+		cfg.AutoConnect = *s.AutoConnect
+	}
+	if s.Notify != nil {
+		cfg.NoNotify = !*s.Notify
+	}
+	if validTheme(s.Theme) {
+		cfg.Theme = s.Theme
+	}
+	if validLang(s.Lang) {
+		cfg.Lang = s.Lang
+	}
+	ad, lvl, allow := cfg.AdBlock, cfg.AdLevel, cfg.AdAllow
+	thr := cfg.Threat
+	autoStart := cfg.AutoStart
+	cfgMu.Unlock()
+	saveConfig()
+	if s.AdBlock != nil {
+		ad = *s.AdBlock
+	}
+	if s.AdLevel != "" {
+		lvl = s.AdLevel
+	}
+	if s.AdAllow != nil {
+		allow = s.AdAllow
+	}
+	e.SetAdblock(ad, lvl, allow)
+	if s.Threat != nil && *s.Threat != thr {
+		e.SetThreat(*s.Threat)
+	}
+	if s.Zapret != nil && *s.Zapret != zapretEnabled() {
+		e.SetZapretEnabled(*s.Zapret)
+	}
+	if s.ZapretProfile >= 1 && s.ZapretProfile <= len(zapretProfiles) && s.ZapretProfile != zapretProfile() {
+		e.SetZapretProfile(s.ZapretProfile)
+	}
+	if s.AutoStart != nil && *s.AutoStart != autoStart && isWindows {
+		if err := setAutostart(*s.AutoStart); err != nil {
+			return err
+		}
+		cfgMu.Lock()
+		cfg.AutoStart = *s.AutoStart
+		cfgMu.Unlock()
+		saveConfig()
+	}
+	applog("%s", tr("[OK] Ayarlar içe aktarıldı.", "[OK] Settings imported."))
+	return nil
+}

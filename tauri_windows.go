@@ -97,7 +97,11 @@ func runTauri() bool {
 		}
 		return false
 	}
-	cmd := exec.Command(path, "--port", strconv.Itoa(*uiPort))
+	args := []string{"--port", strconv.Itoa(*uiPort)}
+	if startedHidden() {
+		args = append(args, "--hidden")
+	}
+	cmd := exec.Command(path, args...)
 	cmd.Dir = filepath.Dir(path)
 	err = cmd.Start()
 	release()
@@ -111,8 +115,8 @@ func runTauri() bool {
 	exited := make(chan struct{})
 	go func() { _ = cmd.Wait(); close(exited) }()
 	go watchEndSession()
-	if validMode(*startFlag) {
-		eng.Start(*startFlag)
+	if m := launchMode(); m != "" {
+		eng.Start(m)
 	}
 	select {
 	case <-done: // Çıkış (tepsi menüsü, pencere ya da güncelleme)
@@ -168,6 +172,12 @@ func watchEndSession() {
 	if h == 0 {
 		return
 	}
+	engineHwnd.Store(h)
+	defer func() {
+		tmpIconMu.Lock()
+		tmpIconOn = false
+		tmpIconMu.Unlock()
+	}()
 	var m [48]byte
 	for {
 		r, _, _ := pGetMessageW.Call(uintptr(unsafe.Pointer(&m[0])), 0, 0, 0)

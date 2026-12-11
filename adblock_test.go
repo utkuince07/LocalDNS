@@ -13,12 +13,12 @@ func TestAdblock(t *testing.T) {
 	if b.len() != 4 {
 		t.Fatalf("4 ad bekleniyordu, %d", b.len())
 	}
-	adList.Store(b)
-	adOn.Store(true)
-	adMu.Lock()
+	adF.list.Store(b)
+	adF.on.Store(true)
+	allowMu.Lock()
 	adAllow = normalizeAllow([]string{"https://www.izci.com/x, ornek2.com"})
-	adMu.Unlock()
-	defer func() { adOn.Store(false); adList.Store(nil) }()
+	allowMu.Unlock()
+	defer func() { adF.on.Store(false); adF.list.Store(nil) }()
 	for n, want := range map[string]bool{
 		"doubleclick.net": true, "stats.g.doubleclick.net": true, "ADS.ornek.com.": true, "x.ads.ornek.com": true,
 		"ornek.com": false, "notdoubleclick.net": false, "net": false,
@@ -43,10 +43,10 @@ func TestAdblock(t *testing.T) {
 	if binary.BigEndian.Uint16(out[6:]) != 1 || len(out) != len(q)+28 {
 		t.Fatalf("AAAA cevabı bozuk: % x", out)
 	}
-	if adBlocks.Load() < 3 {
+	if adF.blocks.Load() < 3 {
 		t.Fatal("sayaç artmadı")
 	}
-	adOn.Store(false)
+	adF.on.Store(false)
 	if adBlocked("doubleclick.net") {
 		t.Fatal("kapalıyken engellememeli")
 	}
@@ -64,9 +64,9 @@ func TestAdblockRealList(t *testing.T) {
 	}
 	b := parseBlocklist(data)
 	t.Logf("%d ad, %d KB blob, %d KB dizin", b.len(), len(b.blob)/1024, len(b.offs)*4/1024)
-	adList.Store(b)
-	adOn.Store(true)
-	defer func() { adOn.Store(false); adList.Store(nil) }()
+	adF.list.Store(b)
+	adF.on.Store(true)
+	defer func() { adF.on.Store(false); adF.list.Store(nil) }()
 	for _, n := range []string{"googleadservices.net", "x.google-analytics.com"} {
 		if !adBlocked(n) {
 			t.Errorf("%s engellenmeliydi", n)
@@ -91,9 +91,9 @@ func TestAdblockFromDisk(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.Remove(f)
-	adList.Store(nil)
+	adF.list.Store(nil)
 	setAdblock(true, "normal", nil)
-	defer func() { adOn.Store(false); adList.Store(nil) }()
+	defer func() { adF.on.Store(false); adF.list.Store(nil) }()
 	loadAdList(false)
 	s := adSnapshot()
 	for i := 0; i < 50 && s.Count == 0; i++ { // setAdblock arka planda da yükler
@@ -103,15 +103,4 @@ func TestAdblockFromDisk(t *testing.T) {
 	if s.Count != 1500 || s.State != "hazır" || !adBlocked("x.reklamb1.com") {
 		t.Fatalf("diskten yüklenmedi: %+v", s)
 	}
-}
-
-func itoa(i int) string {
-	if i == 0 {
-		return "0"
-	}
-	var b []byte
-	for ; i > 0; i /= 10 {
-		b = append([]byte{byte('0' + i%10)}, b...)
-	}
-	return string(b)
 }

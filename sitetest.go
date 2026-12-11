@@ -86,7 +86,7 @@ func normalizeHost(s string) (string, error) {
 		}
 	}
 	if bad {
-		return "", errors.New("geçerli bir site adresi yaz (ör. ornek.com)")
+		return "", errors.New(tr("geçerli bir site adresi yaz (ör. ornek.com)", "type a valid site address (e.g. example.com)"))
 	}
 	return s, nil
 }
@@ -131,7 +131,8 @@ func siteTest(host string) siteReport {
 	}
 	if len(ips) == 0 {
 		r.Kind = "nodns"
-		r.Verdict = "Güvenli DNS bu adı çözemedi. Adresi doğru yazdığından emin ol; Ayarlar'dan başka bir DNS sunucusu seçip yeniden dene."
+		r.Verdict = tr("Güvenli DNS bu adı çözemedi. Adresi doğru yazdığından emin ol; Ayarlar'dan başka bir DNS sunucusu seçip yeniden dene.",
+			"Secure DNS couldn't resolve this name. Check the address; pick another DNS server in Settings and try again.")
 		applog("    Sonuç: %s", r.Verdict)
 		return r
 	}
@@ -152,10 +153,13 @@ func siteTest(host string) siteReport {
 	if err != nil {
 		r.TCP = err.Error()
 		r.Kind = "ip"
-		r.Verdict = "Sitenin adresine hiç bağlanılamıyor: sağlayıcın sitenin IP adresini engelliyor ya da site şu an kapalı. " +
-			"Bu engel ad gizleme yöntemleriyle aşılamaz; LocalDNS bu siteyi bu bağlantıda açamaz."
+		r.Verdict = tr("Sitenin adresine hiç bağlanılamıyor: sağlayıcın sitenin IP adresini engelliyor ya da site şu an kapalı. "+
+			"Bu engel ad gizleme yöntemleriyle aşılamaz; LocalDNS bu siteyi bu bağlantıda açamaz.",
+			"The site's address can't be reached at all: your ISP blocks the site's IP address or the site is down. "+
+				"Name-hiding methods can't get around this; LocalDNS can't open this site on this connection.")
 		applog("    TCP bağlantısı (%s:443): %s", strings.Join(ips, ", "), r.TCP)
 		applog("    Sonuç: %s", r.Verdict)
+		localizeSite(&r)
 		return r
 	}
 	c.Close()
@@ -211,19 +215,70 @@ func siteTest(host string) siteReport {
 	switch {
 	case r.DirectOK && r.DNSBlocked:
 		r.Kind = "dns"
-		r.Verdict = "Site yalnızca DNS ile engellenmiş. Web modu bu siteyi açar; açılmıyorsa tarayıcıyı tamamen kapatıp yeniden aç, tarayıcının VPN'i ve \"güvenli DNS\" ayarı kapalı olsun."
+		r.Verdict = tr("Site yalnızca DNS ile engellenmiş. Web modu bu siteyi açar; açılmıyorsa tarayıcıyı tamamen kapatıp yeniden aç, tarayıcının VPN'i ve \"güvenli DNS\" ayarı kapalı olsun.",
+			"The site is blocked only by DNS. Web mode opens it; if it doesn't, close the browser completely and reopen it, with the browser's VPN and \"secure DNS\" off.")
 	case r.DirectOK:
 		r.Kind = "ok"
-		r.Verdict = "Bu bilgisayardan siteye engelsiz bağlanılıyor. Tarayıcıda açılmıyorsa tarayıcının VPN'ini ve \"güvenli DNS\" ayarını kapatıp tarayıcıyı yeniden aç."
+		r.Verdict = tr("Bu bilgisayardan siteye engelsiz bağlanılıyor. Tarayıcıda açılmıyorsa tarayıcının VPN'ini ve \"güvenli DNS\" ayarını kapatıp tarayıcıyı yeniden aç.",
+			"This computer reaches the site without a block. If the browser doesn't open it, turn off the browser's VPN and \"secure DNS\" and reopen the browser.")
 	case len(works) > 0:
 		r.Kind = "sni"
-		r.Verdict = "Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: " + strings.Join(works, ", ") + ". Web modunda tarayıcı bu siteye tünelden bağlanır."
+		r.Verdict = tr("Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: ", "The site is blocked by its name (SNI). LocalDNS can open it with: ") + strings.Join(localNames(works), ", ") +
+			tr(". Web modunda tarayıcı bu siteye tünelden bağlanır.", ". In Web mode the browser connects to it through the tunnel.")
 	default:
 		r.Kind = "dpi"
-		r.Verdict = "Site engelli ve LocalDNS'in yöntemlerinin hiçbiri bu bağlantıda işe yaramadı (sağlayıcının DPI'ı bu yöntemleri tanıyor)."
+		r.Verdict = tr("Site engelli ve LocalDNS'in yöntemlerinin hiçbiri bu bağlantıda işe yaramadı (sağlayıcının DPI'ı bu yöntemleri tanıyor).",
+			"The site is blocked and none of LocalDNS's methods worked on this connection (your ISP's DPI recognizes them).")
 	}
 	applog("    Sonuç: %s", r.Verdict)
+	localizeSite(&r)
 	return r
+}
+
+// İngilizce arayüz için site testi sonuç parçaları (yöntem adları ve bağlantı sonuçları)
+var siteEN = map[string]string{
+	"TLS kaydı bölündü": "TLS record split", "TCP bölündü": "TCP split", "sıra bozuldu": "out-of-order",
+	"SNI bayt bayt bölündü": "SNI split byte by byte", "TLS kaydı + SNI bayt bayt": "TLS record + SNI bytes",
+	"acil veri (ilk bayt)": "urgent data (first byte)", "acil veri (ad içinde)": "urgent data (inside name)", "bölünmeden": "unsplit",
+	"açıldı": "opened", "adres çözülemedi": "couldn't resolve", "TCP bağlantısı kurulamadı": "TCP connection failed",
+	"TCP bağlantısı zaman aşımına uğradı": "TCP connection timed out", "TCP bağlantısı reddedildi": "TCP connection refused",
+	"adrese ağ yolu yok": "no route to address", "TLS uyarısı (alert)": "TLS alert", "beklenmeyen yanıt": "unexpected response",
+	"zaman aşımı": "timeout", "sunucu bağlantıyı kapattı": "server closed the connection", "acil veri gönderilemedi": "couldn't send urgent data",
+	"zaman aşımı (bağlantı yolda düşürülüyor)": "timeout (dropped on the way)", "bağlantı kesildi (engel)": "connection reset (block)",
+}
+
+func localNames(l []string) []string {
+	if !strings.HasPrefix(tr("tr", "en"), "en") {
+		return l
+	}
+	out := make([]string, len(l))
+	for i, n := range l {
+		out[i] = enOr(n)
+	}
+	return out
+}
+
+func enOr(s string) string {
+	if e, ok := siteEN[s]; ok {
+		return e
+	}
+	return s
+}
+
+func localizeSite(r *siteReport) {
+	if tr("tr", "en") != "en" {
+		return
+	}
+	for i := range r.Strats {
+		r.Strats[i].Name, r.Strats[i].Res = enOr(r.Strats[i].Name), enOr(r.Strats[i].Res)
+	}
+	r.Direct = enOr(r.Direct)
+	if strings.HasPrefix(r.Direct, "sunucuya ulaşıldı") {
+		r.Direct = "server reached" + strings.TrimPrefix(r.Direct, "sunucuya ulaşıldı")
+	}
+	if strings.HasPrefix(r.TCP, "bağlandı") {
+		r.TCP = "connected" + strings.TrimPrefix(r.TCP, "bağlandı")
+	}
 }
 
 // directTLS: hiçbir yöntem kullanmadan tam TLS bağlantısı (sertifika denetimiyle)

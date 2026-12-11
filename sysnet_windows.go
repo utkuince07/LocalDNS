@@ -413,3 +413,8 @@ func sysRestore() bool {
 	flushSystemDNS()
 	return ok
 }
+
+// Bağlıyken yönlendirme kuralı hâlâ çalışıyor mu (bağlantı denetimi için)
+func init() {
+	routeCheck = func(domains []string) bool { return nrptVerify(domains, 1500*time.Millisecond) }
+}

@@ -27,6 +27,10 @@ var (
 	dnsURL   = flag.String("dns-custom", "", "isteğe bağlı özel DoH adresi (https://…)")
 	adFlag   = flag.String("adblock", "", "reklam engelleyici listesi (normal|pro), boşsa kapalı")
 	adAllowF = flag.String("adallow", "", "reklam engelleyicide izin verilen siteler, virgülle")
+	thrFlag  = flag.Bool("threat", false, "zararlı site koruması")
+	autoDNS  = flag.Bool("dns-auto", false, "bağlanırken en hızlı DNS sunucularını seç")
+	speedRun = flag.Bool("speedtest", false, "yalnızca DNS hız ölçümü yap, sonucu yaz ve çık")
+	langFlag = flag.String("lang", "tr", "kayıt dili: tr|en")
 )
 
 func emit(v any) {
@@ -93,7 +97,15 @@ func main() {
 	consoleLog = false
 	time.Local = time.FixedZone("yerel", *tzFlag)
 	initPaths()
-	modeName := map[string]string{"discord": "Discord uygulaması", "all": "Tüm uygulamalar"}[*modeFlag]
+	if validLang(*langFlag) {
+		cfg.Lang = *langFlag
+	}
+	if *speedRun { // VPN olmadan: uygulamanın kendi ağından ölçülür
+		emit(map[string]any{"speed": dnsSpeedTest(*dnsURL)})
+		return
+	}
+	modeName := map[string]string{"discord": tr("Discord uygulaması", "Discord app"), "all": tr("Tüm uygulamalar", "All apps"),
+		"apps": tr("Seçili uygulamalar", "Selected apps")}[*modeFlag]
 	if modeName == "" {
 		modeName = *modeFlag
 	}
@@ -107,18 +119,29 @@ func main() {
 		applog("[!] %v", err)
 		_, _, _ = setDNSServers(ids, "")
 	}
-	phoneDiscordOnly = *modeFlag == "discord" && *adFlag != ""
+	phoneDiscordOnly = *modeFlag == "discord" && (*adFlag != "" || *thrFlag)
+	setAllow([]string{*adAllowF})
 	if *adFlag != "" {
 		setAdblock(true, *adFlag, []string{*adAllowF})
 	}
+	if *thrFlag {
+		setThreat(true)
+	}
+	loadHistory()
 	tun, err := receiveTun(*sockFlag)
 	if err != nil {
 		emit(map[string]any{"fatal": "VPN arayüzü alınamadı: " + err.Error()})
 		os.Exit(2)
 	}
+	if *autoDNS {
+		autoPickDNS()
+	}
 	applog("[OK] LocalDNS telefon motoru başladı (%s). Güvenli DNS: %s", modeName, dnsLabel())
 	if *adFlag != "" {
-		applog("[i] Reklam engelleyici açık (%s liste).", adLevelByID(adLevelID).name)
+		applog("[i] Reklam engelleyici açık (%s liste).", adLevelByID(*adFlag).name)
+	}
+	if *thrFlag {
+		applog("%s", tr("[i] Zararlı site koruması açık.", "[i] Malicious site protection is on."))
 	}
 	if *modeFlag == "discord" {
 		applog("[i] Discord açıksa tamamen kapatıp yeniden açın; eski bağlantılar ancak böyle yenilenir.")
@@ -166,11 +189,14 @@ func main() {
 				"tcp": mstats.tcpOpen.Load(), "udp": mstats.udpOpen.Load(),
 				"in": mstats.bytesIn.Load(), "out": mstats.bytesOut.Load(),
 				"voice": voiceSnapshot(), "recent": recent, "log": recentLog(80), "adblock": adSnapshot(),
+				"threat": threatSnapshot(), "alert": alertSnapshot(), "dnsLabel": dnsLabel(), "speed": speedSnapshot(),
 			})
 		}
 	}()
 
 	go adRefresher(ctx)
+	go historyLoop(ctx)
+	go healthLoop(ctx, nil, nil)
 	errc := make(chan error, 1)
 	go func() { errc <- runMobile(ctx, tun) }()
 	select {
@@ -181,12 +207,17 @@ func main() {
 		}
 	}
 	tun.Close()
+	saveHistory()
 	applog("[OK] Motor durdu.")
 }
 
 // command: uygulamadan gelen tek satırlık komut
 func command(line string) {
 	f := strings.Fields(line)
+	if len(f) == 1 && f[0] == "histreset" {
+		resetHistory()
+		return
+	}
 	if len(f) < 2 || f[0] != "test" {
 		return
 	}

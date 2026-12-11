@@ -5,11 +5,15 @@
 <title>LocalDNS</title>
 <style>
 :root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#2dd4bf;--acd:#2dd4bf22;--ok:#2dd4bf;--warn:#f5b041;--err:#f26d6d}
+:root{--sw:#363c46;--onac:#0f2f2b;--thumb:#ffffff1f;--thumbh:#ffffff38;--pre:#c3cad4;--offbg:#14171cf0;--shadow:#0005;color-scheme:dark}
+/* Açık tema */
+:root[data-theme=light]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#dde2e9;--fg:#1b2027;--mut:#5d6672;--ac:#0d9488;--acd:#0d94881f;--ok:#0b8a7a;--warn:#b26a00;--err:#d23f3f;
+  --sw:#c9d0d9;--onac:#ffffff;--thumb:#0000002a;--thumbh:#00000045;--pre:#2b323b;--offbg:#f3f5f8f0;--shadow:#0002;color-scheme:light}
 /* İnce, yuvarlak kaydırma çubuğu (Windows'un oklu gri çubuğu yerine) */
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#ffffff1f;border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:36px}
-::-webkit-scrollbar-thumb:hover{background-color:#ffffff38}
+::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:36px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--thumbh)}
 ::-webkit-scrollbar-thumb:active{background-color:var(--ac)}
 ::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none;width:0;height:0}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -21,7 +25,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 header{padding:16px 16px 0}
 .top{display:flex;align-items:center;gap:10px}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--ac);display:grid;place-items:center;color:#0f2f2b}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--ac);display:grid;place-items:center;color:var(--onac)}
 .logo svg{width:18px;height:18px;stroke-width:2.2}
 .top h1{flex:1;margin:0;font-size:16px;font-weight:650}
 .icon{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
@@ -29,7 +33,7 @@ header{padding:16px 16px 0}
 .tabs{display:flex;gap:4px;margin-top:14px;padding:4px;background:var(--card);border-radius:12px}
 .tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 0;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
 .tabs button:hover{color:var(--fg)}
-.tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px #0005}
+.tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px var(--shadow)}
 .tabs button:focus-visible{outline:2px solid var(--ac)}
 
 .page{flex:1;min-height:0;overflow:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
@@ -40,7 +44,7 @@ header{padding:16px 16px 0}
 .go{all:unset;cursor:pointer;flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);color:var(--mut);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
 .go svg{width:36px;height:36px;stroke-width:2.2}
 .go:hover{border-color:#3a414c;color:var(--fg)}
-.go.on{background:var(--ac);border-color:var(--ac);color:#0f2f2b;box-shadow:0 0 0 6px var(--acd),0 8px 30px #2dd4bf33}
+.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 6px var(--acd),0 8px 30px #2dd4bf33}
 .go.busy{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s ease-in-out infinite}
 .go.err{border-color:var(--err);color:var(--err)}
 .go[disabled]{cursor:default}
@@ -86,27 +90,28 @@ input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);borde
 input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:600;text-align:center}
 .btn:hover{border-color:var(--ac)}.btn:focus-visible{outline:2px solid var(--ac)}
-.btn.pri{background:var(--ac);border-color:var(--ac);color:#0f2f2b}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--onac)}
 .btn.wide{display:block;box-sizing:border-box;width:100%}
 .btn.zav{margin-top:8px}
 .btn[disabled]{opacity:.55;cursor:default}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.sw{all:unset;cursor:pointer;position:relative;width:42px;height:24px;border-radius:12px;background:#363c46;flex:none;transition:background .15s}
+.sw{all:unset;cursor:pointer;position:relative;width:42px;height:24px;border-radius:12px;background:var(--sw);flex:none;transition:background .15s}
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#cfd5de;transition:transform .15s}
 .sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true]::after{transform:translateX(18px);background:#fff}
 .sw:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:0 0 8px}
 .seg button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;font-size:12.5px;border-radius:7px;color:var(--mut);font-weight:600}
 .seg button:hover{color:var(--fg)}
-.seg button[aria-checked=true]{background:var(--ac);color:#0f2f2b}
+.seg button[aria-checked=true]{background:var(--ac);color:var(--onac)}
 .seg button:focus-visible{outline:2px solid var(--ac)}
 .seg.dns,.seg.ad{grid-template-columns:1fr 1fr}
 #dnss{font-size:11.5px;line-height:1.5}
+#dnsl.auto{opacity:.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
 .stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stats span{color:var(--mut);font-size:12px}
-pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;user-select:text;color:#c3cad4}
-#off{position:fixed;inset:0;z-index:9;background:#14171cf0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
+pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;user-select:text;color:var(--pre)}
+#off{position:fixed;inset:0;z-index:9;background:var(--offbg);display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 #off.show{display:flex}
 /* Sağ üstteki güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var, gri = bilinmiyor */
 .upb{all:unset;cursor:pointer;position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;transition:border-color .15s,background .15s}
@@ -128,6 +133,29 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 .verd{margin:12px 0 8px;font-weight:600;font-size:13px}
 .srow{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
 .srow span{color:var(--mut);flex:none}.srow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.tabs button{font-size:12.5px}
+.seg.two{grid-template-columns:1fr 1fr}
+.row.sub{margin:10px 0 0}.row.sub>span{font-size:13px}
+.row.sub small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35}
+.btns{display:flex;gap:8px}.btns .btn{flex:1;padding:8px 10px}
+.spd{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;margin-top:8px}
+.spd span{color:var(--mut)}.spd b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.wiz{margin-top:8px;padding:10px;border-radius:10px;background:var(--card2);font-size:12.5px}
+.wiz .btns{margin-top:8px}
+/* İstatistik */
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:12px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding:4px 0 0;border-bottom:1px solid var(--line)}
+.chart .c{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default}
+.chart .c i{display:block;width:70%;max-width:26px;min-height:2px;background:var(--ac);border-radius:4px 4px 0 0;transition:opacity .15s}
+.chart .c:hover i{opacity:.75}
+.chart .c em{position:absolute;bottom:calc(var(--h) + 4px);font-style:normal;font-size:11px;font-weight:600;color:var(--fg);white-space:nowrap}
+.cax{display:flex;gap:6px;margin-top:4px}.cax span{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.top10{list-style:none;margin:0;padding:0;font-size:12.5px}
+.top10 li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.top10 li:first-child{border-top:0}.top10 li span{overflow-wrap:anywhere}.top10 li b{font-variant-numeric:tabular-nums;font-weight:600}
+.ttip{position:fixed;z-index:60;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;box-shadow:0 6px 18px var(--shadow)}
 </style>
 <body>
 <header>
@@ -140,6 +168,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=tabs role=tablist>
     <button role=tab id=nhome data-t=home aria-selected=true>Ana sayfa</button>
     <button role=tab id=nset data-t=set aria-selected=false>Ayarlar<i class=updot id=updot hidden title="Yeni sürüm var"></i></button>
+    <button role=tab id=nstat data-t=stat aria-selected=false>İstatistik</button>
     <button role=tab id=nlog data-t=log aria-selected=false>Loglar</button>
   </div>
 </header>
@@ -180,6 +209,12 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
   </div>
+  <div class=card id=stc>
+    <h3>Başlangıç ve uyarılar</h3>
+    <div class="row sub"><span>Windows açılınca başlat<small>Oturum açınca sistem tepsisinde, pencere açmadan başlar.</small></span><button class=sw id=asw role=switch aria-checked=false aria-label="Windows açılınca başlat"></button></div>
+    <div class="row sub"><span>Açılınca bağlan<small>LocalDNS her açıldığında son seçilen modla bağlanır.</small></span><button class=sw id=acw role=switch aria-checked=false aria-label="Açılınca bağlan"></button></div>
+    <div class="row sub"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim gösterir.</small></span><button class=sw id=ntw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
+  </div>
   <div class=card>
     <h3>DNS sunucusu</h3>
     <p class=hint>Adres sorguları şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır. Birden fazla seçebilirsin; biri engellenirse diğeri çalışır.</p>
@@ -187,6 +222,9 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=lbl style="margin:4px 2px 6px">Özel DoH adresi (isteğe bağlı)</div>
     <form id=dnsf><input id=dnsc placeholder="https://dns.ornek.com/dns-query" autocomplete=off spellcheck=false aria-label="Özel DoH adresi"><button class="btn pri">Kaydet</button></form>
     <p class=hint id=dnss style="margin:8px 0 0"></p>
+    <div class="row sub"><span>Otomatik seç<small>Her bağlanışta en hızlı iki sunucu kullanılır.</small></span><button class=sw id=dasw role=switch aria-checked=false aria-label="DNS sunucusunu otomatik seç"></button></div>
+    <button class="btn wide" id=spb style="margin-top:10px">Hızı ölç</button>
+    <div class=spd id=spd hidden></div>
   </div>
   <div class=card id=adc>
     <div class=row><h3 style="margin:0">Reklam engelleyici</h3><button class=sw id=adsw role=switch aria-checked=false aria-label="Reklam engelleyici"></button></div>
@@ -201,6 +239,11 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <p class=hint id=ads style="margin:8px 0 0"></p>
     <button class="btn wide" id=adu style="margin-top:8px">Listeyi şimdi güncelle</button>
   </div>
+  <div class=card id=thc>
+    <div class=row><h3 style="margin:0">Zararlı site koruması</h3><button class=sw id=thsw role=switch aria-checked=false aria-label="Zararlı site koruması"></button></div>
+    <p class=hint>Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.</p>
+    <p class=hint id=ths style="margin:0"></p>
+  </div>
   <div class=card>
     <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
     <p class=hint>Varsayılan olarak kapalı. Yalnızca Discord modunda, Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
@@ -211,7 +254,9 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
       <button role=radio data-p=3 aria-checked=false>3 · Alternatif</button>
     </div>
     <p class=hint>Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord'da ses kanalından çıkıp tekrar gir. Discord'da Ayarlar &gt; Ses ve Görüntü &gt; "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.</p>
-    <button class="btn wide" id=zupd>Yeniden indir</button>
+    <button class="btn wide" id=wzb>Yöntemleri otomatik dene</button>
+    <div class=wiz id=wiz hidden></div>
+    <button class="btn wide" id=zupd style="margin-top:8px">Yeniden indir</button>
     <button class="btn wide zav" hidden>Defender istisnası ekle ve yeniden indir</button>
     <p class="hint zav" style="margin:8px 0 0" hidden>Windows Defender, zapret'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Düğme yalnızca LocalDNS\zapret klasörünü istisnaya ekler.</p>
   </div>
@@ -222,10 +267,46 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div id=str hidden></div>
   </div>
   <div class=card>
+    <h3>Görünüm</h3>
+    <div class=lbl style="margin:0 2px 6px">Tema</div>
+    <div class=seg role=radiogroup aria-label="Tema" id=thm>
+      <button role=radio data-v=dark aria-checked=true>Koyu</button>
+      <button role=radio data-v=light aria-checked=false data-en="Light">Açık</button>
+      <button role=radio data-v=system aria-checked=false>Sistem</button>
+    </div>
+    <div class=lbl style="margin:4px 2px 6px">Dil / Language</div>
+    <div class="seg two" role=radiogroup aria-label="Dil" id=lng>
+      <button role=radio data-v=tr aria-checked=true>Türkçe</button>
+      <button role=radio data-v=en aria-checked=false>English</button>
+    </div>
+  </div>
+  <div class=card>
+    <h3>Ayarlar dosyası</h3>
+    <p class=hint>Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı. Dosya İndirilenler klasörüne kaydedilir.</p>
+    <div class=btns><button class=btn id=exb>Dışa aktar</button><button class=btn id=imb>İçe aktar</button></div>
+    <input type=file id=imf accept=".json,application/json" hidden>
+    <p class=hint id=exs style="margin:8px 0 0" hidden></p>
+  </div>
+  <div class=card>
     <h3>Onarım</h3>
     <p class=hint>Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.</p>
     <button class="btn wide" id=fix>DNS'i onar</button>
   </div>
+</section>
+
+<section class=page id=pstat hidden>
+  <div class=lbl>Bugün</div>
+  <div class=kpi id=kpi></div>
+  <div class=card>
+    <div class=row><h3 style="margin:0">Engellenen (son 7 gün)</h3><span class=dim id=c7t></span></div>
+    <div class=chart id=chart role=img></div>
+    <div class=cax id=cax></div>
+  </div>
+  <div class=card><h3>En çok engellenen reklam siteleri</h3><ul class=top10 id=tads></ul></div>
+  <div class=card><h3>Engellenen zararlı siteler</h3><ul class=top10 id=tthr></ul></div>
+  <div class=card><h3>Tünelden açılan siteler</h3><ul class=top10 id=ttun></ul></div>
+  <p class=hint id=hsince style="margin:0;text-align:center"></p>
+  <button class="btn wide" id=hrst>İstatistiği sıfırla</button>
 </section>
 
 <section class=page id=plog hidden>
@@ -240,14 +321,112 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // ask: uygulamanın kendi küçük onay kutusu. yes yoksa yalnızca bilgi verir (Tamam düğmesi).
 function ask(title,msg,yes){return new Promise(res=>{
-  $('dlgt').textContent=title;$('dlgm').textContent=msg||'';$('dlgn').hidden=!yes;$('dlgy').textContent=yes||'Tamam';
+  $('dlgt').textContent=title;$('dlgm').textContent=msg||'';$('dlgn').hidden=!yes;$('dlgn').textContent=T('Vazgeç');$('dlgy').textContent=yes||T('Tamam');
   const d=$('dlg');d.hidden=false;$('dlgy').focus();
   const done=v=>{d.hidden=true;d.onkeydown=d.onclick=null;res(v);};
   $('dlgy').onclick=()=>done(true);$('dlgn').onclick=()=>done(false);
   d.onclick=e=>{if(e.target===d)done(false);};d.onkeydown=e=>{if(e.key==='Escape')done(false);};
 });}
 const say=(t,m)=>ask(t,m);
-const MN={discord:'Discord modu',web:'Web modu'};
+// İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
+const EN={
+'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
+"Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
+'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',
+'Bağlan / Bağlantıyı kes':'Connect / Disconnect','Kapalı':'Off','Bağlanmak için dokun':'Tap to connect','Mod':'Mode','Kullanım modu':'Mode',
+'Sadece Discord, ses dahil':'Discord only, voice included','Erişim engelli siteler':'Blocked websites','Durum':'Status',
+'Ses sunucusu':'Voice server','UDP ses aşması':'UDP voice bypass','Engelli siteler':'Blocked sites','Tarayıcı':'Browser',
+'Çalışma süresi':'Uptime','DNS sorgusu':'DNS queries','Bağlanınca durum bilgileri burada görünür.':'Status details appear here once connected.',
+'Defender istisnası ekle ve yeniden indir':'Add Defender exclusion and download again','Güncelleme':'Updates',
+'Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.':'Nothing is downloaded by itself. Check, then pick the version you want.',
+'Güncellemeleri denetle':'Check for updates','Başlangıç ve uyarılar':'Startup and alerts','Windows açılınca başlat':'Start with Windows',
+'Oturum açınca sistem tepsisinde, pencere açmadan başlar.':'Starts in the system tray when you sign in, without opening the window.',
+'Açılınca bağlan':'Connect on launch','LocalDNS her açıldığında son seçilen modla bağlanır.':'LocalDNS connects with the last mode every time it opens.',
+'Bağlantı uyarıları':'Connection alerts','Bağlantı koparsa ve geri gelirse bildirim gösterir.':'Shows a notification when the connection drops and comes back.',
+'DNS sunucusu':'DNS server','Adres sorguları şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır. Birden fazla seçebilirsin; biri engellenirse diğeri çalışır.':'Lookups are sent encrypted (DoH) to the servers you pick, all at once; the fastest answer wins. Pick more than one so another works if one is blocked.',
+'DNS sunucuları':'DNS servers','Özel DoH adresi (isteğe bağlı)':'Custom DoH address (optional)','Özel DoH adresi':'Custom DoH address','Kaydet':'Save',
+'Otomatik seç':'Pick automatically','Her bağlanışta en hızlı iki sunucu kullanılır.':'The two fastest servers are used each time you connect.',
+'DNS sunucusunu otomatik seç':'Pick the DNS server automatically','Hızı ölç':'Measure speed','Ölçülüyor…':'Measuring…','ulaşılamıyor':'unreachable',
+'Reklam engelleyici':'Ad blocker','Bağlıyken reklam ve izleme adreslerini DNS\'te keser; tarayıcıda ve uygulamalarda çalışır. YouTube video reklamları ve Instagram akışındaki reklamlar gibi içerikle aynı adresten gelenleri kesemez. Tarayıcıda "güvenli DNS" kapalı olmalı.':'While connected, ad and tracker addresses are cut at the DNS level, in browsers and apps. Ads served from the same address as the content (YouTube video ads, Instagram feed ads) can\'t be blocked. Turn off "secure DNS" in your browser.',
+'Engel listesi':'Block list','Güçlü':'Strong','İzin verilen siteler':'Allowed sites','ornek.com, site2.com':'example.com, site2.com','ornek.com':'example.com',
+'Listeyi şimdi güncelle':'Update lists now','Zararlı site koruması':'Malicious site protection',
+'Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.':'Blocks known scam, phishing (fake bank / login pages) and malware sites before you connect. Works in browsers and apps while connected.',
+'Ses düzeltmesi (zapret)':'Voice fix (zapret)','Ses düzeltmesi':'Voice fix',
+'Varsayılan olarak kapalı. Yalnızca Discord modunda, Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur.':'Off by default. Turn it on only if voice still doesn\'t connect in the Discord app (Discord mode); needed when your ISP blocks voice packets. The official zapret release is downloaded automatically and touches only Discord voice ports.',
+'Yöntem':'Method','Ses aşma yöntemi':'Voice method','1 · Standart':'1 · Standard','2 · Güçlü':'2 · Strong','3 · Alternatif':'3 · Alternative',
+'Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord\'da ses kanalından çıkıp tekrar gir. Discord\'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.':'If voice is stuck on "RTC Connecting", pick the next method and rejoin the voice channel after each choice. Turning off Discord Settings > Voice & Video > "Quality of Service High Packet Priority" also helps.',
+'Yöntemleri otomatik dene':'Try methods automatically','Yeniden indir':'Download again','Şimdi indir':'Download now','İndiriliyor…':'Downloading…',
+'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Düğme yalnızca LocalDNS\\zapret klasörünü istisnaya ekler.':'Windows Defender may flag zapret\'s WinDivert driver as "HackTool" (a false alarm). The button excludes only the LocalDNS\\zapret folder.',
+'Site testi':'Site test',"Açılmayan bir siteyi yaz: sağlayıcının DNS'i, sitenin adresi ve LocalDNS'in her yöntemi tek tek denenir, engelin türü bulunur. Sonuç Loglar'a da yazılır; oradan kopyalayıp paylaşabilirsin.":"Type a site that won't open: your ISP's DNS, the site's address and each LocalDNS method are tried one by one to find the kind of block. The result also goes to Logs, where you can copy it.",
+'Site adresi':'Site address','Test et':'Test','Test ediliyor…':'Testing…','Görünüm':'Appearance','Tema':'Theme','Koyu':'Dark','Açık':'On','Sistem':'System','Dil':'Language',
+'Ayarlar dosyası':'Settings file','Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı. Dosya İndirilenler klasörüne kaydedilir.':'Save your settings to a file and move them to another computer or phone. The file goes to your Downloads folder.',
+'Dışa aktar':'Export','İçe aktar':'Import','Onarım':'Repair','Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.':'Restores DNS and proxy settings if the program crashed or the internet is gone.',
+"DNS'i onar":'Repair DNS','Onarılıyor…':'Repairing…','Bugün':'Today','Engellenen (son 7 gün)':'Blocked (last 7 days)','En çok engellenen reklam siteleri':'Most blocked ad sites',
+'Engellenen zararlı siteler':'Blocked malicious sites','Tünelden açılan siteler':'Sites opened through the tunnel','İstatistiği sıfırla':'Reset statistics',
+'Bağlantı yok…':'No connection…','Vazgeç':'Cancel','Tamam':'OK',
+// dinamik
+'Bağlı':'Connected','Bağlanıyor…':'Connecting…','Kesiliyor…':'Disconnecting…','İzin bekleniyor':'Waiting for permission','Hata':'Error',
+'Kesmek için dokun':'Tap to disconnect','Bekleyin…':'Please wait…','Discord modu':'Discord mode','Web modu':'Web mode',
+'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.':'Only Discord addresses are redirected (voice included). Other sites and apps use the normal DNS. Needs administrator permission.',
+'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.':'For blocked websites: addresses are resolved via secure DNS, and blocked sites are detected and opened through the tunnel like in Discord mode. Needs administrator permission.',
+'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Web mode is on. Blocked sites are detected and opened through the tunnel.',
+'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.':'Discord mode is on. Discord addresses are redirected; everything else is normal.',
+' için Windows yönetici izni istiyor.':' needs Windows administrator permission.','Doğrudan':'Direct','güvenli DNS':'secure DNS','Yöntem ':'Method ',
+'Antivirüs engelledi':'Blocked by antivirus','ayarlardan aç':'turn on in Settings','Kurulu: ':'Installed: ','Henüz kurulmadı.':'Not installed yet.',
+'tünel':'tunnel','hata':'errors','LocalDNS motoruna ulaşılamıyor…':"Can't reach the LocalDNS engine…",'Kapatılıyor…':'Closing…',
+"Proxy'yi kullanıyor":'Using the proxy',' bağlantı tünelden geçti':' connections went through the tunnel','Proxy ayarını aldı, henüz site açılmadı':'Got the proxy setting, no site opened yet',
+'Tarayıcı proxy ayarını henüz almadı':"The browser hasn't picked up the proxy yet",'tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN\'i kapalı olmalı':"close the browser completely and reopen it; the browser's VPN must be off",
+' engelli site tünelden açılıyor':' blocked sites opened through the tunnel','Henüz engelli site açılmadı':'No blocked site opened yet',' bağlantı':' connections','tarayıcı proxy\'de ':'browser proxy: ',
+'Reklam, izleme ve zararlı adresler. Siteleri bozma ihtimali çok düşük.':'Ads, trackers and malicious addresses. Very unlikely to break sites.',
+'Daha geniş liste: daha az reklam, ama bazı siteleri de engelleyebilir. Açılmayan siteyi aşağıya ekle.':"A broader list: fewer ads, but it may block some sites too. Add a site that won't open below.",
+'Kapalı.':'Off.','Engel listesi indiriliyor…':'Downloading the block list…','Liste indirilemedi.':"The list couldn't be downloaded.",' adres':' addresses',' · liste ':' · list ',
+' · bu oturumda ':' · this session ',' engellendi':' blocked',' · bağlanınca çalışır':' · works once connected','Bağlanınca liste indirilir.':'The list is downloaded when you connect.',
+'Bir DNS sunucusu seçili kalmalı':'Keep one DNS server selected','En az bir sunucu seçin ya da özel bir DoH adresi girin.':'Select at least one server or enter a custom DoH address.',
+'Kullandığın: ':'Current: ','geliştirici sürümü':'development build',' indiriliyor ve doğrulanıyor…':' is downloading and being verified…',' kuruldu.':' installed.',
+' LocalDNS kapanıp yeni sürümle açılıyor…':' LocalDNS is restarting with the new version…','Kurulamadı: ':"Couldn't install: ",'Yeni sürüm var.':'A new version is available.',
+'En son sürümü kullanıyorsun.':"You're on the latest version.",'Kullandığın':'Current','Yeni':'New','Eski':'Older','Değişiklik notu yok.':'No release notes.','Bu sürümü kur':'Install this version',
+'Bu sürüme geri dön':'Go back to this version',' sürümüne dönülsün mü?':'? Go back to this version',' kurulsun mu?':'? Install this version',
+'LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.':'LocalDNS closes for a few seconds and reopens with the new version. If connected, it reconnects by itself.',
+'Geri dön':'Go back','Kur':'Install','Güncelleme başlatılamadı':"Couldn't start the update",'Güncelleme bilgisi yok. Denetlemek için tıkla.':'No update info. Click to check.',
+'Yeni sürüm var: ':'New version available: ',' (kullandığın ':' (you have ','). Kurmak için tıkla.':'). Click to install.','En son sürümü kullanıyorsun (':"You're on the latest version (",
+'Yapılamadı':"Couldn't do it",'Test ediliyor… (en fazla 20 saniye)':'Testing… (up to 20 seconds)','LocalDNS motoru cevap vermedi.':"The LocalDNS engine didn't answer.",
+"Sağlayıcının DNS'i":"ISP's DNS",'Güvenli DNS':'Secure DNS','Siteye bağlantı':'Connection to site','Yöntemsiz (doğrudan)':'No method (direct)','bulunamadı':'not found','cevap vermedi':"didn't answer",'adres yok':'no address',
+'Zararlı site listesi indiriliyor…':'Downloading the malicious site list…',' · bu oturumda ':' · this session ',
+'Ses geliyor':'Voice works','Durdur':'Stop','Yöntem %1 deneniyor (%2/%3) · %4 sn':'Trying method %1 (%2/%3) · %4 s',
+"Discord'da bir ses kanalına gir. Ses gelince \"Ses geliyor\"a bas; LocalDNS o yöntemde kalır.":'Join a voice channel in Discord. When you hear voice, press "Voice works"; LocalDNS keeps that method.',
+'zapret hazırlanıyor…':'Preparing zapret…','Bu yöntem kaydedildi.':'This method was saved.','Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.':'No method was confirmed; back to the original method.',
+"zapret başlatılamadı. Ana sayfadaki hata mesajına bak.":"zapret couldn't start. See the error on the home page.",
+'Kaydedildi: ':'Saved: ','Klasörde göster':'Show in folder','Ayarlar içe aktarıldı.':'Settings imported.','İçe aktarılamadı':"Couldn't import",
+'Dosya okunamadı.':"The file couldn't be read.",'İstatistik sıfırlansın mı?':'Reset statistics?','Bütün günlerin sayıları ve listeler silinir.':'All daily counts and lists are deleted.','Sıfırla':'Reset',
+'Reklam engellendi':'Ads blocked','Zararlı site engellendi':'Malicious sites blocked','Tünelden açıldı':'Opened via tunnel','Henüz yok.':'Nothing yet.',
+'Toplam: ':'Total: ','Kayıt başlangıcı: ':'Recording since: ','Sayılar bu bilgisayarda tutulur, hiçbir yere gönderilmez.':'Counts stay on this computer and are never sent anywhere.',
+'Bugün · ':'Today · ',' engellendi · ':' blocked · ',' sorgu':' queries','Yönetici izni gerekli.':'Administrator permission is required.',
+'Ayar kaydedilemedi':"Couldn't save the setting",'Kapalı · ':'Off · ','hazır':'ready',
+'Pzt':'Mon','Sal':'Tue','Çar':'Wed','Per':'Thu','Cum':'Fri','Cmt':'Sat','Paz':'Sun',
+};
+let LANG='tr';
+const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
+const TF=(s,...a)=>T(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
+// Sayfadaki sabit metinleri seçili dile çevirir (asıl Türkçe metin saklanır, dil değişince geri dönülebilir)
+const ORIG=new WeakMap();
+function translateDOM(root){
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=w.nextNode())){
+    if(!ORIG.has(n)){const t=n.nodeValue.trim();if(!t||!(t in EN))continue;ORIG.set(n,n.nodeValue);}
+    const o=ORIG.get(n),t=o.trim();n.nodeValue=o.replace(t,T(t));
+  }
+  (root||document.body).querySelectorAll('[title],[placeholder],[aria-label]').forEach(e=>{
+    for(const a of ['title','placeholder','aria-label']){
+      if(!e.hasAttribute(a))continue;const k='data-tr-'+a;
+      if(!e.hasAttribute(k)){const v=e.getAttribute(a);if(!(v in EN))continue;e.setAttribute(k,v);}
+      e.setAttribute(a,T(e.getAttribute(k)));
+    }
+  });
+  (root||document.body).querySelectorAll('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=LANG==='en'?e.dataset.en:e.dataset.tr;});
+  document.documentElement.lang=LANG;
+}
+
+const MN={discord:'Discord modu',web:'Web modu'};const mn=m=>T(MN[m]);
 const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.',
  web:'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.'};
 let S=null,sel=null,fails=0;
@@ -259,48 +438,48 @@ function render(){
   document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.m===sel);b.disabled=run;});
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
-  $('big').textContent={'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı';
-  $('sub').textContent=s.msg||(s.state==='açık'?(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
-    :s.state==='yeniden'?MN[s.mode]+' için Windows yönetici izni istiyor.'
-    :DESC[sel]);
+  $('big').textContent=T({'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı');
+  $('sub').textContent=s.msg||(s.state==='açık'?T(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
+    :s.state==='yeniden'?mn(s.mode)+T(' için Windows yönetici izni istiyor.')
+    :T(DESC[sel]));
   const go=$('go');go.disabled=busy;go.className='go '+cls;
-  $('gol').textContent=s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun';
+  $('gol').textContent=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık'&&s.mode==='discord';
   const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;$('prow').hidden=!wb;
-  if(wb)$('po').innerHTML=s.browserConns>0?'<span class=ok>Proxy\'yi kullanıyor</span> <small class=dim>· '+s.browserConns+' bağlantı tünelden geçti</small>'
-    :s.pacFetches>0?'<span class=dim>Proxy ayarını aldı, henüz site açılmadı</span>'
-    :'<span class=wn>Tarayıcı proxy ayarını henüz almadı</span> <small class=dim>· tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN\'i kapalı olmalı</small>';
-  if(wb){const bl=s.webBlocked||[];$('bo').innerHTML=bl.length?'<span class=ok>'+bl.length+' engelli site tünelden açılıyor</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
-    :'<span class=dim>Henüz engelli site açılmadı</span>'+(s.browserConns>0?' <small class=dim>· tarayıcı proxy\'de '+s.browserConns+' bağlantı</small>':'');}
+  if(wb)$('po').innerHTML=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
+    :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'
+    :'<span class=wn>'+T('Tarayıcı proxy ayarını henüz almadı')+'</span> <small class=dim>· '+T("tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN'i kapalı olmalı")+'</small>';
+  if(wb){const bl=s.webBlocked||[];$('bo').innerHTML=bl.length?'<span class=ok>'+bl.length+T(' engelli site tünelden açılıyor')+'</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
+    :'<span class=dim>'+T('Henüz engelli site açılmadı')+'</span>'+(s.browserConns>0?' <small class=dim>· '+T("tarayıcı proxy'de ")+s.browserConns+T(' bağlantı')+'</small>':'');}
   $('vrow').hidden=$('zrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
-    $('up').textContent=h?h+' sa '+m+' dk':String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}
+    $('up').textContent=h?h+(LANG==='en'?' h ':' sa ')+m+(LANG==='en'?' min':' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}
   if(vr){
-    $('vo').innerHTML='<span class=ok>Doğrudan</span> <small>· güvenli DNS</small>';
+    $('vo').innerHTML='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+'</small>';
     const zm=esc(s.zapretMsg||'');
-    $('zp').innerHTML=s.zapretState==='açık'?'<span class=ok>Açık</span> <small>· Yöntem '+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||'İndiriliyor…')+'</span>'
-      :s.zapretState==='hata'?'<span class=bad>Hata</span> · '+(s.zapretAV?'Antivirüs engelledi':zm):'<span class=dim>Kapalı'+(s.zapretOn?'':' (ayarlardan aç)')+'</span>';
+    $('zp').innerHTML=s.zapretState==='açık'?'<span class=ok>'+T('Açık')+'</span> <small>· '+T('Yöntem ')+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||T('İndiriliyor…'))+'</span>'
+      :s.zapretState==='hata'?'<span class=bad>'+T('Hata')+'</span> · '+(s.zapretAV?T('Antivirüs engelledi'):zm):'<span class=dim>'+T('Kapalı')+(s.zapretOn?'':' ('+T('ayarlardan aç')+')')+'</span>';
   }
   document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
   document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
-  renderAd(s.adblock);renderDNS(s);
+  renderAd(s.adblock);renderDNS(s);renderExtra(s);
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
-  $('zver').textContent=s.zapretVersion?'Kurulu: '+s.zapretVersion+'.':'Henüz kurulmadı.';
-  $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||'İndiriliyor…'):(s.zapretVersion?'Yeniden indir':'Şimdi indir');
-  $('sts').innerHTML=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('');
+  $('zver').textContent=s.zapretVersion?T('Kurulu: ')+s.zapretVersion+'.':T('Henüz kurulmadı.');
+  $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||T('İndiriliyor…')):T(s.zapretVersion?'Yeniden indir':'Şimdi indir');
+  $('sts').innerHTML=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+T(b)+'</span></div>').join('');
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
   lg.textContent=s.log.join('\n');if(bottom)lg.scrollTop=lg.scrollHeight;
 }
 async function tick(){
   try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;$('off').className='';render();}
-  catch(e){if(++fails>1){$('off').className='show';$('offt').textContent='LocalDNS motoruna ulaşılamıyor…';}}
+  catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.m;post('/api/mode',{mode:sel});if(S)render();});
 $('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:sel});tick();};
 const tab=t=>{document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  ['home','set','log'].forEach(n=>$('p'+n).hidden=n!==t);if(t==='log'){const l=$('lg');l.scrollTop=l.scrollHeight;}};
+  ['home','set','stat','log'].forEach(n=>$('p'+n).hidden=n!==t);if(t==='log'){const l=$('lg');l.scrollTop=l.scrollHeight;}if(t==='stat')loadHist();};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 addEventListener('keydown',e=>{if(e.key==='Escape')tab('home');if(e.key==='F5'||(e.ctrlKey&&['r','f','p','u','s','+','-','='].includes(e.key.toLowerCase())))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
@@ -311,16 +490,10 @@ function renderAd(a){
   if(!a)return;AD=a;
   $('adsw').setAttribute('aria-checked',!!a.on);
   document.querySelectorAll('.seg.ad button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a===a.level));
-  $('adh').textContent=ADH[a.level]||'';
+  $('adh').textContent=T(ADH[a.level]||'');
   if(document.activeElement!==$('ada'))$('ada').value=(a.allow||[]).join(', ');
   let t='';
-  if(!a.on)t='Kapalı.';
-  else if(a.state==='indiriliyor')t='<span class=wn>Engel listesi indiriliyor…</span>';
-  else if(a.state==='hata'&&!a.count)t='<span class=bad>'+esc(a.err||'Liste indirilemedi.')+'</span>';
-  else if(a.count){t='<span class=ok>Açık</span> · '+a.count.toLocaleString('tr-TR')+' adres'+(a.updated?' · liste '+esc(a.updated):'');
-    if(S&&S.state==='açık')t+=' · bu oturumda <b>'+a.blocked.toLocaleString('tr-TR')+'</b> engellendi';else t+=' · bağlanınca çalışır';
-    if(a.err)t+='<br><span class=wn>'+esc(a.err)+'</span>';}
-  else t='Bağlanınca liste indirilir.';
+  t=filterText(a,'Engel listesi indiriliyor…');
   $('ads').innerHTML=t;
   $('adu').hidden=!a.on;
 }
@@ -330,10 +503,10 @@ document.querySelectorAll('.seg.ad button').forEach(b=>b.onclick=()=>saveAd({lev
 $('adf').onsubmit=e=>{e.preventDefault();saveAd({allow:[$('ada').value]});$('ada').blur();};
 $('adu').onclick=async()=>{$('adu').disabled=true;await post('/api/adblock/update');setTimeout(()=>{$('adu').disabled=false;tick();},1500);};
 $('zsw').onclick=async()=>{await post('/api/zapret',{enabled:!(S&&S.zapretOn)});tick();};
-document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)say('Yapılamadı',r.error);tick();});
+document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)say(T('Yapılamadı'),r.error);tick();});
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};
-$('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent='Onarılıyor…';await post('/api/repair');$('fix').disabled=false;$('fix').textContent="DNS'i onar";tick();};
-$('nquit').onclick=()=>{$('off').className='show';$('offt').textContent='Kapatılıyor…';post('/api/quit');};
+$('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent=T('Onarılıyor…');await post('/api/repair');$('fix').disabled=false;$('fix').textContent=T("DNS'i onar");tick();};
+$('nquit').onclick=()=>{$('off').className='show';$('offt').textContent=T('Kapatılıyor…');post('/api/quit');};
 let dnsBuilt=false;
 function renderDNS(s){
   const d=s.dns;if(!d)return;
@@ -343,12 +516,13 @@ function renderDNS(s){
   }
   $('dnsl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',d.selected.includes(b.dataset.d)));
   if(document.activeElement!==$('dnsc'))$('dnsc').value=d.custom||'';
-  $('dnss').innerHTML=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>ulaşılamıyor</span>':'—')).join(' · ');
+  $('dnss').innerHTML=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>'+T('ulaşılamıyor')+'</span>':'—')).join(' · ');
 }
 async function saveDNS(ids,custom){const r=await post('/api/dns',{servers:ids,custom});if(r&&r.error){$('dnsc').focus();$('dnsc').setCustomValidity(r.error);$('dnsc').reportValidity();}tick();return r;}
-function toggleDNS(id){
+async function toggleDNS(id){
+  if(PREFS.dnsAuto){await post('/api/dns/auto',{enabled:false});PREFS.dnsAuto=false;$('dasw').setAttribute('aria-checked',false);$('dnsl').classList.remove('auto');}
   const d=S.dns,ids=d.selected.includes(id)?d.selected.filter(x=>x!==id):[...d.selected,id];
-  if(!ids.length&&!d.custom){say('Bir DNS sunucusu seçili kalmalı','En az bir sunucu seçin ya da özel bir DoH adresi girin.');return;}
+  if(!ids.length&&!d.custom){say(T('Bir DNS sunucusu seçili kalmalı'),T('En az bir sunucu seçin ya da özel bir DoH adresi girin.'));return;}
   saveDNS(ids,d.custom);
 }
 $('dnsf').onsubmit=async e=>{e.preventDefault();const r=await saveDNS(S.dns.selected,$('dnsc').value.trim());if(!(r&&r.error))$('dnsc').blur();};
@@ -356,31 +530,31 @@ $('dnsc').oninput=()=>$('dnsc').setCustomValidity('');
 let U=null,upPoll=null;
 function renderUpd(){
   const u=U;if(!u)return;
-  $('upv').textContent='Kullandığın: '+(u.current==='dev'?'geliştirici sürümü':u.current);
+  $('upv').textContent=T('Kullandığın: ')+(u.current==='dev'?T('geliştirici sürümü'):u.current);
   $('updot').hidden=!u.available;paintUpb(u);
   const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
-  let t='Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.';
+  let t=T('Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.');
   if(u.error)t='<span class=bad>'+esc(u.error)+'</span>';
-  else if(u.state==='indiriliyor')t='<span class=wn>'+esc(u.target)+' indiriliyor ve doğrulanıyor…</span>';
-  else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+' kuruldu.</span> LocalDNS kapanıp yeni sürümle açılıyor…';
-  else if(u.state==='hata')t='<span class=bad>Kurulamadı: '+esc(u.stateErr||'')+'</span>';
-  else if(u.checked)t=u.available?'<b class=ok>Yeni sürüm var.</b>':'En son sürümü kullanıyorsun.';
+  else if(u.state==='indiriliyor')t='<span class=wn>'+esc(u.target)+T(' indiriliyor ve doğrulanıyor…')+'</span>';
+  else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+T(' kuruldu.')+'</span>'+T(' LocalDNS kapanıp yeni sürümle açılıyor…');
+  else if(u.state==='hata')t='<span class=bad>'+T('Kurulamadı: ')+esc(u.stateErr||'')+'</span>';
+  else if(u.checked)t=u.available?'<b class=ok>'+T('Yeni sürüm var.')+'</b>':T('En son sürümü kullanıyorsun.');
   $('upt').innerHTML=t;
   $('upl').innerHTML=(u.releases||[]).map(r=>
     '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
-    +(r.current?'<span class=tag>Kullandığın</span>':r.newer?'<span class="tag new">Yeni</span>':'<span class=tag>Eski</span>')+'</div>'
-    +(r.notes&&r.notes.length?'<ul class=notes>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class=hint>Değişiklik notu yok.</p>')
-    +(r.current||!u.canApply?'':'<button class="btn wide'+(r.newer?' pri':'')+'" data-v="'+esc(r.version)+'"'+(busy?' disabled':'')+'>'+(r.newer?'Bu sürümü kur':'Bu sürüme geri dön')+'</button>')
+    +(r.current?'<span class=tag>'+T('Kullandığın')+'</span>':r.newer?'<span class="tag new">'+T('Yeni')+'</span>':'<span class=tag>'+T('Eski')+'</span>')+'</div>'
+    +(r.notes&&r.notes.length?'<ul class=notes>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class=hint>'+T('Değişiklik notu yok.')+'</p>')
+    +(r.current||!u.canApply?'':'<button class="btn wide'+(r.newer?' pri':'')+'" data-v="'+esc(r.version)+'" data-back="'+(r.newer?'':'1')+'"'+(busy?' disabled':'')+'>'+T(r.newer?'Bu sürümü kur':'Bu sürüme geri dön')+'</button>')
     +'</div>').join('');
-  $('upl').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>install(b.dataset.v,b.textContent));
+  $('upl').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>install(b.dataset.v,!!b.dataset.back));
   if(!busy&&upPoll){clearInterval(upPoll);upPoll=null;}
 }
-async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent='Denetleniyor…';const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent='Güncellemeleri denetle';if(r){U=r;renderUpd();}}
-async function install(v,label){
-  const back=label&&label.indexOf('geri')>=0;
-  if(!await ask(back?'v'+v+' sürümüne dönülsün mü?':'v'+v+' kurulsun mu?','LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.',back?'Geri dön':'Kur'))return;
+async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent=T('Güncelleme denetleniyor…');const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent=T('Güncellemeleri denetle');if(r){U=r;renderUpd();}}
+async function install(v,back){
+  const q=LANG==='en'?(back?'Go back to v'+v+'?':'Install v'+v+'?'):(back?'v'+v+' sürümüne dönülsün mü?':'v'+v+' kurulsun mu?');
+  if(!await ask(q,T('LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.'),T(back?'Geri dön':'Kur')))return;
   const r=await post('/api/update/apply',{version:v});
-  if(r&&r.error){say('Güncelleme başlatılamadı',r.error);return;}
+  if(r&&r.error){say(T('Güncelleme başlatılamadı'),r.error);return;}
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
 }
 $('upk').onclick=()=>upd(true);
@@ -388,8 +562,8 @@ $('upk').onclick=()=>upd(true);
 function paintUpb(u,busy){
   const b=$('upb');
   b.className='upb'+(busy?' busy':u&&u.checked?(u.available?' new':' ok'):'');
-  b.title=busy?'Güncelleme denetleniyor…':!u||!u.checked?(u&&u.error?u.error:'Güncelleme bilgisi yok. Denetlemek için tıkla.')
-    :u.available?'Yeni sürüm var: '+u.latest+' (kullandığın '+u.current+'). Kurmak için tıkla.':'En son sürümü kullanıyorsun ('+u.current+').';
+  b.title=busy?T('Güncelleme denetleniyor…'):!u||!u.checked?(u&&u.error?u.error:T('Güncelleme bilgisi yok. Denetlemek için tıkla.'))
+    :u.available?T('Yeni sürüm var: ')+u.latest+T(' (kullandığın ')+u.current+T('). Kurmak için tıkla.'):T('En son sürümü kullanıyorsun (')+u.current+').';
   b.setAttribute('aria-label',b.title);
 }
 $('upb').onclick=()=>{$('nset').click();$('upc').scrollIntoView({block:'start'});upd(true);};
@@ -397,17 +571,137 @@ setTimeout(()=>{paintUpb(null,true);upd(true);},1500);
 setInterval(()=>upd(true),6*3600*1000);
 
 $('stf').onsubmit=async e=>{e.preventDefault();const h=$('sth').value.trim(),b=$('stb'),o=$('str');if(!h||b.disabled)return;
-  b.disabled=true;b.textContent='Test ediliyor…';o.hidden=false;o.innerHTML='<p class=hint style="margin:10px 0 0">Test ediliyor… (en fazla 20 saniye)</p>';
-  const r=await post('/api/sitetest',{host:h});b.disabled=false;b.textContent='Test et';
-  if(!r||r.error){o.innerHTML='<p class="verd bad">'+esc(r?r.error:'LocalDNS motoru cevap vermedi.')+'</p>';return;}
-  const row=(k,v,c)=>'<div class=srow><span>'+esc(k)+'</span><b class="'+(c||'')+'">'+esc(v)+'</b></div>';
-  const isp=!(r.ispServers||[]).length?'bulunamadı':!r.ispAnswered?'cevap vermedi':(r.isp||[]).length?r.isp.join(', '):'adres yok';
+  b.disabled=true;b.textContent=T('Test ediliyor…');o.hidden=false;o.innerHTML='<p class=hint style="margin:10px 0 0">'+T('Test ediliyor… (en fazla 20 saniye)')+'</p>';
+  const r=await post('/api/sitetest',{host:h});b.disabled=false;b.textContent=T('Test et');
+  if(!r||r.error){o.innerHTML='<p class="verd bad">'+esc(r?r.error:T('LocalDNS motoru cevap vermedi.'))+'</p>';return;}
+  const row=(k,v,c)=>'<div class=srow><span>'+esc(T(k))+'</span><b class="'+(c||'')+'">'+esc(v)+'</b></div>';
+  const isp=!(r.ispServers||[]).length?T('bulunamadı'):!r.ispAnswered?T('cevap vermedi'):(r.isp||[]).length?r.isp.join(', '):T('adres yok');
   let x='<p class="verd '+({ok:'ok',dns:'ok',sni:'ok',dpi:'bad',ip:'bad'}[r.kind]||'wn')+'">'+esc(r.verdict||'')+'</p>';
-  x+=row('Sağlayıcının DNS\'i',isp,r.dnsBlocked?'bad':'')+row('Güvenli DNS',(r.doh||[]).join(', ')||'adres yok');
+  x+=row('Sağlayıcının DNS\'i',isp,r.dnsBlocked?'bad':'')+row('Güvenli DNS',(r.doh||[]).join(', ')||T('adres yok'));
   if(r.tcp)x+=row('Siteye bağlantı',r.tcp,r.tcpOk?'ok':'bad');
   (r.strats||[]).forEach(s=>x+=row(s.name,s.res+' · '+s.ms+' ms',s.ok?'ok':'bad'));
   if(r.direct)x+=row('Yöntemsiz (doğrudan)',r.direct,r.directOk?'ok':'bad');
   o.innerHTML=x;};
+
+// ---------- Ortak: engel listesi durumu (reklam ve zararlı siteler) ----------
+const nf=n=>(n||0).toLocaleString(LANG==='en'?'en-US':'tr-TR');
+function filterText(a,loading){
+  if(!a.on)return T('Kapalı.');
+  if(a.state==='indiriliyor')return '<span class=wn>'+T(loading)+'</span>';
+  if(a.state==='hata'&&!a.count)return '<span class=bad>'+esc(a.err||T('Liste indirilemedi.'))+'</span>';
+  if(!a.count)return T('Bağlanınca liste indirilir.');
+  let t='<span class=ok>'+T('Açık')+'</span> · '+nf(a.count)+T(' adres')+(a.updated?T(' · liste ')+esc(a.updated):'');
+  t+=S&&S.state==='açık'?T(' · bu oturumda ')+'<b>'+nf(a.blocked)+'</b>'+T(' engellendi'):T(' · bağlanınca çalışır');
+  if(a.err)t+='<br><span class=wn>'+esc(a.err)+'</span>';
+  return t;
+}
+// ---------- Görünüm: tema ve dil ----------
+let PREFS={theme:'dark',lang:'tr'};
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){const t=PREFS.theme==='system'?(mq.matches?'light':'dark'):PREFS.theme;document.documentElement.dataset.theme=t;}
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+function applyPrefs(p){
+  if(!p)return;const langChanged=p.lang!==LANG;PREFS=p;applyTheme();
+  document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.theme));
+  document.querySelectorAll('#lng button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.lang));
+  if(langChanged){LANG=p.lang;translateDOM();if(U)renderUpd();if(!$('pstat').hidden)loadHist();}
+  $('asw').closest('.row').hidden=!p.canAutostart;$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
+  $('ntw').setAttribute('aria-checked',!!p.notify);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
+  $('dnsl').classList.toggle('auto',!!p.dnsAuto);
+}
+async function setPref(o){const r=await post('/api/prefs',o);if(r)applyPrefs(Object.assign({},PREFS,r));}
+document.querySelectorAll('#thm button').forEach(b=>b.onclick=()=>{PREFS.theme=b.dataset.v;applyTheme();setPref({theme:b.dataset.v});});
+document.querySelectorAll('#lng button').forEach(b=>b.onclick=()=>setPref({lang:b.dataset.v}));
+// ---------- Başlangıç ve uyarılar ----------
+async function swPost(btn,url,key){
+  const on=btn.getAttribute('aria-checked')!=='true';btn.setAttribute('aria-checked',on);btn.disabled=true;
+  const r=await post(url,{enabled:on});btn.disabled=false;
+  if(!r||r.error){btn.setAttribute('aria-checked',!on);say(T('Ayar kaydedilemedi'),r?r.error:'');return;}
+  PREFS[key]=on;tick();
+}
+$('asw').onclick=()=>swPost($('asw'),'/api/autostart','autoStart');
+$('acw').onclick=()=>swPost($('acw'),'/api/autoconnect','autoConnect');
+$('ntw').onclick=()=>swPost($('ntw'),'/api/notify','notify');
+// ---------- DNS: otomatik seçim ve hız ölçümü ----------
+function renderSpeed(list){
+  if(!list||!list.length){$('spd').hidden=true;return;}
+  $('spd').hidden=false;
+  $('spd').innerHTML=list.map(r=>'<span>'+esc(r.name)+'</span><b class="'+(r.ok?'':'bad')+'">'+(r.ok?r.ms+' ms':T('ulaşılamıyor'))+'</b>').join('');
+}
+$('dasw').onclick=async()=>{const on=$('dasw').getAttribute('aria-checked')!=='true';$('dasw').setAttribute('aria-checked',on);
+  if(on){$('spb').disabled=true;$('spb').textContent=T('Ölçülüyor…');}
+  const r=await post('/api/dns/auto',{enabled:on});$('spb').disabled=false;$('spb').textContent=T('Hızı ölç');
+  PREFS.dnsAuto=on;$('dnsl').classList.toggle('auto',on);if(Array.isArray(r))renderSpeed(r);tick();};
+$('spb').onclick=async()=>{$('spb').disabled=true;$('spb').textContent=T('Ölçülüyor…');const r=await post('/api/dns/speed');
+  $('spb').disabled=false;$('spb').textContent=T('Hızı ölç');if(Array.isArray(r))renderSpeed(r);};
+// ---------- Zararlı site koruması ----------
+let THR=null;
+$('thsw').onclick=async()=>{const r=await post('/api/threat',{enabled:!(THR&&THR.on)});if(r){THR=r;renderThreat(r);}};
+function renderThreat(a){if(!a)return;THR=a;$('thsw').setAttribute('aria-checked',!!a.on);$('ths').innerHTML=filterText(a,'Zararlı site listesi indiriliyor…');}
+// ---------- Ses yöntemlerini otomatik deneme ----------
+function renderWizard(w,s){
+  const box=$('wiz');
+  if(w.on){
+    box.hidden=false;
+    box.innerHTML=(w.step?'<b>'+esc(TF('Yöntem %1 deneniyor (%2/%3) · %4 sn',w.profile,w.step,w.total,w.left))+'</b>':'<b>'+T('zapret hazırlanıyor…')+'</b>')
+      +'<p class=hint style="margin:6px 0 0">'+T("Discord'da bir ses kanalına gir. Ses gelince \"Ses geliyor\"a bas; LocalDNS o yöntemde kalır.")+'</p>'
+      +'<div class=btns><button class="btn pri" id=wzok>'+T('Ses geliyor')+'</button><button class=btn id=wzst>'+T('Durdur')+'</button></div>';
+    $('wzok').onclick=async()=>{await post('/api/zapret/auto/ok');tick();};
+    $('wzst').onclick=async()=>{await post('/api/zapret/auto',{enabled:false});tick();};
+  }else if(w.result){
+    box.hidden=false;
+    box.innerHTML=w.result==='ok'?'<span class=ok>'+T('Bu yöntem kaydedildi.')+'</span> ('+T('Yöntem ')+w.profile+')'
+      :w.result==='none'?'<span class=wn>'+T('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.')+'</span>'
+      :'<span class=bad>'+T('zapret başlatılamadı. Ana sayfadaki hata mesajına bak.')+'</span>';
+  }else box.hidden=true;
+  $('wzb').hidden=w.on;$('wzb').disabled=!(s.state==='açık'&&s.mode==='discord');
+}
+$('wzb').onclick=async()=>{const r=await post('/api/zapret/auto',{enabled:true});if(r&&r.error)say(T('Yapılamadı'),r.error);tick();};
+function renderExtra(s){
+  applyPrefs(s.prefs);renderThreat(s.threat);if(s.wizard)renderWizard(s.wizard,s);
+  if(s.speed&&s.speed.length&&$('spd').hidden)renderSpeed(s.speed);
+}
+// ---------- Ayarlar dosyası ----------
+let lastExport='';
+$('exb').onclick=async()=>{const r=await post('/api/settings/export');const e=$('exs');e.hidden=false;
+  if(!r||r.error){e.innerHTML='<span class=bad>'+esc(r?r.error:'')+'</span>';return;}
+  lastExport=r.path;e.innerHTML=T('Kaydedildi: ')+esc(r.path)+' · <a href="#" id=exr>'+T('Klasörde göster')+'</a>';
+  $('exr').onclick=ev=>{ev.preventDefault();post('/api/settings/reveal',{path:lastExport});};};
+$('imb').onclick=()=>{$('imf').value='';$('imf').click();};
+$('imf').onchange=async()=>{const f=$('imf').files[0];if(!f)return;
+  let text='';try{text=await f.text();}catch(e){say(T('İçe aktarılamadı'),T('Dosya okunamadı.'));return;}
+  const r=await fetch('/api/settings/import',{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:text}).then(r=>r.json()).catch(()=>null);
+  if(!r||r.error){say(T('İçe aktarılamadı'),r?r.error:'');return;}
+  $('exs').hidden=false;$('exs').innerHTML='<span class=ok>'+T('Ayarlar içe aktarıldı.')+'</span>';dnsBuilt=false;tick();};
+// ---------- İstatistik ----------
+const DAYS=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+let tipEl=null;
+function showTip(e,text){if(!tipEl){tipEl=document.createElement('div');tipEl.className='ttip';document.body.appendChild(tipEl);}
+  tipEl.textContent=text;tipEl.hidden=false;const r=e.currentTarget.getBoundingClientRect();
+  tipEl.style.left=Math.max(6,Math.min(innerWidth-tipEl.offsetWidth-6,r.left+r.width/2-tipEl.offsetWidth/2))+'px';tipEl.style.top=Math.max(6,r.top-tipEl.offsetHeight-6)+'px';}
+function hideTip(){if(tipEl)tipEl.hidden=true;}
+function topList(id,list){$(id).innerHTML=list&&list.length?list.map(([n,c])=>'<li><span>'+esc(n)+'</span><b>'+nf(c)+'</b></li>').join(''):'<li><span class=dim>'+T('Henüz yok.')+'</span></li>';}
+async function loadHist(){
+  const h=await fetch('/api/history',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(!h)return;
+  const by={};(h.days||[]).forEach(d=>by[d.date]=d);
+  const now=new Date(),days=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=ymd(d);days.push({d,k,v:by[k]||{queries:0,ads:0,threats:0,tunnels:0}});}
+  const td=days[6].v;
+  $('kpi').innerHTML=[[td.ads,'Reklam engellendi'],[td.threats,'Zararlı site engellendi'],[td.tunnels,'Tünelden açıldı'],[td.queries,'DNS sorgusu']]
+    .map(([n,l])=>'<div><b>'+nf(n)+'</b><span>'+T(l)+'</span></div>').join('');
+  const vals=days.map(x=>x.v.ads+x.v.threats),max=Math.max(1,...vals),total=vals.reduce((a,b)=>a+b,0);
+  $('c7t').textContent=T('Toplam: ')+nf(total);
+  $('chart').setAttribute('aria-label',days.map((x,i)=>T(DAYS[x.d.getDay()])+' '+vals[i]).join(', '));
+  $('chart').innerHTML=days.map((x,i)=>{const hp=Math.round(vals[i]/max*100);const lab=i===6||vals[i]===max&&vals[i]>0?'<em style="--h:'+hp+'%">'+nf(vals[i])+'</em>':'';
+    return '<div class=c data-i='+i+' style="--h:'+hp+'%">'+lab+'<i style="height:'+(vals[i]?Math.max(hp,2):0)+'%"></i></div>';}).join('');
+  $('chart').querySelectorAll('.c').forEach(c=>{const x=days[+c.dataset.i];
+    c.onmouseenter=e=>showTip(e,x.k+' · '+nf(vals[+c.dataset.i])+T(' engellendi · ')+nf(x.v.queries)+T(' sorgu'));c.onmouseleave=hideTip;});
+  $('cax').innerHTML=days.map((x,i)=>'<span>'+(i===6?T('Bugün'):T(DAYS[x.d.getDay()]))+'</span>').join('');
+  topList('tads',h.topAds);topList('tthr',h.topThreats);topList('ttun',h.topTunnels);
+  $('hsince').textContent=T('Kayıt başlangıcı: ')+(h.since||'')+' · '+T('Sayılar bu bilgisayarda tutulur, hiçbir yere gönderilmez.');
+}
+$('hrst').onclick=async()=>{if(!await ask(T('İstatistik sıfırlansın mı?'),T('Bütün günlerin sayıları ve listeler silinir.'),T('Sıfırla')))return;await post('/api/history/reset');loadHist();};
+setInterval(()=>{if(!$('pstat').hidden)loadHist();},15000);
 // Bağlanırken/keserken durum 4 kat daha sık sorulur: değişiklik hemen görünür
 (async function loop(){await tick();setTimeout(loop,S&&['başlıyor','duruyor','yeniden'].includes(S.state)?250:1000);})();
 upd(false);

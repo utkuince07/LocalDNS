@@ -5,7 +5,7 @@
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
-use std::sync::atomic::{AtomicU16, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -14,6 +14,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, Tray
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 static PORT: AtomicU16 = AtomicU16::new(8053);
+/// Windows açılışında görevden başlatıldı: pencere gösterilmez, yalnızca tepsi simgesi
+static HIDDEN: AtomicBool = AtomicBool::new(false);
 
 /// Motorun yerel API'sine istek. HTTP/1.0: cevap parçalı (chunked) gelmez, bağlantı sonunda biter.
 fn api(method: &str, path: &str, body: &str) -> Option<String> {
@@ -83,8 +85,15 @@ fn quit(app: &AppHandle) {
 
 /// Motorun durumunu izler: tepsi menüsünü ve ipucunu günceller, "öne gel" isteğinde pencereyi gösterir,
 /// motor kapanınca programı kapatır.
-fn watch(app: AppHandle, toggle: MenuItem<tauri::Wry>, tray: TrayIcon<tauri::Wry>) {
+fn watch(
+    app: AppHandle,
+    open: MenuItem<tauri::Wry>,
+    toggle: MenuItem<tauri::Wry>,
+    quit_item: MenuItem<tauri::Wry>,
+    tray: TrayIcon<tauri::Wry>,
+) {
     let mut fails = 0;
+    let mut last_en = false;
     let mut last_show: Option<u64> = None;
     let mut last = (String::new(), String::new(), true);
     loop {
@@ -101,11 +110,20 @@ fn watch(app: AppHandle, toggle: MenuItem<tauri::Wry>, tray: TrayIcon<tauri::Wry
         let state = s["state"].as_str().unwrap_or("");
         let name = mode_name(s["mode"].as_str().unwrap_or("discord"));
         let busy = matches!(state, "başlıyor" | "duruyor");
-        let (label, tip) = match state {
-            "açık" => ("Bağlantıyı kes".to_string(), format!("LocalDNS – Bağlı ({name} modu)")),
-            _ if busy => ("Bekleyin…".to_string(), "LocalDNS – Bekleyin…".to_string()),
-            _ => (format!("Bağlan ({name} modu)"), "LocalDNS – Kapalı".to_string()),
+        let en = s["prefs"]["lang"].as_str() == Some("en");
+        let (label, tip) = match (state, en) {
+            ("açık", false) => ("Bağlantıyı kes".to_string(), format!("LocalDNS – Bağlı ({name} modu)")),
+            ("açık", true) => ("Disconnect".to_string(), format!("LocalDNS – Connected ({name} mode)")),
+            (_, false) if busy => ("Bekleyin…".to_string(), "LocalDNS – Bekleyin…".to_string()),
+            (_, true) if busy => ("Please wait…".to_string(), "LocalDNS – Please wait…".to_string()),
+            (_, false) => (format!("Bağlan ({name} modu)"), "LocalDNS – Kapalı".to_string()),
+            (_, true) => (format!("Connect ({name} mode)"), "LocalDNS – Off".to_string()),
         };
+        if en != last_en {
+            let _ = open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
+            let _ = quit_item.set_text(if en { "Quit" } else { "Çıkış" });
+            last_en = en;
+        }
         let now = (label, tip, !busy);
         if now != last {
             let _ = toggle.set_text(&now.0);
@@ -125,7 +143,9 @@ fn watch(app: AppHandle, toggle: MenuItem<tauri::Wry>, tray: TrayIcon<tauri::Wry
 fn main() {
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
-        if a == "--port" {
+        if a == "--hidden" {
+            HIDDEN.store(true, Ordering::Relaxed);
+        } else if a == "--port" {
             if let Some(p) = args.next().and_then(|v| v.parse().ok()) {
                 PORT.store(p, Ordering::Relaxed);
             }
@@ -145,6 +165,7 @@ fn main() {
                 .resizable(false)
                 .maximizable(false)
                 .center()
+                .visible(!HIDDEN.load(Ordering::Relaxed))
                 .build()?;
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
             let w = win.clone();
@@ -186,7 +207,8 @@ fn main() {
             let tray = tb.build(app)?;
 
             let handle = app.handle().clone();
-            thread::spawn(move || watch(handle, toggle, tray));
+            let (o, q) = (open.clone(), quit_item.clone());
+            thread::spawn(move || watch(handle, o, toggle, q, tray));
             Ok(())
         })
         .run(tauri::generate_context!())

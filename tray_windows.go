@@ -138,10 +138,12 @@ func (t *tray) setTip(s string) {
 	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(d)))
 }
 
-func (t *tray) balloon(title, text string) {
+func (t *tray) balloon(title, text string) { t.balloonFlags(title, text, niifInfo) }
+
+func (t *tray) balloonFlags(title, text string, flags uint32) {
 	d := t.data()
 	d.UFlags = nifInfo
-	d.DwInfoFlags = niifInfo
+	d.DwInfoFlags = flags
 	copyUTF16(d.SzInfoTitle[:], title)
 	copyUTF16(d.SzInfo[:], text)
 	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(d)))

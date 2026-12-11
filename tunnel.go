@@ -47,7 +47,7 @@ var overrideOn atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapı
 // Discord dışındaki adlar yine güvenli DNS'ten gerçek adresleriyle çözülür, trafikleri LocalDNS'ten geçmez.
 func domainsFor(m string) []string {
 	cfgMu.Lock()
-	ad := cfg.AdBlock
+	ad := cfg.AdBlock || cfg.Threat
 	cfgMu.Unlock()
 	if m == "web" || ad {
 		return []string{"."}
@@ -551,6 +551,7 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	stratWins[a.mode]++
 	learnMu.Unlock()
 	stats.tunnels.Add(1)
+	noteTunnel(name)
 	logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", stratTR[a.mode], time.Since(t0).Milliseconds())
 	noteVoice(name, true, a.mode, "")
 	if _, err := client.Write(a.first); err != nil {

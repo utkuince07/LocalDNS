@@ -51,8 +51,11 @@ func main() {
 	defer tr.remove()
 	quitFn = func() { w.Dispatch(tr.quit) }
 	w.Navigate(fmt.Sprintf("http://127.0.0.1:%d/", *uiPort))
-	if validMode(*startFlag) {
-		eng.Start(*startFlag)
+	if startedHidden() { // Windows açılışında: yalnızca tepside
+		pShowWindow.Call(uintptr(w.Window()), swHide)
+	}
+	if m := launchMode(); m != "" {
+		eng.Start(m)
 	}
 	w.Run() // Çıkış seçilince döner; defer'lar ayarları geri alır
 }

@@ -98,6 +98,29 @@ type Config struct {
 	AdBlock bool     `json:"adBlock,omitempty"`
 	AdLevel string   `json:"adLevel,omitempty"`
 	AdAllow []string `json:"adAllow,omitempty"`
+	// Zararlı site koruması (dolandırıcılık, oltalama, virüs adresleri)
+	Threat bool `json:"threat,omitempty"`
+	// Bağlanırken en hızlı DNS sunucularını kendisi seçer
+	DNSAuto bool `json:"dnsAuto,omitempty"`
+	// Windows açılınca tepside başlar; LocalDNS açılınca son modla bağlanır
+	AutoStart   bool `json:"autoStart,omitempty"`
+	AutoConnect bool `json:"autoConnect,omitempty"`
+	// Bağlantı uyarıları (kopma, geri gelme) kapalı mı
+	NoNotify bool `json:"noNotify,omitempty"`
+	// Görünüm: tema (dark | light | system) ve dil (tr | en)
+	Theme string `json:"theme,omitempty"`
+	Lang  string `json:"lang,omitempty"`
+}
+
+// tr: arayüzde görünen bir metnin seçili dildeki hali (yalnızca tr ve en)
+func tr(trText, enText string) string {
+	cfgMu.Lock()
+	en := cfg.Lang == "en"
+	cfgMu.Unlock()
+	if en {
+		return enText
+	}
+	return trText
 }
 
 var (

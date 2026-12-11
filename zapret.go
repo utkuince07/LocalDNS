@@ -532,7 +532,7 @@ func downloadZapret() bool {
 	zJob = ch
 	zMu.Unlock()
 	stopZapret() // çalışan winws dosyaları kilitlemesin
-	eng.setZapret("indiriliyor", "İndiriliyor…")
+	eng.setZapret("indiriliyor", tr("İndiriliyor…", "Downloading…"))
 	ver, err := installZapret(func(r float64) { eng.setZapretMsg(fmt.Sprintf("İndiriliyor… %%%d", int(r*100))) })
 	ok := err == nil
 	if ok {
@@ -557,7 +557,7 @@ func startZapret() {
 		return
 	}
 	if !zapretEnabled() {
-		eng.setZapret("kapalı", "Ayarlardan kapatıldı")
+		eng.setZapret("kapalı", tr("Ayarlardan kapatıldı", "Turned off in Settings"))
 		return
 	}
 	found := findWinws()
@@ -576,7 +576,7 @@ func startZapret() {
 	// Çalıştırmadan hemen önce: klasörü kilitle (artık yalnızca yöneticiler yazabilir), sonra dosyaları doğrula
 	if err := lockDir(zapretHome()); err != nil {
 		applog("[!] zapret klasörü korunamadı, güvenlik için çalıştırılmadı: %v", err)
-		eng.setZapret("hata", "zapret klasörü korunamadı; güvenlik için çalıştırılmadı.")
+		eng.setZapret("hata", tr("zapret klasörü korunamadı; güvenlik için çalıştırılmadı.", "The zapret folder couldn't be protected; not started for safety."))
 		return
 	}
 	if err := verifyManifest(filepath.Dir(found)); err != nil {
@@ -585,7 +585,7 @@ func startZapret() {
 			return
 		}
 		if found = findWinws(); found == "" || verifyManifest(filepath.Dir(found)) != nil {
-			eng.setZapret("hata", "zapret dosyaları doğrulanamadı; güvenlik için çalıştırılmadı.")
+			eng.setZapret("hata", tr("zapret dosyaları doğrulanamadı; güvenlik için çalıştırılmadı.", "zapret files couldn't be verified; not started for safety."))
 			return
 		}
 	}
@@ -625,7 +625,7 @@ func startZapret() {
 		if time.Since(t0) < 4*time.Second {
 			eng.setZapret("hata", avHint())
 		} else {
-			eng.setZapret("hata", "Beklenmedik şekilde kapandı.")
+			eng.setZapret("hata", tr("Beklenmedik şekilde kapandı.", "Closed unexpectedly."))
 		}
 	}()
 }
