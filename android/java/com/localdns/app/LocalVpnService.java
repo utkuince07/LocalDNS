@@ -8,8 +8,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.VpnService;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 
 /**
@@ -31,7 +36,7 @@ public class LocalVpnService extends VpnService {
     private volatile boolean userStop = false;
 
     // Arayüzün okuduğu durum
-    static volatile String state = "off"; // off | connecting | on | error
+    static volatile String state = "off"; // off | connecting | on | paused | error
     static volatile String mode = "discord";
     static volatile long since = 0;
     static volatile String error = "";
@@ -39,6 +44,47 @@ public class LocalVpnService extends VpnService {
 
     private ParcelFileDescriptor tun;
     private final Object lock = new Object();
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    // Ağa göre bağlanma: "wifi" | "cell"; kapalıysa ""
+    private ConnectivityManager.NetworkCallback netCb;
+    private volatile String netNow = "";
+    private final Runnable netCheck = this::applyNet;
+
+    // Canlı bildirim: bağlıyken birkaç saniyede bir engellenen sayılarıyla güncellenir
+    private String lastNote = "";
+    private final Runnable tick = this::tickRun;
+
+    private void tickRun() {
+        if (!"on".equals(state)) return;
+        String t = liveText();
+        if (!t.equals(lastNote)) showNotification(t, true);
+        ui.postDelayed(tick, 5000);
+    }
+
+    /** Varsayılan ağ değişince haber verir (adsız sınıf yerine: d8 adsız iç sınıflarda takılıyor). */
+    static final class NetWatch extends ConnectivityManager.NetworkCallback {
+        private final LocalVpnService s;
+
+        NetWatch(LocalVpnService s) {
+            this.s = s;
+        }
+
+        @Override
+        public void onCapabilitiesChanged(Network n, NetworkCapabilities c) {
+            s.netChanged(classify(c));
+        }
+
+        @Override
+        public void onLost(Network n) {
+            s.netChanged("none");
+        }
+    }
+
+    static String netMode(Context c) {
+        String n = prefs(c).getString("netMode", "off");
+        return "wifi".equals(n) || "cell".equals(n) ? n : "";
+    }
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("localdns", MODE_PRIVATE);
@@ -108,6 +154,8 @@ public class LocalVpnService extends VpnService {
         L.load(this);
         if (ACTION_STOP.equals(action)) {
             userStop = true;
+            ui.removeCallbacks(tick);
+            unwatchNetwork();
             showNotification(L.t("Bağlantı kesiliyor…", "Disconnecting…"), false);
             new Thread(() -> {
                 teardown();
@@ -118,16 +166,133 @@ public class LocalVpnService extends VpnService {
         }
         // ACTION_START ya da sistemin "her zaman açık VPN" ile başlatması (intent'siz)
         final String m = intent != null && intent.getStringExtra(EXTRA_MODE) != null
-                ? intent.getStringExtra(EXTRA_MODE) : savedMode(this);
+                ? cleanMode(intent.getStringExtra(EXTRA_MODE)) : savedMode(this);
+        prefs(this).edit().putString("mode", m).apply(); // bildirimden mod değiştirildiyse uygulama da görsün
         userStop = false;
         restarts = 0;
-        state = "connecting";
         mode = m;
         error = "";
+        watchNetwork();
+        String want = netMode(this);
+        if (!want.isEmpty()) {
+            netNow = classify(currentCaps());
+            if (!netNow.isEmpty() && !"none".equals(netNow) && !want.equals(netNow)) {
+                new Thread(this::pause, "localdns-pause").start();
+                return START_NOT_STICKY;
+            }
+        }
+        state = "connecting";
         showNotification(L.t("Bağlanıyor…", "Connecting…"), false);
         ToggleTile.refresh(this);
         new Thread(() -> connect(m), "localdns-connect").start();
         return START_NOT_STICKY;
+    }
+
+    // ----- Ağa göre bağlanma (Wi‑Fi adı okunmaz, konum izni gerekmez; yalnızca bağlantı türüne bakılır) -----
+
+    private NetworkCapabilities currentCaps() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            Network n = cm.getActiveNetwork();
+            return n != null ? cm.getNetworkCapabilities(n) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** "wifi" | "cell" | "other" | "none" */
+    private static String classify(NetworkCapabilities c) {
+        if (c == null) return "none";
+        if (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "wifi";
+        if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "cell";
+        return "other";
+    }
+
+    private void watchNetwork() {
+        if (netMode(this).isEmpty() || netCb != null || Build.VERSION.SDK_INT < 24) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            netCb = new NetWatch(this);
+            // Uygulamanın kendisi VPN'den geçmediği için varsayılan ağı her zaman gerçek ağdır (Wi‑Fi / mobil veri)
+            cm.registerDefaultNetworkCallback(netCb, ui);
+        } catch (Exception e) {
+            netCb = null;
+        }
+    }
+
+    private void unwatchNetwork() {
+        ui.removeCallbacks(netCheck);
+        if (netCb == null) return;
+        try {
+            ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb);
+        } catch (Exception ignored) {
+        }
+        netCb = null;
+    }
+
+    private void netChanged(String now) {
+        netNow = now;
+        ui.removeCallbacks(netCheck);
+        ui.postDelayed(netCheck, 3000); // ağ değişirken gidip gelmesin
+    }
+
+    private void applyNet() {
+        String want = netMode(this);
+        String now = netNow;
+        if (userStop || want.isEmpty() || "none".equals(now)) return;
+        String s = state;
+        if (want.equals(now)) {
+            if ("paused".equals(s)) {
+                restarts = 0;
+                state = "connecting";
+                showNotification(L.t("Bağlanıyor…", "Connecting…"), false);
+                ToggleTile.refresh(this);
+                final String m = mode;
+                new Thread(() -> connect(m), "localdns-connect").start();
+            }
+        } else if ("on".equals(s) || "connecting".equals(s)) {
+            new Thread(this::pause, "localdns-pause").start();
+        }
+    }
+
+    private String pausedText() {
+        return "wifi".equals(netMode(this))
+                ? L.t("Duraklatıldı · Wi‑Fi'ye bağlanınca açılır", "Paused · turns on when you join Wi‑Fi")
+                : L.t("Duraklatıldı · mobil veriye geçince açılır", "Paused · turns on when you switch to mobile data");
+    }
+
+    /** Tüneli kapatır ama hizmet açık kalır; uygun ağa geçilince yeniden bağlanır. */
+    private void pause() {
+        synchronized (lock) {
+            if (userStop) return;
+            teardown();
+            ui.removeCallbacks(tick);
+            state = "paused";
+            since = 0;
+        }
+        showNotification(pausedText(), true);
+        ToggleTile.refresh(this);
+    }
+
+    // ----- Canlı bildirim -----
+
+    private String liveText() {
+        StringBuilder sb = new StringBuilder(L.t("Bağlı · ", "Connected · ")).append(modeLabel(mode));
+        Engine e = engine;
+        if (e == null) return sb.toString();
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(e.status());
+            org.json.JSONObject ad = o.optJSONObject("adblock");
+            org.json.JSONObject th = o.optJSONObject("threat");
+            if (ad != null && ad.optBoolean("on")) {
+                sb.append(" · ").append(ad.optLong("blocked")).append(L.t(" reklam engellendi", " ads blocked"));
+            }
+            if (th != null && th.optBoolean("on") && th.optLong("blocked") > 0) {
+                sb.append(" · ").append(th.optLong("blocked")).append(L.t(" zararlı", " threats"));
+            }
+        } catch (org.json.JSONException ignored) {
+        }
+        return sb.toString();
     }
 
     private void connect(String m) {
@@ -178,7 +343,9 @@ public class LocalVpnService extends VpnService {
                 engine = e;
                 since = System.currentTimeMillis();
                 state = "on";
-                showNotification(L.t("Bağlı · ", "Connected · ") + modeLabel(m), true);
+                showNotification(liveText(), true);
+                ui.removeCallbacks(tick);
+                ui.postDelayed(tick, 5000);
             } catch (Exception ex) {
                 teardown();
                 error = ex.getMessage() != null ? ex.getMessage() : ex.toString();
@@ -194,6 +361,7 @@ public class LocalVpnService extends VpnService {
         synchronized (lock) {
             if (dead != engine) return;
             engine = null;
+            ui.removeCallbacks(tick);
             closeTun();
             m = mode;
             // Uzun süre sorunsuz çalıştıysa sayaç sıfırlanır; arka arkaya en çok 3 kez yeniden denenir
@@ -269,6 +437,8 @@ public class LocalVpnService extends VpnService {
     }
 
     private void finish() {
+        ui.removeCallbacks(tick);
+        unwatchNetwork();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
         else stopForeground(true);
         stopSelf();
@@ -279,6 +449,7 @@ public class LocalVpnService extends VpnService {
     public void onRevoke() {
         // Kullanıcı başka bir VPN açtı ya da ayarlardan kapattı
         userStop = true;
+        unwatchNetwork();
         teardown();
         error = L.t("VPN başka bir uygulama ya da ayarlar tarafından kapatıldı.", "The VPN was turned off by another app or by Settings.");
         state = "error";
@@ -287,8 +458,10 @@ public class LocalVpnService extends VpnService {
 
     @Override
     public void onDestroy() {
+        ui.removeCallbacks(tick);
+        unwatchNetwork();
         teardown();
-        if ("on".equals(state) || "connecting".equals(state)) state = "off";
+        if ("on".equals(state) || "connecting".equals(state) || "paused".equals(state)) state = "off";
         ToggleTile.refresh(this);
         super.onDestroy();
     }
@@ -299,7 +472,18 @@ public class LocalVpnService extends VpnService {
     }
 
     @SuppressWarnings("deprecation")
+    private PendingIntent modeIntent(String m, int req) {
+        Intent i = new Intent(this, LocalVpnService.class).setAction(ACTION_START).putExtra(EXTRA_MODE, m);
+        int f = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(this, req, i, f) : PendingIntent.getService(this, req, i, f);
+    }
+
+    private static String shortMode(String m) {
+        return "all".equals(m) ? L.t("Tümü", "All") : "apps".equals(m) ? L.t("Seçtiklerim", "Selected") : "Discord";
+    }
+
     private void showNotification(String text, boolean withStop) {
+        lastNote = text;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder nb;
         if (Build.VERSION.SDK_INT >= 26) {
@@ -323,7 +507,17 @@ public class LocalVpnService extends VpnService {
             PendingIntent stop = PendingIntent.getService(this, 1,
                     new Intent(this, LocalVpnService.class).setAction(ACTION_STOP),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            nb.addAction(new Notification.Action.Builder(null, L.t("Bağlantıyı kes", "Disconnect"), stop).build());
+            nb.addAction(new Notification.Action.Builder(null, L.t("Kes", "Disconnect"), stop).build());
+            // Bildirimden mod değiştirme (diğer iki mod); duraklatılmışken gösterilmez
+            if ("on".equals(state)) {
+                int req = 10;
+                for (String m : new String[]{"discord", "all", "apps"}) {
+                    if (m.equals(mode)) continue;
+                    if ("apps".equals(m) && apps(this).isEmpty()) continue;
+                    if ("discord".equals(m) && !discordInstalled(this)) continue;
+                    nb.addAction(new Notification.Action.Builder(null, shortMode(m), modeIntent(m, req++)).build());
+                }
+            }
         }
         startForeground(NOTIF_ID, nb.build());
     }

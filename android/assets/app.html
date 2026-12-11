@@ -53,9 +53,16 @@ header{padding:14px 16px 0}
 .go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 8px var(--acd),0 10px 36px #2dd4bf33}
 .go.busy{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s ease-in-out infinite}
 .go.err{border-color:var(--err);color:var(--err)}
+.go.pz{border-color:var(--warn);color:var(--warn)}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #f5b04118}}
 #big{font-size:24px;font-weight:700;margin:0}
-#big.on{color:var(--ok)}#big.busy{color:var(--warn)}#big.err{color:var(--err)}
+#big.on{color:var(--ok)}#big.busy,#big.pz{color:var(--warn)}#big.err{color:var(--err)}
+.blk div{align-items:center}
+.blk span:first-child{font-size:13px}
+.blk em{font-style:normal;font-size:11px;font-weight:700;color:var(--err);background:#f26d6d1f;border-radius:6px;padding:1px 6px;flex:none}
+.blk .n{color:var(--mut);font-size:11.5px;flex:none}
+.blk button{all:unset;flex:none;font-size:12.5px;font-weight:700;color:var(--ac);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.blk button:active{background:var(--acd)}
 #sub{margin:4px 0 0;color:var(--mut);font-size:13.5px;max-width:34ch}
 
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -234,6 +241,8 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=card>
     <h3>Başlangıç ve uyarılar</h3>
     <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
+    <div class=row style="flex-wrap:wrap"><span>Ağa göre bağlan<small>Bağlandıktan sonra yalnızca seçtiğiniz ağda çalışır; öbür ağa geçince duraklar, geri dönünce kendiliğinden açılır. Wi‑Fi adı okunmaz, konum izni gerekmez.</small></span>
+      <div class=seg id=nmd role=radiogroup aria-label="Ağa göre bağlan" style="flex:1 1 100%"><button role=radio data-v=off aria-checked=true>Her ağda</button><button role=radio data-v=wifi aria-checked=false>Yalnızca Wi‑Fi</button><button role=radio data-v=cell aria-checked=false>Yalnızca mobil veri</button></div></div>
     <div class=row><span>Bağlantı uyarıları<small>Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.</small></span><button class=sw id=ntsw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
     <p class=st data-l=tr style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">Android'in <b>Her zaman açık VPN</b> ayarıyla LocalDNS hep açık kalır, telefon açılınca da bağlanır: VPN ayarlarında LocalDNS'in yanındaki ⚙ › Her zaman açık VPN.</p>
     <p class=st data-l=en style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.</p>
@@ -318,6 +327,17 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <p>Bir site açılmıyorsa adresini yazın: LocalDNS engelin türünü (DNS, site adı ya da IP) bulur.</p>
     <form class=stf id=stf><input class=in id=sth placeholder="ornek.com" autocomplete=off autocapitalize=off spellcheck=false inputmode=url aria-label="Site adresi"><button class="btn pri" id=stb>Test et</button></form>
     <div id=str aria-live=polite></div>
+  </div>
+  <div class=card>
+    <h3>Son engellenenler</h3>
+    <p>Reklam engelleyicinin ya da zararlı site korumasının kestiği adresler. Bir uygulama ya da site bozulduysa "İzin ver"e basın; yeniden bağlanmadan hemen açılır.</p>
+    <div class="list blk" id=blk style="margin-top:10px"><div><span class=dim>Henüz engellenen yok.</span></div></div>
+  </div>
+  <div class=card>
+    <h3>Sorun raporu</h3>
+    <p>Sürüm, Android sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğiniz siteler, izin verdiğiniz siteler ve özel DNS adresiniz rapora girmez.</p>
+    <button class=btn id=rpb style="margin-top:10px">Sorun raporunu kopyala</button>
+    <p class=st id=rps hidden></p>
   </div>
   <div class=stats>
     <div><b id=s1>0</b><span>DNS sorgusu</span></div>
@@ -467,6 +487,22 @@ const EN = {
 "Yeni sürüm var: ":"New version available: ","En son sürümü kullanıyorsunuz":"You're on the latest version",
 "reklam engellendi":"ad blocked","zararlı site engellendi":"malicious site blocked","TÜNEL":"TUNNEL",
 " sa ":" h "," dk":" min"," dk ":" min "," sn":" s",
+"Ağa göre bağlan":"Connect by network","Her ağda":"Any network","Yalnızca Wi‑Fi":"Wi‑Fi only","Yalnızca mobil veri":"Mobile data only",
+"Bağlandıktan sonra yalnızca seçtiğiniz ağda çalışır; öbür ağa geçince duraklar, geri dönünce kendiliğinden açılır. Wi‑Fi adı okunmaz, konum izni gerekmez.":"Once connected it only runs on the network you pick; it pauses on the other one and turns back on by itself when you return. No Wi‑Fi names are read and no location permission is needed.",
+"Duraklatıldı":"Paused","Mobil veriye geçince kendiliğinden açılır. Kapatmak için dokun.":"Turns on by itself when you switch to mobile data. Tap to turn off.",
+"Wi‑Fi'ye bağlanınca kendiliğinden açılır. Kapatmak için dokun.":"Turns on by itself when you join Wi‑Fi. Tap to turn off.",
+"Ses sunucusu bulundu":"Voice server found","Son engellenenler":"Recently blocked",
+"Reklam engelleyicinin ya da zararlı site korumasının kestiği adresler. Bir uygulama ya da site bozulduysa \"İzin ver\"e basın; yeniden bağlanmadan hemen açılır.":"Addresses cut by the ad blocker or malicious site protection. If an app or site broke, press \"Allow\"; it opens right away without reconnecting.",
+"Henüz engellenen yok.":"Nothing blocked yet.","Bağlanınca engellenen adresler burada görünür.":"Blocked addresses appear here once connected.",
+"İzin ver":"Allow","zararlı":"malicious","%1 için izin verilsin mi?":"Allow %1?","İzin verilemedi":"Couldn't allow",
+"Bu adres zararlı site listesinde (dolandırıcılık, oltalama ya da virüs). Yalnızca güvendiğiniz bir siteyse izin verin.":"This address is on the malicious site list (scam, phishing or malware). Only allow it if you trust the site.",
+"Bu adres artık engellenmez. İzin verilenleri Ayarlar › Reklam engelleyici'den düzenleyebilirsiniz.":"This address won't be blocked any more. You can edit allowed sites in Settings › Ad blocker.",
+"Sorun raporu":"Problem report","Sorun raporunu kopyala":"Copy problem report",
+"Sürüm, Android sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğiniz siteler, izin verdiğiniz siteler ve özel DNS adresiniz rapora girmez.":"The version, Android version, a settings summary and recent log lines are copied to the clipboard. Sites you visit, sites you allowed and your custom DNS address are not included.",
+"Panoya kopyalandı. Bir mesaja ya da GitHub'daki sorun kaydına yapıştırabilirsiniz.":"Copied. You can paste it into a message or a GitHub issue.","Kopyalanamadı.":"Couldn't copy.",
+"sorun raporu":"problem report","Sürüm":"Version","Sistem":"System","özel adres":"custom address","otomatik":"automatic","kapalı":"off","açık":"on"," adres":" addresses"," engellendi":" blocked",
+"İzin verilen siteler":"Allowed sites","bağlanamadı":"failed","bağlandı":"connected","bulundu":"found","henüz yok":"none yet","Sorgular":"Queries","Tünel":"Tunnel","başarısız":"failed",
+"Son hata":"Last error","Son kayıtlar":"Recent log","<özel adres>":"<custom address>","<izinli site>":"<allowed site>",
 };
 let LANG = "tr";
 const T = s => LANG === "en" && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
@@ -502,7 +538,7 @@ const say = (t, m) => ask(t, m);
 const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   _s: {state:"off", mode:"discord", since:0, err:"", discord:true, engine:{}, version:"önizleme", dns:"cloudflare", dnsCustom:"", apps:"", theme:"dark", lang:"tr", notify:true, night:true},
   state(){ return JSON.stringify(this._s) },
-  start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now(); this._s.engine={dns:1284,avgMs:23,tunnels:96,in:31457280,out:4194304,voice:{ok:true,host:"rotterdam1234.discord.media"},adblock:this._s.adOn?{on:true,level:"normal",state:"hazır",count:174248,blocked:312}:null,threat:this._s.threat?{on:true,state:"hazır",count:262879,blocked:2}:null,dnsLabel:"Cloudflare + Quad9"} }, 900) },
+  start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now(); this._s.engine={dns:1284,avgMs:23,tunnels:96,in:31457280,out:4194304,voice:{ok:true,host:"rotterdam1234.discord.media",ms:38},blocked:(this._s.adOn||this._s.threat)?[{name:"ads.doubleclick.net",threat:false,count:4},{name:"giris-banka-guvenli.example",threat:true,count:1},{name:"app-measurement.com",threat:false,count:2}]:[],log:["12:00:01  [OK] Bağlandı."],adblock:this._s.adOn?{on:true,level:"normal",state:"hazır",count:174248,blocked:312}:null,threat:this._s.threat?{on:true,state:"hazır",count:262879,blocked:2}:null,dnsLabel:"Cloudflare + Quad9"} }, 900) },
   stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
   setDns(i,c){ this._s.dns=i; this._s.dnsCustom=c; return "" },
   setAdblock(o,l,a){ this._s.adOn=o; this._s.adLevel=l; this._s.adAllow=a },
@@ -518,7 +554,10 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   siteTest(h){ this._t = JSON.stringify({sitetest:{host:h,ispServers:["192.168.1.1"],ispAnswered:true,isp:["195.175.254.2"],doh:["104.18.12.33"],dnsBlocked:true,ip:"104.18.12.33",tcp:"bağlandı (48 ms)",tcpOk:true,strats:[{name:"TLS kaydı bölündü",ok:false,res:"sunucu bağlantıyı kapattı",ms:52},{name:"acil veri (ilk bayt)",ok:true,res:"açıldı",ms:61}],direct:"bağlantı kesildi",directOk:false,kind:"sni",verdict:"Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt).",phoneDns:false}}); return "" },
   siteTestResult(){ return this._t || "" },
   checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.17",available:false,releases:[{version:"2.0.17",date:"2026-12-11",notes:["Örnek yenilik"],current:true}]}) }, openUpdate(){},
-  installUpdate(v){ return "" }, updateProgress(){ return "{}" }, openInstallSettings(){}
+  installUpdate(v){ return "" }, updateProgress(){ return "{}" }, openInstallSettings(){},
+  allow(h){ this._s.adAllow=(this._s.adAllow?this._s.adAllow+",":"")+h; const e=this._s.engine||{}; e.blocked=(e.blocked||[]).filter(x=>x.name!==h); return "+"+h+" için izin verildi." },
+  deviceInfo(){ return JSON.stringify({android:"14",api:34,model:"Önizleme",abi:"arm64-v8a",version:"önizleme"}) },
+  copy(t){ this._clip=t; return true }
 };
 let st = {}, mode = "discord", lastLog = "";
 const has = f => typeof LD[f] === "function";
@@ -568,7 +607,7 @@ document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
   if (st.state === "on") LD.start(m); // bağlıyken yeni modla yeniden kur
 });
 $("#go").onclick = () => {
-  if (st.state === "on" || st.state === "connecting") LD.stop();
+  if (st.state === "on" || st.state === "connecting" || st.state === "paused") LD.stop();
   else if (mode === "apps" && !appList().length && has("listApps")) openApps(true);
   else LD.start(mode);
   setTimeout(refresh, 150);
@@ -606,6 +645,9 @@ function refresh(){
   } else if (st.state === "connecting") {
     go.classList.add("busy"); big.classList.add("busy"); big.textContent = T("Bağlanıyor…");
     sub.textContent = T("VPN izni isteniyorsa onaylayın.");
+  } else if (st.state === "paused") {
+    go.classList.add("pz"); big.classList.add("pz"); big.textContent = T("Duraklatıldı");
+    sub.textContent = T(st.netMode === "cell" ? "Mobil veriye geçince kendiliğinden açılır. Kapatmak için dokun." : "Wi‑Fi'ye bağlanınca kendiliğinden açılır. Kapatmak için dokun.");
   } else if (st.state === "error") {
     go.classList.add("err"); big.classList.add("err"); big.textContent = T("Kapalı");
     sub.textContent = T("Tekrar denemek için dokun.");
@@ -628,14 +670,17 @@ function refresh(){
     if (ad && ad.on) $("#adn").textContent = nf(ad.blocked);
     if (th && th.on) $("#thn").textContent = nf(th.blocked);
     const v = e.voice || {};
-    $("#vo").innerHTML = v.ok === true ? `<span class=ok>${T("Bağlandı")}</span> <small>· ${esc(v.host)}</small>`
+    const vms = v.ms ? ` <small>· </small><span class=${v.ms < 80 ? "ok" : v.ms < 150 ? "wn" : "bad"}>${v.ms} ms</span>` : "";
+    $("#vo").innerHTML = v.ok === true ? `<span class=ok>${T("Bağlandı")}</span>${vms} <small>· ${esc(v.host)}</small>`
       : v.ok === false ? `<span class=bad>${T("Bağlanamadı")}</span> <small>· ${esc(v.err)}</small>`
+      : v.host ? `<span>${T("Ses sunucusu bulundu")}</span>${vms} <small>· ${esc(v.host)}</small>`
       : `<span class=dim>${T("Bir ses kanalına girince görünür")}</span>`;
   }
   $("#s1").textContent = nf(e.dns); $("#s2").textContent = nf(e.tunnels); $("#s3").textContent = nf(e.failures);
   const rec = e.recent || [];
   if (rec.length) $("#recent").innerHTML = rec.slice(0, 15).map(r =>
     `<div><span>${esc(r.name)}</span><span>${esc(T(r.src))}${r.ms ? " · " + r.ms + " ms" : ""}</span></div>`).join("");
+  paintBlocked(e.blocked || []);
   const log = (e.log || []).join("\n");
   if (log && log !== lastLog) { lastLog = log; const p = $("#log"); const end = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; p.textContent = log; if (end) p.scrollTop = p.scrollHeight }
   paintSettings();
@@ -659,6 +704,7 @@ document.querySelectorAll("#lng button").forEach(b => b.onclick = () => setPref(
 function sw(el, on){ $(el).setAttribute("aria-checked", !!on) }
 function paintSettings(){
   sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false);
+  document.querySelectorAll("#nmd button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === (st.netMode || "off")));
   sw("#dasw", st.dnsAuto); sw("#thsw", st.threat);
   const apps = appList();
   $("#apc").textContent = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
@@ -666,6 +712,11 @@ function paintSettings(){
 }
 $("#acsw").onclick = () => setPref("autoConnect", !st.autoConnect);
 $("#ntsw").onclick = () => setPref("notify", st.notify === false);
+document.querySelectorAll("#nmd button").forEach(b => b.onclick = () => {
+  if (b.dataset.v === (st.netMode || "off")) return;
+  setPref("netMode", b.dataset.v);
+  if (st.state === "on" || st.state === "paused") LD.start(mode); // yeni ayarla yeniden kur
+});
 $("#vpnset").onclick = () => { if (has("openVpnSettings")) LD.openVpnSettings() };
 
 // DNS seçimi: birden fazla sağlayıcı seçilebilir, aynı anda sorulur; bağlıyken değişince yeniden bağlanır
@@ -931,6 +982,76 @@ $("#stf").onsubmit = e => {
   $("#stb").disabled = true; $("#stb").textContent = T("Test ediliyor…");
   $("#str").innerHTML = `<div class=v>${T("Deneniyor: DNS, bağlantı ve her yöntem ayrı ayrı. Yaklaşık 10 saniye sürer.")}</div>`;
   clearInterval(stTimer); stTimer = setInterval(paintSiteTest, 700);
+};
+
+// ---------- Son engellenenler ve "İzin ver" ----------
+let blkLast = "";
+function paintBlocked(list){
+  const k = LANG + JSON.stringify(list);
+  if (k === blkLast) return;
+  blkLast = k;
+  $("#blk").innerHTML = list.length ? list.slice(0, 30).map(b =>
+    `<div><span>${esc(b.name)}</span>${b.threat ? `<em>${T("zararlı")}</em>` : ""}${b.count > 1 ? `<span class=n>×${b.count}</span>` : ""}<button data-h="${esc(b.name)}" data-t="${b.threat ? 1 : 0}">${T("İzin ver")}</button></div>`).join("")
+    : `<div><span class=dim>${T(st.state === "on" ? "Henüz engellenen yok." : "Bağlanınca engellenen adresler burada görünür.")}</span></div>`;
+  $("#blk").querySelectorAll("button").forEach(x => x.onclick = () => allowHost(x.dataset.h, x.dataset.t === "1"));
+}
+async function allowHost(h, threat){
+  const ok = await ask(TF("%1 için izin verilsin mi?", h),
+    T(threat ? "Bu adres zararlı site listesinde (dolandırıcılık, oltalama ya da virüs). Yalnızca güvendiğiniz bir siteyse izin verin."
+             : "Bu adres artık engellenmez. İzin verilenleri Ayarlar › Reklam engelleyici'den düzenleyebilirsiniz."), T("İzin ver"));
+  if (!ok || !has("allow")) return;
+  const r = LD.allow(h) || "";
+  blkLast = ""; reload(); refresh();
+  if (r.startsWith("!")) say(T("İzin verilemedi"), r.slice(1));
+}
+
+// ---------- Sorun raporu ----------
+function reportText(){
+  reload();
+  let d = {}; try { d = JSON.parse(has("deviceInfo") ? LD.deviceInfo() : "{}") } catch (x) {}
+  const e = st.engine || {}, on = st.state === "on", pad = s => (s + ":").padEnd(27);
+  const L = [];
+  const w = (k, v) => L.push(pad(k) + v);
+  const now = new Date();
+  L.push("LocalDNS " + T("sorun raporu") + " · " + ymd(now) + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"), "");
+  w(T("Sürüm"), d.version || st.version || "?");
+  w(T("Sistem"), "Android " + (d.android || "?") + " (API " + (d.api || "?") + ") · " + (d.model || "?") + (d.abi ? " · " + d.abi : ""));
+  w(T("Durum"), st.state || "?");
+  w(T("Mod"), modeName(st.mode || mode) + (st.mode === "apps" ? " · " + TF("%1 uygulama seçili", appList().length) : ""));
+  const names = {cloudflare:"Cloudflare", google:"Google", quad9:"Quad9", adguard:"AdGuard"};
+  const dns = (st.dns || "").split(",").filter(Boolean).map(x => names[x] || x);
+  if (st.dnsCustom) dns.push(T("özel adres"));
+  w("DNS", (dns.join(" + ") || "?") + (st.dnsAuto ? " · " + T("otomatik") : ""));
+  const f = (x, onPref) => !onPref ? T("kapalı") : !x ? T("açık") : [T("açık"), x.level, nf(x.count) + T(" adres"), nf(x.blocked) + T(" engellendi"), x.state, x.err].filter(Boolean).join(" · ");
+  w(T("Reklam engelleyici"), f(e.adblock, st.adOn));
+  w(T("Zararlı site koruması"), f(e.threat, st.threat));
+  w(T("İzin verilen siteler"), String((st.adAllow || "").split(",").filter(Boolean).length));
+  w(T("Ağa göre bağlan"), T(st.netMode === "wifi" ? "Yalnızca Wi‑Fi" : st.netMode === "cell" ? "Yalnızca mobil veri" : "Her ağda"));
+  w(T("Uygulama açılınca bağlan"), T(st.autoConnect ? "açık" : "kapalı"));
+  const v = e.voice || {};
+  w(T("Ses sunucusu"), !on ? "—" : v.host ? (v.ok === false ? T("bağlanamadı") + (v.err ? " (" + v.err + ")" : "") : v.ok ? T("bağlandı") : T("bulundu")) + (v.ms ? " · " + v.ms + " ms" : "") : T("henüz yok"));
+  if (on) {
+    w(T("Sorgular"), nf(e.dns) + " · " + T("ort. ") + (e.avgMs || 0) + " ms");
+    w(T("Tünel"), nf(e.tunnels) + " · " + T("başarısız") + " " + nf(e.failures));
+  }
+  if (st.err) w(T("Son hata"), st.err);
+  L.push("", T("Son kayıtlar") + ":");
+  // Kişisel olabilecek adresler gizlenir: özel DoH sunucusu ve izin verilen siteler
+  const hide = [];
+  try { if (st.dnsCustom) hide.push([new URL(st.dnsCustom).hostname, T("<özel adres>")]) } catch (x) {}
+  for (const h of (st.adAllow || "").split(",").filter(Boolean)) hide.push([h, T("<izinli site>")]);
+  for (let l of (e.log || []).slice(-60)) {
+    for (const [h, r] of hide) if (h) l = l.split(h).join(r);
+    L.push(l);
+  }
+  if (!(e.log || []).length) L.push("—");
+  return L.join("\n");
+}
+$("#rpb").onclick = () => {
+  const ok = has("copy") && LD.copy(reportText());
+  const p = $("#rps"); p.hidden = false;
+  p.className = "st " + (ok ? "ok" : "bad");
+  p.textContent = T(ok ? "Panoya kopyalandı. Bir mesaja ya da GitHub'daki sorun kaydına yapıştırabilirsiniz." : "Kopyalanamadı.");
 };
 
 refresh();

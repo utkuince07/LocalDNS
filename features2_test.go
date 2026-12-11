@@ -79,7 +79,10 @@ func TestReportPrivacy(t *testing.T) {
 	defer func() { cfgMu.Lock(); cfg.AdAllow = oldAllow; cfgMu.Unlock() }()
 	_, _, _ = setDNSServers([]string{"cloudflare"}, "https://gizli.example/dns-query?token=abc")
 	defer func() { _, _, _ = setDNSServers([]string{"cloudflare"}, "") }()
+	setAllow([]string{"gizli-site.com"})
+	defer setAllow(nil)
 	applog("[i] DNS sunucusu: %s", dnsLabel())
+	applog("[OK] İzin verildi: gizli-site.com")
 	r := reportText()
 	if strings.Contains(r, "gizli-site.com") || strings.Contains(r, "token=abc") || strings.Contains(r, "gizli.example") {
 		t.Fatalf("raporda kişisel bilgi var:\n%s", r)

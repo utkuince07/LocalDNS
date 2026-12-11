@@ -227,13 +227,23 @@ func command(line string) {
 			list = f[1]
 		}
 		allow := normalizeAllow([]string{list})
+		allowMu.Lock()
+		old := map[string]bool{}
+		for _, h := range adAllow {
+			old[h] = true
+		}
+		allowMu.Unlock()
 		setAllow(allow)
+		var added []string
 		for _, h := range allow {
 			forgetBlocked(h)
+			if !old[h] {
+				added = append(added, h)
+			}
 		}
 		flushCache()
-		if len(allow) > 0 {
-			applog("[OK] %s", tr("İzin verilenler güncellendi: ", "Allowed sites updated: ")+strings.Join(allow, ", "))
+		if len(added) > 0 {
+			applog("[OK] %s", tr("İzin verildi: ", "Allowed: ")+strings.Join(added, ", "))
 		}
 		return
 	}

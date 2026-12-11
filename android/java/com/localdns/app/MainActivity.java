@@ -190,6 +190,7 @@ public class MainActivity extends Activity {
                 o.put("lang", pr.getString("lang", "tr"));
                 o.put("autoConnect", pr.getBoolean("autoConnect", false));
                 o.put("notify", pr.getBoolean("notify", true));
+                o.put("netMode", pr.getString("netMode", "off"));
                 o.put("night", a.night());
             } catch (JSONException ignored) {
             }
@@ -252,6 +253,9 @@ public class MainActivity extends Activity {
                 case "autoConnect":
                 case "notify":
                     ed.putBoolean(key, value.equals("true"));
+                    break;
+                case "netMode":
+                    if (value.equals("off") || value.equals("wifi") || value.equals("cell")) ed.putString(key, value);
                     break;
                 default:
                     return;
@@ -427,6 +431,56 @@ public class MainActivity extends Activity {
             }
             LocalVpnService.prefs(a).edit().putBoolean("adOn", on).putString("adLevel", l)
                     .putString("adAllow", sb.toString()).apply();
+        }
+
+        // Loglar › Son engellenenler › "İzin ver": izin listesine ekler; bağlıysa motor yeniden bağlanmadan uygular
+        @JavascriptInterface
+        public String allow(String host) {
+            if (!ok()) return "";
+            String h = host == null ? "" : host.trim().toLowerCase(java.util.Locale.ROOT);
+            if (h.isEmpty() || h.length() > 253 || !h.matches("[a-z0-9.-]+")) return "!" + L.t("Geçersiz adres.", "Invalid address.");
+            android.content.SharedPreferences pr = LocalVpnService.prefs(a);
+            StringBuilder sb = new StringBuilder(pr.getString("adAllow", ""));
+            boolean have = false;
+            for (String x : sb.toString().split(",")) if (x.trim().equals(h)) have = true;
+            if (!have) {
+                if (sb.length() + h.length() > 2200) return "!" + L.t("İzin listesi dolu.", "The allow list is full.");
+                if (sb.length() > 0) sb.append(',');
+                sb.append(h);
+                pr.edit().putString("adAllow", sb.toString()).apply();
+            }
+            Engine e = LocalVpnService.engine;
+            if (e != null) e.command("allow " + sb);
+            return "+" + L.t(h + " için izin verildi.", h + " is now allowed.");
+        }
+
+        // Sorun raporu için cihaz bilgisi (kişisel bilgi yok)
+        @JavascriptInterface
+        public String deviceInfo() {
+            if (!ok()) return "{}";
+            JSONObject o = new JSONObject();
+            try {
+                o.put("android", Build.VERSION.RELEASE);
+                o.put("api", Build.VERSION.SDK_INT);
+                o.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+                o.put("abi", Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "");
+                o.put("version", BuildConfigVersion.NAME);
+            } catch (JSONException ignored) {
+            }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public boolean copy(final String text) {
+            if (!ok() || text == null || text.length() > 200_000) return false;
+            a.runOnUiThread(() -> {
+                try {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("LocalDNS", text));
+                } catch (Exception ignored) {
+                }
+            });
+            return true;
         }
 
         // Site testi: motor sitenin neden açılmadığını adım adım dener (yalnızca bağlıyken)

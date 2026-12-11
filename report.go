@@ -100,9 +100,17 @@ func reportText() string {
 	}
 	b.WriteString("\n" + tr("Son kayıtlar", "Recent log") + ":\n")
 	hide := customHost(cu)
+	allowMu.Lock()
+	allowed := append([]string(nil), adAllow...)
+	allowMu.Unlock()
 	for _, l := range recentLog(60) {
 		if hide != "" {
 			l = strings.ReplaceAll(l, hide, tr("<özel adres>", "<custom address>"))
+		}
+		for _, h := range allowed {
+			if h != "" {
+				l = strings.ReplaceAll(l, h, tr("<izinli site>", "<allowed site>"))
+			}
 		}
 		b.WriteString(l + "\n")
 	}

@@ -25,7 +25,7 @@ public class ToggleTile extends TileService {
     @SuppressWarnings("deprecation")
     public void onClick() {
         String s = LocalVpnService.state;
-        if ("on".equals(s) || "connecting".equals(s)) {
+        if ("on".equals(s) || "connecting".equals(s) || "paused".equals(s)) {
             LocalVpnService.stop(this);
         } else if (VpnService.prepare(this) != null) {
             // İlk sefer: VPN onayı uygulama penceresinde istenir
@@ -43,11 +43,13 @@ public class ToggleTile extends TileService {
         Tile t = getQsTile();
         if (t == null) return;
         String s = LocalVpnService.state;
-        boolean on = "on".equals(s) || "connecting".equals(s);
+        L.load(this);
+        boolean on = "on".equals(s) || "connecting".equals(s) || "paused".equals(s);
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         t.setLabel("LocalDNS");
         if (android.os.Build.VERSION.SDK_INT >= 29) {
-            t.setSubtitle("on".equals(s) ? "Bağlı" : "connecting".equals(s) ? "Bağlanıyor…" : "Kapalı");
+            t.setSubtitle("on".equals(s) ? L.t("Bağlı", "Connected") : "connecting".equals(s) ? L.t("Bağlanıyor…", "Connecting…")
+                    : "paused".equals(s) ? L.t("Duraklatıldı", "Paused") : L.t("Kapalı", "Off"));
         }
         t.updateTile();
     }
