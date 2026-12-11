@@ -92,11 +92,14 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
 			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60), "adblock": adSnapshot(),
 			"threat": threatSnapshot(), "alert": alertSnapshot(), "wizard": zapretWizardSnapshot(), "speed": speedSnapshot(),
-			"prefs": uiPrefs(),
+			"prefs": uiPrefs(), "blocked": recentBlocked(),
 		})
 		return
 	case "/api/history":
 		js(historyView())
+		return
+	case "/api/report":
+		js(map[string]string{"text": reportText()})
 		return
 	}
 	// Durum değiştiren istekler yalnızca arayüzden: özel başlık, başka sitelerin istek atmasını engeller
@@ -229,6 +232,25 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		cfg.AutoConnect = body.Enabled
 		cfgMu.Unlock()
 		saveConfig()
+	case "/api/allow":
+		if err := allowHost(body.Host); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+	case "/api/mode/switch":
+		if validMode(body.Mode) {
+			go eng.SwitchMode(body.Mode)
+		}
+	case "/api/hotkey":
+		if err := setHotkey(body.Enabled); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		cfgMu.Lock()
+		cfg.Hotkey = body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+		applog(tr("[i] Kısayol tuşu (%s): %s", "[i] Shortcut (%s): %s"), hotkeyLabel, onOff(body.Enabled))
 	case "/api/notify":
 		cfgMu.Lock()
 		cfg.NoNotify = !body.Enabled
@@ -350,6 +372,11 @@ func boot(admin bool) error {
 	setThreat(cfg.Threat)
 	go adRefresher(context.Background())
 	loadHistory()
+	if cfg.Hotkey {
+		if err := setHotkey(true); err != nil {
+			applog("[!] %v", err)
+		}
+	}
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
 		return err
@@ -391,7 +418,8 @@ func uiPrefs() map[string]any {
 		lg = "tr"
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
-		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": isWindows}
+		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": isWindows,
+		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel}
 }
 
 // launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı

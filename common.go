@@ -107,6 +107,7 @@ type Config struct {
 	AutoConnect bool `json:"autoConnect,omitempty"`
 	// Bağlantı uyarıları (kopma, geri gelme) kapalı mı
 	NoNotify bool `json:"noNotify,omitempty"`
+	Hotkey   bool `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D ile bağlan / kes
 	// Görünüm: tema (dark | light | system) ve dil (tr | en)
 	Theme string `json:"theme,omitempty"`
 	Lang  string `json:"lang,omitempty"`

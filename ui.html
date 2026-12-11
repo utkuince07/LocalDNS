@@ -153,6 +153,14 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 .chart .c em{position:absolute;bottom:calc(var(--h) + 4px);font-style:normal;font-size:11px;font-weight:600;color:var(--fg);white-space:nowrap}
 .cax{display:flex;gap:6px;margin-top:4px}.cax span{flex:1;text-align:center;font-size:11px;color:var(--mut)}
 .top10{list-style:none;margin:0;padding:0;font-size:12.5px}
+.blk{list-style:none;margin:0;padding:0;font-size:12.5px;max-height:220px;overflow:auto}
+.blk li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.blk li:first-child{border-top:0}
+.blk li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk li small{color:var(--mut);font-size:11px;white-space:nowrap}
+.blk li .tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:#f26d6d22;color:var(--err)}
+.blk li button{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--ac);padding:3px 8px;border-radius:7px;border:1px solid var(--line)}
+.blk li button:hover{border-color:var(--ac)}
 .top10 li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
 .top10 li:first-child{border-top:0}.top10 li span{overflow-wrap:anywhere}.top10 li b{font-variant-numeric:tabular-nums;font-weight:600}
 .ttip{position:fixed;z-index:60;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;box-shadow:0 6px 18px var(--shadow)}
@@ -214,6 +222,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class="row sub"><span>Windows açılınca başlat<small>Oturum açınca sistem tepsisinde, pencere açmadan başlar.</small></span><button class=sw id=asw role=switch aria-checked=false aria-label="Windows açılınca başlat"></button></div>
     <div class="row sub"><span>Açılınca bağlan<small>LocalDNS her açıldığında son seçilen modla bağlanır.</small></span><button class=sw id=acw role=switch aria-checked=false aria-label="Açılınca bağlan"></button></div>
     <div class="row sub"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim gösterir.</small></span><button class=sw id=ntw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
+    <div class="row sub" id=hkrow><span>Kısayol tuşu: Ctrl+Alt+D<small>Pencereyi açmadan, her yerden bağlanır ya da keser. Sonuç bildirimle gösterilir.</small></span><button class=sw id=hkw role=switch aria-checked=false aria-label="Kısayol tuşu"></button></div>
   </div>
   <div class=card>
     <h3>DNS sunucusu</h3>
@@ -310,6 +319,17 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 </section>
 
 <section class=page id=plog hidden>
+  <div class=card id=blc>
+    <h3>Son engellenenler</h3>
+    <p class=hint>Reklam engelleyicinin ya da zararlı site korumasının kestiği adresler. Bir site bozulduysa "İzin ver"e bas; yeniden bağlanmadan hemen açılır.</p>
+    <ul class=blk id=blk></ul>
+  </div>
+  <div class=card>
+    <h3>Sorun raporu</h3>
+    <p class=hint>Sürüm, Windows sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez. Göndermeden önce okuyabilirsin.</p>
+    <button class="btn wide" id=rpb>Sorun raporunu kopyala</button>
+    <p class=hint id=rps hidden style="margin:8px 0 0"></p>
+  </div>
   <div class=stats id=sts></div>
   <pre id=lg></pre>
 </section>
@@ -402,6 +422,14 @@ const EN={
 'Toplam: ':'Total: ','Kayıt başlangıcı: ':'Recording since: ','Sayılar bu bilgisayarda tutulur, hiçbir yere gönderilmez.':'Counts stay on this computer and are never sent anywhere.',
 'Bugün · ':'Today · ',' engellendi · ':' blocked · ',' sorgu':' queries','Yönetici izni gerekli.':'Administrator permission is required.',
 'Ayar kaydedilemedi':"Couldn't save the setting",'Kapalı · ':'Off · ','hazır':'ready',
+'Son engellenenler':'Recently blocked','Reklam engelleyicinin ya da zararlı site korumasının kestiği adresler. Bir site bozulduysa "İzin ver"e bas; yeniden bağlanmadan hemen açılır.':'Addresses cut by the ad blocker or malicious site protection. If a site broke, press "Allow"; it opens right away without reconnecting.',
+'Sorun raporu':'Problem report','Sürüm, Windows sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez. Göndermeden önce okuyabilirsin.':'The version, Windows version, a summary of your settings and the recent log are copied to the clipboard. Sites you visit, sites you allowed and your custom DNS address are not included. You can read it before sending.',
+'Sorun raporunu kopyala':'Copy problem report','Panoya kopyalandı. Bir mesaja ya da GitHub\'daki sorun kaydına yapıştırabilirsin.':'Copied to the clipboard. Paste it into a message or a GitHub issue.','Kopyalanamadı.':"Couldn't copy.",
+'İzin ver':'Allow','zararlı':'malicious','Henüz engellenen adres yok. Reklam engelleyici ya da zararlı site koruması açıkken burada görünür.':'Nothing blocked yet. Blocked addresses appear here while the ad blocker or malicious site protection is on.',
+'%1 için izin verilsin mi?':'Allow %1?','Bu adres zararlı site listesinde (dolandırıcılık, oltalama ya da virüs). Güvendiğin bir siteyse izin ver.':'This address is on the malicious site list (scam, phishing or malware). Allow it only if you trust the site.',
+'Bu adres ve alt adresleri artık engellenmez. İzin verilenleri Ayarlar > Reklam engelleyici\'den kaldırabilirsin.':'This address and its subdomains will no longer be blocked. You can remove allowed sites in Settings > Ad blocker.',
+'Kısayol tuşu: Ctrl+Alt+D':'Shortcut: Ctrl+Alt+D','Pencereyi açmadan, her yerden bağlanır ya da keser. Sonuç bildirimle gösterilir.':'Connects or disconnects from anywhere without opening the window. The result is shown as a notification.','Kısayol tuşu':'Shortcut',
+'Ses sunucusuna gidiş-dönüş süresi':'Round-trip time to the voice server',
 'Pzt':'Mon','Sal':'Tue','Çar':'Wed','Per':'Thu','Cum':'Fri','Cmt':'Sat','Paz':'Sun',
 };
 let LANG='tr';
@@ -456,7 +484,8 @@ function render(){
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
     $('up').textContent=h?h+(LANG==='en'?' h ':' sa ')+m+(LANG==='en'?' min':' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}
   if(vr){
-    $('vo').innerHTML='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+'</small>';
+    const v=s.voice||{},vms=v.ms?' · <b class='+(v.ms<80?'ok':v.ms<150?'wn':'bad')+' title="'+T('Ses sunucusuna gidiş-dönüş süresi')+'">'+v.ms+' ms</b>':'';
+    $('vo').innerHTML='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+vms+'</small>';
     const zm=esc(s.zapretMsg||'');
     $('zp').innerHTML=s.zapretState==='açık'?'<span class=ok>'+T('Açık')+'</span> <small>· '+T('Yöntem ')+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||T('İndiriliyor…'))+'</span>'
       :s.zapretState==='hata'?'<span class=bad>'+T('Hata')+'</span> · '+(s.zapretAV?T('Antivirüs engelledi'):zm):'<span class=dim>'+T('Kapalı')+(s.zapretOn?'':' ('+T('ayarlardan aç')+')')+'</span>';
@@ -467,6 +496,7 @@ function render(){
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
   $('zver').textContent=s.zapretVersion?T('Kurulu: ')+s.zapretVersion+'.':T('Henüz kurulmadı.');
   $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||T('İndiriliyor…')):T(s.zapretVersion?'Yeniden indir':'Şimdi indir');
+  renderBlocked(s.blocked||[]);
   $('sts').innerHTML=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+T(b)+'</span></div>').join('');
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
   lg.textContent=s.log.join('\n');if(bottom)lg.scrollTop=lg.scrollHeight;
@@ -606,7 +636,7 @@ function applyPrefs(p){
   document.querySelectorAll('#lng button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.lang));
   if(langChanged){LANG=p.lang;translateDOM();if(U)renderUpd();if(!$('pstat').hidden)loadHist();}
   $('asw').closest('.row').hidden=!p.canAutostart;$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
-  $('ntw').setAttribute('aria-checked',!!p.notify);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
+  $('ntw').setAttribute('aria-checked',!!p.notify);$('hkrow').hidden=!p.hotkeyLabel;$('hkw').setAttribute('aria-checked',!!p.hotkey);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
   $('dnsl').classList.toggle('auto',!!p.dnsAuto);
 }
 async function setPref(o){const r=await post('/api/prefs',o);if(r)applyPrefs(Object.assign({},PREFS,r));}
@@ -620,6 +650,7 @@ async function swPost(btn,url,key){
   PREFS[key]=on;tick();
 }
 $('asw').onclick=()=>swPost($('asw'),'/api/autostart','autoStart');
+$('hkw').onclick=()=>swPost($('hkw'),'/api/hotkey','hotkey');
 $('acw').onclick=()=>swPost($('acw'),'/api/autoconnect','autoConnect');
 $('ntw').onclick=()=>swPost($('ntw'),'/api/notify','notify');
 // ---------- DNS: otomatik seçim ve hız ölçümü ----------
@@ -661,6 +692,30 @@ function renderExtra(s){
   applyPrefs(s.prefs);renderThreat(s.threat);if(s.wizard)renderWizard(s.wizard,s);
   if(s.speed&&s.speed.length&&$('spd').hidden)renderSpeed(s.speed);
 }
+// ---------- Son engellenenler ve sorun raporu ----------
+let lastBlk='';
+function renderBlocked(list){
+  const k=JSON.stringify(list.map(b=>[b.name,b.count]))+LANG;if(k===lastBlk)return;lastBlk=k;
+  $('blk').innerHTML=list.length?list.map(b=>'<li><span title="'+esc(b.name)+'">'+esc(b.name)+'</span>'+(b.threat?'<i class=tag>'+T('zararlı')+'</i>':'')
+    +(b.count>1?'<small>×'+b.count+'</small>':'')+'<button data-h="'+esc(b.name)+'" data-t="'+(b.threat?1:0)+'">'+T('İzin ver')+'</button></li>').join('')
+    :'<li><span class=dim>'+T('Henüz engellenen adres yok. Reklam engelleyici ya da zararlı site koruması açıkken burada görünür.')+'</span></li>';
+  $('blk').querySelectorAll('button').forEach(b=>b.onclick=()=>allow(b.dataset.h,b.dataset.t==='1'));
+}
+async function allow(h,threat){
+  if(!await ask(TF('%1 için izin verilsin mi?',h),T(threat?'Bu adres zararlı site listesinde (dolandırıcılık, oltalama ya da virüs). Güvendiğin bir siteyse izin ver.':'Bu adres ve alt adresleri artık engellenmez. İzin verilenleri Ayarlar > Reklam engelleyici\'den kaldırabilirsin.'),T('İzin ver')))return;
+  const r=await post('/api/allow',{host:h});if(!r||r.error){say(T('Ayar kaydedilemedi'),r?r.error:'');return;}
+  lastBlk='';tick();
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
+}
+$('rpb').onclick=async()=>{
+  const r=await fetch('/api/report',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);const e=$('rps');e.hidden=false;
+  if(!r){e.innerHTML='<span class=bad>'+T('LocalDNS motoruna ulaşılamıyor…')+'</span>';return;}
+  e.innerHTML=await copyText(r.text)?'<span class=ok>'+T('Panoya kopyalandı. Bir mesaja ya da GitHub\'daki sorun kaydına yapıştırabilirsin.')+'</span>':'<span class=bad>'+T('Kopyalanamadı.')+'</span>';
+};
 // ---------- Ayarlar dosyası ----------
 let lastExport='';
 $('exb').onclick=async()=>{const r=await post('/api/settings/export');const e=$('exs');e.hidden=false;

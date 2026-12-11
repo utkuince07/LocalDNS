@@ -527,7 +527,11 @@ func resolve(query []byte) []byte {
 		stats.total.Add(1)
 		logQuery(q.name, typeName(q.qtype), f.src, 0)
 		noteBlocked(f, q.name)
+		noteRecentBlock(q.name, f == thrF)
 		return adAnswer(query, q)
+	}
+	if isDirect(q.name) && q.name != "discord.media" {
+		noteVoiceHost(q.name) // ses sunucusunun adı: gecikmesi ölçülebilsin
 	}
 	id := query[0:2]
 	var out []byte

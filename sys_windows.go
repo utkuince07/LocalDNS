@@ -124,3 +124,9 @@ func revealFile(p string) {
 	cmd := exec.Command(win+`\explorer.exe`, "/select,"+p)
 	_ = cmd.Start()
 }
+
+// osVersion: sorun raporu için Windows sürümü (ör. "Windows 10.0.22631")
+func osVersion() string {
+	v := windows.RtlGetVersion()
+	return "Windows " + itoa(int(v.MajorVersion)) + "." + itoa(int(v.MinorVersion)) + "." + itoa(int(v.BuildNumber))
+}

@@ -375,6 +375,7 @@ type voiceInfo struct {
 	Strat string `json:"strat"`
 	Err   string `json:"err"`
 	T     int64  `json:"t"`
+	Ms    int64  `json:"ms,omitempty"` // ses sunucusuna gidiş-dönüş süresi (TCP el sıkışması), ölçülebildiyse
 }
 
 var (
@@ -394,7 +395,11 @@ func noteVoice(name string, ok bool, strat, errS string) {
 		return
 	}
 	voiceMu.Lock()
-	voice = voiceInfo{OK: &ok, Host: name, Strat: strat, Err: errS, T: time.Now().UnixMilli()}
+	ms := int64(0)
+	if voice.Host == name {
+		ms = voice.Ms // aynı sunucu: son ölçüm korunur
+	}
+	voice = voiceInfo{OK: &ok, Host: name, Strat: strat, Err: errS, T: time.Now().UnixMilli(), Ms: ms}
 	first := ok && !voiceHint
 	if first {
 		voiceHint = true

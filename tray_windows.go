@@ -53,6 +53,7 @@ const (
 	mfString    = 0x0
 	mfGrayed    = 0x1
 	mfSeparator = 0x800
+	mfChecked   = 0x8
 
 	tpmReturnCmd   = 0x100
 	tpmRightButton = 0x2
@@ -65,7 +66,11 @@ const (
 	cmdOpen = 1
 	cmdConn = 2
 	cmdQuit = 3
+	cmdMode = 10 // + modeOrder içindeki sıra
 )
+
+// Tepsi menüsünde gösterilen modlar
+var modeOrder = []string{"discord", "web"}
 
 type notifyIconData struct {
 	CbSize           uint32
@@ -213,7 +218,19 @@ func (t *tray) menu() {
 	}
 	appendMenu(m, fl, cmdConn, label)
 	appendMenu(m, mfSeparator, 0, "")
-	appendMenu(m, mfString, cmdQuit, "Çıkış")
+	// Mod seçimi: bağlıysa yeni modla yeniden bağlanır
+	for i, md := range modeOrder {
+		f := uintptr(mfString)
+		if md == s.Mode {
+			f |= mfChecked
+		}
+		if busy {
+			f |= mfGrayed
+		}
+		appendMenu(m, f, uintptr(cmdMode+i), tr(modeNames[md]+" modu", modeNames[md]+" mode"))
+	}
+	appendMenu(m, mfSeparator, 0, "")
+	appendMenu(m, mfString, cmdQuit, tr("Çıkış", "Quit"))
 
 	var pt struct{ X, Y int32 }
 	pGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -232,6 +249,10 @@ func (t *tray) menu() {
 		}
 	case cmdQuit:
 		t.quit()
+	default:
+		if i := int(cmd) - cmdMode; i >= 0 && i < len(modeOrder) {
+			go eng.SwitchMode(modeOrder[i])
+		}
 	}
 }
 

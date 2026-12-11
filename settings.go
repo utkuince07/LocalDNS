@@ -26,6 +26,7 @@ type settingsFile struct {
 	AutoStart     *bool    `json:"autoStart,omitempty"`
 	AutoConnect   *bool    `json:"autoConnect,omitempty"`
 	Notify        *bool    `json:"notify,omitempty"`
+	Hotkey        *bool    `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D
 	Theme         string   `json:"theme,omitempty"`
 	Lang          string   `json:"lang,omitempty"`
 	Apps          []string `json:"apps,omitempty"` // Android: seçili uygulamalar
@@ -39,7 +40,7 @@ func exportSettings() settingsFile {
 	return settingsFile{App: "LocalDNS", Format: 1, Mode: cfg.Mode, DNS: cfg.DNS, DNSCustom: cfg.DNSCustom,
 		DNSAuto: bp(cfg.DNSAuto), AdBlock: bp(cfg.AdBlock), AdLevel: cfg.AdLevel, AdAllow: cfg.AdAllow,
 		Threat: bp(cfg.Threat), Zapret: bp(cfg.Zapret != nil && *cfg.Zapret), ZapretProfile: cfg.ZapretProfile,
-		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify),
+		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify), Hotkey: bp(cfg.Hotkey),
 		Theme: cfg.Theme, Lang: cfg.Lang}
 }
 
@@ -131,6 +132,21 @@ func (e *Engine) importSettings(s settingsFile) error {
 		cfg.AutoStart = *s.AutoStart
 		cfgMu.Unlock()
 		saveConfig()
+	}
+	if s.Hotkey != nil && isWindows {
+		cfgMu.Lock()
+		was := cfg.Hotkey
+		cfgMu.Unlock()
+		if *s.Hotkey != was {
+			if err := setHotkey(*s.Hotkey); err != nil {
+				applog("[!] %v", err)
+			} else {
+				cfgMu.Lock()
+				cfg.Hotkey = *s.Hotkey
+				cfgMu.Unlock()
+				saveConfig()
+			}
+		}
 	}
 	applog("%s", tr("[OK] Ayarlar içe aktarıldı.", "[OK] Settings imported."))
 	return nil

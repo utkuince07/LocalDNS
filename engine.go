@@ -125,6 +125,7 @@ func (e *Engine) Start(mode string) {
 		e.State, e.Msg, e.Since, e.cancel = "açık", msg, time.Now().Unix(), cancel
 		e.mu.Unlock()
 		go historyLoop(ctx)
+		go voicePingLoop(ctx)
 		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
 		if mode == "web" {
 			applog("[OK] Web modu açık: adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())

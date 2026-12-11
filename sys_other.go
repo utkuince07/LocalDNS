@@ -35,3 +35,5 @@ func systemDNSServers() []string {
 
 func downloadsDir() string { return "" }
 func revealFile(string)    {}
+
+func osVersion() string { return runtimeOS() }

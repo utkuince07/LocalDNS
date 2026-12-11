@@ -190,12 +190,14 @@ func main() {
 				"in": mstats.bytesIn.Load(), "out": mstats.bytesOut.Load(),
 				"voice": voiceSnapshot(), "recent": recent, "log": recentLog(80), "adblock": adSnapshot(),
 				"threat": threatSnapshot(), "alert": alertSnapshot(), "dnsLabel": dnsLabel(), "speed": speedSnapshot(),
+				"blocked": recentBlocked(),
 			})
 		}
 	}()
 
 	go adRefresher(ctx)
 	go historyLoop(ctx)
+	go voicePingLoop(ctx)
 	go healthLoop(ctx, nil, nil)
 	errc := make(chan error, 1)
 	go func() { errc <- runMobile(ctx, tun) }()
@@ -216,6 +218,23 @@ func command(line string) {
 	f := strings.Fields(line)
 	if len(f) == 1 && f[0] == "histreset" {
 		resetHistory()
+		return
+	}
+	// allow a.com,b.com: izin verilenler listesi (uygulama kaydeder), yeniden bağlanmadan uygulanır
+	if len(f) >= 1 && f[0] == "allow" {
+		list := ""
+		if len(f) > 1 {
+			list = f[1]
+		}
+		allow := normalizeAllow([]string{list})
+		setAllow(allow)
+		for _, h := range allow {
+			forgetBlocked(h)
+		}
+		flushCache()
+		if len(allow) > 0 {
+			applog("[OK] %s", tr("İzin verilenler güncellendi: ", "Allowed sites updated: ")+strings.Join(allow, ", "))
+		}
 		return
 	}
 	if len(f) < 2 || f[0] != "test" {
