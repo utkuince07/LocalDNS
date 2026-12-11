@@ -41,6 +41,27 @@ Ayarlar > "Başlangıç ve uyarılar":
   Android'in "Her zaman açık VPN" ayarı da desteklenir ("Android VPN
   ayarlarını aç" > LocalDNS'in yanındaki çark > Her zaman açık VPN).
 
+AĞA GÖRE BAĞLAN (isteğe bağlı)
+Ayarlar > "Ağa göre bağlan": Her ağda (varsayılan) / Yalnızca Wi‑Fi /
+Yalnızca mobil veri. Bağlandıktan sonra öbür ağa geçerseniz LocalDNS
+duraklar ("Duraklatıldı"), seçtiğiniz ağa dönünce kendiliğinden yeniden
+bağlanır. Wi‑Fi adı okunmaz, konum izni gerekmez. Tamamen kapatmak için
+düğmeye ya da bildirimdeki "Kes"e dokunun.
+
+BİLDİRİM
+Bağlıyken bildirimde mod ve engellenen reklam / zararlı site sayısı görünür.
+Bildirimdeki düğmelerle bağlantıyı kesebilir ya da başka moda geçebilirsiniz.
+
+SON ENGELLENENLER VE SORUN RAPORU
+Loglar > "Son engellenenler": reklam engelleyicinin ya da zararlı site
+korumasının kestiği adresler. Bir uygulama ya da site bozulduysa "İzin ver"e
+dokunun; yeniden bağlanmadan hemen açılır.
+Loglar > "Sorun raporunu kopyala": sürüm, Android sürümü, ayarların özeti ve
+son kayıtlar panoya kopyalanır. Ziyaret ettiğiniz siteler, izin verdiğiniz
+siteler ve özel DNS adresiniz rapora girmez.
+Ana sayfadaki "Ses sunucusu" kutucuğu ses sunucusuna gecikmeyi ms olarak
+gösterir.
+
 BAĞLANTI UYARILARI
 Bağlantı koparsa (ör. DNS sunucularına ulaşılamazsa) bildirim gelir, geri
 gelince yine haber verilir. LocalDNS'in motoru beklenmedik biçimde durursa

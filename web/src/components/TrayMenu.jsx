@@ -14,6 +14,12 @@ export default function TrayMenu({ demo }) {
         <button role="menuitem" className="d" onClick={() => demo.setTab('home')}>LocalDNS'i aç</button>
         <button role="menuitem" disabled={busy} onClick={demo.toggle}>{on ? 'Bağlantıyı kes' : `Bağlan (${name} modu)`}</button>
         <hr />
+        {MODES.map((m) => (
+          <button key={m.id} role="menuitemradio" aria-checked={mode === m.id} disabled={busy} onClick={() => demo.switchMode(m.id)}>
+            <span className="ck">{mode === m.id ? '✓' : ''}</span>{m.name} modu
+          </button>
+        ))}
+        <hr />
         <button role="menuitem" disabled={!on} onClick={demo.disconnect} title="Demo: bağlantıyı keser">Çıkış</button>
       </div>
       <div className="bar" aria-hidden="true">TR&nbsp;&nbsp;^ <i className={on ? 'on' : ''} /> 21:40</div>

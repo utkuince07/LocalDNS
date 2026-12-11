@@ -21,7 +21,7 @@ const WIZ_SEC = 30;
 const VERDICT = 'Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).';
 
 export default function AppDemo({ demo }) {
-  const { state, mode, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels } = demo;
+  const { state, mode, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked } = demo;
   const on = state === 'açık';
   const busy = state === 'başlıyor' || state === 'duruyor';
   const cls = on ? 'on' : busy ? 'busy' : '';
@@ -35,6 +35,8 @@ export default function AppDemo({ demo }) {
   const [autoStart, setAutoStart] = useState(false);
   const [autoConn, setAutoConn] = useState(false);
   const [notify, setNotify] = useState(true);
+  const [hotkey, setHotkey] = useState(false);
+  const [report, setReport] = useState(false);
   const [dnsAuto, setDnsAuto] = useState(false);
   const [speed, setSpeed] = useState(null); // null | 'run' | 'done'
   const [threat, setThreat] = useState(false);
@@ -148,7 +150,7 @@ export default function AppDemo({ demo }) {
                   <div className="w"><span>Tarayıcı</span><b><i>Proxy'yi kullanıyor</i> <small>· {queries} bağlantı</small></b></div>
                 </>}
                 {mode === 'discord' && <>
-                  <div><span>Ses sunucusu</span><b>{voice ? <><i>Doğrudan</i> <small>· güvenli DNS</small></> : <small>Bir ses kanalına gir</small>}</b></div>
+                  <div><span>Ses sunucusu</span><b>{voice ? <><i>Doğrudan</i> <small>· 38 ms · güvenli DNS</small></> : <small>Bir ses kanalına gir</small>}</b></div>
                   <div><span>UDP ses aşması</span><b>{zapret ? <i>Açık</i> : 'Kapalı'} <small>{zapret ? `· yöntem ${method}` : "· gerekirse Ayarlar'dan"}</small></b></div>
                 </>}
                 <div><span>Çalışma süresi</span><b>{formatUptime(uptime)}</b></div>
@@ -170,6 +172,7 @@ export default function AppDemo({ demo }) {
               <b>Başlangıç ve uyarılar</b>
               <div className="srow"><span>Windows açılınca başlat<small>Kapalıyken LocalDNS'i sen açarsın.</small></span>{sw('Windows açılınca başlat', autoStart, setAutoStart, '[OK] Windows açılınca tepside başlayacak.', '[i] Açılışta başlatma kapatıldı.')}</div>
               <div className="srow"><span>Açılınca bağlan<small>Son seçilen modla kendiliğinden bağlanır.</small></span>{sw('Açılınca bağlan', autoConn, setAutoConn, '[OK] Açılınca bağlanacak.', '[i] Açılınca bağlanma kapatıldı.')}</div>
+              <div className="srow"><span>Kısayol tuşu: Ctrl+Alt+D<small>Pencereyi açmadan bağlan ya da kes.</small></span>{sw('Kısayol tuşu', hotkey, setHotkey, '[OK] Kısayol tuşu açık: Ctrl+Alt+D bağlar ya da keser.', '[i] Kısayol tuşu kapatıldı.')}</div>
               <div className="srow"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim.</small></span>{sw('Bağlantı uyarıları', notify, setNotify, '[OK] Bağlantı uyarıları açık.', '[i] Bağlantı uyarıları kapatıldı.')}</div>
             </div>
 
@@ -285,7 +288,18 @@ export default function AppDemo({ demo }) {
         )}
 
         {tab === 'log' && (
-          <div className="pane">
+          <div className="pane sp">
+            <div className="sc">
+              <b>Son engellenenler</b>
+              <p>Bir site bozulduysa "İzin ver"e bas; yeniden bağlanmadan açılır.</p>
+              <div>{blocked.length ? blocked.slice(0, 3).map((x) => (
+                <div className="tl bl" key={x.name}><span>{x.name}{x.count > 1 && <small> ×{x.count}</small>}</span><button className="dbtn" onClick={() => demo.allow(x.name)}>İzin ver</button></div>
+              )) : <div className="tl"><span className="dim">{on ? (ad ? 'Henüz engellenen yok.' : 'Reklam engelleyici kapalı.') : 'Bağlanınca burada görünür.'}</span></div>}</div>
+            </div>
+            <div className="sc">
+              <div className="scr"><b>Sorun raporu</b><button className="dbtn" onClick={() => setReport(true)}>Kopyala</button></div>
+              <p>{report ? <span className="okc">Panoya kopyalanır (demoda kopyalanmaz). Ziyaret ettiğin siteler rapora girmez.</span> : 'Sürüm, ayar özeti ve son kayıtlar panoya kopyalanır.'}</p>
+            </div>
             <div className="dst">
               {[[queries, 'DNS sorgusu'], [tunnels, 'tünel'], [0, 'hata']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
             </div>

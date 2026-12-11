@@ -23,7 +23,10 @@ export function useAppDemo() {
   const [dns, setDnsRaw] = useState(['cf']);
   const [upd, setUpd] = useState('idle'); // idle | checking | latest
   const [tunnels, setTunnels] = useState(0);
+  const [blocked, setBlocked] = useState([]); // son engellenenler: [{ name, count }]
+  const [allowed, setAllowed] = useState([]);
   const timers = useRef([]);
+  const restart = useRef(false); // tepsiden mod değişince yeniden bağlan
 
   const log = useCallback((line) => setLogs((l) => [...l.slice(-40), `${stamp()}  ${line}`]), []);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
@@ -36,13 +39,19 @@ export function useAppDemo() {
       setUptime((u) => u + 1);
       setQueries((q) => q + Math.floor(Math.random() * 4));
       if (Math.random() < 0.3) setTunnels((t) => t + 1);
-      if (ad && Math.random() < 0.18) {
+      const hosts = AD_HOSTS.filter((h) => !allowed.includes(h));
+      if (ad && hosts.length && Math.random() < 0.18) {
+        const h = hosts[Math.floor(Math.random() * hosts.length)];
         setAdCount((c) => c + 1);
-        if (Math.random() < 0.4) log(`[i] reklam engellendi: ${AD_HOSTS[Math.floor(Math.random() * AD_HOSTS.length)]}`);
+        setBlocked((b) => {
+          const old = b.find((x) => x.name === h);
+          return [{ name: h, count: old ? old.count + 1 : 1 }, ...b.filter((x) => x.name !== h)].slice(0, 6);
+        });
+        if (Math.random() < 0.4) log(`[i] reklam engellendi: ${h}`);
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [state, ad, log]);
+  }, [state, ad, allowed, log]);
 
   const connect = useCallback(() => {
     if (state !== 'kapalı') return;
@@ -52,6 +61,7 @@ export function useAppDemo() {
     setVoice(null);
     setTunnels(0);
     setAdCount(0);
+    setBlocked([]);
     log(`[i] ${MODE_NAMES[mode]} modu başlatılıyor…`);
     later(() => {
       setState('açık');
@@ -90,6 +100,23 @@ export function useAppDemo() {
     if (state === 'kapalı') setModeRaw(m);
   }, [state]);
 
+  // tepsi menüsünden mod: bağlıyken keser ve yeni modla yeniden bağlanır
+  const switchMode = useCallback((m) => {
+    if (m === mode || (state !== 'kapalı' && state !== 'açık')) return;
+    setModeRaw(m);
+    if (state === 'açık') { restart.current = true; disconnect(); }
+  }, [mode, state, disconnect]);
+  useEffect(() => {
+    if (state === 'kapalı' && restart.current) { restart.current = false; connect(); }
+  }, [state, connect]);
+
+  // Loglar › Son engellenenler › İzin ver: yeniden bağlanmadan
+  const allow = useCallback((h) => {
+    setAllowed((a) => (a.includes(h) ? a : [...a, h]));
+    setBlocked((b) => b.filter((x) => x.name !== h));
+    log(`[OK] İzin verildi: ${h}`);
+  }, [log]);
+
   const setMethod = useCallback((n) => {
     setMethodRaw(n);
     log(`[i] Ses aşma yöntemi: ${n} (${METHODS[n - 1].name})`);
@@ -123,7 +150,8 @@ export function useAppDemo() {
   const repair = useCallback(() => log("[OK] DNS ve proxy ayarları eski hâline döndürüldü."), [log]);
 
   return {
-    state, mode, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels,
+    state, mode, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked,
+    switchMode, allow,
     connect, disconnect, toggle, setMode, setTab, setMethod, setAd, setAdLevel, toggleDns, checkUpdate, repair, log,
   };
 }

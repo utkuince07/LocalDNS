@@ -66,6 +66,7 @@
 .menu button{all:unset;cursor:pointer;padding:8px 12px;border-radius:5px}
 .menu button:hover:not([disabled]),.menu button:focus-visible{background:#3a3f47}
 .menu button.d{font-weight:600}
+.menu button .ck{display:inline-block;width:16px;color:var(--a-ac,#2dd4bf)}
 .menu button[disabled]{color:#6f7680;cursor:default}
 .menu hr{border:0;border-top:1px solid #444a53;margin:4px 6px}
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;background:#1b1e23;border:1px solid #2c3037;border-radius:8px;padding:8px 12px;color:#cfd5de;font-size:12px}
@@ -136,4 +137,9 @@
 .cx{display:flex;gap:5px}.cx span{flex:1;text-align:center;font-size:10px;color:var(--a-mut)}
 .tl{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-top:1px solid var(--a-line)}
 .tl:first-of-type{border-top:0}
+.sp .lg{flex:none;min-height:150px}
+.tl.bl{align-items:center;gap:8px}
+.tl.bl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl.bl small{color:var(--a-mut)}
+.tl.bl .dbtn{padding:3px 9px;font-size:11px;flex:none;color:var(--a-ac)}
 .tl b{font-weight:600;font-variant-numeric:tabular-nums;font-size:11.5px}

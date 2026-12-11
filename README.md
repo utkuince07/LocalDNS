@@ -61,6 +61,16 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   Anahtar kapalıysa LocalDNS'i her zamanki gibi elle açarsın.
 - **Bağlantı uyarıları:** bağlantı koparsa ve geri gelirse bildirim gösterir; Windows'ta DNS kuralı başka bir program
   tarafından silinirse, Android'de motor durursa LocalDNS kendiliğinden yeniden kurar.
+- **Engellenene tek dokunuşla izin:** Loglar'daki **Son engellenenler** listesinde reklam engelleyicinin ya da zararlı
+  site korumasının kestiği adresler görünür; bozulan bir site için **İzin ver**'e basınca yeniden bağlanmadan açılır.
+- **Sorun raporu:** Loglar'daki **Sorun raporunu kopyala** sürümü, sistemi, ayarların özetini ve son kayıtları panoya
+  kopyalar. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.
+- **Ses gecikmesi:** Ses sunucusu kutucuğunda Discord ses sunucusuna gecikme ms olarak görünür.
+- **Windows kısayol tuşu (isteğe bağlı, varsayılan kapalı):** **Ctrl+Alt+D** pencereyi açmadan bağlar ya da keser.
+  Tepsi menüsünden mod da değiştirilir.
+- **Android'de canlı bildirim ve ağa göre bağlanma:** bağlıyken bildirim engellenen reklam sayısını gösterir, moddan
+  moda bildirimden geçilir. **Ağa göre bağlan** ile LocalDNS yalnızca Wi‑Fi'de ya da yalnızca mobil veride çalışır;
+  öbür ağda duraklar, geri dönünce kendiliğinden açılır (Wi‑Fi adı okunmaz, konum izni gerekmez).
 - **İstatistik:** son 7 günde engellenen reklam ve zararlı siteler, en çok engellenenler ve korunan bağlantılar.
   Sayılar yalnızca senin cihazında tutulur.
 - **Açık tema ve İngilizce**, ayarları bir dosyaya kaydedip başka bir bilgisayara ya da telefona taşıma
