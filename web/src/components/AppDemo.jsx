@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { APP, MODES, METHODS, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
@@ -12,7 +12,12 @@ const DESC = {
   discord: "Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer her şey normal DNS'i kullanır.",
   web: "Erişim engelli siteler için: bütün adresler güvenli DNS'ten çözülür, tarayıcıda bağlantı bölünür.",
 };
-const TABS = [['home', 'Ana sayfa'], ['set', 'Ayarlar'], ['log', 'Loglar']];
+const TABS = [['home', 'Ana sayfa'], ['set', 'Ayarlar'], ['stat', 'İstatistik'], ['log', 'Loglar']];
+// İstatistik sekmesi için örnek sayılar (son 7 gün; bugün canlı sayaçla artar)
+const WEEK = [['Cum', 418], ['Cmt', 515], ['Paz', 602], ['Pzt', 377], ['Sal', 461], ['Çar', 388]];
+const TOP = [['doubleclick.net', 812], ['googlesyndication.com', 604], ['app-measurement.com', 377], ['adservice.google.com', 215]];
+const SPEED = [['Cloudflare', 18], ['Quad9', 27], ['Google', 31], ['AdGuard', 44]];
+const WIZ_SEC = 30;
 const VERDICT = 'Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).';
 
 export default function AppDemo({ demo }) {
@@ -26,6 +31,59 @@ export default function AppDemo({ demo }) {
   const [test, setTest] = useState(null); // null | 'run' | 'done'
   const [flash, setFlash] = useState(false);
   const setRef = useRef(null);
+  // Yeni ayarlar: açılışta başlatma ve bağlanma varsayılan olarak kapalı
+  const [autoStart, setAutoStart] = useState(false);
+  const [autoConn, setAutoConn] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const [dnsAuto, setDnsAuto] = useState(false);
+  const [speed, setSpeed] = useState(null); // null | 'run' | 'done'
+  const [threat, setThreat] = useState(false);
+  const [theme, setTheme] = useState('dark');
+  const [exported, setExported] = useState(false);
+  const [wiz, setWiz] = useState(null); // { step, left } | { done: metin }
+  const wizT = useRef(null);
+  useEffect(() => () => clearInterval(wizT.current), []);
+  // bağlantı kesilince deneme durur
+  useEffect(() => {
+    if (!on) { clearInterval(wizT.current); setWiz((w) => (w && w.step ? null : w)); }
+  }, [on]);
+
+  const sw = (label, value, set, logOn, logOff) => (
+    <button className={`dsw ${value ? 'on' : ''}`} role="switch" aria-checked={value} aria-label={label}
+      onClick={() => { set(!value); demo.log(!value ? logOn : logOff); }} />
+  );
+
+  const measure = () => {
+    setSpeed('run');
+    setTimeout(() => { setSpeed('done'); demo.log('[OK] DNS hızı: Cloudflare 18 ms · Quad9 27 ms · Google 31 ms · AdGuard 44 ms'); }, 1200);
+  };
+
+  // Ses yöntemlerini sırayla dener; kullanıcı "Ses geliyor"a basınca o yöntemde kalır
+  const stopWiz = (text) => { clearInterval(wizT.current); setWiz(text ? { done: text } : null); };
+  const startWiz = () => {
+    if (!(on && mode === 'discord')) { setWiz({ done: 'Önce Discord modunda bağlan.' }); return; }
+    if (!zapret) setZapret(true);
+    let step = 1;
+    let left = WIZ_SEC;
+    setWiz({ step, left });
+    demo.log('[i] Ses yöntemleri sırayla deneniyor: yöntem 1');
+    clearInterval(wizT.current);
+    wizT.current = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        step += 1;
+        left = WIZ_SEC;
+        if (step > METHODS.length) { stopWiz('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.'); return; }
+        demo.log(`[i] Ses yöntemi ${step} deneniyor`);
+      }
+      setWiz({ step, left });
+    }, 1000);
+  };
+  const confirmWiz = () => {
+    if (!wiz || !wiz.step) return;
+    demo.setMethod(wiz.step);
+    stopWiz(`Yöntem ${wiz.step} (${METHODS[wiz.step - 1].name}) kaydedildi.`);
+  };
 
   // güncelleme ışığı: Ayarlar'ı açar, Güncelleme kartını gösterir
   const openUpdate = () => {
@@ -46,7 +104,7 @@ export default function AppDemo({ demo }) {
   };
 
   return (
-    <div className="app" role="group" aria-label="LocalDNS canlı demo penceresi">
+    <div className={`app ${theme === 'light' ? 'light' : ''}`} role="group" aria-label="LocalDNS canlı demo penceresi">
       <div className="tb" aria-hidden="true"><i /><span>LocalDNS</span><b>–</b><b>□</b><b>✕</b></div>
       <div className="ab">
         <div className="ah">
@@ -109,13 +167,25 @@ export default function AppDemo({ demo }) {
             </div>
 
             <div className="sc">
+              <b>Başlangıç ve uyarılar</b>
+              <div className="srow"><span>Windows açılınca başlat<small>Kapalıyken LocalDNS'i sen açarsın.</small></span>{sw('Windows açılınca başlat', autoStart, setAutoStart, '[OK] Windows açılınca tepside başlayacak.', '[i] Açılışta başlatma kapatıldı.')}</div>
+              <div className="srow"><span>Açılınca bağlan<small>Son seçilen modla kendiliğinden bağlanır.</small></span>{sw('Açılınca bağlan', autoConn, setAutoConn, '[OK] Açılınca bağlanacak.', '[i] Açılınca bağlanma kapatıldı.')}</div>
+              <div className="srow"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim.</small></span>{sw('Bağlantı uyarıları', notify, setNotify, '[OK] Bağlantı uyarıları açık.', '[i] Bağlantı uyarıları kapatıldı.')}</div>
+            </div>
+
+            <div className="sc">
               <b>DNS sunucusu</b>
               <p>Sorgular şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır.</p>
-              <div className="sg four" role="group" aria-label="DNS sunucuları">
+              <div className="srow"><span>Otomatik seç<small>Her bağlanışta en hızlı iki sunucu.</small></span>{sw('DNS sunucusunu otomatik seç', dnsAuto, setDnsAuto, '[OK] DNS sunucusu her bağlanışta otomatik seçilecek.', '[i] DNS otomatik seçimi kapatıldı.')}</div>
+              <div className="sg four" role="group" aria-label="DNS sunucuları" style={dnsAuto ? { opacity: 0.45 } : undefined}>
                 {DNS_LIST.map(([id, name]) => (
-                  <button key={id} aria-pressed={dns.includes(id)} className={dns.includes(id) ? 'on' : ''} onClick={() => demo.toggleDns(id)}>{name}</button>
+                  <button key={id} aria-pressed={dns.includes(id)} className={dns.includes(id) ? 'on' : ''} onClick={() => { setDnsAuto(false); demo.toggleDns(id); }}>{name}</button>
                 ))}
               </div>
+              <button className="dbtn" onClick={measure} disabled={speed === 'run'}>{speed === 'run' ? 'Ölçülüyor…' : 'Hızı ölç'}</button>
+              {speed === 'done' && <div className="spd">
+                {SPEED.map(([n, ms]) => <div key={n}><span>{n}</span><i style={{ width: `${Math.round(ms / 44 * 100)}%` }} /><span>{ms} ms</span></div>)}
+              </div>}
             </div>
 
             <div className="sc">
@@ -130,6 +200,12 @@ export default function AppDemo({ demo }) {
             </div>
 
             <div className="sc">
+              <div className="scr"><b>Zararlı site koruması</b>{sw('Zararlı site koruması', threat, setThreat, '[OK] Zararlı site koruması açıldı (262.879 adres).', '[i] Zararlı site koruması kapatıldı.')}</div>
+              <p>Dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser.</p>
+              <p>{threat ? <><span className="okc">Açık</span> · 262.879 adres</> : 'Kapalı.'}</p>
+            </div>
+
+            <div className="sc">
               <div className="scr"><b>Ses düzeltmesi (zapret)</b><button className={`dsw ${zapret ? 'on' : ''}`} role="switch" aria-checked={zapret} aria-label="Ses düzeltmesi" onClick={() => setZapret(!zapret)} /></div>
               <p>Varsayılan olarak kapalı; yalnızca Discord'da ses yine de bağlanmazsa açılır. Yöntem:</p>
               <div className="sg" role="radiogroup" aria-label="Ses aşma yöntemi">
@@ -139,6 +215,31 @@ export default function AppDemo({ demo }) {
                 ))}
               </div>
               <p>{METHODS[method - 1].text}</p>
+              {wiz && wiz.step ? (
+                <div className="wiz" aria-live="polite">
+                  <span>Yöntem {wiz.step} deneniyor ({wiz.step}/{METHODS.length}) · {wiz.left} sn. Ses gelince "Ses geliyor"a bas.</span>
+                  <div><button className="dbtn pri" onClick={confirmWiz}>Ses geliyor</button><button className="dbtn" onClick={() => stopWiz('Durduruldu.')}>Durdur</button></div>
+                </div>
+              ) : <>
+                <button className="dbtn" onClick={startWiz}>Yöntemleri otomatik dene</button>
+                {wiz && wiz.done && <p className="okc">{wiz.done}</p>}
+              </>}
+            </div>
+
+            <div className="sc">
+              <b>Görünüm</b>
+              <div className="srow"><span>Tema</span>
+                <div className="sg two" role="radiogroup" aria-label="Tema" style={{ width: 150 }}>
+                  {[['dark', 'Koyu'], ['light', 'Açık']].map(([id, n]) => <button key={id} role="radio" aria-checked={theme === id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}>{n}</button>)}
+                </div></div>
+              <p>Dil: Türkçe ya da English. "Sistem" seçilirse Windows'un temasına uyar.</p>
+            </div>
+
+            <div className="sc">
+              <b>Ayarlar dosyası</b>
+              <p>Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı.</p>
+              <div className="dfm"><button className="dbtn" style={{ flex: 1 }} onClick={() => { setExported(true); demo.log('[OK] Ayarlar İndirilenler klasörüne kaydedildi.'); }}>Dışa aktar</button><button className="dbtn" style={{ flex: 1 }} onClick={() => demo.log('[i] İçe aktarmak için bir LocalDNS ayar dosyası seç.')}>İçe aktar</button></div>
+              {exported && <p className="okc">Kaydedildi: İndirilenler\LocalDNS-ayarlar.json</p>}
             </div>
 
             <div className="sc">
@@ -159,6 +260,27 @@ export default function AppDemo({ demo }) {
               <p>Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.</p>
               <button className="dbtn" onClick={demo.repair}>DNS'i onar</button>
             </div>
+          </div>
+        )}
+
+        {tab === 'stat' && (
+          <div className="pane sp">
+            <div className="lb">Bugün</div>
+            <div className="kp">
+              {[[233 + adCount, 'Reklam engellendi'], [threat ? 2 : 0, 'Zararlı site engellendi'], [96 + tunnels, 'Tünelden açıldı'], [3012 + queries, 'DNS sorgusu']].map(([n, l]) => <div key={l}><b>{n.toLocaleString('tr-TR')}</b><span>{l}</span></div>)}
+            </div>
+            <div className="sc">
+              <b>Engellenen (son 7 gün)</b>
+              <div className="ch" role="img" aria-label="Son 7 günde engellenen reklam ve zararlı siteler">
+                {[...WEEK, ['Bugün', 233 + adCount]].map(([d, n]) => <div key={d}><i style={{ height: `${Math.round(n / 620 * 100)}%` }} />{d === 'Bugün' && <em style={{ bottom: `calc(${Math.round(n / 620 * 100)}% + 3px)` }}>{n}</em>}</div>)}
+              </div>
+              <div className="cx">{[...WEEK.map(([d]) => d), 'Bugün'].map((d) => <span key={d}>{d}</span>)}</div>
+            </div>
+            <div className="sc">
+              <b>En çok engellenen reklam siteleri</b>
+              <div>{TOP.map(([k, n]) => <div className="tl" key={k}><span>{k}</span><b>{n}</b></div>)}</div>
+            </div>
+            <p className="dim" style={{ fontSize: 11, color: 'var(--a-mut)', textAlign: 'center' }}>Örnek sayılar. Gerçek sayılar yalnızca senin cihazında tutulur.</p>
           </div>
         )}
 

@@ -53,6 +53,43 @@ daha çok adres keser ama bazı siteleri bozabilir. Açılmayan bir siteyi "İzi
 verilenler"e ekle. Liste (Hagezi) haftada bir GitHub'dan yenilenir. YouTube video
 reklamları gibi içerikle aynı adresten gelen reklamlar kesilemez.
 
+Zararlı site koruması
+---------------------
+Ayarlar > "Zararlı site koruması"nı aç. Bilinen dolandırıcılık, oltalama (sahte
+banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan kesilir. Reklam
+engelleyiciden ayrı bir anahtardır; liste (Hagezi Threat Intelligence Feeds,
+yaklaşık 4 MB) haftada bir GitHub'dan yenilenir.
+
+Başlangıç ve uyarılar
+---------------------
+Ayarlar > "Başlangıç ve uyarılar":
+  - "Windows açılınca başlat": oturum açınca LocalDNS pencere açmadan sistem
+    tepsisinde başlar (Görev Zamanlayıcı'ya "LocalDNS" görevi eklenir, yönetici
+    izni bir daha sorulmaz).
+  - "Açılınca bağlan": LocalDNS her açıldığında son seçilen modla bağlanır.
+  İkisi de VARSAYILAN OLARAK KAPALIDIR; kapalıyken LocalDNS'i elle açıp bağlanırsın.
+  - "Bağlantı uyarıları": DNS sunucularına ulaşılamazsa ve bağlantı geri gelirse
+    bildirim gösterilir. DNS kuralı başka bir program (ör. bir VPN) tarafından
+    silinirse LocalDNS onu kendiliğinden yeniden kurar.
+
+DNS hızı
+--------
+Ayarlar > DNS sunucusu > "Hızı ölç" her sunucunun cevap süresini gösterir.
+"Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.
+
+İstatistik
+----------
+Üstteki "İstatistik" sekmesi: bugün ve son 7 günde engellenen reklam ve zararlı
+siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca
+bu bilgisayarda (%LOCALAPPDATA%\LocalDNS\istatistik.json) tutulur.
+
+Görünüm ve ayar dosyası
+-----------------------
+Ayarlar > Görünüm: koyu, açık ya da Windows'un temasına uyan "Sistem"; dil Türkçe
+ya da English (kayıtlar Türkçe kalabilir). Ayarlar > "Ayarlar dosyası": "Dışa aktar"
+ayarları İndirilenler klasörüne bir dosya olarak kaydeder, "İçe aktar" geri yükler.
+Android sürümüyle aynı dosya kullanılır.
+
 Güncelleme
 ----------
 Sağ üstteki yuvarlak ışık yeni sürüm varsa turuncu, en son sürümü kullanıyorsan
@@ -86,6 +123,10 @@ kullanır) kullanır:
     kalıyorsa Ayarlar > Ses düzeltmesi > "Yöntem"den sıradakini seç
     (1 Standart, 2 Güçlü, 3 Alternatif). Her seçimden sonra Discord'da ses
     kanalından çıkıp tekrar gir. Hangisi sağlayıcında çalışıyorsa onda kalır.
+  - Hangisinin çalıştığını bulmak için "Yöntemleri otomatik dene"ye bas ve
+    Discord'da bir ses kanalına gir: LocalDNS yöntemleri sırayla (her biri 30 sn)
+    dener; ses gelince "Ses geliyor"a bas, o yöntemde kalır. LocalDNS sesi
+    duyamadığı için bu onayı senin vermen gerekir.
   - Discord'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket
     Önceliğini Etkinleştir" seçeneğini kapatmak da ses sorununa iyi gelir.
   - Ayarlar > "Ses düzeltmesi" ile açıp kapatabilir, "Yeniden indir" ile

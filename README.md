@@ -53,6 +53,18 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 - **Reklam engelleyici (isteğe bağlı):** bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve
   uygulamalarda, Windows'ta ve Android'de çalışır. Normal ya da Güçlü liste seçilir, açılmayan siteler izin verilenlere
   eklenir. YouTube video reklamları gibi içerikle aynı adresten gelen reklamları kesemez.
+- **Zararlı site koruması (isteğe bağlı):** bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs
+  dağıtan sitelere bağlanmadan keser. Reklam engelleyiciden ayrı bir anahtardır.
+- **DNS hız ölçümü:** Ayarlar'daki **Hızı ölç** her sunucunun cevap süresini gösterir; **Otomatik seç** açıksa her
+  bağlanışta en hızlı iki sunucu kullanılır.
+- **Açılışta başlatma (isteğe bağlı, varsayılan kapalı):** Windows açılınca tepside başlar / telefon açılınca bağlanır.
+  Anahtar kapalıysa LocalDNS'i her zamanki gibi elle açarsın.
+- **Bağlantı uyarıları:** bağlantı koparsa ve geri gelirse bildirim gösterir; Windows'ta DNS kuralı başka bir program
+  tarafından silinirse, Android'de motor durursa LocalDNS kendiliğinden yeniden kurar.
+- **İstatistik:** son 7 günde engellenen reklam ve zararlı siteler, en çok engellenenler ve korunan bağlantılar.
+  Sayılar yalnızca senin cihazında tutulur.
+- **Açık tema ve İngilizce**, ayarları bir dosyaya kaydedip başka bir bilgisayara ya da telefona taşıma
+  (Windows ve Android aynı dosyayı kullanır).
 - **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
 
 <p align="center">
@@ -74,6 +86,11 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 | **Web** | Erişim engelli siteler: adresler güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden açılır | Yönetici |
 
 
+**Ayarlar › Başlangıç ve uyarılar**'daki **Windows açılınca başlat** açıksa LocalDNS oturum açınca pencere açmadan
+tepside başlar; **Açılınca bağlan** açıksa son seçtiğin modla kendiliğinden bağlanır. İkisi de varsayılan olarak
+kapalıdır. Discord'da ses bağlanmıyorsa Ayarlar › Ses düzeltmesi › **Yöntemleri otomatik dene**: LocalDNS yöntemleri
+sırayla dener, ses gelince **Ses geliyor**'a basarsın ve o yöntemde kalır.
+
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
 
@@ -93,6 +110,12 @@ doğrudan güncelleme bölümünü açar.
 |---|---|
 | **Discord** (önerilen) | Yalnızca Discord uygulaması |
 | **Tüm uygulamalar** | Tarayıcı dahil bütün uygulamalar |
+| **Seçtiğim uygulamalar** | Yalnızca Ayarlar'da seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) |
+
+**Ayarlar** sekmesinde DNS sunucusu, reklam engelleyici, zararlı site koruması, tema ve dil bulunur. **Telefon açılınca
+bağlan** ve **Uygulama açılınca bağlan** varsayılan olarak kapalıdır; kapalıyken uygulamadan elle bağlanırsın.
+Android'in **Her zaman açık VPN** ayarı da desteklenir. Bağlantı beklenmedik biçimde koparsa LocalDNS bildirim
+gösterir ve kendiliğinden yeniden bağlanmayı dener.
 
 **Güncelleme:** Yardım › **Güncellemeleri denetle** (ya da sağ üstteki ışık turuncuysa ona dokun) › **Bu sürümü kur**.
 Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur; tarayıcıya ya da İndirilenler'e dosya inmez. Android
@@ -172,7 +195,8 @@ Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
 seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1), Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesi ve
-reklam engelleyici açıksa engel listesinin GitHub'dan (haftada bir) indirilmesidir.
+reklam engelleyici ya da zararlı site koruması açıksa engel listelerinin GitHub'dan (haftada bir) indirilmesidir.
+İstatistik sayfasındaki sayılar yalnızca senin cihazında tutulur.
 </details>
 
 <details><summary><b>Yönetici izni güvenli mi?</b></summary>
@@ -218,8 +242,8 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
 - [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
   değildir; kullanıcı açınca resmi sürüm indirilir.
 - [WinDivert](https://github.com/basil00/WinDivert) (zapret ile gelir)
-- [Hagezi DNS engel listeleri](https://github.com/hagezi/dns-blocklists) (GPL-3.0): reklam engelleyicinin listeleri.
-  Pakete dahil değildir; reklam engelleyici açılınca indirilir.
+- [Hagezi DNS engel listeleri](https://github.com/hagezi/dns-blocklists) (GPL-3.0): reklam engelleyicinin ve zararlı
+  site korumasının (Threat Intelligence Feeds) listeleri. Pakete dahil değildir; özellik açılınca indirilir.
 - [gVisor](https://gvisor.dev) (Apache-2.0): Android'deki ağ yığını
 - [go-webview2](https://github.com/jchv/go-webview2) (MIT): Windows penceresi
 
@@ -236,4 +260,7 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL), the TLS ClientHello
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
 (optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
-to the Discord app only. No servers, no accounts, no telemetry. MIT licensed.
+to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
+selection, start at login / connect at boot (off by default), disconnect alerts with automatic recovery, a local-only
+statistics page, a "selected apps" mode on Android, light theme, English UI and settings export/import.
+No servers, no accounts, no telemetry. MIT licensed.

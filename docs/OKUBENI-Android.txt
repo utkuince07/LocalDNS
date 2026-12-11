@@ -15,6 +15,10 @@ KULLANIM
      diğer uygulamalar hiç etkilenmez.
    - Tüm uygulamalar: tarayıcıda discord.com gibi siteler de açılsın
      isterseniz.
+   - Seçtiğim uygulamalar: yalnızca Ayarlar > "Seçtiğim uygulamalar"da
+     işaretlediğiniz uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS'ten
+     geçer. Bankacılık gibi diğer uygulamalar hiç etkilenmez. Reklam
+     engelleyici ve zararlı site koruması da yalnızca seçilenlerde çalışır.
 2. Ortadaki düğmeye dokunun. İlk seferde Android "Bağlantı isteği" (VPN izni)
    sorar; "Tamam" deyin.
    LocalDNS gerçek bir VPN değildir: trafiğiniz hiçbir sunucuya gönderilmez.
@@ -27,11 +31,47 @@ KULLANIM
 "LocalDNS" kutucuğunu ekleyin. Böylece tek dokunuşla bağlanıp kesersiniz.
 
 SEKMELER
-Ana sayfa, Loglar ve Yardım arasında üstteki düğmelerle ya da ekranı sağa
-sola kaydırarak geçebilirsiniz.
+Ana sayfa, Ayarlar, İstatistik, Loglar ve Yardım arasında üstteki
+düğmelerle ya da ekranı sağa sola kaydırarak geçebilirsiniz.
+
+AÇILIŞTA BAĞLANMA (isteğe bağlı)
+Ayarlar > "Başlangıç ve uyarılar":
+  - "Telefon açılınca bağlan": telefon açılınca LocalDNS kendiliğinden
+    bağlanır. Önce uygulamadan bir kez bağlanıp VPN iznini vermiş olmalısınız.
+  - "Uygulama açılınca bağlan": LocalDNS'i her açtığınızda son modla bağlanır.
+  İkisi de VARSAYILAN OLARAK KAPALIDIR; kapalıyken uygulamadan elle bağlanırsınız.
+  Android'in "Her zaman açık VPN" ayarı da desteklenir ("Android VPN
+  ayarlarını aç" > LocalDNS'in yanındaki çark > Her zaman açık VPN).
+
+BAĞLANTI UYARILARI
+Bağlantı koparsa (ör. DNS sunucularına ulaşılamazsa) bildirim gelir, geri
+gelince yine haber verilir. LocalDNS'in motoru beklenmedik biçimde durursa
+uygulama kendiliğinden en çok 3 kez yeniden bağlanmayı dener. Uyarıları
+Ayarlar > "Bağlantı uyarıları"ndan kapatabilirsiniz.
+
+DNS SUNUCUSU
+Ayarlar > DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da kendi DoH
+adresiniz. "Hızı ölç" her sunucunun cevap süresini gösterir. "Otomatik seç"
+açıksa her bağlanışta en hızlı iki sunucu kullanılır.
+
+ZARARLI SİTE KORUMASI
+Ayarlar > "Zararlı site koruması"nı açın. Bilinen dolandırıcılık, oltalama
+(sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan kesilir.
+Liste (yaklaşık 4 MB) bağlanınca indirilir ve haftada bir yenilenir.
+
+İSTATİSTİK
+Son 7 günde engellenen reklam ve zararlı site sayıları, en çok engellenen
+adresler ve korunan bağlantılar. Sayılar yalnızca telefonda tutulur, hiçbir
+yere gönderilmez. "İstatistiği sıfırla" ile silebilirsiniz.
+
+GÖRÜNÜM VE AYAR DOSYASI
+Ayarlar > Görünüm: koyu, açık ya da telefonun temasına uyan "Sistem"; dil
+Türkçe ya da English. Kayıtlar (Loglar) Türkçe kalabilir.
+Ayarlar > "Ayarlar dosyası": "Dışa aktar" ayarlarınızı bir dosyaya kaydeder,
+"İçe aktar" geri yükler. Windows sürümüyle aynı dosya kullanılır.
 
 REKLAM ENGELLEYİCİ
-Ana sayfa > "Reklam engelleyici"yi açın. Bağlıyken bütün uygulamalarda reklam
+Ayarlar > "Reklam engelleyici"yi açın. Bağlıyken bütün uygulamalarda reklam
 ve izleme adresleri kesilir (Discord modunda bile). "Normal" liste çoğu kişi
 için yeterlidir; "Güçlü" daha çok keser ama bazı siteleri bozabilir. Açılmayan
 siteyi "İzin verilenler"e ekleyin. YouTube ve Instagram'daki gibi içerikle
@@ -46,7 +86,7 @@ yüklemesine izin vermenizi ister. Bağlıysanız güncellemeden sonra bağlant�
 kendiliğinden yeniden kurulur.
 
 NASIL ÇALIŞIR
-- Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ana sayfa >
+- Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ayarlar >
   DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da özel DoH adresi).
 - HTTPS bağlantılarının ilk paketi parçalara bölünür. Hangi bölme yönteminin
   işe yaradığı her site için ayrıca öğrenilir. Bilgisayar sürümüyle aynı
