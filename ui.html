@@ -108,6 +108,16 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;user-select:text;color:#c3cad4}
 #off{position:fixed;inset:0;z-index:9;background:#14171cf0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 #off.show{display:flex}
+/* Sağ üstteki güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var, gri = bilinmiyor */
+.upb{all:unset;cursor:pointer;position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;transition:border-color .15s,background .15s}
+.upb:hover{border-color:#3a414c;background:var(--card2)}
+.upb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.upb i{width:10px;height:10px;border-radius:50%;background:#59616d;transition:background .2s,box-shadow .2s}
+.upb.ok i{background:#22c55e;box-shadow:0 0 0 3px #22c55e2b,0 0 10px 2px #22c55e99}
+.upb.new i{background:#f59e0b;box-shadow:0 0 0 3px #f59e0b33,0 0 12px 3px #f59e0bb3;animation:upglow 1.6s ease-in-out infinite}
+.upb.busy i{animation:upblink .9s ease-in-out infinite}
+@keyframes upglow{50%{box-shadow:0 0 0 5px #f59e0b22,0 0 16px 5px #f59e0bcc}}
+@keyframes upblink{50%{opacity:.35}}
 .updot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:5px;vertical-align:middle}
 .rel{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .rel .row{margin-bottom:4px}.rel b{font-size:14px}
@@ -124,6 +134,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=top>
     <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
     <h1>LocalDNS</h1>
+    <button class="upb busy" id=upb title="Güncelleme denetleniyor…" aria-label="Güncelleme durumu"><i></i></button>
     <button class=icon id=nquit title="Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)" aria-label="Çıkış"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
   <div class=tabs role=tablist>
@@ -163,7 +174,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 </main>
 
 <section class=page id=pset hidden>
-  <div class=card>
+  <div class=card id=upc>
     <div class=row><h3 style="margin:0">Güncelleme</h3><span class=dim id=upv></span></div>
     <p class=hint id=upt>Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.</p>
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
@@ -346,7 +357,7 @@ let U=null,upPoll=null;
 function renderUpd(){
   const u=U;if(!u)return;
   $('upv').textContent='Kullandığın: '+(u.current==='dev'?'geliştirici sürümü':u.current);
-  $('updot').hidden=!u.available;
+  $('updot').hidden=!u.available;paintUpb(u);
   const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
   let t='Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.';
   if(u.error)t='<span class=bad>'+esc(u.error)+'</span>';
@@ -373,6 +384,18 @@ async function install(v,label){
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
 }
 $('upk').onclick=()=>upd(true);
+// Sağ üstteki ışık: açılışta ve 6 saatte bir sürümler denetlenir; dokununca Ayarlar'daki Güncelleme açılır
+function paintUpb(u,busy){
+  const b=$('upb');
+  b.className='upb'+(busy?' busy':u&&u.checked?(u.available?' new':' ok'):'');
+  b.title=busy?'Güncelleme denetleniyor…':!u||!u.checked?(u&&u.error?u.error:'Güncelleme bilgisi yok. Denetlemek için tıkla.')
+    :u.available?'Yeni sürüm var: '+u.latest+' (kullandığın '+u.current+'). Kurmak için tıkla.':'En son sürümü kullanıyorsun ('+u.current+').';
+  b.setAttribute('aria-label',b.title);
+}
+$('upb').onclick=()=>{$('nset').click();$('upc').scrollIntoView({block:'start'});upd(true);};
+setTimeout(()=>{paintUpb(null,true);upd(true);},1500);
+setInterval(()=>upd(true),6*3600*1000);
+
 $('stf').onsubmit=async e=>{e.preventDefault();const h=$('sth').value.trim(),b=$('stb'),o=$('str');if(!h||b.disabled)return;
   b.disabled=true;b.textContent='Test ediliyor…';o.hidden=false;o.innerHTML='<p class=hint style="margin:10px 0 0">Test ediliyor… (en fazla 20 saniye)</p>';
   const r=await post('/api/sitetest',{host:h});b.disabled=false;b.textContent='Test et';

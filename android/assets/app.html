@@ -24,6 +24,16 @@ header{padding:14px 16px 0}
 .logo svg{width:19px;height:19px;stroke-width:2.2}
 .top h1{flex:1;margin:0;font-size:17px;font-weight:650}
 .top small{color:var(--mut);font-size:12px}
+/* Sağ üstteki güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var, gri = bilinmiyor */
+.upb{all:unset;position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;transition:border-color .15s,background .15s}
+.upb:active{transform:scale(.94)}
+.upb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.upb i{width:10px;height:10px;border-radius:50%;background:#59616d;transition:background .2s,box-shadow .2s}
+.upb.ok i{background:#22c55e;box-shadow:0 0 0 3px #22c55e2b,0 0 10px 2px #22c55e99}
+.upb.new i{background:#f59e0b;box-shadow:0 0 0 3px #f59e0b33,0 0 12px 3px #f59e0bb3;animation:upglow 1.6s ease-in-out infinite}
+.upb.busy i{animation:upblink .9s ease-in-out infinite}
+@keyframes upglow{50%{box-shadow:0 0 0 5px #f59e0b22,0 0 16px 5px #f59e0bcc}}
+@keyframes upblink{50%{opacity:.35}}
 .tabs{display:flex;gap:4px;margin-top:14px;padding:4px;background:var(--card);border-radius:12px}
 .tabs button{all:unset;flex:1;text-align:center;padding:9px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
 .tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px #0005}
@@ -123,6 +133,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
     <h1>LocalDNS</h1>
     <small id=ver></small>
+    <button class="upb busy" id=upb aria-label="Güncelleme durumu"><i></i></button>
   </div>
   <div class=tabs role=tablist>
     <button role=tab data-t=home aria-selected=true>Ana sayfa</button>
@@ -410,6 +421,7 @@ function paintUpd(){
   $("#upk").disabled = false; $("#upk").textContent = "Güncellemeleri denetle";
   $("#upv").textContent = u.current ? "· kullandığınız v" + u.current : "";
   $("#updot").hidden = !u.available;
+  paintUpb(u);
   $("#upt").innerHTML = u.error ? '<span style="color:var(--err)">' + esc(u.error) + "</span>"
     : u.available ? '<b style="color:var(--ok)">Yeni sürüm var.</b>'
     : "En son sürümü kullanıyorsunuz.";
@@ -423,7 +435,19 @@ function paintUpd(){
   $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = async () => { if (LD.openUpdate && await ask("v" + b.dataset.v + " indirilsin mi?", "APK tarayıcıyla iner. Dosyaya dokunup Güncelle'ye basın; ayarlarınız korunur.", "İndir")) LD.openUpdate(b.dataset.v); });
   $("#uph").hidden = !rs.some(r => r.newer && r.apk);
 }
-$("#upk").onclick = () => { lastUp = ""; $("#upk").disabled = true; $("#upk").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); };
+$("#upk").onclick = checkUpd;
+// Sağ üstteki ışık: açılışta ve 6 saatte bir sürümler denetlenir; dokununca Yardım'daki Güncelleme açılır
+function paintUpb(u, busy){
+  const ok = u && !u.error && (u.releases || []).length;
+  $("#upb").className = "upb" + (busy ? " busy" : ok ? (u.available ? " new" : " ok") : "");
+  $("#upb").setAttribute("aria-label", busy ? "Güncelleme denetleniyor" : !ok ? "Güncelleme bilgisi yok"
+    : u.available ? "Yeni sürüm var: " + u.releases[0].version : "En son sürümü kullanıyorsunuz");
+}
+function checkUpd(){ lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); }
+$("#upb").onclick = () => { document.querySelector('.tabs button[data-t=help]').click(); $("#phelp").scrollTop = 0; checkUpd(); };
+setTimeout(checkUpd, 1500);
+setInterval(checkUpd, 6 * 3600 * 1000);
+
 setInterval(paintUpd, 1000);
 
 // Site testi: motor sitenin neden açılmadığını adım adım dener; sonuç gelene kadar her saniye bakılır
