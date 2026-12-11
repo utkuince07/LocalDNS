@@ -9,6 +9,8 @@ on:
   workflow_run:            # her sürümden sonra sitedeki sürüm yazısı güncellensin
     workflows: ["Sürüm"]
     types: [completed]
+  release:                 # sürüm elle yayımlanınca, taslağa alınınca ya da silinince de
+    types: [published, unpublished, deleted, edited]
   workflow_dispatch:
 
 permissions:
