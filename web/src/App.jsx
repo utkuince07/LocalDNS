@@ -5,6 +5,7 @@ import How from './components/How.jsx';
 import Demo from './components/Demo.jsx';
 import Modes from './components/Modes.jsx';
 import SiteTest from './components/SiteTest.jsx';
+import Adblock from './components/Adblock.jsx';
 import Voice from './components/Voice.jsx';
 import Safety from './components/Safety.jsx';
 import Install from './components/Install.jsx';
@@ -26,6 +27,7 @@ export default function App() {
         <Demo demo={demo} />
         <Modes />
         <SiteTest />
+        <Adblock />
         <Voice />
         <Safety />
         <Install />

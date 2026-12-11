@@ -20,12 +20,12 @@
 <table align="center">
   <tr>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/windows-app.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
+      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
       <b>🖥️ Windows</b><br><sub>Discord modunda bağlı</sub>
     </td>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/android-app.png" width="420" alt="LocalDNS Android: ana sayfa ve loglar"><br>
-      <b>📱 Android</b><br><sub>Ana sayfa ve Loglar</sub>
+      <img src="docs/screenshots/android-app-v2.png" width="440" alt="LocalDNS Android: ana sayfa ve Loglar sekmesindeki site testi"><br>
+      <b>📱 Android</b><br><sub>Ana sayfa ve Loglar (site testi)</sub>
     </td>
   </tr>
 </table>
@@ -80,6 +80,8 @@ tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](
 **Güncelleme:** LocalDNS kendiliğinden hiçbir şey indirmez. Ayarlar › **Güncelleme** › **Güncellemeleri denetle**'ye
 basınca yayımlanmış sürümler yenilikleriyle listelenir. İstediğin sürümün **Bu sürümü kur** düğmesi onu GitHub'dan
 indirir, doğrular, kurar ve LocalDNS'i yeniden açar (eski bir sürüme geri dönmek de mümkün). Silip yeniden kurmak gerekmez.
+Sağ üstteki yuvarlak ışık yeni sürüm varsa **turuncu**, en son sürümü kullanıyorsan **yeşil** yanar; ona tıklamak
+doğrudan güncelleme bölümünü açar.
 
 ### Android
 
@@ -97,12 +99,12 @@ Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur; tarayıcı
 ilk seferde LocalDNS'in kendini güncellemesine bir kez izin vermeni ve kurulumu onaylamanı ister. Bağlıysan yeni sürüm
 kurulunca bağlantı kendiliğinden yeniden kurulur.
 
+Sekmeler arasında üstteki düğmelerle ya da ekranı sağa sola kaydırarak geçebilirsin. Bir site açılmıyorsa
+**Loglar › Site testi**'ne adresini yaz: engelin DNS'te mi, site adında mı yoksa IP'de mi olduğunu söyler.
+
 > Android bu izni "VPN" olarak adlandırır, ama LocalDNS trafiği hiçbir sunucuya göndermez: telefon içinde çalışan
 > yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
-
-**Güncelleme:** Yardım › **Güncellemeleri denetle**'ye basınca sürümler yenilikleriyle listelenir. İstediğin sürümde
-**Bu sürümü indir**'e basıp inen APK'ya dokun ve **Güncelle** de. Eski sürümü silmen gerekmez, ayarlar korunur.
 
 ## Nasıl çalışır
 
@@ -154,7 +156,7 @@ zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman ge
   "Sistemin DNS ayarları yerine DNS-over-HTTPS kullan"). Açıkken tarayıcı LocalDNS'e sormaz.
 - Ana sayfadaki **Tarayıcı** satırı "Proxy'yi kullanıyor" demeli; demiyorsa tarayıcı LocalDNS'in proxy ayarını
   almamıştır (genellikle tarayıcı VPN'i açıktır ya da tarayıcı yeniden başlatılmamıştır).
-- **Ayarlar › Site testi**'ne sitenin adresini yazın: sağlayıcının DNS'i, siteye bağlantı ve her bölme yöntemi
+- **Ayarlar › Site testi**'ne (Android'de **Loglar › Site testi**) sitenin adresini yazın: sağlayıcının DNS'i, siteye bağlantı ve her bölme yöntemi
   tek tek denenir ve engelin türü söylenir. Sonuç Loglar'a da yazılır; sorun bildirirken oradan kopyalayın.
 - Site testi "siteye bağlanılamıyor" diyorsa site IP adresinden engellenmiştir; bunu DNS ya da bölünmüş bağlantı aşamaz.
 </details>

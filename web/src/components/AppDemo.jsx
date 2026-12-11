@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from './Icons.jsx';
 import { MODES, METHODS } from '../data.js';
 import { formatUptime } from '../useAppDemo.js';
@@ -19,12 +20,13 @@ export default function AppDemo({ demo }) {
   const busy = state === 'başlıyor' || state === 'duruyor';
   const cls = on ? 'on' : busy ? 'busy' : '';
   const modeName = MODES.find((m) => m.id === mode).name;
+  const [ad, setAd] = useState(true);
 
   return (
     <div className="app" role="group" aria-label="LocalDNS canlı demo penceresi">
       <div className="tb" aria-hidden="true"><i /><span>LocalDNS</span><b>–</b><b>□</b><b>✕</b></div>
       <div className="ab">
-        <div className="ah"><span className="logo sm"><Icon name="node" size={15} strokeWidth={2.2} /></span>LocalDNS<em><Icon name="power" size={16} /></em></div>
+        <div className="ah"><span className="logo sm"><Icon name="node" size={15} strokeWidth={2.2} /></span>LocalDNS<span className="upl" title="Güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var"><i /></span><em><Icon name="power" size={16} /></em></div>
         <div className="tabs" role="tablist" aria-label="Demo sekmeleri">
           {TABS.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => demo.setTab(id)}>{label}</button>
@@ -70,6 +72,10 @@ export default function AppDemo({ demo }) {
 
         {tab === 'set' && (
           <div className="pane">
+            <div className="sc">
+              <div className="scr"><b>Reklam engelleyici</b><button className={`dsw ${ad ? 'on' : ''}`} role="switch" aria-checked={ad} aria-label="Reklam engelleyici" onClick={() => setAd(!ad)} /></div>
+              <p>{ad ? 'Açık · 174.248 adres · reklam ve izleme adresleri DNS\'te kesiliyor.' : 'Kapalı.'}</p>
+            </div>
             <div className="sc">
               <b>Ses düzeltmesi (zapret)</b>
               <p>Varsayılan olarak kapalı; yalnızca ses yine de bağlanmazsa açılır. Yöntem:</p>

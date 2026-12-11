@@ -13,6 +13,7 @@ export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
   { id: 'uygulama', label: 'Uygulama' },
   { id: 'modlar', label: 'Modlar' },
+  { id: 'reklam', label: 'Reklam' },
   { id: 'ses', label: 'Ses' },
   { id: 'kurulum', label: 'Kurulum' },
   { id: 'sss', label: 'SSS' },
@@ -77,8 +78,19 @@ export const SAFETY = [
   { icon: 'bolt', title: 'Anında bağlanır', text: "DNS kuralı ve proxy ayarı doğrudan Windows'a yazılır, kuralın çalıştığı her bağlanışta denetlenir. Kesince her şey aynı anda geri alınır." },
   { icon: 'tray', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Sağ tık menüsünden bağlanıp kesebilirsin.' },
   { icon: 'undo', title: 'Her şeyi geri alır', text: "Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken eklediği bütün kuralları kaldırır. Program çökerse bir sonraki açılışta kendisi temizler." },
-  { icon: 'shield', title: 'Kurulum yok', text: 'Tek bir .exe dosyası; kurulum sihirbazı yok. Ayarlar ve kayıtlar yalnızca kendi klasöründe durur, ses aşmasının sürücüsü de yalnızca LocalDNS çalışırken kullanılır.' },
+  { icon: 'shield', title: 'Kendini günceller', text: 'Kurulum sihirbazı yok. Sağ üstteki ışık yeşilse en son sürümdesin, turuncuysa yeni sürüm var: dokununca uygulamanın içinde indirilir, doğrulanır ve kurulur. Windows\'ta da Android\'de de.' },
 ];
+
+// Reklam engelleyici: uygulamadaki karttaki gibi
+export const ADBLOCK = {
+  points: [
+    { k: 'ok', t: 'Tarayıcıda ve uygulamalarda', d: 'Reklam ve izleme adreslerinin bağlantısı DNS\'te kesilir; reklam hiç yüklenmez. Windows\'ta ve Android\'de.' },
+    { k: 'ok', t: 'Normal ya da Güçlü liste', d: 'Normal ~174 bin adres, siteleri bozma ihtimali çok düşük. Güçlü ~235 bin adres; bazı siteleri de engelleyebilir.' },
+    { k: 'ok', t: 'İzin verilen siteler', d: 'Açılmayan bir siteyi listeye yaz, alt adresleriyle birlikte engellenmez. Discord hiçbir zaman engellenmez.' },
+    { k: 'bad', t: 'Kesemedikleri', d: 'YouTube video reklamları ve Instagram akışındaki sponsorlu gönderiler gibi içerikle aynı adresten gelen reklamlar.' },
+  ],
+  rows: [['doubleclick.net', 'engellendi', 'bad'], ['googlesyndication.com', 'engellendi', 'bad'], ['discord.com', 'geçti', 'ok'], ['app-measurement.com', 'engellendi', 'bad']],
+};
 
 export const INSTALL = [
   { title: 'İndir', text: 'LocalDNS.zip dosyasını indir.' },
@@ -91,6 +103,7 @@ export const ANDROID_INSTALL = [
   { title: 'İndir', text: 'LocalDNS.apk dosyasını telefona indir ve aç; "bilinmeyen uygulamalar" izni sorulursa ver.' },
   { title: 'Bağlan', text: 'Discord modunu seç, düğmeye dokun ve Android\'in VPN onayına "Tamam" de. Trafik telefondan dışarı gitmez.' },
   { title: 'Yeniden aç', text: "Discord'u son kullanılanlardan tamamen kapatıp yeniden aç." },
+  { title: 'Güncelle', text: 'Sağ üstteki ışık turuncu yanınca ona dokun, "Bu sürümü kur" de: yeni sürüm uygulamanın içinde inip kurulur, APK indirmen gerekmez.' },
 ];
 
 export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
@@ -99,7 +112,9 @@ export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord modunda yalnızca Discord uygulaması, "Tüm uygulamalar" modunda tarayıcı da LocalDNS\'ten geçer. Ses doğrudan gider.' },
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
-  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
-  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
+  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda ve reklam engelleyici açıkken bütün adresler LocalDNS'in güvenli DNS'inden çözülür; Web modunda tarayıcıya bir proxy betiği de verilir. Bağlantıyı kesince hepsi geri alınır." },
+  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne (Android'de Loglar sekmesinde) sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
+  { q: 'Reklam engelleyici her reklamı keser mi?', a: 'Sitelerin ve uygulamaların çoğundaki reklam ve izleyicileri keser, çünkü onları sunan adreslere bağlanılamaz. YouTube video reklamları ve Instagram/Facebook akışındaki reklamlar içerikle aynı adresten geldiği için kesilemez. Tarayıcıda "güvenli DNS" (Android\'de Ayarlar › Ağ › Özel DNS) açıksa tarayıcı LocalDNS\'i atlar; kapalı olmalı.' },
+  { q: 'Nasıl güncellerim?', a: 'Uygulamanın sağ üstündeki ışık yeşilse en son sürümü kullanıyorsun, turuncu yanıyorsa yeni sürüm var. Işığa dokunup "Bu sürümü kur" de: sürüm uygulamanın içinde indirilir, sağlama toplamıyla doğrulanır ve kurulur; ayarların korunur. Android ilk seferde bir kez kurulum izni ister.' },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

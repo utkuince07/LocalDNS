@@ -242,3 +242,18 @@
   .beam{top:60%}
 }
 .hx{font-style:normal}
+
+/* Reklam engelleyici kartı */
+.adcard .adh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.adcard .adh b{font-size:17px;font-weight:650}
+.adcard .sw{all:unset;cursor:pointer;position:relative;width:46px;height:26px;border-radius:13px;background:#363c46;flex:none;transition:background .15s}
+.adcard .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#cfd5de;transition:transform .15s}
+.adcard .sw.on{background:var(--ac)}.adcard .sw.on::after{transform:translateX(20px);background:#fff}
+.adcard .sw:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.adseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px}
+.adseg button{all:unset;cursor:pointer;text-align:center;padding:9px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}
+.adseg button.on{background:var(--ac);color:var(--acink)}
+.adseg button:disabled{cursor:default;opacity:.5}
+.adseg button:focus-visible{outline:2px solid var(--ac)}
+.adcard .tin span.dim{color:var(--mut)}
+.adcard .tv span{color:var(--fg)}

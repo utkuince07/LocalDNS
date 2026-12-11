@@ -7,7 +7,7 @@ export default function SiteTest() {
       <div className="wrap stest">
         <div>
           <h2>Açılmayan site için: Site testi</h2>
-          <p className="lead mt">Ayarlar'da sitenin adresini yaz. Sağlayıcının DNS'i, siteye bağlantı ve her yöntem tek tek denenir; sonuç engelin türünü söyler ve Loglar'a da yazılır.</p>
+          <p className="lead mt">Sitenin adresini yaz (Windows'ta Ayarlar'da, Android'de Loglar sekmesinde). Sağlayıcının DNS'i, siteye bağlantı ve her yöntem tek tek denenir; sonuç engelin türünü söyler ve Loglar'a da yazılır.</p>
           <ul className="verd">
             {VERDICTS.map((v) => <li key={v.t} className={v.k}><Icon name={v.k === 'ok' ? 'check' : 'block'} size={18} /><div><b>{v.t}</b><span>{v.d}</span></div></li>)}
           </ul>

@@ -44,6 +44,22 @@ yöntemi tek tek denenir; sonunda engelin türü yazar:
   - "siteye bağlanılamıyor"           -> IP engeli; LocalDNS bunu aşamaz.
 Sonuç Loglar sekmesine de yazılır; sorun bildirirken oradan kopyala.
 
+Reklam engelleyici
+------------------
+Ayarlar > "Reklam engelleyici"yi aç. Bağlıyken reklam ve izleme adresleri DNS'te
+kesilir; tarayıcıda ve bütün programlarda geçerlidir (Discord modunda da bütün
+adresler LocalDNS'e sorulur). "Normal" liste çoğu kişi için yeterlidir, "Güçlü"
+daha çok adres keser ama bazı siteleri bozabilir. Açılmayan bir siteyi "İzin
+verilenler"e ekle. Liste (Hagezi) haftada bir GitHub'dan yenilenir. YouTube video
+reklamları gibi içerikle aynı adresten gelen reklamlar kesilemez.
+
+Güncelleme
+----------
+Sağ üstteki yuvarlak ışık yeni sürüm varsa turuncu, en son sürümü kullanıyorsan
+yeşil yanar. Işığa tıkla (ya da Ayarlar > Güncelleme > "Güncellemeleri denetle"),
+istediğin sürümde "Bu sürümü kur"a bas: LocalDNS onu GitHub'dan indirir, doğrular,
+kurar ve kendini yeniden açar. Silip yeniden kurmak gerekmez.
+
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
 

@@ -67,3 +67,13 @@
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;background:#1b1e23;border:1px solid #2c3037;border-radius:8px;padding:8px 12px;color:#cfd5de;font-size:12px}
 .bar i{width:18px;height:18px;border-radius:5px;background:#4b525c;transition:background .3s,box-shadow .3s}
 .bar i.on{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf88}
+
+/* Güncelleme ışığı (yeşil: en son sürüm) ve ayar anahtarı */
+.ah .upl{margin-left:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#1d2127;border:1px solid #2a2f37}
+.ah .upl i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px #22c55e2b,0 0 8px 2px #22c55e99}
+.ah .upl+em{margin-left:6px}
+.scr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dsw{all:unset;cursor:pointer;position:relative;width:36px;height:20px;border-radius:10px;background:#363c46;flex:none;transition:background .15s}
+.dsw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#cfd5de;transition:transform .15s}
+.dsw.on{background:#2dd4bf}.dsw.on::after{transform:translateX(16px);background:#fff}
+.dsw:focus-visible{outline:2px solid #2dd4bf;outline-offset:2px}

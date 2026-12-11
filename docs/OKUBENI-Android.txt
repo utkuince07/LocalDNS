@@ -26,6 +26,25 @@ KULLANIM
 İPUCU: Bildirim panelini aşağı çekin, kalem (düzenle) simgesine dokunun ve
 "LocalDNS" kutucuğunu ekleyin. Böylece tek dokunuşla bağlanıp kesersiniz.
 
+SEKMELER
+Ana sayfa, Loglar ve Yardım arasında üstteki düğmelerle ya da ekranı sağa
+sola kaydırarak geçebilirsiniz.
+
+REKLAM ENGELLEYİCİ
+Ana sayfa > "Reklam engelleyici"yi açın. Bağlıyken bütün uygulamalarda reklam
+ve izleme adresleri kesilir (Discord modunda bile). "Normal" liste çoğu kişi
+için yeterlidir; "Güçlü" daha çok keser ama bazı siteleri bozabilir. Açılmayan
+siteyi "İzin verilenler"e ekleyin. YouTube ve Instagram'daki gibi içerikle
+aynı adresten gelen reklamlar kesilemez.
+
+GÜNCELLEME
+Sağ üstteki ışık yeni sürüm varsa turuncu, en son sürümdeyseniz yeşil yanar.
+Işığa dokunun (ya da Yardım > "Güncellemeleri denetle") ve "Bu sürümü kur"a
+basın. Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur;
+tarayıcıya dosya inmez. İlk seferde Android, LocalDNS'in uygulama
+yüklemesine izin vermenizi ister. Bağlıysanız güncellemeden sonra bağlantı
+kendiliğinden yeniden kurulur.
+
 NASIL ÇALIŞIR
 - Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ana sayfa >
   DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da özel DoH adresi).
@@ -46,6 +65,8 @@ SORUN OLURSA
   - Wi-Fi ile mobil veri arasında geçiş yapıp tekrar deneyin.
 - "Discord uygulaması bulunamadı": Discord yüklü değil ya da farklı bir
   sürüm kullanılıyor. "Tüm uygulamalar" modunu deneyin.
+- Bir site açılmıyorsa Loglar > "Site testi"ne adresini yazın: engelin
+  DNS'te mi, site adında (SNI) mı yoksa IP'de mi olduğunu söyler.
 - Loglar sekmesindeki kayıtlar sorunu bulmaya yardımcı olur. Bir sorun
   bildirirken oradaki satırları gönderin.
 - Başka bir VPN uygulaması açılınca LocalDNS kapanır; Android aynı anda
