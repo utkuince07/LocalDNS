@@ -92,6 +92,11 @@ indirir, doğrular, kurar ve LocalDNS'i yeniden açar (eski bir sürüme geri d�
 | **Discord** (önerilen) | Yalnızca Discord uygulaması |
 | **Tüm uygulamalar** | Tarayıcı dahil bütün uygulamalar |
 
+**Güncelleme:** Yardım › **Güncellemeleri denetle** (ya da sağ üstteki ışık turuncuysa ona dokun) › **Bu sürümü kur**.
+Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur; tarayıcıya ya da İndirilenler'e dosya inmez. Android
+ilk seferde LocalDNS'in kendini güncellemesine bir kez izin vermeni ve kurulumu onaylamanı ister. Bağlıysan yeni sürüm
+kurulunca bağlantı kendiliğinden yeniden kurulur.
+
 > Android bu izni "VPN" olarak adlandırır, ama LocalDNS trafiği hiçbir sunucuya göndermez: telefon içinde çalışan
 > yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)

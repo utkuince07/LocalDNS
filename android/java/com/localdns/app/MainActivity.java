@@ -263,7 +263,42 @@ public class MainActivity extends Activity {
             return ok() ? updJson : "";
         }
 
-        // Kullanıcının seçtiği sürümün APK'sı tarayıcıyla indirilir; aynı imzalı olduğu için üzerine kurulur
+        // Uygulama içi güncelleme: APK uygulamanın içinde indirilip doğrulanır ve kurulur.
+        // Dönüş: "" başladı, "izin" = önce "bilinmeyen uygulamaları yükle" izni gerekli
+        @JavascriptInterface
+        public String installUpdate(final String version) {
+            if (!ok() || !Updater.validVersion(version)) return "";
+            if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) return "izin";
+            SelfUpdate.start(a, version);
+            return "";
+        }
+
+        @JavascriptInterface
+        public String updateProgress() {
+            if (!ok()) return "{}";
+            JSONObject o = new JSONObject();
+            try {
+                o.put("state", SelfUpdate.state).put("target", SelfUpdate.target)
+                        .put("progress", SelfUpdate.progress).put("error", SelfUpdate.error);
+            } catch (JSONException ignored) {
+            }
+            return o.toString();
+        }
+
+        // "Bu kaynaktan yüklemeye izin ver" ayarı (yalnızca LocalDNS için)
+        @JavascriptInterface
+        public void openInstallSettings() {
+            if (!ok() || Build.VERSION.SDK_INT < 26) return;
+            a.runOnUiThread(() -> {
+                try {
+                    a.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            android.net.Uri.parse("package:" + a.getPackageName())));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        // Eski yol (tarayıcıyla indirme): uygulama içi kurulum çalışmazsa yedek
         @JavascriptInterface
         public void openUpdate(final String version) {
             if (!ok() || !Updater.validVersion(version)) return;

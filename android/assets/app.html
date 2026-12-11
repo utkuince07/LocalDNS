@@ -84,6 +84,8 @@ header{padding:14px 16px 0}
 .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--mut)}
 .tag.new{background:var(--acd);color:var(--ac)}
 .rel ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:3px;transition:width .3s}
 .dnsl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dnsl button{all:unset;text-align:center;padding:10px 4px;border-radius:11px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mut)}
 .dnsl button[aria-checked=true]{border-color:var(--ac);color:var(--fg);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
@@ -92,6 +94,7 @@ header{padding:14px 16px 0}
 #dnsf .btn{margin:0;padding:10px 14px}
 .btn{all:unset;display:block;text-align:center;padding:11px 16px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-weight:600;margin-top:10px}
 .btn:active{border-color:var(--ac)}
+.btn:disabled{opacity:.5}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#0f2f2b}
 .ecard{border-color:#f26d6d55;background:linear-gradient(#f26d6d10,#f26d6d10),var(--card)}
 .ecard h3{color:var(--err)}
@@ -224,7 +227,8 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <p id=upt>Kendiliğinden bir şey indirilmez. Denetleyin, istediğiniz sürümü seçin.</p>
     <button class=btn id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
-    <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">İnen dosyaya dokunup <b>Güncelle</b>'ye basın; ayarlarınız korunur.</p>
+    <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">Güncelleme uygulamanın içinde indirilip kurulur; ayarlarınız korunur.</p>
+    <div id=upp hidden><div class=bar><i id=upbar></i></div><p id=upps style="margin-top:6px;font-size:13px"></p></div>
   </div>
   <div class=card>
     <h3>Nasıl çalışır?</h3>
@@ -276,7 +280,9 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   setAdblock(o,l,a){ this._s.adOn=o; this._s.adLevel=l; this._s.adAllow=a; this._s.engine={adblock:{on:o,level:l,state:"hazır",count:174248,blocked:312}} },
   siteTest(h){ this._t = JSON.stringify({sitetest:{host:h,ispServers:["192.168.1.1"],ispAnswered:true,isp:["195.175.254.2"],doh:["104.18.12.33"],dnsBlocked:true,ip:"104.18.12.33",tcp:"bağlandı (48 ms)",tcpOk:true,strats:[{name:"TLS kaydı bölündü",ok:false,res:"sunucu bağlantıyı kapattı",ms:52},{name:"acil veri (ilk bayt)",ok:true,res:"açıldı",ms:61}],direct:"bağlantı kesildi",directOk:false,kind:"sni",verdict:"Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt).",phoneDns:false}}); return "" },
   siteTestResult(){ return this._t || "" },
-  checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",available:true,releases:[{version:"2.0.3",date:"2026-12-10",notes:["Örnek yenilik"],newer:true,apk:true},{version:"2.0.1",date:"2026-12-10",notes:[],current:true}]}) }, openUpdate(){}
+  checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",available:true,releases:[{version:"2.0.3",date:"2026-12-10",notes:["Örnek yenilik"],newer:true,apk:true},{version:"2.0.1",date:"2026-12-10",notes:[],current:true}]}) }, openUpdate(){},
+  installUpdate(v){ this._u={state:"indiriliyor",target:v,progress:0,error:""}; const t=setInterval(()=>{ const u=this._u; if(u.state==="indiriliyor"){u.progress+=20; if(u.progress>=100) u.state="onay";} else clearInterval(t) },300); return "" },
+  updateProgress(){ return JSON.stringify(this._u||{}) }, openInstallSettings(){}
 };
 let st = {}, mode = "discord", lastLog = "";
 
@@ -456,12 +462,44 @@ function paintUpd(){
     '<div class=rel><div class=rh><span><b>' + esc(r.version) + '</b> <span style="color:var(--mut)">' + esc(r.date || "") + "</span></span>"
     + (r.current ? "<span class=tag>Kullandığınız</span>" : r.newer ? '<span class="tag new">Yeni</span>' : "<span class=tag>Eski</span>") + "</div>"
     + (r.notes && r.notes.length ? "<ul>" + r.notes.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : '<p style="color:var(--mut);font-size:13px;margin-top:4px">Değişiklik notu yok.</p>')
-    + (r.newer && r.apk ? '<button class="btn pri" data-v="' + esc(r.version) + '">Bu sürümü indir</button>' : "")
+    + (r.newer && r.apk ? '<button class="btn pri" data-v="' + esc(r.version) + '">Bu sürümü kur</button>' : "")
     + "</div>").join("");
-  $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = async () => { if (LD.openUpdate && await ask("v" + b.dataset.v + " indirilsin mi?", "APK tarayıcıyla iner. Dosyaya dokunup Güncelle'ye basın; ayarlarınız korunur.", "İndir")) LD.openUpdate(b.dataset.v); });
+  $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = () => installUpd(b.dataset.v));
+  paintProg();
   $("#uph").hidden = !rs.some(r => r.newer && r.apk);
 }
 $("#upk").onclick = checkUpd;
+// Uygulama içi güncelleme: indirme, doğrulama ve kurulum ilerlemesi
+let progTimer = 0, lastTarget = "";
+async function installUpd(v){
+  if (!LD.installUpdate) { if (LD.openUpdate) LD.openUpdate(v); return; } // eski köprü
+  if (!await ask("v" + v + " kurulsun mu?", "Uygulamanın içinde indirilip kurulur. Android kurulumu onaylamanızı isteyebilir. Bağlıysanız yeni sürüm açılınca yeniden bağlanır.", "Kur")) return;
+  const r = LD.installUpdate(v);
+  if (r === "izin") {
+    if (await ask("Bir kez izin gerekli", "Android, LocalDNS'in kendini güncellemesi için izin istiyor. Açılan ekranda \"Bu kaynaktan izin ver\"i açıp geri dönün, sonra yeniden Kur'a basın.", "Ayarlara git")) LD.openInstallSettings();
+    return;
+  }
+  lastTarget = v;
+  clearInterval(progTimer); progTimer = setInterval(paintProg, 400); paintProg();
+}
+function paintProg(){
+  let p = {}; try { p = JSON.parse(LD.updateProgress ? LD.updateProgress() : "{}") } catch (e) {}
+  const on = !!p.state;
+  $("#upp").hidden = !on;
+  $("#upl").querySelectorAll("button[data-v]").forEach(b => b.disabled = on && p.state !== "hata");
+  if (!on) { clearInterval(progTimer); progTimer = 0; return; }
+  const pct = p.state === "indiriliyor" ? p.progress : p.state === "hata" ? 0 : 100;
+  $("#upbar").style.width = pct + "%";
+  $("#upps").innerHTML = p.state === "indiriliyor" ? "v" + esc(p.target) + " indiriliyor… %" + p.progress
+    : p.state === "doğrulanıyor" ? "Dosya doğrulanıyor…"
+    : p.state === "kuruluyor" ? "Kuruluyor…"
+    : p.state === "onay" ? "Açılan ekranda <b>Güncelle</b>'ye basın."
+    : '<span class=bad>' + esc(p.error || "Kurulamadı.") + '</span> <a href="#" id=upfb style="color:var(--ac)">Tarayıcıyla indir</a>';
+  const fb = $("#upfb"); if (fb) fb.onclick = e => { e.preventDefault(); if (LD.openUpdate) LD.openUpdate(p.target); };
+  if (p.state === "hata" || p.state === "onay") { clearInterval(progTimer); progTimer = setInterval(paintProg, 1500); }
+}
+setTimeout(paintProg, 500);
+
 // Sağ üstteki ışık: açılışta ve 6 saatte bir sürümler denetlenir; dokununca Yardım'daki Güncelleme açılır
 function paintUpb(u, busy){
   const ok = u && !u.error && (u.releases || []).length;

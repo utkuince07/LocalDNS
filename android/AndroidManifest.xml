@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Uygulama içi güncelleme: yeni sürümü kendisi kurar -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Android 11+: Discord'un yüklü olup olmadığını görebilmek ve yalnızca ona VPN uygulamak için -->
     <queries>
@@ -58,5 +60,18 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- Uygulama içi güncellemenin kurulum sonucu (yalnızca sistemden, dışa kapalı) -->
+        <receiver
+            android:name=".SelfUpdate$InstallReceiver"
+            android:exported="false" />
+
+        <!-- Yeni sürüm kurulunca: güncellemeden önce bağlıysa yeniden bağlan -->
+        <receiver
+            android:name=".SelfUpdate$UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
