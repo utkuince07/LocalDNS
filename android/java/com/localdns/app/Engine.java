@@ -23,6 +23,14 @@ final class Engine {
         void onExit(Engine e, String reason);
     }
 
+    interface Alerts {
+        void onAlert(String title, String text, boolean bad);
+    }
+
+    private final Alerts alerts;
+
+    private long alertSeen = -1; // motorun son uyarı numarası (ilk durum satırındaki eski uyarı gösterilmez)
+
     private final Listener listener;
     private Process proc;
     private OutputStream stdin;
@@ -31,8 +39,9 @@ final class Engine {
     private volatile String fatal = null;
     private volatile boolean stopping = false;
 
-    Engine(Listener l) {
+    Engine(Listener l, Alerts a) {
         listener = l;
+        alerts = a;
     }
 
     String status() {
@@ -69,10 +78,10 @@ final class Engine {
             android.content.SharedPreferences pr = LocalVpnService.prefs(ctx);
             ProcessBuilder pb = new ProcessBuilder(exe, "-sock", name, "-mode", mode, "-tz", String.valueOf(tz),
                     "-dns", pr.getString("dns", "cloudflare"), "-dns-custom", pr.getString("dnsCustom", ""),
-                    "-adblock", LocalVpnService.adblock(ctx), "-adallow", pr.getString("adAllow", ""));
-            pb.environment().put("LOCALAPPDATA", ctx.getFilesDir().getAbsolutePath());
-            pb.environment().put("TMPDIR", ctx.getCacheDir().getAbsolutePath());
-            pb.environment().put("SSL_CERT_DIR", "/apex/com.android.conscrypt/cacerts:/system/etc/security/cacerts");
+                    "-adblock", LocalVpnService.adblock(ctx), "-adallow", pr.getString("adAllow", ""),
+                    "-threat=" + LocalVpnService.threat(ctx), "-dns-auto=" + pr.getBoolean("dnsAuto", false),
+                    "-lang", "en".equals(pr.getString("lang", "tr")) ? "en" : "tr");
+            env(ctx, pb);
             pb.redirectErrorStream(true);
             proc = pb.start();
             stdin = proc.getOutputStream(); // açık kaldığı sürece motor çalışır; uygulama ölürse motor da kapanır
@@ -126,6 +135,54 @@ final class Engine {
         }
     }
 
+    private static void env(Context ctx, ProcessBuilder pb) {
+        pb.environment().put("LOCALAPPDATA", ctx.getFilesDir().getAbsolutePath());
+        pb.environment().put("TMPDIR", ctx.getCacheDir().getAbsolutePath());
+        pb.environment().put("SSL_CERT_DIR", "/apex/com.android.conscrypt/cacerts:/system/etc/security/cacerts");
+    }
+
+    /**
+     * DNS hız ölçümü: motoru VPN'siz, yalnızca ölçüm için çalıştırır (uygulamanın kendisi VPN'den geçmez,
+     * böylece telefonun gerçek ağından ölçülür). Dönüş: {"speed":[...]} satırı ya da hata için "".
+     */
+    static String speedTest(Context ctx) {
+        try {
+            android.content.SharedPreferences pr = LocalVpnService.prefs(ctx);
+            ProcessBuilder pb = new ProcessBuilder(ctx.getApplicationInfo().nativeLibraryDir + "/liblocaldns.so",
+                    "-speedtest", "-dns-custom", pr.getString("dnsCustom", ""));
+            env(ctx, pb);
+            pb.redirectErrorStream(true);
+            Process p = pb.start();
+            String out = "";
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"))) {
+                String line;
+                while ((line = r.readLine()) != null) {
+                    if (line.startsWith("{\"speed\"")) out = line;
+                }
+            }
+            p.waitFor();
+            return out;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void checkAlert(String line) {
+        try {
+            org.json.JSONObject a = new org.json.JSONObject(line).optJSONObject("alert");
+            long id = a != null ? a.optLong("id", 0) : 0;
+            if (alertSeen < 0) {
+                alertSeen = id;
+                return;
+            }
+            if (id > alertSeen) {
+                alertSeen = id;
+                if (alerts != null) alerts.onAlert(a.optString("title"), a.optString("text"), a.optBoolean("bad"));
+            }
+        } catch (org.json.JSONException ignored) {
+        }
+    }
+
     private void readLoop(Process p) {
         String reason = null;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), "UTF-8"))) {
@@ -141,6 +198,7 @@ final class Engine {
                     siteTest = line;
                 } else if (line.startsWith("{")) {
                     status = line;
+                    checkAlert(line);
                 }
             }
         } catch (IOException ignored) {

@@ -8,10 +8,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Uygulama içi güncelleme: yeni sürümü kendisi kurar -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Yalnızca Ayarlar'da "Telefon açılınca bağlan" açıksa kullanılır -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Android 11+: Discord'un yüklü olup olmadığını görebilmek ve yalnızca ona VPN uygulamak için -->
     <queries>
         <package android:name="com.discord" />
+        <!-- "Seçtiğim uygulamalar" modu: ana ekranda simgesi olan uygulamaları listelemek için -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -71,6 +78,14 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Telefon açılınca bağlan (Ayarlar'daki anahtar kapalıysa hiçbir şey yapmaz) -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
     </application>

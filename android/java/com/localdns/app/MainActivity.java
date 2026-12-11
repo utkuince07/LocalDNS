@@ -22,17 +22,17 @@ public class MainActivity extends Activity {
     static final String TILE_ALIAS = "com.localdns.app.ConnectFromTile";
     private final LockedClient client = new LockedClient();
     private static final int REQ_VPN = 1;
+    private static final int REQ_EXPORT = 3;
+    private static final int REQ_IMPORT = 4;
     private WebView web;
     private String pendingMode = null;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        Window w = getWindow();
-        w.setStatusBarColor(Color.parseColor("#14171c"));
-        w.setNavigationBarColor(Color.parseColor("#14171c"));
+        L.load(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#14171c"));
+        applyBars();
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -49,7 +49,40 @@ public class MainActivity extends Activity {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
+        boolean fromTile = getIntent() != null && getIntent().getBooleanExtra(EXTRA_CONNECT, false);
         handleIntent(getIntent());
+        // "Uygulama açılınca bağlan": yalnızca Ayarlar'da açıksa; kapalıysa kullanıcı elle bağlanır
+        if (b == null && !fromTile && LocalVpnService.prefs(this).getBoolean("autoConnect", false)
+                && ("off".equals(LocalVpnService.state) || "error".equals(LocalVpnService.state))) {
+            connect(LocalVpnService.savedMode(this));
+        }
+    }
+
+    /** Gece modu açık mı (tema "Sistem" seçiliyse arayüz buna uyar). */
+    boolean night() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Durum ve gezinme çubuklarını seçili temaya göre boyar. */
+    @SuppressWarnings("deprecation")
+    void applyBars() {
+        String th = LocalVpnService.prefs(this).getString("theme", "dark");
+        boolean light = th.equals("light") || (th.equals("system") && !night());
+        int bg = Color.parseColor(light ? "#f3f5f8" : "#14171c");
+        Window w = getWindow();
+        w.setStatusBarColor(bg);
+        w.setNavigationBarColor(bg);
+        if (web != null) web.setBackgroundColor(bg);
+        int f = w.getDecorView().getSystemUiVisibility();
+        int lf = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        w.getDecorView().setSystemUiVisibility(light ? f | lf : f & ~lf);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        applyBars();
     }
 
     @Override
@@ -79,7 +112,7 @@ public class MainActivity extends Activity {
                 startActivityForResult(consent, REQ_VPN);
             } catch (Exception e) {
                 LocalVpnService.state = "error";
-                LocalVpnService.error = "VPN izni istenemedi: " + e.getMessage();
+                LocalVpnService.error = L.t("VPN izni istenemedi: ", "Could not ask for VPN permission: ") + e.getMessage();
             }
             return;
         }
@@ -89,12 +122,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_EXPORT || req == REQ_IMPORT) {
+            if (res != RESULT_OK || data == null || data.getData() == null) {
+                Settings.msg = "";
+                return;
+            }
+            final android.net.Uri uri = data.getData();
+            new Thread(() -> Settings.msg = req == REQ_EXPORT ? Settings.write(this, uri) : Settings.read(this, uri)).start();
+            return;
+        }
         if (req != REQ_VPN) return;
         if (res == RESULT_OK && pendingMode != null) {
             LocalVpnService.start(this, pendingMode);
         } else {
             LocalVpnService.state = "error";
-            LocalVpnService.error = "VPN izni verilmedi. LocalDNS trafiği telefondan dışarı göndermez; izin yalnızca yerel yönlendirme için gerekir.";
+            LocalVpnService.error = L.t("VPN izni verilmedi. LocalDNS trafiği telefondan dışarı göndermez; izin yalnızca yerel yönlendirme için gerekir.",
+                    "VPN permission was not given. LocalDNS does not send traffic off the phone; the permission is only for local routing.");
         }
         pendingMode = null;
     }
@@ -139,6 +182,16 @@ public class MainActivity extends Activity {
                 o.put("adOn", LocalVpnService.prefs(a).getBoolean("adOn", false));
                 o.put("adLevel", LocalVpnService.prefs(a).getString("adLevel", "normal"));
                 o.put("adAllow", LocalVpnService.prefs(a).getString("adAllow", ""));
+                android.content.SharedPreferences pr = LocalVpnService.prefs(a);
+                o.put("threat", pr.getBoolean("threat", false));
+                o.put("dnsAuto", pr.getBoolean("dnsAuto", false));
+                o.put("apps", pr.getString("apps", ""));
+                o.put("theme", pr.getString("theme", "dark"));
+                o.put("lang", pr.getString("lang", "tr"));
+                o.put("autoBoot", pr.getBoolean("autoBoot", false));
+                o.put("autoConnect", pr.getBoolean("autoConnect", false));
+                o.put("notify", pr.getBoolean("notify", true));
+                o.put("night", a.night());
             } catch (JSONException ignored) {
             }
             return o.toString();
@@ -147,7 +200,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void start(final String mode) {
             if (!ok()) return;
-            final String m = "all".equals(mode) ? "all" : "discord";
+            final String m = LocalVpnService.cleanMode(mode);
             a.runOnUiThread(() -> {
                     a.connect(m);
             });
@@ -164,8 +217,178 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setMode(String mode) {
             if (!ok()) return;
-            String m = "all".equals(mode) ? "all" : "discord";
-            LocalVpnService.prefs(a).edit().putString("mode", m).apply();
+            LocalVpnService.prefs(a).edit().putString("mode", LocalVpnService.cleanMode(mode)).apply();
+        }
+
+        // Zararlı site koruması; bağlıysa arayüz yeniden bağlanır
+        @JavascriptInterface
+        public void setThreat(boolean on) {
+            if (ok()) LocalVpnService.prefs(a).edit().putBoolean("threat", on).apply();
+        }
+
+        // Her bağlanışta en hızlı DNS sunucularını seç
+        @JavascriptInterface
+        public void setDnsAuto(boolean on) {
+            if (ok()) LocalVpnService.prefs(a).edit().putBoolean("dnsAuto", on).apply();
+        }
+
+        // Görünüm ve başlangıç ayarları: theme, lang, autoBoot, autoConnect, notify
+        @JavascriptInterface
+        public void setPref(String key, String value) {
+            if (!ok() || key == null || value == null) return;
+            android.content.SharedPreferences.Editor ed = LocalVpnService.prefs(a).edit();
+            switch (key) {
+                case "theme":
+                    if (value.equals("dark") || value.equals("light") || value.equals("system")) {
+                        ed.putString("theme", value).apply();
+                        a.runOnUiThread(a::applyBars);
+                    }
+                    break;
+                case "lang":
+                    if (value.equals("tr") || value.equals("en")) {
+                        ed.putString("lang", value);
+                        L.en = value.equals("en");
+                    }
+                    break;
+                case "autoBoot":
+                case "autoConnect":
+                case "notify":
+                    ed.putBoolean(key, value.equals("true"));
+                    break;
+                default:
+                    return;
+            }
+            ed.apply();
+        }
+
+        // Android'in VPN ayarları ("Her zaman açık VPN" buradan açılır)
+        @JavascriptInterface
+        public void openVpnSettings() {
+            if (!ok()) return;
+            a.runOnUiThread(() -> {
+                try {
+                    a.startActivity(new Intent(android.provider.Settings.ACTION_VPN_SETTINGS));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        // DNS hız ölçümü arka planda; sonuç speedResult() ile okunur
+        static volatile String speedJson = "";
+        static volatile boolean speedBusy = false;
+
+        @JavascriptInterface
+        public void speedTest() {
+            if (!ok() || speedBusy) return;
+            speedBusy = true;
+            speedJson = "";
+            new Thread(() -> {
+                String r = Engine.speedTest(a);
+                speedJson = r.isEmpty() ? "{\"speed\":[],\"error\":\"" + L.t("Ölçülemedi.", "Could not measure.") + "\"}" : r;
+                speedBusy = false;
+            }, "localdns-speed").start();
+        }
+
+        @JavascriptInterface
+        public String speedResult() {
+            return ok() ? speedJson : "";
+        }
+
+        // Yüklü uygulamalar (simgeleriyle), "Seçtiğim uygulamalar" modu için; arka planda hazırlanır
+        static volatile String appsJson = "";
+
+        @JavascriptInterface
+        public void listApps() {
+            if (!ok()) return;
+            appsJson = "";
+            new Thread(() -> appsJson = AppList.json(a), "localdns-apps").start();
+        }
+
+        @JavascriptInterface
+        public String appsResult() {
+            return ok() ? appsJson : "";
+        }
+
+        @JavascriptInterface
+        public void setApps(String csv) {
+            if (!ok()) return;
+            StringBuilder sb = new StringBuilder();
+            for (String p : (csv == null ? "" : csv).split(",")) {
+                p = p.trim();
+                if (p.isEmpty() || !p.matches("[A-Za-z0-9_.]{1,200}") || p.equals(a.getPackageName())) continue;
+                if (sb.length() > 8000) break;
+                if (sb.length() > 0) sb.append(',');
+                sb.append(p);
+            }
+            LocalVpnService.prefs(a).edit().putString("apps", sb.toString()).apply();
+        }
+
+        // İstatistik: motorun kaydettiği günlük sayılar ve en çok engellenen / korunan siteler
+        @JavascriptInterface
+        public String history() {
+            if (!ok()) return "{}";
+            java.io.File f = new java.io.File(a.getFilesDir(), "LocalDNS/istatistik.json");
+            try {
+                if (f.length() > 4 << 20) return "{}";
+                byte[] b = new byte[(int) f.length()];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                    int n = 0;
+                    while (n < b.length) {
+                        int r = in.read(b, n, b.length - n);
+                        if (r < 0) break;
+                        n += r;
+                    }
+                }
+                return new String(b, "UTF-8");
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void resetHistory() {
+            if (!ok()) return;
+            Engine e = LocalVpnService.engine;
+            if (e != null) e.command("histreset");
+            //noinspection ResultOfMethodCallIgnored
+            new java.io.File(a.getFilesDir(), "LocalDNS/istatistik.json").delete();
+        }
+
+        // Ayar dosyası: Android'in dosya seçicisiyle kaydedilir / açılır (Windows ile aynı biçim)
+        @JavascriptInterface
+        public void exportSettings() {
+            if (!ok()) return;
+            Settings.msg = "…";
+            a.runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, Settings.fileName());
+                try {
+                    a.startActivityForResult(i, REQ_EXPORT);
+                } catch (Exception ex) {
+                    Settings.msg = "!" + L.t("Dosya seçici açılamadı.", "Could not open the file picker.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void importSettings() {
+            if (!ok()) return;
+            Settings.msg = "…";
+            a.runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+                try {
+                    a.startActivityForResult(i, REQ_IMPORT);
+                } catch (Exception ex) {
+                    Settings.msg = "!" + L.t("Dosya seçici açılamadı.", "Could not open the file picker.");
+                }
+            });
+        }
+
+        // "" = işlem yok, "…" = sürüyor, "!metin" = hata, "+metin" = içe aktarıldı (arayüz yeniden bağlanır), "metin" = bitti
+        @JavascriptInterface
+        public String settingsMsg() {
+            return ok() ? Settings.msg : "";
         }
 
         // DNS sağlayıcıları (virgülle) ve isteğe bağlı özel DoH adresi; boş dönerse kaydedildi, değilse hata metni
@@ -181,7 +404,8 @@ public class MainActivity extends Activity {
             }
             String c = custom == null ? "" : custom.trim();
             if (!c.isEmpty() && (!c.startsWith("https://") || c.length() > 300 || c.matches(".*\\s.*")))
-                return "Özel DNS adresi https:// ile başlamalı (ör. https://dns.ornek.com/dns-query)";
+                return L.t("Özel DNS adresi https:// ile başlamalı (ör. https://dns.ornek.com/dns-query)",
+                        "A custom DNS address must start with https:// (e.g. https://dns.example.com/dns-query)");
             if (sb.length() == 0 && c.isEmpty()) sb.append("cloudflare");
             LocalVpnService.prefs(a).edit().putString("dns", sb.toString()).putString("dnsCustom", c).apply();
             return "";
@@ -212,10 +436,10 @@ public class MainActivity extends Activity {
         public String siteTest(String host) {
             if (!ok()) return "";
             Engine e = LocalVpnService.engine;
-            if (e == null || !"on".equals(LocalVpnService.state)) return "Önce bağlanın.";
+            if (e == null || !"on".equals(LocalVpnService.state)) return L.t("Önce bağlanın.", "Connect first.");
             String h = host == null ? "" : host.trim();
-            if (h.isEmpty() || h.length() > 300 || !h.matches("[A-Za-z0-9.:/?#=&%_@~+-]+")) return "Geçerli bir site adresi yazın (ör. ornek.com).";
-            return e.command("test " + h + " " + ispDns()) ? "" : "Motora ulaşılamadı.";
+            if (h.isEmpty() || h.length() > 300 || !h.matches("[A-Za-z0-9.:/?#=&%_@~+-]+")) return L.t("Geçerli bir site adresi yazın (ör. ornek.com).", "Type a valid site address (e.g. example.com).");
+            return e.command("test " + h + " " + ispDns()) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
         }
 
         @JavascriptInterface
