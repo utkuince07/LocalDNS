@@ -94,6 +94,11 @@ header{padding:14px 16px 0}
 #str .rows div:first-child{border-top:0}
 #str .rows span:first-child{flex:1;color:var(--mut)}
 #str .rows span:last-child{text-align:right;max-width:58%;overflow-wrap:anywhere}
+.dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#0009}
+.dlg>div{width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0008}
+.dlg h4{margin:0 0 4px;font-size:15px;font-weight:650}
+.dlg p{margin:0;color:var(--mut);font-size:13.5px}
+.dlg .acts{display:flex;gap:8px;margin-top:14px}.dlg .acts .btn{flex:1;margin:0}
 pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:#c3cad4}
 </style>
 <body>
@@ -174,10 +179,10 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 <main class=page id=phelp hidden>
   <div class=card id=upc>
     <h3>Güncelleme <span id=upv style="color:var(--mut);font-weight:400"></span></h3>
-    <p id=upt>LocalDNS kendiliğinden hiçbir şey indirmez. Denetleyince sürümler yenilikleriyle listelenir; istediğinizi seçip indirirsiniz.</p>
+    <p id=upt>Kendiliğinden bir şey indirilmez. Denetleyin, istediğiniz sürümü seçin.</p>
     <button class=btn id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
-    <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">İnen <b>LocalDNS.apk</b> dosyasına dokunup <b>Güncelle</b>'ye basın. Eski sürümü silmeniz gerekmez; ayarlarınız korunur.</p>
+    <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">İnen dosyaya dokunup <b>Güncelle</b>'ye basın; ayarlarınız korunur.</p>
   </div>
   <div class=card>
     <h3>Nasıl çalışır?</h3>
@@ -208,8 +213,18 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   </div>
 </main>
 
+<div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
 const $ = s => document.querySelector(s);
+// Uygulamanın kendi küçük onay / uyarı kutusu
+function ask(title, msg, yes){ return new Promise(res => {
+  $("#dlgt").textContent = title; $("#dlgm").textContent = msg || ""; $("#dlgn").hidden = !yes; $("#dlgy").textContent = yes || "Tamam";
+  const d = $("#dlg"); d.hidden = false;
+  const done = v => { d.hidden = true; d.onclick = null; res(v); };
+  $("#dlgy").onclick = () => done(true); $("#dlgn").onclick = () => done(false);
+  d.onclick = e => { if (e.target === d) done(false); };
+}); }
+const say = (t, m) => ask(t, m);
 const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   _s: {state:"off", mode:"discord", since:0, err:"", discord:true, engine:{}, version:"önizleme"},
   state(){ return JSON.stringify(this._s) },
@@ -310,7 +325,7 @@ function paintDns(){
 }
 function saveDns(ids, custom){
   const err = LD.setDns ? LD.setDns(ids.join(","), custom) : "";
-  if (err) { alert(err); return false; }
+  if (err) { say("Kaydedilemedi", err); return false; }
   try { st = JSON.parse(LD.state()) } catch (e) {}
   paintDns();
   if (st.state === "on") LD.start(mode); // yeni DNS ile yeniden kur
@@ -319,7 +334,7 @@ function saveDns(ids, custom){
 document.querySelectorAll("#dnsl button").forEach(b => b.onclick = () => {
   const sel = dnsSel(), id = b.dataset.d;
   const ids = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id);
-  if (!ids.length && !st.dnsCustom) { alert("En az bir DNS sunucusu seçili kalmalı."); return; }
+  if (!ids.length && !st.dnsCustom) { say("Bir DNS sunucusu seçili kalmalı", "En az bir sunucu seçin ya da özel bir DoH adresi girin."); return; }
   saveDns(ids, st.dnsCustom || "");
 });
 $("#dnsf").onsubmit = e => { e.preventDefault(); if (saveDns(dnsSel(), $("#dnsc").value.trim())) $("#dnsc").blur(); };
@@ -335,7 +350,7 @@ function paintUpd(){
   $("#upv").textContent = u.current ? "· kullandığınız v" + u.current : "";
   $("#updot").hidden = !u.available;
   $("#upt").innerHTML = u.error ? '<span style="color:var(--err)">' + esc(u.error) + "</span>"
-    : u.available ? '<b style="color:var(--ok)">Yeni sürüm var.</b> İstediğiniz sürümü seçip indirebilirsiniz.'
+    : u.available ? '<b style="color:var(--ok)">Yeni sürüm var.</b>'
     : "En son sürümü kullanıyorsunuz.";
   const rs = u.releases || [];
   $("#upl").innerHTML = rs.map(r =>
@@ -344,7 +359,7 @@ function paintUpd(){
     + (r.notes && r.notes.length ? "<ul>" + r.notes.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : '<p style="color:var(--mut);font-size:13px;margin-top:4px">Değişiklik notu yok.</p>')
     + (r.newer && r.apk ? '<button class="btn pri" data-v="' + esc(r.version) + '">Bu sürümü indir</button>' : "")
     + "</div>").join("");
-  $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = () => { if (LD.openUpdate) LD.openUpdate(b.dataset.v); });
+  $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = async () => { if (LD.openUpdate && await ask("v" + b.dataset.v + " indirilsin mi?", "APK tarayıcıyla iner. Dosyaya dokunup Güncelle'ye basın; ayarlarınız korunur.", "İndir")) LD.openUpdate(b.dataset.v); });
   $("#uph").hidden = !rs.some(r => r.newer && r.apk);
 }
 $("#upk").onclick = () => { lastUp = ""; $("#upk").disabled = true; $("#upk").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); };

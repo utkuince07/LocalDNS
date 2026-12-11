@@ -66,6 +66,13 @@ header{padding:16px 16px 0}
 .ok{color:var(--ok)}.bad{color:var(--err)}.dim{color:var(--mut);font-weight:400}.wn{color:var(--warn)}
 
 .card h3{margin:0 0 6px;font-size:14px;font-weight:650}
+/* Uygulama içi onay / uyarı kutusu (tarayıcının büyük pencereleri yerine) */
+.dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#0009;animation:dfade .12s ease-out}
+.dlg>div{width:100%;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 40px #0008}
+.dlg h4{margin:0 0 4px;font-size:14px;font-weight:650}
+.dlg p{margin:0;color:var(--mut);font-size:12.5px}
+.dlg .acts{display:flex;gap:8px;margin-top:12px}.dlg .acts .btn{flex:1;padding:8px 10px}
+@keyframes dfade{from{opacity:0}}
 .hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
 form{display:flex;gap:8px}
 input{flex:1;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
@@ -151,7 +158,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 <section class=page id=pset hidden>
   <div class=card>
     <div class=row><h3 style="margin:0">Güncelleme</h3><span class=dim id=upv></span></div>
-    <p class=hint id=upt>LocalDNS kendiliğinden hiçbir şey indirmez. Denetleyince yayımlanmış sürümler yenilikleriyle listelenir; istediğini sen seçip kurarsın.</p>
+    <p class=hint id=upt>Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.</p>
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
   </div>
@@ -197,8 +204,18 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 
 <div id=off><div id=offt>Bağlantı yok…</div></div>
 
+<div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ask: uygulamanın kendi küçük onay kutusu. yes yoksa yalnızca bilgi verir (Tamam düğmesi).
+function ask(title,msg,yes){return new Promise(res=>{
+  $('dlgt').textContent=title;$('dlgm').textContent=msg||'';$('dlgn').hidden=!yes;$('dlgy').textContent=yes||'Tamam';
+  const d=$('dlg');d.hidden=false;$('dlgy').focus();
+  const done=v=>{d.hidden=true;d.onkeydown=d.onclick=null;res(v);};
+  $('dlgy').onclick=()=>done(true);$('dlgn').onclick=()=>done(false);
+  d.onclick=e=>{if(e.target===d)done(false);};d.onkeydown=e=>{if(e.key==='Escape')done(false);};
+});}
+const say=(t,m)=>ask(t,m);
 const MN={discord:'Discord modu',web:'Web modu'};
 const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.',
  web:'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.'};
@@ -257,7 +274,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 addEventListener('keydown',e=>{if(e.key==='Escape')tab('home');if(e.key==='F5'||(e.ctrlKey&&['r','f','p','u','s','+','-','='].includes(e.key.toLowerCase())))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
 $('zsw').onclick=async()=>{await post('/api/zapret',{enabled:!(S&&S.zapretOn)});tick();};
-document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)alert(r.error);tick();});
+document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)say('Yapılamadı',r.error);tick();});
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};
 $('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent='Onarılıyor…';await post('/api/repair');$('fix').disabled=false;$('fix').textContent="DNS'i onar";tick();};
 $('nquit').onclick=()=>{$('off').className='show';$('offt').textContent='Kapatılıyor…';post('/api/quit');};
@@ -275,7 +292,7 @@ function renderDNS(s){
 async function saveDNS(ids,custom){const r=await post('/api/dns',{servers:ids,custom});if(r&&r.error){$('dnsc').focus();$('dnsc').setCustomValidity(r.error);$('dnsc').reportValidity();}tick();return r;}
 function toggleDNS(id){
   const d=S.dns,ids=d.selected.includes(id)?d.selected.filter(x=>x!==id):[...d.selected,id];
-  if(!ids.length&&!d.custom){alert('En az bir DNS sunucusu seçili kalmalı.');return;}
+  if(!ids.length&&!d.custom){say('Bir DNS sunucusu seçili kalmalı','En az bir sunucu seçin ya da özel bir DoH adresi girin.');return;}
   saveDNS(ids,d.custom);
 }
 $('dnsf').onsubmit=async e=>{e.preventDefault();const r=await saveDNS(S.dns.selected,$('dnsc').value.trim());if(!(r&&r.error))$('dnsc').blur();};
@@ -286,12 +303,12 @@ function renderUpd(){
   $('upv').textContent='Kullandığın: '+(u.current==='dev'?'geliştirici sürümü':u.current);
   $('updot').hidden=!u.available;
   const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
-  let t='LocalDNS kendiliğinden hiçbir şey indirmez. Denetleyince yayımlanmış sürümler yenilikleriyle listelenir; istediğini sen seçip kurarsın.';
+  let t='Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.';
   if(u.error)t='<span class=bad>'+esc(u.error)+'</span>';
   else if(u.state==='indiriliyor')t='<span class=wn>'+esc(u.target)+' indiriliyor ve doğrulanıyor…</span>';
   else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+' kuruldu.</span> LocalDNS kapanıp yeni sürümle açılıyor…';
   else if(u.state==='hata')t='<span class=bad>Kurulamadı: '+esc(u.stateErr||'')+'</span>';
-  else if(u.checked)t=u.available?'<b class=ok>Yeni sürüm var.</b> Aşağıdan istediğin sürümü seçip kurabilirsin.':'En son sürümü kullanıyorsun. Aşağıda önceki sürümler de var.';
+  else if(u.checked)t=u.available?'<b class=ok>Yeni sürüm var.</b>':'En son sürümü kullanıyorsun.';
   $('upt').innerHTML=t;
   $('upl').innerHTML=(u.releases||[]).map(r=>
     '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
@@ -304,9 +321,10 @@ function renderUpd(){
 }
 async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent='Denetleniyor…';const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent='Güncellemeleri denetle';if(r){U=r;renderUpd();}}
 async function install(v,label){
-  if(!confirm('LocalDNS '+v+' indirilip kurulacak. Program kısa bir süre kapanıp bu sürümle yeniden açılır; bağlıysa yeniden bağlanır. Devam edilsin mi?'))return;
+  const back=label&&label.indexOf('geri')>=0;
+  if(!await ask(back?'v'+v+' sürümüne dönülsün mü?':'v'+v+' kurulsun mu?','LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.',back?'Geri dön':'Kur'))return;
   const r=await post('/api/update/apply',{version:v});
-  if(r&&r.error){alert(r.error);return;}
+  if(r&&r.error){say('Güncelleme başlatılamadı',r.error);return;}
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);
 }
 $('upk').onclick=()=>upd(true);
