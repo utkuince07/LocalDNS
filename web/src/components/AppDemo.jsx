@@ -13,6 +13,13 @@ const DESC = {
   web: "Erişim engelli siteler için: bütün adresler güvenli DNS'ten çözülür, tarayıcıda bağlantı bölünür.",
 };
 const TABS = [['home', 'Ana sayfa'], ['set', 'Ayarlar'], ['stat', 'İstatistik'], ['log', 'Loglar']];
+// Uygulamadaki sekme simgeleriyle aynı
+const TAB_ICONS = {
+  home: <><path d="M3.5 10.5 12 3.5l8.5 7" /><path d="M5.5 9v11h4.5v-6h4v6h4.5V9" /></>,
+  set: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>,
+  stat: <><path d="M3.5 20.5h17" /><rect x="5" y="11" width="3.4" height="6.5" rx="1" /><rect x="10.3" y="5" width="3.4" height="12.5" rx="1" /><rect x="15.6" y="8.5" width="3.4" height="9" rx="1" /></>,
+  log: <><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" /><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" /></>,
+};
 // İstatistik sekmesi için örnek sayılar (son 7 gün; bugün canlı sayaçla artar)
 const WEEK = [['Cum', 418], ['Cmt', 515], ['Paz', 602], ['Pzt', 377], ['Sal', 461], ['Çar', 388]];
 const TOP = [['doubleclick.net', 812], ['googlesyndication.com', 604], ['app-measurement.com', 377], ['adservice.google.com', 215]];
@@ -114,9 +121,12 @@ export default function AppDemo({ demo }) {
           <button className="upl" onClick={openUpdate} title="En son sürümü kullanıyorsun (yeşil). Yeni sürüm gelince turuncu yanar." aria-label="Güncelleme durumu: en son sürüm"><i /></button>
           <em><Icon name="power" size={16} /></em>
         </div>
-        <div className="tabs" role="tablist" aria-label="Demo sekmeleri">
+        <div className="tabs" role="tablist" aria-label="Demo sekmeleri" style={{ '--i': TABS.findIndex(([id]) => id === tab) }}>
+          <i className="ind" aria-hidden="true" />
           {TABS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => demo.setTab(id)}>{label}</button>
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => demo.setTab(id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">{TAB_ICONS[id]}</svg>{label}
+            </button>
           ))}
         </div>
 

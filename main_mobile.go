@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -169,12 +170,22 @@ func main() {
 	go func() {
 		t := time.NewTicker(time.Second)
 		defer t.Stop()
-		for {
+		for tick := 0; ; tick++ {
 			select {
 			case <-ctx.Done():
 				return
 			case <-t.C:
+			case <-uiKick:
 			}
+			if !uiShown.Load() {
+				// Uygulama ekranda değilken yalnızca bildirim ve uyarılar için kısa durum, 5 saniyede bir
+				if tick%5 == 0 {
+					emit(map[string]any{"slim": true, "dns": stats.total.Load(), "voice": voiceSnapshot(),
+						"adblock": adSnapshot(), "threat": threatSnapshot(), "alert": alertSnapshot()})
+				}
+				continue
+			}
+			markUI()
 			n := stats.total.Load()
 			var avg int64
 			if n > 0 {
@@ -213,9 +224,27 @@ func main() {
 	applog("[OK] Motor durdu.")
 }
 
+// Uygulama ekranda mı ("ui 1" / "ui 0"); değilse motor az veri üretir
+var (
+	uiShown atomic.Bool
+	uiKick  = make(chan struct{}, 1)
+)
+
+func init() { uiShown.Store(true) }
+
 // command: uygulamadan gelen tek satırlık komut
 func command(line string) {
 	f := strings.Fields(line)
+	if len(f) == 2 && f[0] == "ui" {
+		uiShown.Store(f[1] == "1")
+		if f[1] == "1" {
+			select {
+			case uiKick <- struct{}{}: // tam durum hemen gönderilsin
+			default:
+			}
+		}
+		return
+	}
 	if len(f) == 1 && f[0] == "histreset" {
 		resetHistory()
 		return

@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"net"
+	"sync/atomic"
 	"time"
 )
 
@@ -47,7 +48,14 @@ func measureVoice(host string) int64 {
 	return max(1, best.Milliseconds())
 }
 
-// voicePingLoop: bağlıyken ses sunucusu bilindiği sürece ölçer (yeni sunucuda hemen, sonra 15 saniyede bir)
+// uiSeen: arayüzün son açık görüldüğü an (UnixNano). Pencere / uygulama kapalıyken gereksiz ölçüm yapılmaz.
+var uiSeen atomic.Int64
+
+func markUI()        { uiSeen.Store(time.Now().UnixNano()) }
+func uiActive() bool { return time.Since(time.Unix(0, uiSeen.Load())) < 15*time.Second }
+
+// voicePingLoop: bağlıyken ses sunucusu bilindiği sürece ölçer (yeni sunucuda hemen, sonra 15 saniyede bir).
+// Arayüz açık değilse ölçmez: sonucu gören yoksa ağ ve pil harcanmasın.
 func voicePingLoop(ctx context.Context) {
 	t := time.NewTicker(5 * time.Second)
 	defer t.Stop()
@@ -57,7 +65,7 @@ func voicePingLoop(ctx context.Context) {
 		voiceMu.Lock()
 		host, ok := voice.Host, voice.OK == nil || *voice.OK
 		voiceMu.Unlock()
-		if host != "" && ok && (host != lastHost || time.Since(lastAt) >= 15*time.Second) {
+		if host != "" && ok && uiActive() && (host != lastHost || time.Since(lastAt) >= 15*time.Second) {
 			lastHost, lastAt = host, time.Now()
 			ms := measureVoice(host)
 			voiceMu.Lock()

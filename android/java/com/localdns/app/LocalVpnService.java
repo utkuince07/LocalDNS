@@ -340,6 +340,7 @@ public class LocalVpnService extends VpnService {
                 if (tun == null) throw new Exception(L.t("VPN izni yok. Uygulamadan yeniden bağlanın.", "No VPN permission. Connect again from the app."));
                 Engine e = new Engine(this::onEngineExit, this::alert);
                 e.start(this, tun, m);
+                if (!MainActivity.visible) e.command("ui 0"); // uygulama ekranda değilse motor az veri üretsin
                 engine = e;
                 since = System.currentTimeMillis();
                 state = "on";

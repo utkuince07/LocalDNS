@@ -30,11 +30,19 @@ header{padding:16px 16px 0}
 .top h1{flex:1;margin:0;font-size:16px;font-weight:650}
 .icon{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
 .icon:hover{color:var(--err);background:var(--card)}
-.tabs{display:flex;gap:4px;margin-top:14px;padding:4px;background:var(--card);border-radius:12px}
-.tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:7px 0;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut)}
+.tabs{position:relative;display:flex;gap:2px;margin-top:14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tabs .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:var(--acd);box-shadow:inset 0 0 0 1px #2dd4bf33;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+.tabs button{all:unset;cursor:pointer;position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--mut);white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.tabs button svg{width:20px;height:20px;stroke-width:1.9;transition:transform .3s cubic-bezier(.3,1.25,.4,1)}
 .tabs button:hover{color:var(--fg)}
-.tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px var(--shadow)}
-.tabs button:focus-visible{outline:2px solid var(--ac)}
+.tabs button[aria-selected=true]{color:var(--ac)}
+.tabs button[aria-selected=true] svg{transform:translateY(-1px) scale(1.08)}
+.tabs button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.tabs .updot{position:absolute;top:5px;left:calc(50% + 8px);margin:0;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--card)}
+@media (prefers-reduced-motion:reduce){.tabs .ind,.tabs button,.tabs button svg,.page{transition:none!important;animation:none!important}}
+.page.in-l{animation:inl .24s ease-out}.page.in-r{animation:inr .24s ease-out}
+@keyframes inl{from{transform:translateX(24px);opacity:.25}}
+@keyframes inr{from{transform:translateX(-24px);opacity:.25}}
 
 .page{flex:1;min-height:0;overflow:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -133,7 +141,6 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 .verd{margin:12px 0 8px;font-weight:600;font-size:13px}
 .srow{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
 .srow span{color:var(--mut);flex:none}.srow b{font-weight:600;text-align:right;overflow-wrap:anywhere}
-.tabs button{font-size:12.5px}
 .seg.two{grid-template-columns:1fr 1fr}
 .row.sub{margin:10px 0 0}.row.sub>span{font-size:13px}
 .row.sub small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35}
@@ -174,10 +181,11 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <button class=icon id=nquit title="Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)" aria-label="Çıkış"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
   <div class=tabs role=tablist>
-    <button role=tab id=nhome data-t=home aria-selected=true>Ana sayfa</button>
-    <button role=tab id=nset data-t=set aria-selected=false>Ayarlar<i class=updot id=updot hidden title="Yeni sürüm var"></i></button>
-    <button role=tab id=nstat data-t=stat aria-selected=false>İstatistik</button>
-    <button role=tab id=nlog data-t=log aria-selected=false>Loglar</button>
+    <i class=ind aria-hidden=true></i>
+    <button role=tab id=nhome data-t=home aria-selected=true><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></svg>Ana sayfa</button>
+    <button role=tab id=nset data-t=set aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx=15 cy=7 r=2.2 /><circle cx=9 cy=17 r=2.2 /></svg>Ayarlar<i class=updot id=updot hidden title="Yeni sürüm var"></i></button>
+    <button role=tab id=nstat data-t=stat aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3.5 20.5h17"/><rect x=5 y=11 width=3.4 height=6.5 rx=1 /><rect x=10.3 y=5 width=3.4 height=12.5 rx=1 /><rect x=15.6 y=8.5 width=3.4 height=9 rx=1 /></svg>İstatistik</button>
+    <button role=tab id=nlog data-t=log aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><rect x=4.5 y=3.5 width=15 height=17 rx=2.5 /><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>Loglar</button>
   </div>
 </header>
 
@@ -460,46 +468,49 @@ const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Di�
 let S=null,sel=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
+// hx(e).v=html: içerik değişmediyse DOM'a dokunmaz (her saniyelik yenilemede gereksiz yeniden çizim olmasın)
+function hx(e){return{set v(x){if(e._h!==x){e._h=x;e.innerHTML=x;}}};}
+function tx(e){return{set v(x){x=String(x);if(e.textContent!==x)e.textContent=x;}};}
 function render(){
   const s=S,busy=['başlıyor','duruyor','yeniden'].includes(s.state),run=busy||s.state==='açık';
   if(!sel||run)sel=s.mode;
   document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.m===sel);b.disabled=run;});
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
-  $('big').textContent=T({'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı');
-  $('sub').textContent=s.msg||(s.state==='açık'?T(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
+  tx($('big')).v=T({'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı');
+  tx($('sub')).v=s.msg||(s.state==='açık'?T(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
     :s.state==='yeniden'?mn(s.mode)+T(' için Windows yönetici izni istiyor.')
     :T(DESC[sel]));
   const go=$('go');go.disabled=busy;go.className='go '+cls;
-  $('gol').textContent=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
+  tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık'&&s.mode==='discord';
   const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;$('prow').hidden=!wb;
-  if(wb)$('po').innerHTML=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
+  if(wb)hx($('po')).v=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
     :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'
     :'<span class=wn>'+T('Tarayıcı proxy ayarını henüz almadı')+'</span> <small class=dim>· '+T("tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN'i kapalı olmalı")+'</small>';
-  if(wb){const bl=s.webBlocked||[];$('bo').innerHTML=bl.length?'<span class=ok>'+bl.length+T(' engelli site tünelden açılıyor')+'</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
+  if(wb){const bl=s.webBlocked||[];hx($('bo')).v=bl.length?'<span class=ok>'+bl.length+T(' engelli site tünelden açılıyor')+'</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
     :'<span class=dim>'+T('Henüz engelli site açılmadı')+'</span>'+(s.browserConns>0?' <small class=dim>· '+T("tarayıcı proxy'de ")+s.browserConns+T(' bağlantı')+'</small>':'');}
   $('vrow').hidden=$('zrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
-    $('up').textContent=h?h+(LANG==='en'?' h ':' sa ')+m+(LANG==='en'?' min':' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');$('qn').textContent=s.total;}
+    tx($('up')).v=h?h+(LANG==='en'?' h ':' sa ')+m+(LANG==='en'?' min':' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');tx($('qn')).v=s.total;}
   if(vr){
     const v=s.voice||{},vms=v.ms?' · <b class='+(v.ms<80?'ok':v.ms<150?'wn':'bad')+' title="'+T('Ses sunucusuna gidiş-dönüş süresi')+'">'+v.ms+' ms</b>':'';
-    $('vo').innerHTML='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+vms+'</small>';
+    hx($('vo')).v='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+vms+'</small>';
     const zm=esc(s.zapretMsg||'');
-    $('zp').innerHTML=s.zapretState==='açık'?'<span class=ok>'+T('Açık')+'</span> <small>· '+T('Yöntem ')+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||T('İndiriliyor…'))+'</span>'
+    hx($('zp')).v=s.zapretState==='açık'?'<span class=ok>'+T('Açık')+'</span> <small>· '+T('Yöntem ')+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||T('İndiriliyor…'))+'</span>'
       :s.zapretState==='hata'?'<span class=bad>'+T('Hata')+'</span> · '+(s.zapretAV?T('Antivirüs engelledi'):zm):'<span class=dim>'+T('Kapalı')+(s.zapretOn?'':' ('+T('ayarlardan aç')+')')+'</span>';
   }
   document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
   document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
   renderAd(s.adblock);renderDNS(s);renderExtra(s);
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
-  $('zver').textContent=s.zapretVersion?T('Kurulu: ')+s.zapretVersion+'.':T('Henüz kurulmadı.');
-  $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||T('İndiriliyor…')):T(s.zapretVersion?'Yeniden indir':'Şimdi indir');
+  tx($('zver')).v=s.zapretVersion?T('Kurulu: ')+s.zapretVersion+'.':T('Henüz kurulmadı.');
+  $('zupd').disabled=s.zapretState==='indiriliyor';tx($('zupd')).v=s.zapretState==='indiriliyor'?(s.zapretMsg||T('İndiriliyor…')):T(s.zapretVersion?'Yeniden indir':'Şimdi indir');
   renderBlocked(s.blocked||[]);
-  $('sts').innerHTML=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+T(b)+'</span></div>').join('');
+  hx($('sts')).v=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+T(b)+'</span></div>').join('');
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
-  lg.textContent=s.log.join('\n');if(bottom)lg.scrollTop=lg.scrollHeight;
+  const lt=s.log.join('\n');if(lg._t!==lt){lg._t=lt;lg.textContent=lt;if(bottom)lg.scrollTop=lg.scrollHeight;}
 }
 async function tick(){
   try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;$('off').className='';render();}
@@ -508,8 +519,20 @@ async function tick(){
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.m;post('/api/mode',{mode:sel});if(S)render();});
 $('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:sel});tick();};
-const tab=t=>{document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  ['home','set','stat','log'].forEach(n=>$('p'+n).hidden=n!==t);if(t==='log'){const l=$('lg');l.scrollTop=l.scrollHeight;}if(t==='stat')loadHist();};
+// Sekmeler: seçili sekmenin arkasındaki vurgu kayarak gider, sayfa da o yönden gelir
+const TABS=['home','set','stat','log'];let curTab='home';
+function moveInd(instant){
+  const b=document.querySelector('.tabs button[aria-selected=true]'),i=document.querySelector('.tabs .ind');if(!b||!i||!b.offsetWidth)return;
+  if(instant)i.style.transition='none';
+  const r=b.getBoundingClientRect(),p=i.parentNode,pr=p.getBoundingClientRect();
+  i.style.width=r.width+'px';i.style.transform='translateX('+(r.left-pr.left-p.clientLeft)+'px)';
+  if(instant){void i.offsetWidth;i.style.transition='';}
+}
+addEventListener('resize',()=>moveInd(true));
+const tab=t=>{const dir=TABS.indexOf(t)>TABS.indexOf(curTab)?'l':'r',ch=t!==curTab;curTab=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));moveInd();
+  TABS.forEach(n=>$('p'+n).hidden=n!==t);
+  if(ch){const pg=$('p'+t);pg.classList.remove('in-l','in-r');void pg.offsetWidth;pg.classList.add('in-'+dir);}if(t==='log'){const l=$('lg');l.scrollTop=l.scrollHeight;}if(t==='stat')loadHist();};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 addEventListener('keydown',e=>{if(e.key==='Escape')tab('home');if(e.key==='F5'||(e.ctrlKey&&['r','f','p','u','s','+','-','='].includes(e.key.toLowerCase())))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
@@ -520,11 +543,11 @@ function renderAd(a){
   if(!a)return;AD=a;
   $('adsw').setAttribute('aria-checked',!!a.on);
   document.querySelectorAll('.seg.ad button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a===a.level));
-  $('adh').textContent=T(ADH[a.level]||'');
+  tx($('adh')).v=T(ADH[a.level]||'');
   if(document.activeElement!==$('ada'))$('ada').value=(a.allow||[]).join(', ');
   let t='';
   t=filterText(a,'Engel listesi indiriliyor…');
-  $('ads').innerHTML=t;
+  hx($('ads')).v=t;
   $('adu').hidden=!a.on;
 }
 async function saveAd(p){const r=await post('/api/adblock',Object.assign({enabled:AD?AD.on:false,level:AD?AD.level:'normal',allow:AD?AD.allow:[]},p));if(r)renderAd(r);}
@@ -546,7 +569,7 @@ function renderDNS(s){
   }
   $('dnsl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',d.selected.includes(b.dataset.d)));
   if(document.activeElement!==$('dnsc'))$('dnsc').value=d.custom||'';
-  $('dnss').innerHTML=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>'+T('ulaşılamıyor')+'</span>':'—')).join(' · ');
+  hx($('dnss')).v=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>'+T('ulaşılamıyor')+'</span>':'—')).join(' · ');
 }
 async function saveDNS(ids,custom){const r=await post('/api/dns',{servers:ids,custom});if(r&&r.error){$('dnsc').focus();$('dnsc').setCustomValidity(r.error);$('dnsc').reportValidity();}tick();return r;}
 async function toggleDNS(id){
@@ -569,8 +592,8 @@ function renderUpd(){
   else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+T(' kuruldu.')+'</span>'+T(' LocalDNS kapanıp yeni sürümle açılıyor…');
   else if(u.state==='hata')t='<span class=bad>'+T('Kurulamadı: ')+esc(u.stateErr||'')+'</span>';
   else if(u.checked)t=u.available?'<b class=ok>'+T('Yeni sürüm var.')+'</b>':T('En son sürümü kullanıyorsun.');
-  $('upt').innerHTML=t;
-  $('upl').innerHTML=(u.releases||[]).filter(r=>r.newer).map(r=>
+  hx($('upt')).v=t;
+  hx($('upl')).v=(u.releases||[]).filter(r=>r.newer).map(r=>
     '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
     +'<span class="tag new">'+T('Yeni')+'</span></div>'
     +(r.notes&&r.notes.length?'<ul class=notes>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class=hint>'+T('Değişiklik notu yok.')+'</p>')
@@ -668,20 +691,20 @@ $('spb').onclick=async()=>{$('spb').disabled=true;$('spb').textContent=T('Ölç�
 // ---------- Zararlı site koruması ----------
 let THR=null;
 $('thsw').onclick=async()=>{const r=await post('/api/threat',{enabled:!(THR&&THR.on)});if(r){THR=r;renderThreat(r);}};
-function renderThreat(a){if(!a)return;THR=a;$('thsw').setAttribute('aria-checked',!!a.on);$('ths').innerHTML=filterText(a,'Zararlı site listesi indiriliyor…');}
+function renderThreat(a){if(!a)return;THR=a;$('thsw').setAttribute('aria-checked',!!a.on);hx($('ths')).v=filterText(a,'Zararlı site listesi indiriliyor…');}
 // ---------- Ses yöntemlerini otomatik deneme ----------
 function renderWizard(w,s){
   const box=$('wiz');
   if(w.on){
     box.hidden=false;
-    box.innerHTML=(w.step?'<b>'+esc(TF('Yöntem %1 deneniyor (%2/%3) · %4 sn',w.profile,w.step,w.total,w.left))+'</b>':'<b>'+T('zapret hazırlanıyor…')+'</b>')
+    hx(box).v=(w.step?'<b>'+esc(TF('Yöntem %1 deneniyor (%2/%3) · %4 sn',w.profile,w.step,w.total,w.left))+'</b>':'<b>'+T('zapret hazırlanıyor…')+'</b>')
       +'<p class=hint style="margin:6px 0 0">'+T("Discord'da bir ses kanalına gir. Ses gelince \"Ses geliyor\"a bas; LocalDNS o yöntemde kalır.")+'</p>'
       +'<div class=btns><button class="btn pri" id=wzok>'+T('Ses geliyor')+'</button><button class=btn id=wzst>'+T('Durdur')+'</button></div>';
     $('wzok').onclick=async()=>{await post('/api/zapret/auto/ok');tick();};
     $('wzst').onclick=async()=>{await post('/api/zapret/auto',{enabled:false});tick();};
   }else if(w.result){
     box.hidden=false;
-    box.innerHTML=w.result==='ok'?'<span class=ok>'+T('Bu yöntem kaydedildi.')+'</span> ('+T('Yöntem ')+w.profile+')'
+    hx(box).v=w.result==='ok'?'<span class=ok>'+T('Bu yöntem kaydedildi.')+'</span> ('+T('Yöntem ')+w.profile+')'
       :w.result==='none'?'<span class=wn>'+T('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.')+'</span>'
       :'<span class=bad>'+T('zapret başlatılamadı. Ana sayfadaki hata mesajına bak.')+'</span>';
   }else box.hidden=true;
@@ -758,6 +781,12 @@ async function loadHist(){
 $('hrst').onclick=async()=>{if(!await ask(T('İstatistik sıfırlansın mı?'),T('Bütün günlerin sayıları ve listeler silinir.'),T('Sıfırla')))return;await post('/api/history/reset');loadHist();};
 setInterval(()=>{if(!$('pstat').hidden)loadHist();},15000);
 // Bağlanırken/keserken durum 4 kat daha sık sorulur: değişiklik hemen görünür
-(async function loop(){await tick();setTimeout(loop,S&&['başlıyor','duruyor','yeniden'].includes(S.state)?250:1000);})();
+// Pencere gizliyken (tepsideyken) motor sorgulanmaz; görünür olunca hemen yenilenir
+// Masaüstü uygulaması pencere tepsiye inince ldVis(false), açılınca ldVis(true) çağırır
+let shown=!window.__ldHidden;const hid=()=>document.hidden||!shown;
+function ldVis(v){shown=!!v;if(!hid()){tick();moveInd(true);}}
+(async function loop(){if(!hid())await tick();setTimeout(loop,S&&!hid()&&['başlıyor','duruyor','yeniden'].includes(S.state)?250:1000);})();
+document.addEventListener('visibilitychange',()=>{if(!hid()){tick();moveInd(true);}});
+moveInd(true);if(document.fonts)document.fonts.ready.then(()=>moveInd(true));
 upd(false);
 </script>

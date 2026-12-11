@@ -57,6 +57,8 @@ fn show(app: &AppHandle) {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
+        // Sayfa yeniden görünür: hemen yenilesin
+        let _ = w.eval("window.ldVis&&ldVis(true)");
     }
 }
 
@@ -184,6 +186,8 @@ fn main() {
                 .maximizable(false)
                 .center()
                 .visible(!HIDDEN.load(Ordering::Relaxed))
+                // Tepside başlarsa sayfa gizli olduğunu bilsin (motoru boşuna sorgulamasın)
+                .initialization_script(if HIDDEN.load(Ordering::Relaxed) { "window.__ldHidden=true" } else { "" })
                 .build()?;
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
             let w = win.clone();
@@ -191,6 +195,8 @@ fn main() {
                 if let WindowEvent::CloseRequested { api, .. } = e {
                     api.prevent_close();
                     let _ = w.hide();
+                    // Tepsideyken arayüz motoru sorgulamaz
+                    let _ = w.eval("window.ldVis&&ldVis(false)");
                 }
             });
 

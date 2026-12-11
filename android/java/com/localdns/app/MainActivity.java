@@ -147,6 +147,33 @@ public class MainActivity extends Activity {
         moveTaskToBack(true); // bağlantı arka planda sürer
     }
 
+    // Ekranda değilken WebView'in zamanlayıcıları durur ve motor az veri üretir (pil)
+    static volatile boolean visible = false;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+        if (web != null) {
+            web.onResume();
+            web.resumeTimers();
+        }
+        Engine e = LocalVpnService.engine;
+        if (e != null) e.command("ui 1");
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        if (web != null) {
+            web.onPause();
+            web.pauseTimers();
+        }
+        Engine e = LocalVpnService.engine;
+        if (e != null) e.command("ui 0");
+        super.onPause();
+    }
+
     @Override
     protected void onDestroy() {
         if (web != null) web.destroy();
@@ -174,8 +201,7 @@ public class MainActivity extends Activity {
                 o.put("since", LocalVpnService.since);
                 o.put("err", LocalVpnService.error);
                 o.put("discord", LocalVpnService.discordInstalled(a));
-                Engine e = LocalVpnService.engine;
-                o.put("engine", e != null ? new JSONObject(e.status()) : new JSONObject());
+                o.put("engine", "@@ENGINE@@"); // aşağıda motorun satırı olduğu gibi konur
                 o.put("version", BuildConfigVersion.NAME);
                 o.put("dns", LocalVpnService.prefs(a).getString("dns", "cloudflare"));
                 o.put("dnsCustom", LocalVpnService.prefs(a).getString("dnsCustom", ""));
@@ -194,7 +220,11 @@ public class MainActivity extends Activity {
                 o.put("night", a.night());
             } catch (JSONException ignored) {
             }
-            return o.toString();
+            // Motorun durum satırı zaten JSON: her saniye yeniden ayrıştırıp yazmak yerine olduğu gibi eklenir
+            Engine e = LocalVpnService.engine;
+            String es = e != null ? e.status() : "{}";
+            if (!es.startsWith("{") || !es.endsWith("}")) es = "{}";
+            return o.toString().replace("\"@@ENGINE@@\"", es);
         }
 
         @JavascriptInterface

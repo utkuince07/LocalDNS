@@ -61,6 +61,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		js(map[string]string{"app": "localdns"})
 		return
 	case "/api/stats":
+		markUI()
 		s := eng.snapshot()
 		n := stats.total.Load()
 		avg := int64(0)

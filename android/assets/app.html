@@ -35,9 +35,16 @@ header{padding:14px 16px 0}
 .upb.busy i{animation:upblink .9s ease-in-out infinite}
 @keyframes upglow{50%{box-shadow:0 0 0 5px #f59e0b22,0 0 16px 5px #f59e0bcc}}
 @keyframes upblink{50%{opacity:.35}}
-.tabs{display:flex;gap:3px;margin-top:14px;padding:4px;background:var(--card);border-radius:12px;border:1px solid var(--line)}
-.tabs button{all:unset;flex:1;min-width:0;text-align:center;padding:9px 0;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 3px var(--shadow)}
+.tabs{position:relative;display:flex;gap:2px;margin-top:14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tabs .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:var(--acd);box-shadow:inset 0 0 0 1px #2dd4bf33;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+.tabs button{all:unset;cursor:pointer;position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--mut);white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
+.tabs button svg{width:20px;height:20px;stroke-width:1.9;transition:transform .3s cubic-bezier(.3,1.25,.4,1)}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-selected=true]{color:var(--ac)}
+.tabs button[aria-selected=true] svg{transform:translateY(-1px) scale(1.08)}
+.tabs button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.tabs .updot{position:absolute;top:5px;left:calc(50% + 8px);margin:0;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--card)}
+@media (prefers-reduced-motion:reduce){.tabs .ind,.tabs button,.tabs button svg,.page{transition:none!important;animation:none!important}}
 
 .page{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
 .page{touch-action:pan-y}.page.in-l{animation:inl .22s ease-out}.page.in-r{animation:inr .22s ease-out}
@@ -192,11 +199,12 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <button class="upb busy" id=upb aria-label="Güncelleme durumu"><i></i></button>
   </div>
   <div class=tabs role=tablist>
-    <button role=tab data-t=home aria-selected=true>Ana sayfa</button>
-    <button role=tab data-t=set aria-selected=false>Ayarlar</button>
-    <button role=tab data-t=stat aria-selected=false>İstatistik</button>
-    <button role=tab data-t=log aria-selected=false>Loglar</button>
-    <button role=tab data-t=help aria-selected=false>Yardım<i id=updot hidden style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-left:4px;vertical-align:middle"></i></button>
+    <i class=ind aria-hidden=true></i>
+    <button role=tab data-t=home aria-selected=true><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></svg>Ana sayfa</button>
+    <button role=tab data-t=set aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx=15 cy=7 r=2.2 /><circle cx=9 cy=17 r=2.2 /></svg>Ayarlar</button>
+    <button role=tab data-t=stat aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3.5 20.5h17"/><rect x=5 y=11 width=3.4 height=6.5 rx=1 /><rect x=10.3 y=5 width=3.4 height=12.5 rx=1 /><rect x=15.6 y=8.5 width=3.4 height=9 rx=1 /></svg>İstatistik</button>
+    <button role=tab data-t=log aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><rect x=4.5 y=3.5 width=15 height=17 rx=2.5 /><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>Loglar</button>
+    <button role=tab data-t=help aria-selected=false><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=8.5 /><path d="M9.7 9.6a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2-2.3 3.5"/><path d="M12 17.2v.01"/></svg>Yardım<i class=updot id=updot hidden></i></button>
   </div>
 </header>
 
@@ -562,6 +570,9 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
 let st = {}, mode = "discord", lastLog = "";
 const has = f => typeof LD[f] === "function";
 const nf = n => Number(n || 0).toLocaleString(LANG === "en" ? "en-US" : "tr-TR");
+// hx(e).v = html: içerik değişmediyse DOM'a dokunmaz
+function hx(e){ return { set v(x){ if (e._h !== x) { e._h = x; e.innerHTML = x; } } }; }
+function tx(e){ return { set v(x){ x = String(x); if (e.textContent !== x) e.textContent = x; } }; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) }
 function reload(){ try { st = JSON.parse(LD.state()) } catch (e) {} }
 // Bağlıyken bir ayar değişince yeni ayarla yeniden bağlanılır
@@ -575,12 +586,23 @@ function showTab(t){
   const dir = TABS.indexOf(t) > TABS.indexOf(tab) ? "l" : "r";
   tab = t;
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.t === t));
+  moveInd();
   for (const p of TABS) $("#p" + p).hidden = p !== t;
   const pg = $("#p" + t);
   pg.classList.remove("in-l", "in-r"); void pg.offsetWidth; pg.classList.add("in-" + dir);
   if (t === "stat") loadHist();
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.t));
+// Seçili sekmenin arkasındaki vurgu kayarak gider
+function moveInd(instant){
+  const b = document.querySelector(".tabs button[aria-selected=true]"), i = document.querySelector(".tabs .ind");
+  if (!b || !i || !b.offsetWidth) return;
+  if (instant) i.style.transition = "none";
+  const r = b.getBoundingClientRect(), p = i.parentNode, pr = p.getBoundingClientRect();
+  i.style.width = r.width + "px"; i.style.transform = "translateX(" + (r.left - pr.left - p.clientLeft) + "px)";
+  if (instant) { void i.offsetWidth; i.style.transition = ""; }
+}
+addEventListener("resize", () => moveInd(true));
 let sw0 = null;
 document.addEventListener("touchstart", e => {
   const t = e.touches[0];
@@ -629,56 +651,56 @@ function refresh(){
   applyPrefs();
   if (st.state !== "on" && st.state !== "connecting") { if (st.mode) mode = st.mode } else mode = st.mode;
   paintModes();
-  $("#ver").textContent = st.version ? "v" + st.version : "";
+  tx($("#ver")).v = st.version ? "v" + st.version : "";
   const dm = document.querySelector(".modes button[data-m=discord]");
   dm.classList.toggle("dis", !st.discord);
-  $("#dsm").textContent = T(st.discord ? "Yalnızca Discord uygulaması, ses dahil" : "Discord uygulaması yüklü değil");
+  tx($("#dsm")).v = T(st.discord ? "Yalnızca Discord uygulaması, ses dahil" : "Discord uygulaması yüklü değil");
   const n = appList().length;
-  $("#apm").textContent = n ? TF("%1 uygulama seçili", n) : T("Yalnızca seçtiğiniz uygulamalar");
+  tx($("#apm")).v = n ? TF("%1 uygulama seçili", n) : T("Yalnızca seçtiğiniz uygulamalar");
 
   const go = $("#go"), big = $("#big"), sub = $("#sub");
   go.className = "go"; big.className = "";
   const e = st.engine || {};
   if (st.state === "on") {
-    go.classList.add("on"); big.classList.add("on"); big.textContent = T("Bağlı");
-    sub.textContent = TF("%1 LocalDNS üzerinden geçiyor.", modeName(mode));
+    go.classList.add("on"); big.classList.add("on"); tx(big).v = T("Bağlı");
+    tx(sub).v = TF("%1 LocalDNS üzerinden geçiyor.", modeName(mode));
   } else if (st.state === "connecting") {
-    go.classList.add("busy"); big.classList.add("busy"); big.textContent = T("Bağlanıyor…");
-    sub.textContent = T("VPN izni isteniyorsa onaylayın.");
+    go.classList.add("busy"); big.classList.add("busy"); tx(big).v = T("Bağlanıyor…");
+    tx(sub).v = T("VPN izni isteniyorsa onaylayın.");
   } else if (st.state === "paused") {
-    go.classList.add("pz"); big.classList.add("pz"); big.textContent = T("Duraklatıldı");
-    sub.textContent = T(st.netMode === "cell" ? "Mobil veriye geçince kendiliğinden açılır. Kapatmak için dokun." : "Wi‑Fi'ye bağlanınca kendiliğinden açılır. Kapatmak için dokun.");
+    go.classList.add("pz"); big.classList.add("pz"); tx(big).v = T("Duraklatıldı");
+    tx(sub).v = T(st.netMode === "cell" ? "Mobil veriye geçince kendiliğinden açılır. Kapatmak için dokun." : "Wi‑Fi'ye bağlanınca kendiliğinden açılır. Kapatmak için dokun.");
   } else if (st.state === "error") {
-    go.classList.add("err"); big.classList.add("err"); big.textContent = T("Kapalı");
-    sub.textContent = T("Tekrar denemek için dokun.");
+    go.classList.add("err"); big.classList.add("err"); tx(big).v = T("Kapalı");
+    tx(sub).v = T("Tekrar denemek için dokun.");
   } else {
-    big.textContent = T("Kapalı"); sub.textContent = T("Bağlanmak için dokun.");
+    tx(big).v = T("Kapalı"); tx(sub).v = T("Bağlanmak için dokun.");
   }
   $("#errc").hidden = st.state !== "error" || !st.err;
-  $("#errt").textContent = st.err || "";
+  tx($("#errt")).v = st.err || "";
 
   const on = st.state === "on";
   $("#tiles").hidden = !on; $("#tip").hidden = on;
   $("#after").hidden = !(on && mode === "discord" && st.discord && Date.now() - st.since < 120000);
   if (on) {
-    $("#up").textContent = dur(Date.now() - st.since);
-    $("#qn").innerHTML = nf(e.dns) + (e.avgMs ? ` <small>· ${T("ort. ")}${e.avgMs} ms</small>` : "");
-    $("#tn").innerHTML = nf(e.tunnels) + (e.failures ? ` <small class=wn>· ${e.failures}${T(" başarısız")}</small>` : "");
-    $("#dt").innerHTML = `↓ ${mb(e.in)} <small>· ↑ ${mb(e.out)}</small>`;
+    tx($("#up")).v = dur(Date.now() - st.since);
+    hx($("#qn")).v = nf(e.dns) + (e.avgMs ? ` <small>· ${T("ort. ")}${e.avgMs} ms</small>` : "");
+    hx($("#tn")).v = nf(e.tunnels) + (e.failures ? ` <small class=wn>· ${e.failures}${T(" başarısız")}</small>` : "");
+    hx($("#dt")).v = `↓ ${mb(e.in)} <small>· ↑ ${mb(e.out)}</small>`;
     const ad = e.adblock, th = e.threat;
     $("#tad").hidden = !(ad && ad.on); $("#tth").hidden = !(th && th.on);
-    if (ad && ad.on) $("#adn").textContent = nf(ad.blocked);
-    if (th && th.on) $("#thn").textContent = nf(th.blocked);
+    if (ad && ad.on) tx($("#adn")).v = nf(ad.blocked);
+    if (th && th.on) tx($("#thn")).v = nf(th.blocked);
     const v = e.voice || {};
     const vms = v.ms ? ` <small>· </small><span class=${v.ms < 80 ? "ok" : v.ms < 150 ? "wn" : "bad"}>${v.ms} ms</span>` : "";
-    $("#vo").innerHTML = v.ok === true ? `<span class=ok>${T("Bağlandı")}</span>${vms} <small>· ${esc(v.host)}</small>`
+    hx($("#vo")).v = v.ok === true ? `<span class=ok>${T("Bağlandı")}</span>${vms} <small>· ${esc(v.host)}</small>`
       : v.ok === false ? `<span class=bad>${T("Bağlanamadı")}</span> <small>· ${esc(v.err)}</small>`
       : v.host ? `<span>${T("Ses sunucusu bulundu")}</span>${vms} <small>· ${esc(v.host)}</small>`
       : `<span class=dim>${T("Bir ses kanalına girince görünür")}</span>`;
   }
-  $("#s1").textContent = nf(e.dns); $("#s2").textContent = nf(e.tunnels); $("#s3").textContent = nf(e.failures);
+  tx($("#s1")).v = nf(e.dns); tx($("#s2")).v = nf(e.tunnels); tx($("#s3")).v = nf(e.failures);
   const rec = e.recent || [];
-  if (rec.length) $("#recent").innerHTML = rec.slice(0, 15).map(r =>
+  if (rec.length) hx($("#recent")).v = rec.slice(0, 15).map(r =>
     `<div><span>${esc(r.name)}</span><span>${esc(T(r.src))}${r.ms ? " · " + r.ms + " ms" : ""}</span></div>`).join("");
   paintBlocked(e.blocked || []);
   const log = (e.log || []).join("\n");
@@ -707,7 +729,7 @@ function paintSettings(){
   document.querySelectorAll("#nmd button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === (st.netMode || "off")));
   sw("#dasw", st.dnsAuto); sw("#thsw", st.threat);
   const apps = appList();
-  $("#apc").textContent = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
+  tx($("#apc")).v = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
   paintDns(); paintAd(); paintThreat(); paintExport();
 }
 $("#acsw").onclick = () => setPref("autoConnect", !st.autoConnect);
@@ -728,7 +750,7 @@ function paintDns(){
   if (document.activeElement !== $("#dnsc")) $("#dnsc").value = st.dnsCustom || "";
   const lab = (st.engine || {}).dnsLabel;
   $("#dnsa").hidden = !st.dnsAuto;
-  $("#dnsa").textContent = st.state === "on" && lab ? T("Şu an kullanılan: ") + lab : T("Bağlanınca en hızlı sunucular seçilir.");
+  tx($("#dnsa")).v = st.state === "on" && lab ? T("Şu an kullanılan: ") + lab : T("Bağlanınca en hızlı sunucular seçilir.");
 }
 function saveDns(ids, custom){
   const err = has("setDns") ? LD.setDns(ids.join(","), custom) : "";
@@ -782,7 +804,7 @@ function paintAd(){
   document.querySelectorAll("#adl button").forEach(b => b.setAttribute("aria-checked", b.dataset.a === lv));
   $("#adl").hidden = $("#adf").hidden = !on;
   if (document.activeElement !== $("#ada")) $("#ada").value = (st.adAllow || "").split(",").filter(Boolean).join(", ");
-  $("#ads").innerHTML = filterText((st.engine || {}).adblock, on, ADH[lv], "ad");
+  hx($("#ads")).v = filterText((st.engine || {}).adblock, on, ADH[lv], "ad");
 }
 function saveAd(p){
   const n = Object.assign({on: !!st.adOn, level: st.adLevel || "normal", allow: st.adAllow || ""}, p);
@@ -794,7 +816,7 @@ document.querySelectorAll("#adl button").forEach(b => b.onclick = () => { if (b.
 $("#adf").onsubmit = e => { e.preventDefault(); saveAd({allow: $("#ada").value}); $("#ada").blur(); };
 
 // Zararlı site koruması
-function paintThreat(){ $("#ths").innerHTML = filterText((st.engine || {}).threat, !!st.threat, "Bağlanınca liste indirilir (yaklaşık 4 MB).", "threat") }
+function paintThreat(){ hx($("#ths")).v = filterText((st.engine || {}).threat, !!st.threat, "Bağlanınca liste indirilir (yaklaşık 4 MB).", "threat") }
 $("#thsw").onclick = () => { if (has("setThreat")) LD.setThreat(!st.threat); reload(); paintThreat(); sw("#thsw", st.threat); reconnect(); };
 
 // Ayarlar dosyası: Android'in dosya seçicisiyle
@@ -1056,6 +1078,7 @@ $("#rpb").onclick = () => {
 
 refresh();
 setInterval(refresh, 1000);
+moveInd(true); if (document.fonts) document.fonts.ready.then(() => moveInd(true));
 </script>
 </body>
 </html>

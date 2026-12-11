@@ -315,9 +315,13 @@ func setupTray(w webview2.WebView) *tray {
 	t.oldProc = old
 	t.add()
 	go func() {
+		last := ""
 		for range time.Tick(2 * time.Second) {
-			tip := trayTip()
-			w.Dispatch(func() { t.setTip(tip) })
+			// yalnızca değişince arayüz iş parçacığına iş gönderilir
+			if tip := trayTip(); tip != last {
+				last = tip
+				w.Dispatch(func() { t.setTip(tip) })
+			}
 		}
 	}()
 	return t
