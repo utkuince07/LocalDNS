@@ -234,6 +234,8 @@ var stats struct {
 	total, hits, stale, errors, tunnels, failures, sumMs atomic.Int64
 	mu                                                   sync.Mutex
 	recent                                               []recentItem
+	seenDNS                                              map[string]bool   // sorulan adlar (site testi için)
+	seenTun                                              map[string]string // ad -> son tünel sonucu
 }
 
 func logQuery(name, typ, src string, ms int64) {
@@ -242,7 +244,35 @@ func logQuery(name, typ, src string, ms int64) {
 	if len(stats.recent) > 40 {
 		stats.recent = stats.recent[:40]
 	}
+	if typ == "TÜNEL" {
+		if h, _, err := net.SplitHostPort(name); err == nil {
+			if stats.seenTun == nil || len(stats.seenTun) > 4000 {
+				stats.seenTun = map[string]string{}
+			}
+			stats.seenTun[h] = src
+		}
+	} else if typ != "HTTP" {
+		if stats.seenDNS == nil || len(stats.seenDNS) > 4000 {
+			stats.seenDNS = map[string]bool{}
+		}
+		stats.seenDNS[name] = true
+	}
 	stats.mu.Unlock()
+}
+
+// seenHost: bu ad (ya da www. hali) için DNS sorusu geldi mi, son tünel sonucu ne?
+func seenHost(host string) (dns bool, tunnel string) {
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+	for _, n := range []string{host, "www." + host} {
+		if stats.seenDNS[n] {
+			dns = true
+		}
+		if t, ok := stats.seenTun[n]; ok && tunnel == "" {
+			tunnel = t
+		}
+	}
+	return
 }
 
 // ---------- DNS paket yardımcıları ----------

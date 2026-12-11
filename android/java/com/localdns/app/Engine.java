@@ -27,6 +27,7 @@ final class Engine {
     private Process proc;
     private OutputStream stdin;
     private volatile String status = "{}";
+    private volatile String siteTest = "";
     private volatile String fatal = null;
     private volatile boolean stopping = false;
 
@@ -36,6 +37,22 @@ final class Engine {
 
     String status() {
         return status;
+    }
+
+    String siteTest() {
+        return siteTest;
+    }
+
+    /** Motora tek satırlık komut gönderir (ör. site testi). */
+    synchronized boolean command(String line) {
+        if (stdin == null || line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) return false;
+        try {
+            stdin.write((line + "\n").getBytes("UTF-8"));
+            stdin.flush();
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     void start(Context ctx, ParcelFileDescriptor tun, String mode) throws IOException {
@@ -119,6 +136,8 @@ final class Engine {
                     } catch (org.json.JSONException ignored) {
                     }
                     reason = fatal;
+                } else if (line.startsWith("{\"sitetest\"")) {
+                    siteTest = line;
                 } else if (line.startsWith("{")) {
                     status = line;
                 }

@@ -187,6 +187,48 @@ public class MainActivity extends Activity {
         // Güncelleme denetimi arka planda; sonuç updateInfo() ile okunur (arayüz donmasın)
         static volatile String updJson = "";
 
+        // Site testi: motor sitenin neden açılmadığını adım adım dener (yalnızca bağlıyken)
+        @JavascriptInterface
+        public String siteTest(String host) {
+            if (!ok()) return "";
+            Engine e = LocalVpnService.engine;
+            if (e == null || !"on".equals(LocalVpnService.state)) return "Önce bağlanın.";
+            String h = host == null ? "" : host.trim();
+            if (h.isEmpty() || h.length() > 300 || !h.matches("[A-Za-z0-9.:/?#=&%_@~+-]+")) return "Geçerli bir site adresi yazın (ör. ornek.com).";
+            return e.command("test " + h + " " + ispDns()) ? "" : "Motora ulaşılamadı.";
+        }
+
+        @JavascriptInterface
+        public String siteTestResult() {
+            if (!ok()) return "";
+            Engine e = LocalVpnService.engine;
+            return e != null ? e.siteTest() : "";
+        }
+
+        // VPN dışındaki ağın (Wi‑Fi / mobil veri) DNS sunucuları: sağlayıcının DNS'i ile karşılaştırmak için
+        private String ispDns() {
+            StringBuilder sb = new StringBuilder();
+            try {
+                android.net.ConnectivityManager cm = (android.net.ConnectivityManager) a.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+                for (android.net.Network n : cm.getAllNetworks()) {
+                    android.net.NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                    if (c == null || c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)
+                            || !c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
+                    android.net.LinkProperties lp = cm.getLinkProperties(n);
+                    if (lp == null) continue;
+                    for (java.net.InetAddress d : lp.getDnsServers()) {
+                        if (!(d instanceof java.net.Inet4Address)) continue;
+                        String ip = d.getHostAddress();
+                        if (sb.indexOf(ip) >= 0) continue;
+                        if (sb.length() > 0) sb.append(',');
+                        sb.append(ip);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return sb.length() > 0 ? sb.toString() : "-";
+        }
+
         @JavascriptInterface
         public void checkUpdate() {
             if (!ok()) return;

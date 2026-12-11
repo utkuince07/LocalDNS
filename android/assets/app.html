@@ -84,6 +84,16 @@ header{padding:14px 16px 0}
 .list div:first-child{border-top:0}
 .list span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list span:last-child{color:var(--mut);white-space:nowrap}
+.stf{display:flex;gap:8px;margin-top:8px}
+.stf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;-webkit-user-select:text;user-select:text}
+.stf .btn{margin:0;padding:10px 14px}
+#str .v{margin-top:10px;padding:10px 12px;border-radius:11px;font-size:13.5px;line-height:1.45;background:var(--card2);color:var(--fg)}
+#str .v.ok{background:#2dd4bf18}#str .v.bad{background:#f26d6d18}
+#str .rows{margin-top:8px;display:flex;flex-direction:column}
+#str .rows div{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
+#str .rows div:first-child{border-top:0}
+#str .rows span:first-child{flex:1;color:var(--mut)}
+#str .rows span:last-child{text-align:right;max-width:58%;overflow-wrap:anywhere}
 pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:#c3cad4}
 </style>
 <body>
@@ -144,6 +154,12 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 </main>
 
 <main class=page id=plog hidden>
+  <div class=card>
+    <h3>Site testi</h3>
+    <p>Bir site açılmıyorsa adresini yazın: LocalDNS engelin türünü (DNS, site adı ya da IP) bulur.</p>
+    <form class=stf id=stf><input id=sth placeholder="ornek.com" autocomplete=off autocapitalize=off spellcheck=false inputmode=url aria-label="Site adresi"><button class="btn pri" id=stb>Test et</button></form>
+    <div id=str aria-live=polite></div>
+  </div>
   <div class=stats>
     <div><b id=s1>0</b><span>DNS sorgusu</span></div>
     <div><b id=s2>0</b><span>Korunan</span></div>
@@ -175,7 +191,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=card>
     <h3>Modlar</h3>
     <p><b>Discord:</b> yalnızca Discord uygulaması LocalDNS'ten geçer; diğer uygulamalar hiç etkilenmez. Önerilen budur.</p>
-    <p style="margin-top:6px"><b>Tüm uygulamalar:</b> tarayıcıda discord.com gibi siteler için. Bütün uygulamalar LocalDNS'ten geçer.</p>
+    <p style="margin-top:6px"><b>Tüm uygulamalar:</b> tarayıcıda erişim engelli siteler için. Bütün uygulamalar LocalDNS'ten geçer. Bir site açılmazsa Loglar sekmesindeki <b>Site testi</b> nedenini gösterir.</p>
   </div>
   <div class=card>
     <h3>Ses bağlanmıyorsa</h3>
@@ -200,6 +216,8 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now() }, 900) },
   stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
   setDns(i,c){ this._s.dns=i; this._s.dnsCustom=c; return "" },
+  siteTest(h){ this._t = JSON.stringify({sitetest:{host:h,ispServers:["192.168.1.1"],ispAnswered:true,isp:["195.175.254.2"],doh:["104.18.12.33"],dnsBlocked:true,ip:"104.18.12.33",tcp:"bağlandı (48 ms)",tcpOk:true,strats:[{name:"TLS kaydı bölündü",ok:false,res:"sunucu bağlantıyı kapattı",ms:52},{name:"acil veri (ilk bayt)",ok:true,res:"açıldı",ms:61}],direct:"bağlantı kesildi",directOk:false,kind:"sni",verdict:"Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt).",phoneDns:false}}); return "" },
+  siteTestResult(){ return this._t || "" },
   checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",available:true,releases:[{version:"2.0.3",date:"2026-12-10",notes:["Örnek yenilik"],newer:true,apk:true},{version:"2.0.1",date:"2026-12-10",notes:[],current:true}]}) }, openUpdate(){}
 };
 let st = {}, mode = "discord", lastLog = "";
@@ -331,6 +349,44 @@ function paintUpd(){
 }
 $("#upk").onclick = () => { lastUp = ""; $("#upk").disabled = true; $("#upk").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); };
 setInterval(paintUpd, 1000);
+
+// Site testi: motor sitenin neden açılmadığını adım adım dener; sonuç gelene kadar her saniye bakılır
+let stWait = "", stLast = "", stTimer = 0;
+function stRow(k, v, c){ return `<div><span>${esc(k)}</span><span class="${c || ""}">${esc(v)}</span></div>` }
+function paintSiteTest(){
+  let s = ""; try { s = LD.siteTestResult ? LD.siteTestResult() : "" } catch (e) {}
+  if (!s || s === stLast) return;
+  let r; try { r = JSON.parse(s).sitetest } catch (e) { return }
+  if (!r) return;
+  stLast = s;
+  clearInterval(stTimer); stTimer = 0;
+  $("#stb").disabled = false; $("#stb").textContent = "Test et";
+  if (r.error) { $("#str").innerHTML = `<div class="v bad">${esc(r.error)}</div>`; return; }
+  const good = r.kind === "ok" || r.kind === "dns" || r.kind === "sni";
+  let h = `<div class="v ${good ? "ok" : "bad"}"><b>${esc(r.host)}</b><br>${esc(r.verdict || "")}</div><div class=rows>`;
+  if (r.phoneDns !== undefined) h += stRow("Tarayıcı bu adı LocalDNS'e sordu mu", r.phoneDns ? "evet" : "hayır", r.phoneDns ? "ok" : "bad");
+  if (r.phoneTunnel) h += stRow("Tarayıcının son bağlantısı", r.phoneTunnel, r.phoneTunnel.startsWith("BAŞARISIZ") ? "bad" : "ok");
+  const isp = !r.ispServers || !r.ispServers.length ? "bulunamadı" : !r.ispAnswered ? "cevap yok"
+    : (r.isp && r.isp.length ? r.isp.join(", ") : "adres yok");
+  h += stRow("Sağlayıcının DNS'i", isp, r.dnsBlocked ? "bad" : "");
+  h += stRow("Güvenli DNS", r.doh && r.doh.length ? r.doh.join(", ") : "adres yok", r.doh && r.doh.length ? "" : "bad");
+  if (r.tcp) h += stRow("Siteye bağlantı" + (r.ip ? " (" + r.ip + ")" : ""), r.tcp, r.tcpOk ? "ok" : "bad");
+  for (const x of r.strats || []) h += stRow(x.name, x.res + (x.ms ? " · " + x.ms + " ms" : ""), x.ok ? "ok" : "bad");
+  if (r.direct) h += stRow("Yöntemsiz (doğrudan)", r.direct, r.directOk ? "ok" : "bad");
+  $("#str").innerHTML = h + "</div>";
+}
+$("#stf").onsubmit = e => {
+  e.preventDefault();
+  const host = $("#sth").value.trim();
+  if (!host) return;
+  try { stLast = LD.siteTestResult ? LD.siteTestResult() : "" } catch (e) {} // eski sonuç yeniden çizilmesin
+  const err = LD.siteTest ? LD.siteTest(host) : "Bu sürümde site testi yok.";
+  if (err) { $("#str").innerHTML = `<div class="v bad">${esc(err)}</div>`; return; }
+  $("#sth").blur();
+  $("#stb").disabled = true; $("#stb").textContent = "Test ediliyor…";
+  $("#str").innerHTML = `<div class=v>Deneniyor: DNS, bağlantı ve her yöntem ayrı ayrı. Yaklaşık 10 saniye sürer.</div>`;
+  clearInterval(stTimer); stTimer = setInterval(paintSiteTest, 700);
+};
 setInterval(refresh, 1000);
 </script>
 </body>

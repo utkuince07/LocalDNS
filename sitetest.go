@@ -42,6 +42,19 @@ type siteReport struct {
 	Kind        string        `json:"kind"` // ok | dns | sni | dpi | ip | nodns
 	Verdict     string        `json:"verdict"`
 	Error       string        `json:"error,omitempty"`
+	PhoneDNS    *bool         `json:"phoneDns,omitempty"`    // telefon: tarayıcı bu adı LocalDNS'e sordu mu
+	PhoneTunnel string        `json:"phoneTunnel,omitempty"` // telefon: son tünel sonucu
+}
+
+// works: işe yarayan yöntemlerin adları
+func (r siteReport) works() []string {
+	var out []string
+	for _, s := range r.Strats {
+		if s.OK {
+			out = append(out, s.Name)
+		}
+	}
+	return out
 }
 
 var (
