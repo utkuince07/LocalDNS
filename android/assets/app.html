@@ -353,7 +353,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 <main class=page id=phelp hidden>
   <div class=card id=upc>
     <h3>Güncelleme <span id=upv style="color:var(--mut);font-weight:400"></span></h3>
-    <p id=upt>Kendiliğinden bir şey indirilmez. Denetleyin, istediğiniz sürümü seçin.</p>
+    <p id=upt>Kendiliğinden bir şey indirilmez. Denetleyin; yeni sürüm varsa burada görünür.</p>
     <button class=btn id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
     <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">Güncelleme uygulamanın içinde indirilip kurulur; ayarlarınız korunur.</p>
@@ -453,7 +453,7 @@ const EN = {
 "Site testi":"Site test","Bir site açılmıyorsa adresini yazın: LocalDNS engelin türünü (DNS, site adı ya da IP) bulur.":"If a site won't open, type its address: LocalDNS finds the kind of block (DNS, site name or IP).",
 "ornek.com":"example.com","Site adresi":"Site address","Test et":"Test","Korunan":"Protected","Başarısız":"Failed","Son bağlantılar":"Recent connections",
 "Henüz kayıt yok.":"Nothing yet.","Kayıt":"Log","Bağlanınca kayıtlar burada görünür.":"Logs appear here once connected.","Güncelleme":"Updates",
-"Kendiliğinden bir şey indirilmez. Denetleyin, istediğiniz sürümü seçin.":"Nothing is downloaded by itself. Check, then pick the version you want.","Güncellemeleri denetle":"Check for updates",
+"Kendiliğinden bir şey indirilmez. Denetleyin; yeni sürüm varsa burada görünür.":"Nothing is downloaded by itself. Check; a new version shows up here.","Güncellemeleri denetle":"Check for updates",
 "Güncelleme uygulamanın içinde indirilip kurulur; ayarlarınız korunur.":"Updates are downloaded and installed inside the app; your settings are kept.",
 "Seçtiğiniz uygulamalar LocalDNS'ten geçer, diğerleri hiç etkilenmez.":"The apps you pick go through LocalDNS; the others aren't affected.","Uygulama ara":"Search apps",
 "Uygulamalar yükleniyor…":"Loading apps…","Vazgeç":"Cancel","Tamam":"OK",
@@ -509,7 +509,7 @@ const T = s => LANG === "en" && Object.prototype.hasOwnProperty.call(EN, s) ? EN
 const TF = (s, ...a) => T(s).replace(/%(\d)/g, (m, i) => a[i - 1]);
 const ORIG = new WeakMap();
 function translateDOM(){
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,[data-l]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,[data-l],[data-en]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   let n;
   while ((n = w.nextNode())) {
     if (!ORIG.has(n)) { const t = n.nodeValue.trim(); if (!t || !(t in EN)) continue; ORIG.set(n, n.nodeValue); }
@@ -891,9 +891,9 @@ function paintUpd(){
     : u.available ? '<b style="color:var(--ok)">' + T("Yeni sürüm var.") + "</b>"
     : T("En son sürümü kullanıyorsunuz.");
   const rs = u.releases || [];
-  $("#upl").innerHTML = rs.map(r =>
+  $("#upl").innerHTML = rs.filter(r => r.newer).map(r =>
     '<div class=rel><div class=rh><span><b>' + esc(r.version) + '</b> <span style="color:var(--mut)">' + esc(r.date || "") + "</span></span>"
-    + (r.current ? "<span class=tag>" + T("Kullandığınız") + "</span>" : r.newer ? '<span class="tag new">' + T("Yeni") + "</span>" : "<span class=tag>" + T("Eski") + "</span>") + "</div>"
+    + '<span class="tag new">' + T("Yeni") + "</span></div>"
     + (r.notes && r.notes.length ? "<ul>" + r.notes.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : '<p style="color:var(--mut);font-size:13px;margin-top:4px">' + T("Değişiklik notu yok.") + "</p>")
     + (r.newer && r.apk ? '<button class="btn pri" data-v="' + esc(r.version) + '">' + T("Bu sürümü kur") + "</button>" : "")
     + "</div>").join("");

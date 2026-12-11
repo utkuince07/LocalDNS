@@ -25,6 +25,9 @@ func startUpdate(version string) error {
 	if r.Current {
 		return errors.New("Bu sürümü zaten kullanıyorsunuz")
 	}
+	if !r.Newer {
+		return errors.New("Yalnızca daha yeni bir sürüm kurulabilir")
+	}
 	if r.zipURL == "" {
 		return errors.New("Bu sürümde Windows paketi yok")
 	}

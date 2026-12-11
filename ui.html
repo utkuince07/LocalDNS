@@ -213,7 +213,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 <section class=page id=pset hidden>
   <div class=card id=upc>
     <div class=row><h3 style="margin:0">Güncelleme</h3><span class=dim id=upv></span></div>
-    <p class=hint id=upt>Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.</p>
+    <p class=hint id=upt>Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.</p>
     <button class="btn wide" id=upk>Güncellemeleri denetle</button>
     <div id=upl></div>
   </div>
@@ -358,7 +358,7 @@ const EN={
 'Ses sunucusu':'Voice server','UDP ses aşması':'UDP voice bypass','Engelli siteler':'Blocked sites','Tarayıcı':'Browser',
 'Çalışma süresi':'Uptime','DNS sorgusu':'DNS queries','Bağlanınca durum bilgileri burada görünür.':'Status details appear here once connected.',
 'Defender istisnası ekle ve yeniden indir':'Add Defender exclusion and download again','Güncelleme':'Updates',
-'Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.':'Nothing is downloaded by itself. Check, then pick the version you want.',
+'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.':'Nothing is downloaded by itself. Check; a new version shows up here.',
 'Güncellemeleri denetle':'Check for updates','Başlangıç ve uyarılar':'Startup and alerts','Windows açılınca başlat':'Start with Windows',
 'Oturum açınca sistem tepsisinde, pencere açmadan başlar.':'Starts in the system tray when you sign in, without opening the window.',
 'Açılınca bağlan':'Connect on launch','LocalDNS her açıldığında son seçilen modla bağlanır.':'LocalDNS connects with the last mode every time it opens.',
@@ -438,7 +438,7 @@ const TF=(s,...a)=>T(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
 // Sayfadaki sabit metinleri seçili dile çevirir (asıl Türkçe metin saklanır, dil değişince geri dönülebilir)
 const ORIG=new WeakMap();
 function translateDOM(root){
-  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str,[data-en]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let n;while((n=w.nextNode())){
     if(!ORIG.has(n)){const t=n.nodeValue.trim();if(!t||!(t in EN))continue;ORIG.set(n,n.nodeValue);}
     const o=ORIG.get(n),t=o.trim();n.nodeValue=o.replace(t,T(t));
@@ -563,26 +563,26 @@ function renderUpd(){
   $('upv').textContent=T('Kullandığın: ')+(u.current==='dev'?T('geliştirici sürümü'):u.current);
   $('updot').hidden=!u.available;paintUpb(u);
   const busy=u.state==='indiriliyor'||u.state==='yeniden başlatılıyor';
-  let t=T('Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.');
+  let t=T('Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.');
   if(u.error)t='<span class=bad>'+esc(u.error)+'</span>';
   else if(u.state==='indiriliyor')t='<span class=wn>'+esc(u.target)+T(' indiriliyor ve doğrulanıyor…')+'</span>';
   else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+T(' kuruldu.')+'</span>'+T(' LocalDNS kapanıp yeni sürümle açılıyor…');
   else if(u.state==='hata')t='<span class=bad>'+T('Kurulamadı: ')+esc(u.stateErr||'')+'</span>';
   else if(u.checked)t=u.available?'<b class=ok>'+T('Yeni sürüm var.')+'</b>':T('En son sürümü kullanıyorsun.');
   $('upt').innerHTML=t;
-  $('upl').innerHTML=(u.releases||[]).map(r=>
+  $('upl').innerHTML=(u.releases||[]).filter(r=>r.newer).map(r=>
     '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
-    +(r.current?'<span class=tag>'+T('Kullandığın')+'</span>':r.newer?'<span class="tag new">'+T('Yeni')+'</span>':'<span class=tag>'+T('Eski')+'</span>')+'</div>'
+    +'<span class="tag new">'+T('Yeni')+'</span></div>'
     +(r.notes&&r.notes.length?'<ul class=notes>'+r.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class=hint>'+T('Değişiklik notu yok.')+'</p>')
-    +(r.current||!u.canApply?'':'<button class="btn wide'+(r.newer?' pri':'')+'" data-v="'+esc(r.version)+'" data-back="'+(r.newer?'':'1')+'"'+(busy?' disabled':'')+'>'+T(r.newer?'Bu sürümü kur':'Bu sürüme geri dön')+'</button>')
+    +(!u.canApply?'':'<button class="btn wide pri" data-v="'+esc(r.version)+'"'+(busy?' disabled':'')+'>'+T('Bu sürümü kur')+'</button>')
     +'</div>').join('');
-  $('upl').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>install(b.dataset.v,!!b.dataset.back));
+  $('upl').querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>install(b.dataset.v));
   if(!busy&&upPoll){clearInterval(upPoll);upPoll=null;}
 }
 async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent=T('Güncelleme denetleniyor…');const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent=T('Güncellemeleri denetle');if(r){U=r;renderUpd();}}
-async function install(v,back){
-  const q=LANG==='en'?(back?'Go back to v'+v+'?':'Install v'+v+'?'):(back?'v'+v+' sürümüne dönülsün mü?':'v'+v+' kurulsun mu?');
-  if(!await ask(q,T('LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.'),T(back?'Geri dön':'Kur')))return;
+async function install(v){
+  const q=LANG==='en'?'Install v'+v+'?':'v'+v+' kurulsun mu?';
+  if(!await ask(q,T('LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.'),T('Kur')))return;
   const r=await post('/api/update/apply',{version:v});
   if(r&&r.error){say(T('Güncelleme başlatılamadı'),r.error);return;}
   if(!upPoll)upPoll=setInterval(()=>upd(false),1000);upd(false);

@@ -20,12 +20,12 @@
 <table align="center">
   <tr>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı"><br>
+      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı, ses sunucusu gecikmesiyle"><br>
       <b>🖥️ Windows</b><br><sub>Discord modunda bağlı</sub>
     </td>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/android-app-v2.png" width="440" alt="LocalDNS Android: ana sayfa ve Loglar sekmesindeki site testi"><br>
-      <b>📱 Android</b><br><sub>Ana sayfa ve Loglar (site testi)</sub>
+      <img src="docs/screenshots/android-app-v2.png" width="440" alt="LocalDNS Android: ana sayfa ve Loglar sekmesindeki son engellenenler ile sorun raporu"><br>
+      <b>📱 Android</b><br><sub>Ana sayfa ve Loglar (son engellenenler)</sub>
     </td>
   </tr>
 </table>
@@ -105,8 +105,8 @@ Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağl
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
 
 **Güncelleme:** LocalDNS kendiliğinden hiçbir şey indirmez. Ayarlar › **Güncelleme** › **Güncellemeleri denetle**'ye
-basınca yayımlanmış sürümler yenilikleriyle listelenir. İstediğin sürümün **Bu sürümü kur** düğmesi onu GitHub'dan
-indirir, doğrular, kurar ve LocalDNS'i yeniden açar (eski bir sürüme geri dönmek de mümkün). Silip yeniden kurmak gerekmez.
+basınca yalnızca kullandığından yeni sürümler yenilikleriyle gösterilir. **Bu sürümü kur** düğmesi onu GitHub'dan
+indirir, doğrular, kurar ve LocalDNS'i yeniden açar (eski sürümlere geçilmez). Silip yeniden kurmak gerekmez.
 Sağ üstteki yuvarlak ışık yeni sürüm varsa **turuncu**, en son sürümü kullanıyorsan **yeşil** yanar; ona tıklamak
 doğrudan güncelleme bölümünü açar.
 

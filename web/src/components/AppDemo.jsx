@@ -164,7 +164,7 @@ export default function AppDemo({ demo }) {
           <div className="pane sp" ref={setRef}>
             <div className={`sc ${flash ? 'fl' : ''}`}>
               <div className="scr"><b>Güncelleme</b><small className="dim">v{APP.version}</small></div>
-              <p>{upd === 'latest' ? <><span className="okc">En son sürümü kullanıyorsun.</span> Yeni sürüm gelince sağ üstteki ışık turuncu yanar; "Bu sürümü kur" onu indirir, doğrular ve kurar.</> : 'Kendiliğinden bir şey indirilmez. Denetle, istediğin sürümü seç.'}</p>
+              <p>{upd === 'latest' ? <><span className="okc">En son sürümü kullanıyorsun.</span> Yeni sürüm gelince sağ üstteki ışık turuncu yanar; "Bu sürümü kur" onu indirir, doğrular ve kurar.</> : 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.'}</p>
               <button className="dbtn" onClick={demo.checkUpdate} disabled={upd === 'checking'}>{upd === 'checking' ? 'Denetleniyor…' : 'Güncellemeleri denetle'}</button>
             </div>
 

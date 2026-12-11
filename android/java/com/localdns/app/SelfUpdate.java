@@ -41,7 +41,8 @@ final class SelfUpdate {
     }
 
     static void start(final Context ctx, final String version) {
-        if (busy() || !Updater.validVersion(version)) return;
+        // Yalnızca daha yeni sürüm kurulur (eski sürüme dönülmez)
+        if (busy() || !Updater.validVersion(version) || !Updater.newer(version, BuildConfigVersion.NAME)) return;
         final Context app = ctx.getApplicationContext();
         target = version;
         error = "";

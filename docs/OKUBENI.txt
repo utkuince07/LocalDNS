@@ -111,8 +111,9 @@ Güncelleme
 ----------
 Sağ üstteki yuvarlak ışık yeni sürüm varsa turuncu, en son sürümü kullanıyorsan
 yeşil yanar. Işığa tıkla (ya da Ayarlar > Güncelleme > "Güncellemeleri denetle"),
-istediğin sürümde "Bu sürümü kur"a bas: LocalDNS onu GitHub'dan indirir, doğrular,
-kurar ve kendini yeniden açar. Silip yeniden kurmak gerekmez.
+yeni sürüm varsa "Bu sürümü kur"a bas: LocalDNS onu GitHub'dan indirir, doğrular,
+kurar ve kendini yeniden açar. Yalnızca yeni sürümler gösterilir, eski sürümlere
+geçilmez. Silip yeniden kurmak gerekmez.
 
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
