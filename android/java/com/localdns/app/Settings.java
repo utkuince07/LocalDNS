@@ -44,7 +44,6 @@ final class Settings {
                     .put("adLevel", p.getString("adLevel", "normal"))
                     .put("adAllow", list(p.getString("adAllow", "")))
                     .put("threat", p.getBoolean("threat", false))
-                    .put("autoStart", p.getBoolean("autoBoot", false))
                     .put("autoConnect", p.getBoolean("autoConnect", false))
                     .put("notify", p.getBoolean("notify", true))
                     .put("theme", p.getString("theme", "dark"))
@@ -107,7 +106,6 @@ final class Settings {
             ed.putString("adAllow", sb.toString());
         }
         if (o.has("threat")) ed.putBoolean("threat", o.optBoolean("threat"));
-        if (o.has("autoStart")) ed.putBoolean("autoBoot", o.optBoolean("autoStart"));
         if (o.has("autoConnect")) ed.putBoolean("autoConnect", o.optBoolean("autoConnect"));
         if (o.has("notify")) ed.putBoolean("notify", o.optBoolean("notify"));
         String th = o.optString("theme");

@@ -188,7 +188,6 @@ public class MainActivity extends Activity {
                 o.put("apps", pr.getString("apps", ""));
                 o.put("theme", pr.getString("theme", "dark"));
                 o.put("lang", pr.getString("lang", "tr"));
-                o.put("autoBoot", pr.getBoolean("autoBoot", false));
                 o.put("autoConnect", pr.getBoolean("autoConnect", false));
                 o.put("notify", pr.getBoolean("notify", true));
                 o.put("night", a.night());
@@ -232,7 +231,7 @@ public class MainActivity extends Activity {
             if (ok()) LocalVpnService.prefs(a).edit().putBoolean("dnsAuto", on).apply();
         }
 
-        // Görünüm ve başlangıç ayarları: theme, lang, autoBoot, autoConnect, notify
+        // Görünüm ve başlangıç ayarları: theme, lang, autoConnect, notify
         @JavascriptInterface
         public void setPref(String key, String value) {
             if (!ok() || key == null || value == null) return;
@@ -250,7 +249,6 @@ public class MainActivity extends Activity {
                         L.en = value.equals("en");
                     }
                     break;
-                case "autoBoot":
                 case "autoConnect":
                 case "notify":
                     ed.putBoolean(key, value.equals("true"));

@@ -233,8 +233,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 <main class=page id=pset hidden>
   <div class=card>
     <h3>Başlangıç ve uyarılar</h3>
-    <div class=row><span>Telefon açılınca bağlan<small>Kapalıyken siz uygulamadan elle bağlanırsınız. Açmak için önce bir kez bağlanıp VPN iznini vermiş olmalısınız.</small></span><button class=sw id=bootsw role=switch aria-checked=false aria-label="Telefon açılınca bağlan"></button></div>
-    <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda son seçilen modla bağlanır.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
+    <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
     <div class=row><span>Bağlantı uyarıları<small>Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.</small></span><button class=sw id=ntsw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
     <p class=st data-l=tr style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">Android'in <b>Her zaman açık VPN</b> ayarıyla LocalDNS hep açık kalır, telefon açılınca da bağlanır: VPN ayarlarında LocalDNS'in yanındaki ⚙ › Her zaman açık VPN.</p>
     <p class=st data-l=en style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.</p>
@@ -417,9 +416,7 @@ const EN = {
 "Yalnızca seçtiğiniz uygulamalar":"Only the apps you pick","Durum":"Status","Çalışma süresi":"Uptime","DNS sorgusu":"DNS queries","Korunan bağlantı":"Protected connections",
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
-"Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Telefon açılınca bağlan":"Connect when the phone starts",
-"Kapalıyken siz uygulamadan elle bağlanırsınız. Açmak için önce bir kez bağlanıp VPN iznini vermiş olmalısınız.":"When off, you connect manually from the app. To use it, connect once first and allow the VPN.",
-"Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır.":"Connects with the last mode every time you open LocalDNS.",
+"Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
 "Bağlantı uyarıları":"Connection alerts","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "\"Seçtiğim uygulamalar\" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"In \"Selected apps\" mode only the apps you pick here go through LocalDNS. The ad blocker and malicious site protection also work only in them.",
@@ -661,13 +658,12 @@ document.querySelectorAll("#lng button").forEach(b => b.onclick = () => setPref(
 // ---------- Ayarlar ----------
 function sw(el, on){ $(el).setAttribute("aria-checked", !!on) }
 function paintSettings(){
-  sw("#bootsw", st.autoBoot); sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false);
+  sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false);
   sw("#dasw", st.dnsAuto); sw("#thsw", st.threat);
   const apps = appList();
   $("#apc").textContent = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
   paintDns(); paintAd(); paintThreat(); paintExport();
 }
-$("#bootsw").onclick = () => setPref("autoBoot", !st.autoBoot);
 $("#acsw").onclick = () => setPref("autoConnect", !st.autoConnect);
 $("#ntsw").onclick = () => setPref("notify", st.notify === false);
 $("#vpnset").onclick = () => { if (has("openVpnSettings")) LD.openVpnSettings() };

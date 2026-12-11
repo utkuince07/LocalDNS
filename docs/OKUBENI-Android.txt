@@ -34,12 +34,10 @@ SEKMELER
 Ana sayfa, Ayarlar, İstatistik, Loglar ve Yardım arasında üstteki
 düğmelerle ya da ekranı sağa sola kaydırarak geçebilirsiniz.
 
-AÇILIŞTA BAĞLANMA (isteğe bağlı)
+AÇILINCA BAĞLANMA (isteğe bağlı)
 Ayarlar > "Başlangıç ve uyarılar":
-  - "Telefon açılınca bağlan": telefon açılınca LocalDNS kendiliğinden
-    bağlanır. Önce uygulamadan bir kez bağlanıp VPN iznini vermiş olmalısınız.
   - "Uygulama açılınca bağlan": LocalDNS'i her açtığınızda son modla bağlanır.
-  İkisi de VARSAYILAN OLARAK KAPALIDIR; kapalıyken uygulamadan elle bağlanırsınız.
+  VARSAYILAN OLARAK KAPALIDIR; kapalıyken uygulamadan elle bağlanırsınız.
   Android'in "Her zaman açık VPN" ayarı da desteklenir ("Android VPN
   ayarlarını aç" > LocalDNS'in yanındaki çark > Her zaman açık VPN).
 

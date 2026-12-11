@@ -57,7 +57,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   dağıtan sitelere bağlanmadan keser. Reklam engelleyiciden ayrı bir anahtardır.
 - **DNS hız ölçümü:** Ayarlar'daki **Hızı ölç** her sunucunun cevap süresini gösterir; **Otomatik seç** açıksa her
   bağlanışta en hızlı iki sunucu kullanılır.
-- **Açılışta başlatma (isteğe bağlı, varsayılan kapalı):** Windows açılınca tepside başlar / telefon açılınca bağlanır.
+- **Açılışta başlatma (isteğe bağlı, varsayılan kapalı):** Windows açılınca tepside başlar; Android'de uygulama açılınca bağlanır.
   Anahtar kapalıysa LocalDNS'i her zamanki gibi elle açarsın.
 - **Bağlantı uyarıları:** bağlantı koparsa ve geri gelirse bildirim gösterir; Windows'ta DNS kuralı başka bir program
   tarafından silinirse, Android'de motor durursa LocalDNS kendiliğinden yeniden kurar.
@@ -112,8 +112,8 @@ doğrudan güncelleme bölümünü açar.
 | **Tüm uygulamalar** | Tarayıcı dahil bütün uygulamalar |
 | **Seçtiğim uygulamalar** | Yalnızca Ayarlar'da seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) |
 
-**Ayarlar** sekmesinde DNS sunucusu, reklam engelleyici, zararlı site koruması, tema ve dil bulunur. **Telefon açılınca
-bağlan** ve **Uygulama açılınca bağlan** varsayılan olarak kapalıdır; kapalıyken uygulamadan elle bağlanırsın.
+**Ayarlar** sekmesinde DNS sunucusu, reklam engelleyici, zararlı site koruması, tema ve dil bulunur. **Uygulama
+açılınca bağlan** varsayılan olarak kapalıdır; kapalıyken uygulamadan elle bağlanırsın.
 Android'in **Her zaman açık VPN** ayarı da desteklenir. Bağlantı beklenmedik biçimde koparsa LocalDNS bildirim
 gösterir ve kendiliğinden yeniden bağlanmayı dener.
 
@@ -261,6 +261,6 @@ Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
 (optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
-selection, start at login / connect at boot (off by default), disconnect alerts with automatic recovery, a local-only
+selection, start at login on Windows / connect when the app opens (off by default), disconnect alerts with automatic recovery, a local-only
 statistics page, a "selected apps" mode on Android, light theme, English UI and settings export/import.
 No servers, no accounts, no telemetry. MIT licensed.
