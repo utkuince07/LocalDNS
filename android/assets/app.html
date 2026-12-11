@@ -39,6 +39,9 @@ header{padding:14px 16px 0}
 .tabs button[aria-selected=true]{background:var(--card2);color:var(--fg);box-shadow:0 1px 0 #ffffff0d inset,0 1px 3px #0005}
 
 .page{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.page{touch-action:pan-y}.page.in-l{animation:inl .22s ease-out}.page.in-r{animation:inr .22s ease-out}
+@keyframes inl{from{transform:translateX(28px);opacity:.3}}
+@keyframes inr{from{transform:translateX(-28px);opacity:.3}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .lbl{font-size:12.5px;color:var(--mut);font-weight:600;margin:2px 2px -4px}
 
@@ -277,10 +280,33 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
 };
 let st = {}, mode = "discord", lastLog = "";
 
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-  for (const p of ["home", "log", "help"]) $("#p" + p).hidden = p !== b.dataset.t;
-});
+// Sekmeler: üstteki düğmelerle ya da sağa/sola kaydırarak geçilir
+const TABS = ["home", "log", "help"];
+let tab = "home";
+function showTab(t){
+  if (t === tab) return;
+  const dir = TABS.indexOf(t) > TABS.indexOf(tab) ? "l" : "r";
+  tab = t;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.t === t));
+  for (const p of TABS) $("#p" + p).hidden = p !== t;
+  const pg = $("#p" + t);
+  pg.classList.remove("in-l", "in-r"); void pg.offsetWidth; pg.classList.add("in-" + dir);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.t));
+let sw0 = null;
+document.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  // yazı kutusunda, açık bir onay kutusunda ya da çok parmakla kaydırma sekme değiştirmez
+  sw0 = e.touches.length === 1 && !e.target.closest("input,textarea,.dlg") ? {x: t.clientX, y: t.clientY, t: Date.now()} : null;
+}, {passive: true});
+document.addEventListener("touchend", e => {
+  if (!sw0) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw0.x, dy = t.clientY - sw0.y, ms = Date.now() - sw0.t;
+  sw0 = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || ms > 800) return;
+  const i = TABS.indexOf(tab) + (dx < 0 ? 1 : -1);
+  if (i >= 0 && i < TABS.length) showTab(TABS[i]);
+}, {passive: true});
 
 document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
   if (b.classList.contains("dis")) return;
@@ -444,7 +470,7 @@ function paintUpb(u, busy){
     : u.available ? "Yeni sürüm var: " + u.releases[0].version : "En son sürümü kullanıyorsunuz");
 }
 function checkUpd(){ lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = "Denetleniyor…"; if (LD.checkUpdate) LD.checkUpdate(); }
-$("#upb").onclick = () => { document.querySelector('.tabs button[data-t=help]').click(); $("#phelp").scrollTop = 0; checkUpd(); };
+$("#upb").onclick = () => { showTab("help"); $("#phelp").scrollTop = 0; checkUpd(); };
 setTimeout(checkUpd, 1500);
 setInterval(checkUpd, 6 * 3600 * 1000);
 
