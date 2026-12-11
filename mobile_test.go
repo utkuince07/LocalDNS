@@ -222,13 +222,51 @@ func TestMobileEngine(t *testing.T) {
 	}
 	t.Log("TCP aktarma tamam")
 
-	// 5) Kapalı porta bağlantı hemen reddedilir (RST)
+	// 5) Düz HTTP (80): Host başlığı gizlenir ve istek iki parçada gider
+	if l3, err := net.Listen("tcp4", ip.String()+":80"); err == nil {
+		defer l3.Close()
+		hgot := make(chan []byte, 1)
+		go func() {
+			c, err := l3.Accept()
+			if err != nil {
+				return
+			}
+			defer c.Close()
+			var all []byte
+			for !bytes.Contains(all, []byte("\r\n\r\n")) {
+				c.SetReadDeadline(time.Now().Add(2 * time.Second))
+				n, err := c.Read(buf3[:])
+				all = append(all, buf3[:n]...)
+				if err != nil {
+					break
+				}
+			}
+			hgot <- all
+		}()
+		t3, err := gonet.DialTCP(p, addr(ip, 80), ipv4.ProtocolNumber)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t3.Write([]byte("GET / HTTP/1.1\r\nHost: ornek.com\r\n\r\n"))
+		req := <-hgot
+		if !bytes.Contains(req, []byte("\r\nhoSt: ornek.com\r\n")) {
+			t.Fatalf("HTTP Host başlığı gizlenmedi: %q", req)
+		}
+		t3.Close()
+		t.Log("HTTP Host başlığı gizlendi")
+	} else {
+		t.Log("80 dinlenemedi, HTTP testi atlandı:", err)
+	}
+
+	// 6) Kapalı porta bağlantı hemen reddedilir (RST)
 	t0 := time.Now()
 	if _, err := gonet.DialTCP(p, addr(ip, 1), ipv4.ProtocolNumber); err == nil {
 		t.Fatal("kapalı port bağlanmamalıydı")
 	}
 	t.Logf("kapalı port %v içinde reddedildi", time.Since(t0).Round(time.Millisecond))
 }
+
+var buf3 [4096]byte
 
 func ptr[T any](v T) *T { return &v }
 func bufferFrom(b []byte) buffer.Buffer { return buffer.MakeWithData(b) }

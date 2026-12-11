@@ -172,6 +172,11 @@ func handleTCP(r *tcp.ForwarderRequest) {
 			up.Close()
 			return
 		}
+		if port == 80 {
+			// Düz HTTP: Host başlığı DPI'dan gizlenir (masaüstündeki gibi), yoksa sağlayıcı engel sayfasına yönlendirir
+			pipe(countConn{c}, httpSplitConn{up})
+			return
+		}
 		pipe(countConn{c}, up)
 		return
 	}
