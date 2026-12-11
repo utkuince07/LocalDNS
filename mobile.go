@@ -192,7 +192,7 @@ func handleTCP(r *tcp.ForwarderRequest) {
 		c.Close()
 		return
 	}
-	if name, _, ok := sniInfo(hello); ok && isTLS(hello) && name != "" {
+	if name, _, ok := sniInfo(hello); ok && isTLS(hello) && name != "" && tunnelFor(name) {
 		openTunnel(countConn{c}, name, port, hello, []string{dst.String()})
 		return
 	}
@@ -351,4 +351,12 @@ func voiceSnapshot() voiceInfo {
 	voiceMu.Lock()
 	defer voiceMu.Unlock()
 	return voice
+}
+
+// phoneDiscordOnly: Discord modunda reklam engelleyici açıkken bütün uygulamalar VPN'den geçer (DNS'leri için);
+// Discord dışındaki bağlantılar bölünmeden, olduğu gibi aktarılır.
+var phoneDiscordOnly bool
+
+func tunnelFor(name string) bool {
+	return !phoneDiscordOnly || suffixMatch(name, discordDomains)
 }

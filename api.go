@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -88,7 +89,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			"zapret":   s.ZapretState == "açık", "runFor": runFor,
 			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
-			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60),
+			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60), "adblock": adSnapshot(),
 		})
 		return
 	}
@@ -106,6 +107,8 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Servers []string `json:"servers"`
 		Custom  string   `json:"custom"`
 		Host    string   `json:"host"`
+		Level   string   `json:"level"`
+		Allow   []string `json:"allow"`
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 10000)).Decode(&body)
 	mode := body.Mode
@@ -152,6 +155,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			js(map[string]string{"error": err.Error()})
 			return
 		}
+	case "/api/adblock":
+		eng.SetAdblock(body.Enabled, body.Level, body.Allow)
+		js(adSnapshot())
+		return
+	case "/api/adblock/update":
+		go loadAdList(true)
 	case "/api/sitetest":
 		h, err := normalizeHost(body.Host)
 		if err != nil {
@@ -226,6 +235,8 @@ func boot(admin bool) error {
 		_, _, _ = setDNSServers(cfg.DNS, "")
 	}
 	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
+	setAdblock(cfg.AdBlock, cfg.AdLevel, cfg.AdAllow)
+	go adRefresher(context.Background())
 	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
 		return err

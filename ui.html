@@ -100,7 +100,7 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .seg button:hover{color:var(--fg)}
 .seg button[aria-checked=true]{background:var(--ac);color:#0f2f2b}
 .seg button:focus-visible{outline:2px solid var(--ac)}
-.seg.dns{grid-template-columns:1fr 1fr}
+.seg.dns,.seg.ad{grid-template-columns:1fr 1fr}
 #dnss{font-size:11.5px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
@@ -176,6 +176,19 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=lbl style="margin:4px 2px 6px">Özel DoH adresi (isteğe bağlı)</div>
     <form id=dnsf><input id=dnsc placeholder="https://dns.ornek.com/dns-query" autocomplete=off spellcheck=false aria-label="Özel DoH adresi"><button class="btn pri">Kaydet</button></form>
     <p class=hint id=dnss style="margin:8px 0 0"></p>
+  </div>
+  <div class=card id=adc>
+    <div class=row><h3 style="margin:0">Reklam engelleyici</h3><button class=sw id=adsw role=switch aria-checked=false aria-label="Reklam engelleyici"></button></div>
+    <p class=hint>Bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve uygulamalarda çalışır. YouTube video reklamları ve Instagram akışındaki reklamlar gibi içerikle aynı adresten gelenleri kesemez. Tarayıcıda "güvenli DNS" kapalı olmalı.</p>
+    <div class="seg ad" role=radiogroup aria-label="Engel listesi">
+      <button role=radio data-a=normal aria-checked=true>Normal</button>
+      <button role=radio data-a=pro aria-checked=false>Güçlü</button>
+    </div>
+    <p class=hint id=adh></p>
+    <div class=lbl style="margin:4px 2px 6px">İzin verilen siteler</div>
+    <form id=adf><input id=ada placeholder="ornek.com, site2.com" autocomplete=off spellcheck=false aria-label="İzin verilen siteler"><button class="btn pri">Kaydet</button></form>
+    <p class=hint id=ads style="margin:8px 0 0"></p>
+    <button class="btn wide" id=adu style="margin-top:8px">Listeyi şimdi güncelle</button>
   </div>
   <div class=card>
     <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
@@ -260,7 +273,7 @@ function render(){
   }
   document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
   document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
-  renderDNS(s);
+  renderAd(s.adblock);renderDNS(s);
   $('zsw').setAttribute('aria-checked',!!s.zapretOn);
   $('zver').textContent=s.zapretVersion?'Kurulu: '+s.zapretVersion+'.':'Henüz kurulmadı.';
   $('zupd').disabled=s.zapretState==='indiriliyor';$('zupd').textContent=s.zapretState==='indiriliyor'?(s.zapretMsg||'İndiriliyor…'):(s.zapretVersion?'Yeniden indir':'Şimdi indir');
@@ -280,6 +293,31 @@ const tab=t=>{document.querySelectorAll('.tabs button').forEach(b=>b.setAttribut
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 addEventListener('keydown',e=>{if(e.key==='Escape')tab('home');if(e.key==='F5'||(e.ctrlKey&&['r','f','p','u','s','+','-','='].includes(e.key.toLowerCase())))e.preventDefault();});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
+// Reklam engelleyici
+const ADH={normal:'Reklam, izleme ve zararlı adresler. Siteleri bozma ihtimali çok düşük.',pro:'Daha geniş liste: daha az reklam, ama bazı siteleri de engelleyebilir. Açılmayan siteyi aşağıya ekle.'};
+let AD=null;
+function renderAd(a){
+  if(!a)return;AD=a;
+  $('adsw').setAttribute('aria-checked',!!a.on);
+  document.querySelectorAll('.seg.ad button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a===a.level));
+  $('adh').textContent=ADH[a.level]||'';
+  if(document.activeElement!==$('ada'))$('ada').value=(a.allow||[]).join(', ');
+  let t='';
+  if(!a.on)t='Kapalı.';
+  else if(a.state==='indiriliyor')t='<span class=wn>Engel listesi indiriliyor…</span>';
+  else if(a.state==='hata'&&!a.count)t='<span class=bad>'+esc(a.err||'Liste indirilemedi.')+'</span>';
+  else if(a.count){t='<span class=ok>Açık</span> · '+a.count.toLocaleString('tr-TR')+' adres'+(a.updated?' · liste '+esc(a.updated):'');
+    if(S&&S.state==='açık')t+=' · bu oturumda <b>'+a.blocked.toLocaleString('tr-TR')+'</b> engellendi';else t+=' · bağlanınca çalışır';
+    if(a.err)t+='<br><span class=wn>'+esc(a.err)+'</span>';}
+  else t='Bağlanınca liste indirilir.';
+  $('ads').innerHTML=t;
+  $('adu').hidden=!a.on;
+}
+async function saveAd(p){const r=await post('/api/adblock',Object.assign({enabled:AD?AD.on:false,level:AD?AD.level:'normal',allow:AD?AD.allow:[]},p));if(r)renderAd(r);}
+$('adsw').onclick=()=>saveAd({enabled:!(AD&&AD.on)});
+document.querySelectorAll('.seg.ad button').forEach(b=>b.onclick=()=>saveAd({level:b.dataset.a}));
+$('adf').onsubmit=e=>{e.preventDefault();saveAd({allow:[$('ada').value]});$('ada').blur();};
+$('adu').onclick=async()=>{$('adu').disabled=true;await post('/api/adblock/update');setTimeout(()=>{$('adu').disabled=false;tick();},1500);};
 $('zsw').onclick=async()=>{await post('/api/zapret',{enabled:!(S&&S.zapretOn)});tick();};
 document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)say('Yapılamadı',r.error);tick();});
 $('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};

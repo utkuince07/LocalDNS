@@ -268,5 +268,5 @@ func TestMobileEngine(t *testing.T) {
 
 var buf3 [4096]byte
 
-func ptr[T any](v T) *T { return &v }
+func ptr[T any](v T) *T                 { return &v }
 func bufferFrom(b []byte) buffer.Buffer { return buffer.MakeWithData(b) }

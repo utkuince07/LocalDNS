@@ -91,6 +91,15 @@ header{padding:14px 16px 0}
 .list div:first-child{border-top:0}
 .list span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list span:last-child{color:var(--mut);white-space:nowrap}
+.adh{display:flex;align-items:center;gap:10px}.adh h3{flex:1;margin:0}
+.sw{all:unset;position:relative;width:44px;height:26px;border-radius:13px;background:#363c46;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#cfd5de;transition:transform .15s}
+.sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true]::after{transform:translateX(18px);background:#fff}
+#adl{margin-top:10px}
+#adf{display:flex;gap:8px;margin-top:8px}
+#ada{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;-webkit-user-select:text;user-select:text}
+#adf .btn{margin:0;padding:10px 14px}
+#ads{margin-top:8px;font-size:13px}
 .stf{display:flex;gap:8px;margin-top:8px}
 .stf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;-webkit-user-select:text;user-select:text}
 .stf .btn{margin:0;padding:10px 14px}
@@ -147,6 +156,18 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <button role=checkbox data-d=adguard aria-checked=false>AdGuard</button>
   </div>
   <form id=dnsf><input id=dnsc placeholder="Özel DoH: https://…/dns-query" autocomplete=off spellcheck=false aria-label="Özel DoH adresi"><button class=btn>Kaydet</button></form>
+
+  <div class=lbl>Reklam engelleyici</div>
+  <div class=card id=adc>
+    <div class=adh><h3>Reklamları engelle</h3><button class=sw id=adsw role=switch aria-checked=false aria-label="Reklam engelleyici"></button></div>
+    <p style="margin-top:6px">Bağlıyken bütün uygulamalarda reklam ve izleme adreslerini keser. YouTube video reklamları ve Instagram akışındaki reklamlar gibi içerikle aynı adresten gelenleri kesemez.</p>
+    <div class=dnsl id=adl role=radiogroup aria-label="Engel listesi">
+      <button role=radio data-a=normal aria-checked=true>Normal</button>
+      <button role=radio data-a=pro aria-checked=false>Güçlü</button>
+    </div>
+    <form id=adf><input id=ada placeholder="İzin verilen: ornek.com, site2.com" autocomplete=off autocapitalize=off spellcheck=false aria-label="İzin verilen siteler"><button class=btn>Kaydet</button></form>
+    <p id=ads></p>
+  </div>
 
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles hidden>
@@ -238,6 +259,7 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now() }, 900) },
   stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
   setDns(i,c){ this._s.dns=i; this._s.dnsCustom=c; return "" },
+  setAdblock(o,l,a){ this._s.adOn=o; this._s.adLevel=l; this._s.adAllow=a; this._s.engine={adblock:{on:o,level:l,state:"hazır",count:174248,blocked:312}} },
   siteTest(h){ this._t = JSON.stringify({sitetest:{host:h,ispServers:["192.168.1.1"],ispAnswered:true,isp:["195.175.254.2"],doh:["104.18.12.33"],dnsBlocked:true,ip:"104.18.12.33",tcp:"bağlandı (48 ms)",tcpOk:true,strats:[{name:"TLS kaydı bölündü",ok:false,res:"sunucu bağlantıyı kapattı",ms:52},{name:"acil veri (ilk bayt)",ok:true,res:"açıldı",ms:61}],direct:"bağlantı kesildi",directOk:false,kind:"sni",verdict:"Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt).",phoneDns:false}}); return "" },
   siteTestResult(){ return this._t || "" },
   checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.1",available:true,releases:[{version:"2.0.3",date:"2026-12-10",notes:["Örnek yenilik"],newer:true,apk:true},{version:"2.0.1",date:"2026-12-10",notes:[],current:true}]}) }, openUpdate(){}
@@ -346,6 +368,38 @@ document.querySelectorAll("#dnsl button").forEach(b => b.onclick = () => {
 });
 $("#dnsf").onsubmit = e => { e.preventDefault(); if (saveDns(dnsSel(), $("#dnsc").value.trim())) $("#dnsc").blur(); };
 setInterval(paintDns, 1000);
+
+// Reklam engelleyici: ayar telefonda saklanır; bağlıysa yeni ayarla yeniden bağlanır
+const ADH = {normal: "Reklam, izleme ve zararlı adresler. Siteleri bozma ihtimali çok düşük.", pro: "Daha geniş liste: daha az reklam, ama bazı siteleri de engelleyebilir; açılmayanı izin verilenlere ekleyin."};
+function paintAd(){
+  const on = !!st.adOn, lv = st.adLevel || "normal";
+  $("#adsw").setAttribute("aria-checked", on);
+  document.querySelectorAll("#adl button").forEach(b => b.setAttribute("aria-checked", b.dataset.a === lv));
+  $("#adl").hidden = $("#adf").hidden = !on;
+  if (document.activeElement !== $("#ada")) $("#ada").value = (st.adAllow || "").split(",").filter(Boolean).join(", ");
+  const a = (st.engine || {}).adblock;
+  let t = "";
+  if (!on) t = "Kapalı.";
+  else if (st.state !== "on" || !a) t = ADH[lv] + " Bağlanınca çalışır.";
+  else if (a.state === "indiriliyor") t = '<span class=wn>Engel listesi indiriliyor…</span>';
+  else if (a.state === "hata" && !a.count) t = '<span class=bad>' + esc(a.err || "Liste indirilemedi.") + "</span>";
+  else if (a.count) t = '<span class=ok>Açık</span> · ' + a.count.toLocaleString("tr-TR") + " adres · <b>" + (a.blocked || 0).toLocaleString("tr-TR") + "</b> reklam engellendi";
+  else t = ADH[lv];
+  $("#ads").innerHTML = t;
+}
+function saveAd(p){
+  const cur = {on: !!st.adOn, level: st.adLevel || "normal", allow: st.adAllow || ""};
+  const n = Object.assign(cur, p);
+  if (LD.setAdblock) LD.setAdblock(n.on, n.level, n.allow);
+  try { st = JSON.parse(LD.state()) } catch (e) {}
+  paintAd();
+  if (st.state === "on") LD.start(mode); // yeni ayarla yeniden kur
+}
+$("#adsw").onclick = () => saveAd({on: !st.adOn});
+document.querySelectorAll("#adl button").forEach(b => b.onclick = () => { if (b.dataset.a !== (st.adLevel || "normal")) saveAd({level: b.dataset.a}); });
+$("#adf").onsubmit = e => { e.preventDefault(); saveAd({allow: $("#ada").value}); $("#ada").blur(); };
+setInterval(paintAd, 1000);
+
 
 let lastUp = "";
 function paintUpd(){

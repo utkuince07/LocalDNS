@@ -517,6 +517,12 @@ func resolve(query []byte) []byte {
 	if q == nil {
 		return servfail(query, nil)
 	}
+	if adBlocked(q.name) {
+		adBlocks.Add(1)
+		stats.total.Add(1)
+		logQuery(q.name, typeName(q.qtype), "reklam engellendi", 0)
+		return adAnswer(query, q)
+	}
 	id := query[0:2]
 	var out []byte
 	var src string
@@ -576,6 +582,9 @@ func answer(query []byte) []byte {
 		return resolve(query)
 	}
 	q := parseQuestion(query)
+	if q != nil && adBlocked(q.name) { // reklam adresi: engel cevabı (tünele de alınmaz)
+		return resolve(query)
+	}
 	if q != nil && webOn.Load() && (q.qtype == 1 || q.qtype == 28 || q.qtype == 65) {
 		classify(q.name) // Web modu: engelli mi? (sağlayıcı DNS'i ile karşılaştırılır)
 	}

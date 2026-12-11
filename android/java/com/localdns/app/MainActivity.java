@@ -136,6 +136,9 @@ public class MainActivity extends Activity {
                 o.put("version", BuildConfigVersion.NAME);
                 o.put("dns", LocalVpnService.prefs(a).getString("dns", "cloudflare"));
                 o.put("dnsCustom", LocalVpnService.prefs(a).getString("dnsCustom", ""));
+                o.put("adOn", LocalVpnService.prefs(a).getBoolean("adOn", false));
+                o.put("adLevel", LocalVpnService.prefs(a).getString("adLevel", "normal"));
+                o.put("adAllow", LocalVpnService.prefs(a).getString("adAllow", ""));
             } catch (JSONException ignored) {
             }
             return o.toString();
@@ -186,6 +189,23 @@ public class MainActivity extends Activity {
 
         // Güncelleme denetimi arka planda; sonuç updateInfo() ile okunur (arayüz donmasın)
         static volatile String updJson = "";
+
+        // Reklam engelleyici ayarı; bağlıysa arayüz yeniden bağlanır
+        @JavascriptInterface
+        public void setAdblock(boolean on, String level, String allow) {
+            if (!ok()) return;
+            String l = "pro".equals(level) ? "pro" : "normal";
+            StringBuilder sb = new StringBuilder();
+            for (String h : (allow == null ? "" : allow).split("[,;\\s]+")) {
+                h = h.trim().toLowerCase(java.util.Locale.ROOT);
+                if (h.isEmpty() || h.length() > 253 || !h.matches("[a-z0-9.:/?#=&%_@~+-]+")) continue;
+                if (sb.length() > 2000) break;
+                if (sb.length() > 0) sb.append(',');
+                sb.append(h);
+            }
+            LocalVpnService.prefs(a).edit().putBoolean("adOn", on).putString("adLevel", l)
+                    .putString("adAllow", sb.toString()).apply();
+        }
 
         // Site testi: motor sitenin neden açılmadığını adım adım dener (yalnızca bağlıyken)
         @JavascriptInterface

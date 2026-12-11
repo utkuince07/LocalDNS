@@ -68,7 +68,8 @@ final class Engine {
             int tz = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000;
             android.content.SharedPreferences pr = LocalVpnService.prefs(ctx);
             ProcessBuilder pb = new ProcessBuilder(exe, "-sock", name, "-mode", mode, "-tz", String.valueOf(tz),
-                    "-dns", pr.getString("dns", "cloudflare"), "-dns-custom", pr.getString("dnsCustom", ""));
+                    "-dns", pr.getString("dns", "cloudflare"), "-dns-custom", pr.getString("dnsCustom", ""),
+                    "-adblock", LocalVpnService.adblock(ctx), "-adallow", pr.getString("adAllow", ""));
             pb.environment().put("LOCALAPPDATA", ctx.getFilesDir().getAbsolutePath());
             pb.environment().put("TMPDIR", ctx.getCacheDir().getAbsolutePath());
             pb.environment().put("SSL_CERT_DIR", "/apex/com.android.conscrypt/cacerts:/system/etc/security/cacerts");

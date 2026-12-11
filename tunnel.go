@@ -43,8 +43,13 @@ func isDirect(n string) bool {
 var overrideOn atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapılır
 
 // Web modunda tek NRPT kuralı "." : bilgisayarın bütün DNS sorguları LocalDNS'e (güvenli DNS) gelir.
+// Reklam engelleyici açıkken Discord modunda da bütün sorgular LocalDNS'e gelir (reklam adresleri ancak böyle kesilir);
+// Discord dışındaki adlar yine güvenli DNS'ten gerçek adresleriyle çözülür, trafikleri LocalDNS'ten geçmez.
 func domainsFor(m string) []string {
-	if m == "web" {
+	cfgMu.Lock()
+	ad := cfg.AdBlock
+	cfgMu.Unlock()
+	if m == "web" || ad {
 		return []string{"."}
 	}
 	return append([]string(nil), discordDomains...)
@@ -197,7 +202,9 @@ func parseAddrs(b []byte, typ uint16, size int) []string {
 		}
 		l := int(binary.BigEndian.Uint16(b[o+8:]))
 		if binary.BigEndian.Uint16(b[o:]) == typ && l == size && o+10+size <= len(b) {
-			ips = append(ips, net.IP(b[o+10:o+10+size]).String())
+			if ip := net.IP(b[o+10 : o+10+size]); !ip.IsUnspecified() { // 0.0.0.0: engellenmiş ad
+				ips = append(ips, ip.String())
+			}
 		}
 		o += 10 + l
 	}

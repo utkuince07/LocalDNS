@@ -43,6 +43,13 @@ public class LocalVpnService extends VpnService {
         return "all".equals(m) ? "all" : "discord";
     }
 
+    /** Reklam engelleyici listesi: "normal" | "pro", kapalıysa "". */
+    static String adblock(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("adOn", false)) return "";
+        return "pro".equals(p.getString("adLevel", "normal")) ? "pro" : "normal";
+    }
+
     static boolean discordInstalled(Context c) {
         try {
             c.getPackageManager().getPackageInfo(DISCORD, 0);
@@ -109,7 +116,9 @@ public class LocalVpnService extends VpnService {
                     b.addAddress("fd00:111::1", 128).addRoute("::", 0);
                 } catch (IllegalArgumentException ignored) {
                 }
-                if ("discord".equals(m)) b.addAllowedApplication(DISCORD);
+                // Discord modu: yalnızca Discord uygulaması. Reklam engelleyici açıksa bütün uygulamaların DNS'i için
+                // hepsi VPN'e alınır; motor Discord dışındaki bağlantıları bölmeden olduğu gibi aktarır.
+                if ("discord".equals(m) && adblock(this).isEmpty()) b.addAllowedApplication(DISCORD);
                 else b.addDisallowedApplication(getPackageName());
                 if (Build.VERSION.SDK_INT >= 29) b.setMetered(false);
                 b.setBlocking(true);

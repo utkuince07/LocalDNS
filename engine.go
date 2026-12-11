@@ -121,7 +121,11 @@ func (e *Engine) Start(mode string) {
 		if mode == "web" {
 			applog("[OK] Web modu açık: adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())
 		} else {
-			applog("[OK] Discord modu açık: %s", strings.Join(domains, ", "))
+			if len(domains) == 1 && domains[0] == "." {
+				applog("[OK] Discord modu açık; reklam engelleyici için bütün DNS sorguları LocalDNS'ten geçiyor.")
+			} else {
+				applog("[OK] Discord modu açık: %s", strings.Join(domains, ", "))
+			}
 			go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
 		}
 		go func() {
@@ -329,4 +333,35 @@ func (e *Engine) UpdateZapret() {
 			e.setZapret("kapalı", m)
 		}
 	}()
+}
+
+// SetAdblock: reklam engelleyici ayarı. Discord modunda bağlıyken açılıp kapanırsa DNS yönlendirmesi değişir
+// (yalnızca Discord adresleri <-> bütün adresler): bağlantı kendiliğinden yeniden kurulur.
+func (e *Engine) SetAdblock(on bool, level string, allow []string) {
+	cfgMu.Lock()
+	was := cfg.AdBlock
+	cfg.AdBlock, cfg.AdLevel, cfg.AdAllow = on, level, normalizeAllow(allow)
+	if adLevelByID(cfg.AdLevel) == nil {
+		cfg.AdLevel = "normal"
+	}
+	lvl, al := cfg.AdLevel, cfg.AdAllow
+	cfgMu.Unlock()
+	saveConfig()
+	setAdblock(on, lvl, al)
+	if on != was {
+		applog("[i] Reklam engelleyici %s.", map[bool]string{true: "açıldı", false: "kapatıldı"}[on])
+	}
+	s := e.snapshot()
+	if on != was && s.State == "açık" && s.Mode == "discord" {
+		go func() {
+			e.Stop()
+			for i := 0; i < 100 && e.snapshot().State != "kapalı"; i++ {
+				time.Sleep(100 * time.Millisecond)
+			}
+			e.Start(s.Mode)
+		}()
+	}
+	if on {
+		flushCache() // önceden çözülmüş reklam adresleri önbellekten dönmesin
+	}
 }

@@ -50,6 +50,9 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
   UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
+- **Reklam engelleyici (isteğe bağlı):** bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve
+  uygulamalarda, Windows'ta ve Android'de çalışır. Normal ya da Güçlü liste seçilir, açılmayan siteler izin verilenlere
+  eklenir. YouTube video reklamları gibi içerikle aynı adresten gelen reklamları kesemez.
 - **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
 
 <p align="center">
@@ -161,7 +164,8 @@ Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa
 <details><summary><b>Verilerim bir yere gidiyor mu?</b></summary>
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
-seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1) ve Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesidir.
+seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1), Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesi ve
+reklam engelleyici açıksa engel listesinin GitHub'dan (haftada bir) indirilmesidir.
 </details>
 
 <details><summary><b>Yönetici izni güvenli mi?</b></summary>
@@ -207,6 +211,8 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
 - [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
   değildir; kullanıcı açınca resmi sürüm indirilir.
 - [WinDivert](https://github.com/basil00/WinDivert) (zapret ile gelir)
+- [Hagezi DNS engel listeleri](https://github.com/hagezi/dns-blocklists) (GPL-3.0): reklam engelleyicinin listeleri.
+  Pakete dahil değildir; reklam engelleyici açılınca indirilir.
 - [gVisor](https://gvisor.dev) (Apache-2.0): Android'deki ağ yığını
 - [go-webview2](https://github.com/jchv/go-webview2) (MIT): Windows penceresi
 

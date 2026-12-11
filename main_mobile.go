@@ -25,6 +25,8 @@ var (
 	tzFlag   = flag.Int("tz", 0, "yerel saat farkı (saniye); kayıt saatleri için")
 	dnsFlag  = flag.String("dns", "", "DNS sağlayıcıları, virgülle (cloudflare,google,quad9,adguard)")
 	dnsURL   = flag.String("dns-custom", "", "isteğe bağlı özel DoH adresi (https://…)")
+	adFlag   = flag.String("adblock", "", "reklam engelleyici listesi (normal|pro), boşsa kapalı")
+	adAllowF = flag.String("adallow", "", "reklam engelleyicide izin verilen siteler, virgülle")
 )
 
 func emit(v any) {
@@ -105,12 +107,19 @@ func main() {
 		applog("[!] %v", err)
 		_, _, _ = setDNSServers(ids, "")
 	}
+	phoneDiscordOnly = *modeFlag == "discord" && *adFlag != ""
+	if *adFlag != "" {
+		setAdblock(true, *adFlag, []string{*adAllowF})
+	}
 	tun, err := receiveTun(*sockFlag)
 	if err != nil {
 		emit(map[string]any{"fatal": "VPN arayüzü alınamadı: " + err.Error()})
 		os.Exit(2)
 	}
 	applog("[OK] LocalDNS telefon motoru başladı (%s). Güvenli DNS: %s", modeName, dnsLabel())
+	if *adFlag != "" {
+		applog("[i] Reklam engelleyici açık (%s liste).", adLevelByID(adLevelID).name)
+	}
 	if *modeFlag == "discord" {
 		applog("[i] Discord açıksa tamamen kapatıp yeniden açın; eski bağlantılar ancak böyle yenilenir.")
 	}
@@ -156,11 +165,12 @@ func main() {
 				"tunnels": stats.tunnels.Load(), "failures": stats.failures.Load(), "avgMs": avg,
 				"tcp": mstats.tcpOpen.Load(), "udp": mstats.udpOpen.Load(),
 				"in": mstats.bytesIn.Load(), "out": mstats.bytesOut.Load(),
-				"voice": voiceSnapshot(), "recent": recent, "log": recentLog(80),
+				"voice": voiceSnapshot(), "recent": recent, "log": recentLog(80), "adblock": adSnapshot(),
 			})
 		}
 	}()
 
+	go adRefresher(ctx)
 	errc := make(chan error, 1)
 	go func() { errc <- runMobile(ctx, tun) }()
 	select {

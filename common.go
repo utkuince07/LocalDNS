@@ -94,6 +94,10 @@ type Config struct {
 	DNSCustom string   `json:"dnsCustom,omitempty"`
 	// Bu bilgisayarda doğrudan yazılan DNS yönlendirmesi tutmadı: PowerShell ile kurulur (Windows)
 	NrptPS bool `json:"nrptPS,omitempty"`
+	// Reklam engelleyici: açık mı, liste seviyesi (normal | pro), izin verilen siteler
+	AdBlock bool     `json:"adBlock,omitempty"`
+	AdLevel string   `json:"adLevel,omitempty"`
+	AdAllow []string `json:"adAllow,omitempty"`
 }
 
 var (
