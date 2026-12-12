@@ -161,6 +161,12 @@ func handleTCP(r *tcp.ForwarderRequest) {
 		}
 		return
 	}
+	if dst.Equal(mobileDNSIP) {
+		// Bizim DNS adresimize başka bağlantı (ör. Özel DNS "Otomatik"in 853 denemesi): hemen reddet,
+		// Android beklemeden düz DNS'e (motora) döner
+		r.Complete(true)
+		return
+	}
 	if port != 443 {
 		up, err := dialUp("tcp", addr)
 		if err != nil {
@@ -192,11 +198,23 @@ func handleTCP(r *tcp.ForwarderRequest) {
 		c.Close()
 		return
 	}
-	if name, _, ok := sniInfo(hello); ok && isTLS(hello) && name != "" && tunnelFor(name) {
-		openTunnel(countConn{c}, name, port, hello, []string{dst.String()})
+	name, _, ok := sniInfo(hello)
+	if !ok || !isTLS(hello) {
+		name = ""
+	}
+	if name != "" && tunnelFor(name) {
+		openTunnel(countConn{c}, name, port, hello, tunnelIPs(name, dst))
 		return
 	}
 	up, err := dialUp("tcp", addr)
+	if err != nil && dst.To4() == nil && name != "" {
+		// IPv6 yolu yok: aynı siteye IPv4 ile bağlan
+		for _, ip := range lookupIPs(name) {
+			if up, err = dialUp("tcp", net.JoinHostPort(ip, strconv.Itoa(port))); err == nil {
+				break
+			}
+		}
+	}
 	if err != nil {
 		c.Close()
 		return
@@ -207,6 +225,20 @@ func handleTCP(r *tcp.ForwarderRequest) {
 		return
 	}
 	pipe(countConn{c}, up)
+}
+
+// mobileDNSIP: VPN'de telefona verilen DNS adresi (LocalVpnService.addDnsServer)
+var mobileDNSIP = net.ParseIP("10.111.0.2")
+
+// tunnelIPs: tünelin bağlanacağı adresler. Telefonun "Özel DNS" ayarı (ör. dns.adguard.com) açıkken sorgular
+// motora gelmez ve uygulamalar IPv6 adresiyle bağlanabilir; çoğu ağda IPv6 yolu olmadığından ya da engellendiğinden
+// önce sitenin IPv4 adresleri (motorun kendi şifreli DNS'iyle) denenir, IPv6 adresi en sona kalır.
+func tunnelIPs(name string, dst net.IP) []string {
+	if dst.To4() != nil {
+		return []string{dst.String()}
+	}
+	ips := lookupIPs(name)
+	return append(ips, dst.String())
 }
 
 // ---------- DNS ----------

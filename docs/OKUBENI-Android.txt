@@ -108,6 +108,14 @@ Uygulama kapalıyken de günde birkaç kez yeni sürüme bakılır; yeni sürüm
 Yardım > Güncelleme açılır. Kendiliğinden hiçbir şey indirilmez. Kapatmak
 için: Ayarlar > "Güncelleme bildirimleri".
 
+TELEFONDA "ÖZEL DNS" AÇIKSA
+Ayarlar > Bağlantılar > Diğer bağlantı ayarları > Özel DNS'e bir sunucu adı
+(ör. dns.adguard.com) yazdıysanız LocalDNS yine çalışır, engelli siteler
+açılır. Ancak adres sorguları LocalDNS'e değil o sunucuya gider; reklam
+engelleyici, zararlı site koruması ve DNS sunucusu seçimi uygulanmaz.
+Uygulama bunu ana sayfada belirtir. Bunlar da çalışsın isterseniz Özel DNS'i
+"Otomatik" yapın.
+
 NASIL ÇALIŞIR
 - Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ayarlar >
   DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da özel DoH adresi).

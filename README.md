@@ -125,7 +125,8 @@ doğrudan güncelleme bölümünü açar.
 **Ayarlar** sekmesinde DNS sunucusu, reklam engelleyici, zararlı site koruması, tema ve dil bulunur. **Uygulama
 açılınca bağlan** varsayılan olarak kapalıdır; kapalıyken uygulamadan elle bağlanırsın.
 Android'in **Her zaman açık VPN** ayarı da desteklenir. Bağlantı beklenmedik biçimde koparsa LocalDNS bildirim
-gösterir ve kendiliğinden yeniden bağlanmayı dener.
+gösterir ve kendiliğinden yeniden bağlanmayı dener. Telefonun **Özel DNS** ayarı açıkken de (ör. `dns.adguard.com`)
+çalışır; o durumda reklam engelleyici ve zararlı site koruması devre dışı kalır, uygulama bunu ana sayfada söyler.
 
 **Güncelleme:** Yardım › **Güncellemeleri denetle** (ya da sağ üstteki ışık turuncuysa ona dokun) › **Bu sürümü kur**.
 Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur; tarayıcıya ya da İndirilenler'e dosya inmez. Android

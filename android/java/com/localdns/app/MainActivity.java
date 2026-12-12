@@ -59,6 +59,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static String pdName = "";
+    private static long pdAt = 0;
+
+    /** Telefonun "Özel DNS" ayarında elle girilmiş sunucu adı (ör. dns.adguard.com); yoksa "". 5 sn önbellekli. */
+    static String privateDns(android.content.Context c) {
+        if (Build.VERSION.SDK_INT < 28) return "";
+        long now = System.currentTimeMillis();
+        if (now - pdAt < 5000) return pdName;
+        pdAt = now;
+        String n = "";
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            android.net.LinkProperties lp = cm.getLinkProperties(cm.getActiveNetwork());
+            if (lp != null && lp.isPrivateDnsActive() && lp.getPrivateDnsServerName() != null) n = lp.getPrivateDnsServerName();
+        } catch (RuntimeException ignored) {
+        }
+        if (n.length() > 100 || !n.matches("[A-Za-z0-9.-]*")) n = "";
+        pdName = n;
+        return n;
+    }
+
     /** Gece modu açık mı (tema "Sistem" seçiliyse arayüz buna uyar). */
     boolean night() {
         return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -230,6 +251,8 @@ public class MainActivity extends Activity {
                     o.put("openUpd", true);
                 }
                 o.put("netMode", pr.getString("netMode", "off"));
+                String pd = privateDns(a);
+                if (!pd.isEmpty()) o.put("privDns", pd);
                 o.put("night", a.night());
             } catch (JSONException ignored) {
             }

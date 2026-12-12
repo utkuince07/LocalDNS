@@ -226,6 +226,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   </div>
 
   <div class="card ecard" id=errc hidden><h3>Bağlanılamadı</h3><p id=errt></p></div>
+  <div class=card id=pdc hidden><h3>Telefonda Özel DNS açık</h3><p id=pdt></p></div>
 
   <div class=lbl>Mod</div>
   <div class=modes role=radiogroup aria-label="Kullanım modu">
@@ -499,7 +500,7 @@ const EN = {
 "v%1 kurulsun mu?":"Install v%1?","Uygulamanın içinde indirilip kurulur. Android kurulumu onaylamanızı isteyebilir. Bağlıysanız yeni sürüm açılınca yeniden bağlanır.":"It is downloaded and installed inside the app. Android may ask you to confirm. If connected, it reconnects when the new version opens.",
 "Kur":"Install","Bir kez izin gerekli":"Permission needed once","Ayarlara git":"Go to settings",
 "Android, LocalDNS'in kendini güncellemesi için izin istiyor. Açılan ekranda \"Bu kaynaktan izin ver\"i açıp geri dönün, sonra yeniden Kur'a basın.":"Android needs permission for LocalDNS to update itself. Turn on \"Allow from this source\" on the next screen, come back and press Install again.",
-"v%1 indiriliyor… %%2":"Downloading v%1… %2%","Dosya doğrulanıyor…":"Verifying the file…","Kuruluyor…":"Installing…","Açılan ekranda <b>Güncelle</b>'ye basın.":"Press <b>Update</b> on the screen that opens.",
+"v%1 indiriliyor… %%2":"Downloading v%1… %2%","Telefonda Özel DNS açık":"Private DNS is on in the phone","Siteler yine açılır, ancak adres sorguları LocalDNS'e değil <b>%1</b>'e gidiyor: reklam engelleyici, zararlı site koruması ve DNS sunucusu seçimi çalışmaz. Bunlar da çalışsın isterseniz: telefon Ayarları › Bağlantılar › Diğer bağlantı ayarları › Özel DNS › <b>Otomatik</b>.":"Sites still open, but DNS queries go to <b>%1</b> instead of LocalDNS, so the ad blocker, malware protection and DNS server choice don't apply. To use them too: phone Settings › Connections › More connection settings › Private DNS › <b>Automatic</b>.","Dosya doğrulanıyor…":"Verifying the file…","Kuruluyor…":"Installing…","Açılan ekranda <b>Güncelle</b>'ye basın.":"Press <b>Update</b> on the screen that opens.",
 "Kurulamadı.":"Couldn't install.","Tarayıcıyla indir":"Download with the browser","Güncelleme denetleniyor":"Checking for updates","Güncelleme bilgisi yok":"No update info",
 "Yeni sürüm var: ":"New version available: ","En son sürümü kullanıyorsunuz":"You're on the latest version",
 "reklam engellendi":"ad blocked","zararlı site engellendi":"malicious site blocked","TÜNEL":"TUNNEL",
@@ -686,6 +687,9 @@ function refresh(){
     tx(big).v = T("Kapalı"); tx(sub).v = T("Bağlanmak için dokun.");
   }
   $("#errc").hidden = st.state !== "error" || !st.err;
+  // Telefonun "Özel DNS" ayarı (ör. dns.adguard.com): siteler yine açılır ama sorgular LocalDNS'e gelmez
+  $("#pdc").hidden = !(st.privDns && (st.state === "on" || st.state === "paused"));
+  if (st.privDns) hx($("#pdt")).v = TF("Siteler yine açılır, ancak adres sorguları LocalDNS'e değil <b>%1</b>'e gidiyor: reklam engelleyici, zararlı site koruması ve DNS sunucusu seçimi çalışmaz. Bunlar da çalışsın isterseniz: telefon Ayarları › Bağlantılar › Diğer bağlantı ayarları › Özel DNS › <b>Otomatik</b>.", esc(st.privDns));
   tx($("#errt")).v = st.err || "";
 
   const on = st.state === "on";

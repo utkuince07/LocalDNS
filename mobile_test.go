@@ -270,3 +270,14 @@ var buf3 [4096]byte
 
 func ptr[T any](v T) *T                 { return &v }
 func bufferFrom(b []byte) buffer.Buffer { return buffer.MakeWithData(b) }
+
+// Özel DNS açıkken uygulama IPv6 adresine bağlansa da tünel önce sitenin IPv4 adreslerini dener
+func TestTunnelIPsPrefersIPv4(t *testing.T) {
+	if got := tunnelIPs("example.com", net.ParseIP("93.184.216.34")); len(got) != 1 || got[0] != "93.184.216.34" {
+		t.Fatalf("v4: %v", got)
+	}
+	got := tunnelIPs("192.0.2.7", net.ParseIP("2606:4700::1"))
+	if len(got) != 2 || got[0] != "192.0.2.7" || got[1] != "2606:4700::1" {
+		t.Fatalf("v6: %v", got)
+	}
+}
