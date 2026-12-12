@@ -14,6 +14,7 @@ import (
 
 func main() {
 	flag.Parse()
+	tuneGC()
 	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
 		if !requestShow() && !focusExisting() {

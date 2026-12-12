@@ -338,7 +338,11 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String appsResult() {
-            return ok() ? appsJson : "";
+            if (!ok()) return "";
+            // Sayfa listeyi bir kez alıp kendisi saklar; simgeli büyük metin burada bellekte tutulmaz
+            String r = appsJson;
+            if (!r.isEmpty()) appsJson = "";
+            return r;
         }
 
         @JavascriptInterface

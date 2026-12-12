@@ -95,6 +95,7 @@ func checkPeerUID(uc *net.UnixConn) error {
 
 func main() {
 	flag.Parse()
+	tuneGC()
 	consoleLog = false
 	time.Local = time.FixedZone("yerel", *tzFlag)
 	initPaths()

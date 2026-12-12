@@ -52,8 +52,29 @@ fn mode_name(mode: &str) -> &'static str {
     }
 }
 
+/// Pencere gizliyken WebView2'den belleği azaltmasını ister (görünür olunca normale döner).
+/// Microsoft'un önerisi: uygulama görünmezken "Low" hedefi; sayfa ve davranış değişmez.
+#[cfg(windows)]
+fn webview_memory_low(w: &tauri::WebviewWindow, low: bool) {
+    let _ = w.with_webview(move |wv| unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+        };
+        use windows_core::Interface;
+        if let Ok(core) = wv.controller().CoreWebView2() {
+            if let Ok(c) = core.cast::<ICoreWebView2_19>() {
+                let level = if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+                let _ = c.SetMemoryUsageTargetLevel(level);
+            }
+        }
+    });
+}
+#[cfg(not(windows))]
+fn webview_memory_low(_: &tauri::WebviewWindow, _: bool) {}
+
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        webview_memory_low(&w, false);
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
@@ -189,14 +210,18 @@ fn main() {
                 // Tepside başlarsa sayfa gizli olduğunu bilsin (motoru boşuna sorgulamasın)
                 .initialization_script(if HIDDEN.load(Ordering::Relaxed) { "window.__ldHidden=true" } else { "" })
                 .build()?;
+            if HIDDEN.load(Ordering::Relaxed) {
+                webview_memory_low(&win, true);
+            }
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
             let w = win.clone();
             win.on_window_event(move |e| {
                 if let WindowEvent::CloseRequested { api, .. } = e {
                     api.prevent_close();
                     let _ = w.hide();
-                    // Tepsideyken arayüz motoru sorgulamaz
+                    // Tepsideyken arayüz motoru sorgulamaz ve WebView2 belleğini azaltır
                     let _ = w.eval("window.ldVis&&ldVis(false)");
+                    webview_memory_low(&w, true);
                 }
             });
 

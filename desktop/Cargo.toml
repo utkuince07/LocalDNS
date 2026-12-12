@@ -17,6 +17,11 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["tray-icon"] }
 serde_json = "1"
 
+# Pencere tepsideyken WebView2'nin bellek kullanımını düşürmek için (Tauri'nin kullandığı sürümler)
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
 [profile.release]
 opt-level = "s"
 lto = true

@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -68,32 +69,58 @@ func (b *blocklist) has(name string) bool {
 }
 
 // parseBlocklist: satır başına bir ad ("#" yorum). Geçersiz satırlar atlanır.
+// Bellek: satırlar ayrı ayrı kopyalanmaz; adlar küçük harfe çevrilerek doğrudan tek bir bayt dizisine
+// yazılır, sıralama bu dizideki konumlar üzerinde yapılır (eskiden girdinin ~10 katı geçici bellek gerekiyordu).
 func parseBlocklist(data []byte) *blocklist {
-	var names []string
-	for _, l := range bytes.Split(data, []byte("\n")) {
+	raw := make([]byte, 0, len(data))
+	var spans []uint64 // başlangıç<<8 | uzunluk (ad en çok 253 bayt)
+	for len(data) > 0 {
+		var l []byte
+		if i := bytes.IndexByte(data, '\n'); i >= 0 {
+			l, data = data[:i], data[i+1:]
+		} else {
+			l, data = data, nil
+		}
 		l = bytes.TrimSpace(l)
 		if len(l) == 0 || l[0] == '#' || l[0] == '!' {
 			continue
 		}
 		// hosts biçimi de olabilir: "0.0.0.0 ad"
-		if f := bytes.Fields(l); len(f) == 2 && net.ParseIP(string(f[0])) != nil {
-			l = f[1]
+		if bytes.IndexAny(l, " \t\v\f\r") >= 0 {
+			if f := bytes.Fields(l); len(f) == 2 && net.ParseIP(string(f[0])) != nil {
+				l = f[1]
+			}
 		}
-		n := strings.Trim(strings.ToLower(string(l)), ".")
-		if validDomain(n) {
-			names = append(names, n)
+		for len(l) > 0 && l[0] == '.' {
+			l = l[1:]
 		}
+		for len(l) > 0 && l[len(l)-1] == '.' {
+			l = l[:len(l)-1]
+		}
+		start := len(raw)
+		for _, c := range l {
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			raw = append(raw, c)
+		}
+		if !validDomainBytes(raw[start:]) {
+			raw = raw[:start]
+			continue
+		}
+		spans = append(spans, uint64(start)<<8|uint64(len(raw)-start))
 	}
-	sort.Strings(names)
-	b := &blocklist{offs: make([]uint32, 0, len(names))}
+	name := func(s uint64) []byte { st := s >> 8; return raw[st : st+s&0xff] }
+	sort.Slice(spans, func(i, j int) bool { return bytes.Compare(name(spans[i]), name(spans[j])) < 0 })
 	size := 0
-	for _, n := range names {
-		size += len(n)
+	for _, sp := range spans {
+		size += int(sp & 0xff)
 	}
-	b.blob = make([]byte, 0, size)
-	prev := ""
-	for _, n := range names {
-		if n == prev {
+	b := &blocklist{offs: make([]uint32, 0, len(spans)), blob: make([]byte, 0, size)}
+	var prev []byte
+	for _, sp := range spans {
+		n := name(sp)
+		if prev != nil && bytes.Equal(n, prev) {
 			continue
 		}
 		prev = n
@@ -102,6 +129,27 @@ func parseBlocklist(data []byte) *blocklist {
 	}
 	return b
 }
+
+// validDomainBytes: validDomain ile aynı kural, dizgi kopyası olmadan
+func validDomainBytes(n []byte) bool {
+	if len(n) < 3 || len(n) > 253 || bytes.IndexByte(n, '.') < 0 {
+		return false
+	}
+	ipLike := true
+	for _, c := range n {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '_') {
+			return false
+		}
+		if !(c >= '0' && c <= '9' || c == '.') {
+			ipLike = false
+		}
+	}
+	return !ipLike || net.ParseIP(string(n)) == nil
+}
+
+// freeMem: büyük bir liste yüklendikten sonra boşalan geçici belleği hemen işletim sistemine geri verir
+// (Go bunu kendiliğinden ancak dakikalar içinde yapar). Liste yüklemek seyrek olduğundan maliyeti önemsiz.
+var freeMem = func() { go debug.FreeOSMemory() }
 
 func validDomain(n string) bool {
 	if len(n) < 3 || len(n) > 253 || !strings.Contains(n, ".") || net.ParseIP(n) != nil {
@@ -319,6 +367,7 @@ func (f *filter) load(force bool) {
 				f.mu.Lock()
 				f.state, f.err, f.updated = "hazır", "", st.ModTime()
 				f.mu.Unlock()
+				freeMem()
 				applog("[OK] %s: %d adres (%s).", f.label, b.len(), lv.name)
 			}
 		}
@@ -347,6 +396,7 @@ func (f *filter) load(force bool) {
 			f.mu.Unlock()
 			if same {
 				f.list.Store(b)
+				freeMem()
 				applog("[OK] %s listesi indirildi: %d adres (%s).", f.label, b.len(), lv.name)
 			}
 			return
@@ -400,7 +450,13 @@ func downloadAdList(l *adLevel) ([]byte, error) {
 			last = err
 			continue
 		}
-		b, err := io.ReadAll(io.LimitReader(resp.Body, 40<<20))
+		// boyut biliniyorsa tampon baştan o kadar ayrılır (büyüdükçe kopyalanmasın)
+		var buf bytes.Buffer
+		if n := resp.ContentLength; n > 0 && n <= 40<<20 {
+			buf.Grow(int(n) + 512)
+		}
+		_, err = buf.ReadFrom(io.LimitReader(resp.Body, 40<<20))
+		b := buf.Bytes()
 		resp.Body.Close()
 		if resp.StatusCode != 200 {
 			last = fmt.Errorf("HTTP %d", resp.StatusCode)
