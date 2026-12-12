@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::thread;
 use std::time::Duration;
 
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -44,14 +44,6 @@ fn stats() -> Option<serde_json::Value> {
     serde_json::from_str(&api("GET", "/api/stats", "")?).ok()
 }
 
-fn mode_name(mode: &str) -> &'static str {
-    if mode == "web" {
-        "Web"
-    } else {
-        "Discord"
-    }
-}
-
 /// Pencere gizliyken WebView2'den belleği azaltmasını ister (görünür olunca normale döner).
 /// Microsoft'un önerisi: uygulama görünmezken "Low" hedefi; sayfa ve davranış değişmez.
 #[cfg(windows)]
@@ -83,23 +75,15 @@ fn show(app: &AppHandle) {
     }
 }
 
-/// Tepsi menüsü: bağlıysa kes, değilse son seçilen modla bağlan
+/// Tepsi menüsü: bağlıysa kes, değilse bağlan (tek mod: Discord + engelli siteler)
 fn toggle_connection() {
     thread::spawn(|| {
         let Some(s) = stats() else { return };
         if s["state"].as_str() == Some("açık") {
             api("POST", "/api/stop", "{}");
         } else {
-            let mode = s["mode"].as_str().unwrap_or("discord");
-            api("POST", "/api/start", &serde_json::json!({ "mode": mode }).to_string());
+            api("POST", "/api/start", r#"{"mode":"web"}"#);
         }
-    });
-}
-
-/// Tepsiden mod seçimi: bağlıysa motor yeni modla yeniden bağlanır
-fn switch_mode(mode: &'static str) {
-    thread::spawn(move || {
-        api("POST", "/api/mode/switch", &serde_json::json!({ "mode": mode }).to_string());
     });
 }
 
@@ -120,10 +104,8 @@ fn watch(
     open: MenuItem<tauri::Wry>,
     toggle: MenuItem<tauri::Wry>,
     quit_item: MenuItem<tauri::Wry>,
-    modes: [CheckMenuItem<tauri::Wry>; 2],
     tray: TrayIcon<tauri::Wry>,
 ) {
-    let mut last_mode = (String::new(), true, false);
     let mut fails = 0;
     let mut last_en = false;
     let mut last_show: Option<u64> = None;
@@ -140,26 +122,18 @@ fn watch(
         };
         fails = 0;
         let state = s["state"].as_str().unwrap_or("");
-        let name = mode_name(s["mode"].as_str().unwrap_or("discord"));
         let busy = matches!(state, "başlıyor" | "duruyor");
-        let en = s["prefs"]["lang"].as_str() == Some("en");
+        // Tepsi menüsü Türkçe ya da İngilizce: Türkçe dışındaki bütün dillerde İngilizce
+        let en = !matches!(s["prefs"]["lang"].as_str().unwrap_or(""), "" | "tr");
         let (label, tip) = match (state, en) {
-            ("açık", false) => ("Bağlantıyı kes".to_string(), format!("LocalDNS – Bağlı ({name} modu)")),
-            ("açık", true) => ("Disconnect".to_string(), format!("LocalDNS – Connected ({name} mode)")),
-            (_, false) if busy => ("Bekleyin…".to_string(), "LocalDNS – Bekleyin…".to_string()),
-            (_, true) if busy => ("Please wait…".to_string(), "LocalDNS – Please wait…".to_string()),
-            (_, false) => (format!("Bağlan ({name} modu)"), "LocalDNS – Kapalı".to_string()),
-            (_, true) => (format!("Connect ({name} mode)"), "LocalDNS – Off".to_string()),
+            ("açık", false) => ("Bağlantıyı kes", "LocalDNS – Bağlı"),
+            ("açık", true) => ("Disconnect", "LocalDNS – Connected"),
+            (_, false) if busy => ("Bekleyin…", "LocalDNS – Bekleyin…"),
+            (_, true) if busy => ("Please wait…", "LocalDNS – Please wait…"),
+            (_, false) => ("Bağlan", "LocalDNS – Kapalı"),
+            (_, true) => ("Connect", "LocalDNS – Off"),
         };
-        let mode_now = (s["mode"].as_str().unwrap_or("discord").to_string(), !busy, en);
-        if mode_now != last_mode {
-            for (item, (id, name)) in modes.iter().zip([("discord", "Discord"), ("web", "Web")]) {
-                let _ = item.set_checked(mode_now.0 == id);
-                let _ = item.set_enabled(mode_now.1);
-                let _ = item.set_text(if en { format!("{name} mode") } else { format!("{name} modu") });
-            }
-            last_mode = mode_now;
-        }
+        let (label, tip) = (label.to_string(), tip.to_string());
         if en != last_en {
             let _ = open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
             let _ = quit_item.set_text(if en { "Quit" } else { "Çıkış" });
@@ -228,11 +202,8 @@ fn main() {
             let open = MenuItem::with_id(app, "open", "LocalDNS'i aç", true, None::<&str>)?;
             let toggle = MenuItem::with_id(app, "toggle", "Bağlan", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
-            let m_discord = CheckMenuItem::with_id(app, "mode_discord", "Discord modu", true, true, None::<&str>)?;
-            let m_web = CheckMenuItem::with_id(app, "mode_web", "Web modu", true, false, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let sep2 = PredefinedMenuItem::separator(app)?;
-            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &m_discord, &m_web, &sep2, &quit_item])?;
+            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &quit_item])?;
             let mut tb = TrayIconBuilder::with_id("tray")
                 .tooltip("LocalDNS")
                 .menu(&menu)
@@ -240,8 +211,6 @@ fn main() {
                 .on_menu_event(|app, ev| match ev.id().as_ref() {
                     "open" => show(app),
                     "toggle" => toggle_connection(),
-                    "mode_discord" => switch_mode("discord"),
-                    "mode_web" => switch_mode("web"),
                     "quit" => quit(app),
                     _ => {}
                 })
@@ -262,8 +231,7 @@ fn main() {
 
             let handle = app.handle().clone();
             let (o, q) = (open.clone(), quit_item.clone());
-            let modes = [m_discord.clone(), m_web.clone()];
-            thread::spawn(move || watch(handle, o, toggle, q, modes, tray));
+            thread::spawn(move || watch(handle, o, toggle, q, tray));
             Ok(())
         })
         .run(tauri::generate_context!())
