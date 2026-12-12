@@ -260,6 +260,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <div class=row style="flex-wrap:wrap"><span>Ağa göre bağlan<small>Bağlandıktan sonra yalnızca seçtiğiniz ağda çalışır; öbür ağa geçince duraklar, geri dönünce kendiliğinden açılır. Wi‑Fi adı okunmaz, konum izni gerekmez.</small></span>
       <div class=seg id=nmd role=radiogroup aria-label="Ağa göre bağlan" style="flex:1 1 100%"><button role=radio data-v=off aria-checked=true>Her ağda</button><button role=radio data-v=wifi aria-checked=false>Yalnızca Wi‑Fi</button><button role=radio data-v=cell aria-checked=false>Yalnızca mobil veri</button></div></div>
     <div class=row><span>Bağlantı uyarıları<small>Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.</small></span><button class=sw id=ntsw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
+    <div class=row><span>Güncelleme bildirimleri<small>Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.</small></span><button class=sw id=unsw role=switch aria-checked=true aria-label="Güncelleme bildirimleri"></button></div>
     <p class=st data-l=tr style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">Android'in <b>Her zaman açık VPN</b> ayarıyla LocalDNS hep açık kalır, telefon açılınca da bağlanır: VPN ayarlarında LocalDNS'in yanındaki ⚙ › Her zaman açık VPN.</p>
     <p class=st data-l=en style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.</p>
     <button class=btn id=vpnset>Android VPN ayarlarını aç</button>
@@ -453,7 +454,7 @@ const EN = {
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
 "Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
-"Bağlantı uyarıları":"Connection alerts","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
+"Bağlantı uyarıları":"Connection alerts","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "\"Seçtiğim uygulamalar\" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"In \"Selected apps\" mode only the apps you pick here go through LocalDNS. The ad blocker and malicious site protection also work only in them.",
 "Uygulamaları seç":"Choose apps","DNS sunucusu":"DNS server","Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.":"Lookups are sent encrypted to the servers you pick, all at once; the fastest answer wins.",
@@ -582,7 +583,7 @@ const nf = n => Number(n || 0).toLocaleString(LANG === "en" ? "en-US" : "tr-TR")
 function hx(e){ return { set v(x){ if (e._h !== x) { e._h = x; e.innerHTML = x; } } }; }
 function tx(e){ return { set v(x){ x = String(x); if (e.textContent !== x) e.textContent = x; } }; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) }
-function reload(){ try { st = JSON.parse(LD.state()) } catch (e) {} }
+function reload(){ try { st = JSON.parse(LD.state()) } catch (e) {} if (st.openUpd) setTimeout(openUpdSection, 0) } // güncelleme bildirimine dokunuldu
 // Bağlıyken bir ayar değişince yeni ayarla yeniden bağlanılır
 function reconnect(){ if (st.state === "on") LD.start(mode) }
 
@@ -733,7 +734,7 @@ document.querySelectorAll("#lng button").forEach(b => b.onclick = () => setPref(
 // ---------- Ayarlar ----------
 function sw(el, on){ $(el).setAttribute("aria-checked", !!on) }
 function paintSettings(){
-  sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false);
+  sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false); sw("#unsw", st.updNotify !== false);
   document.querySelectorAll("#nmd button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === (st.netMode || "off")));
   sw("#dasw", st.dnsAuto); sw("#thsw", st.threat);
   const apps = appList();
@@ -742,6 +743,7 @@ function paintSettings(){
 }
 $("#acsw").onclick = () => setPref("autoConnect", !st.autoConnect);
 $("#ntsw").onclick = () => setPref("notify", st.notify === false);
+$("#unsw").onclick = () => setPref("updNotify", st.updNotify === false);
 document.querySelectorAll("#nmd button").forEach(b => b.onclick = () => {
   if (b.dataset.v === (st.netMode || "off")) return;
   setPref("netMode", b.dataset.v);
@@ -976,7 +978,8 @@ function paintUpb(u, busy){
 }
 function checkUpd(){ lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = T("Denetleniyor…"); if (has("checkUpdate")) LD.checkUpdate(); }
 $("#upb").onclick = () => { showTab("help"); $("#phelp").scrollTop = 0; checkUpd(); };
-$("#upn").onclick = () => { showTab("help"); const c = $("#upk").closest(".card"); if (c) c.scrollIntoView({block: "start", behavior: "smooth"}); };
+function openUpdSection(){ showTab("help"); const c = $("#upk").closest(".card"); if (c) c.scrollIntoView({block: "start", behavior: "smooth"}); }
+$("#upn").onclick = openUpdSection;
 setTimeout(checkUpd, 1500);
 setInterval(checkUpd, 6 * 3600 * 1000);
 setInterval(paintUpd, 1000);
@@ -1064,6 +1067,7 @@ function reportText(){
   w(T("İzin verilen siteler"), String((st.adAllow || "").split(",").filter(Boolean).length));
   w(T("Ağa göre bağlan"), T(st.netMode === "wifi" ? "Yalnızca Wi‑Fi" : st.netMode === "cell" ? "Yalnızca mobil veri" : "Her ağda"));
   w(T("Uygulama açılınca bağlan"), T(st.autoConnect ? "açık" : "kapalı"));
+  w(T("Güncelleme bildirimleri"), T(st.updNotify !== false ? "açık" : "kapalı"));
   const v = e.voice || {};
   w(T("Ses sunucusu"), !on ? "—" : v.host ? (v.ok === false ? T("bağlanamadı") + (v.err ? " (" + v.err + ")" : "") : v.ok ? T("bağlandı") : T("bulundu")) + (v.ms ? " · " + v.ms + " ms" : "") : T("henüz yok"));
   if (on) {

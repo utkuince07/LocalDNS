@@ -121,7 +121,7 @@ export const ANDROID_INSTALL = [
   { title: 'İndir', text: 'LocalDNS.apk dosyasını telefona indir ve aç; "bilinmeyen uygulamalar" izni sorulursa ver.' },
   { title: 'Bağlan', text: 'Modu seç (Discord, Tüm uygulamalar ya da Seçtiğim uygulamalar), düğmeye dokun ve Android\'in VPN onayına "Tamam" de. Trafik telefondan dışarı gitmez.' },
   { title: 'Yeniden aç', text: "Discord'u son kullanılanlardan tamamen kapatıp yeniden aç." },
-  { title: 'Güncelle', text: 'Sağ üstteki ışık turuncu yanınca ona dokun, "Bu sürümü kur" de: yeni sürüm uygulamanın içinde inip kurulur, APK indirmen gerekmez.' },
+  { title: 'Güncelle', text: 'Yeni sürüm çıkınca telefona bildirim gelir, sağ üstteki ışık da turuncu yanar. Dokun, "Bu sürümü kur" de: yeni sürüm uygulamanın içinde inip kurulur, APK indirmen gerekmez.' },
 ];
 
 export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
@@ -136,6 +136,6 @@ export const FAQ = [
   { q: 'Bilgisayar ya da telefon açılınca kendiliğinden başlar mı?', a: 'Yalnızca sen istersen. Ayarlar > Başlangıç ve uyarılar\'da "Windows açılınca başlat" ve "Açılınca bağlan" anahtarları var (Android\'de yalnızca "Uygulama açılınca bağlan"); hepsi varsayılan olarak kapalı. Kapalıyken LocalDNS\'i her zamanki gibi elle açıp bağlanırsın. Android\'in "Her zaman açık VPN" ayarı da desteklenir.' },
   { q: 'Reklam engelleyici bir siteyi bozdu, ne yapmalıyım?', a: 'Loglar sekmesindeki "Son engellenenler" listesinde o sitenin adresini bul ve "İzin ver"e bas; yeniden bağlanmaya gerek kalmadan açılır. Sorun sürerse "Sorun raporunu kopyala" ile raporu GitHub\'daki sorun kaydına yapıştırabilirsin; rapora ziyaret ettiğin siteler girmez.' },
   { q: 'Zararlı site koruması neyi engeller?', a: 'Bilinen dolandırıcılık, oltalama (sahte banka ya da giriş sayfası) ve virüs dağıtan siteleri, bağlanmadan önce DNS\'te keser. Liste Hagezi\'nin Threat Intelligence Feeds listesidir (~263 bin adres), açınca indirilir ve haftada bir yenilenir. Reklam engelleyiciden ayrı bir anahtardır.' },
-  { q: 'Nasıl güncellerim?', a: 'Uygulamanın sağ üstündeki ışık yeşilse en son sürümü kullanıyorsun, turuncu yanıyorsa yeni sürüm var. Işığa dokunup "Bu sürümü kur" de: sürüm uygulamanın içinde indirilir, sağlama toplamıyla doğrulanır ve kurulur; ayarların korunur. Android ilk seferde bir kez kurulum izni ister.' },
+  { q: 'Nasıl güncellerim?', a: 'Uygulamanın sağ üstündeki ışık yeşilse en son sürümü kullanıyorsun, turuncu yanıyorsa yeni sürüm var. Işığa dokunup "Bu sürümü kur" de: sürüm uygulamanın içinde indirilir, sağlama toplamıyla doğrulanır ve kurulur; ayarların korunur. Android ilk seferde bir kez kurulum izni ister. Android\'de yeni sürüm çıkınca uygulama kapalıyken de bildirim gelir; istersen Ayarlar\'dan kapatabilirsin.' },
   { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

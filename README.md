@@ -130,7 +130,9 @@ gösterir ve kendiliğinden yeniden bağlanmayı dener.
 **Güncelleme:** Yardım › **Güncellemeleri denetle** (ya da sağ üstteki ışık turuncuysa ona dokun) › **Bu sürümü kur**.
 Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur; tarayıcıya ya da İndirilenler'e dosya inmez. Android
 ilk seferde LocalDNS'in kendini güncellemesine bir kez izin vermeni ve kurulumu onaylamanı ister. Bağlıysan yeni sürüm
-kurulunca bağlantı kendiliğinden yeniden kurulur.
+kurulunca bağlantı kendiliğinden yeniden kurulur. Uygulama kapalıyken de günde birkaç kez yeni sürüme bakılır;
+yeni sürüm çıkınca telefona **bildirim** gelir, dokununca Güncelleme bölümü açılır (Ayarlar › **Güncelleme
+bildirimleri**'nden kapatılabilir; kendiliğinden hiçbir şey indirilmez).
 
 Sekmeler arasında üstteki düğmelerle ya da ekranı sağa sola kaydırarak geçebilirsin. Bir site açılmıyorsa
 **Loglar › Site testi**'ne adresini yaz: engelin DNS'te mi, site adında mı yoksa IP'de mi olduğunu söyler.

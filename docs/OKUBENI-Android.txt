@@ -103,6 +103,10 @@ basın. Yeni sürüm uygulamanın içinde indirilir, doğrulanır ve kurulur;
 tarayıcıya dosya inmez. İlk seferde Android, LocalDNS'in uygulama
 yüklemesine izin vermenizi ister. Bağlıysanız güncellemeden sonra bağlantı
 kendiliğinden yeniden kurulur.
+Uygulama kapalıyken de günde birkaç kez yeni sürüme bakılır; yeni sürüm
+çıkınca telefona bildirim gelir (her sürüm için bir kez). Bildirime dokununca
+Yardım > Güncelleme açılır. Kendiliğinden hiçbir şey indirilmez. Kapatmak
+için: Ayarlar > "Güncelleme bildirimleri".
 
 NASIL ÇALIŞIR
 - Güvenli DNS: adres sorguları şifreli olarak seçtiğin sunuculara sorulur (Ayarlar >

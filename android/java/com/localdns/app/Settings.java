@@ -46,6 +46,7 @@ final class Settings {
                     .put("threat", p.getBoolean("threat", false))
                     .put("autoConnect", p.getBoolean("autoConnect", false))
                     .put("notify", p.getBoolean("notify", true))
+                    .put("updNotify", p.getBoolean("updNotify", true))
                     .put("netMode", p.getString("netMode", "off"))
                     .put("theme", p.getString("theme", "dark"))
                     .put("lang", p.getString("lang", "tr"))
@@ -109,6 +110,7 @@ final class Settings {
         if (o.has("threat")) ed.putBoolean("threat", o.optBoolean("threat"));
         if (o.has("autoConnect")) ed.putBoolean("autoConnect", o.optBoolean("autoConnect"));
         if (o.has("notify")) ed.putBoolean("notify", o.optBoolean("notify"));
+        if (o.has("updNotify")) ed.putBoolean("updNotify", o.optBoolean("updNotify"));
         String nm = o.optString("netMode");
         if (nm.equals("off") || nm.equals("wifi") || nm.equals("cell")) ed.putString("netMode", nm);
         String th = o.optString("theme");
@@ -128,6 +130,7 @@ final class Settings {
             ed.putString("apps", sb.toString());
         }
         ed.apply();
+        UpdateCheckJob.schedule(c);
         return "+" + L.t("Ayarlar içe aktarıldı.", "Settings imported.");
     }
 }

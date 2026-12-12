@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
+        UpdateCheckJob.schedule(this);
         boolean fromTile = getIntent() != null && getIntent().getBooleanExtra(EXTRA_CONNECT, false);
         handleIntent(getIntent());
         // "Uygulama açılınca bağlan": yalnızca Ayarlar'da açıksa; kapalıysa kullanıcı elle bağlanır
@@ -91,7 +92,14 @@ public class MainActivity extends Activity {
         handleIntent(intent);
     }
 
+    /** Güncelleme bildirimine dokunuldu: arayüz bir sonraki durum okumasında Yardım › Güncelleme'yi açar. */
+    static volatile boolean openUpd = false;
+
     private void handleIntent(Intent i) {
+        if (i != null && i.getBooleanExtra(UpdateCheckJob.EXTRA_UPDATE, false)) {
+            i.removeExtra(UpdateCheckJob.EXTRA_UPDATE);
+            openUpd = true;
+        }
         if (i == null || !i.getBooleanExtra(EXTRA_CONNECT, false)) return;
         i.removeExtra(EXTRA_CONNECT);
         // Yalnızca kendi kutucuğumuzdan (dışa kapalı ad) gelen istek bağlanır
@@ -216,6 +224,11 @@ public class MainActivity extends Activity {
                 o.put("lang", pr.getString("lang", "tr"));
                 o.put("autoConnect", pr.getBoolean("autoConnect", false));
                 o.put("notify", pr.getBoolean("notify", true));
+                o.put("updNotify", pr.getBoolean("updNotify", true));
+                if (openUpd) {
+                    openUpd = false;
+                    o.put("openUpd", true);
+                }
                 o.put("netMode", pr.getString("netMode", "off"));
                 o.put("night", a.night());
             } catch (JSONException ignored) {
@@ -284,6 +297,10 @@ public class MainActivity extends Activity {
                 case "notify":
                     ed.putBoolean(key, value.equals("true"));
                     break;
+                case "updNotify":
+                    ed.putBoolean(key, value.equals("true")).apply();
+                    UpdateCheckJob.schedule(a);
+                    return;
                 case "netMode":
                     if (value.equals("off") || value.equals("wifi") || value.equals("cell")) ed.putString(key, value);
                     break;
@@ -563,7 +580,13 @@ public class MainActivity extends Activity {
         public void checkUpdate() {
             if (!ok()) return;
             updJson = "";
-            Thread t = new Thread(() -> updJson = Updater.check(BuildConfigVersion.NAME), "localdns-update");
+            Thread t = new Thread(() -> {
+                String j = Updater.check(BuildConfigVersion.NAME);
+                updJson = j;
+                // Uygulamada görülen sürüm için sonradan ayrıca bildirim gelmesin
+                String v = UpdateCheckJob.latestNewer(j);
+                if (v != null) UpdateCheckJob.notifyNew(a, v);
+            }, "localdns-update");
             t.setDaemon(true);
             t.start();
         }

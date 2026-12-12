@@ -152,6 +152,7 @@ public class LocalVpnService extends VpnService {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         L.load(this);
+        UpdateCheckJob.schedule(this); // iş kalıcı değil: "her zaman açık VPN" ile açılışta da kurulsun
         if (ACTION_STOP.equals(action)) {
             userStop = true;
             ui.removeCallbacks(tick);
