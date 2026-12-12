@@ -122,7 +122,7 @@ export const FEATURES = [
   { icon: 'check', title: 'Tek dokunuşla izin', text: 'Loglar\'daki "Son engellenenler" listesi reklam engelleyicinin kestiği adresleri gösterir. Bozulan site için "İzin ver"e basarsın, yeniden bağlanmadan açılır.' },
   { icon: 'menu', title: 'Sorun raporu', text: 'Tek tuşla sürüm, sistem, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.' },
   { icon: 'pc', title: 'Kısayol tuşu', text: 'İstersen Ctrl+Alt+D pencereyi açmadan bağlar ya da keser (varsayılan kapalı).' },
-  { icon: 'phone', title: 'Ağa göre bağlan', text: 'Android\'de yalnızca Wi‑Fi\'de ya da yalnızca mobil veride çalışır, öbür ağda duraklar. Bildirim engellenen reklam sayısını gösterir, moddan moda oradan geçilir.' },
+  { icon: 'phone', title: 'Ağa göre bağlan', text: 'Android\'de yalnızca Wi‑Fi\'de ya da yalnızca mobil veride çalışır, öbür ağda duraklar. Bildirim engellenen reklam sayısını gösterir ve oradan tek dokunuşla kesilir.' },
   { icon: 'scan', title: 'İstatistik', text: 'Son 7 günde engellenen reklam ve zararlı siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca senin cihazında tutulur.' },
   { icon: 'apps', title: 'Seçtiğim uygulamalar', text: 'Android\'de yalnızca seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS\'ten geçer; bankacılık gibi diğerleri hiç etkilenmez.' },
   { icon: 'globe', title: 'Açık tema ve 16 dil', text: 'Koyu, açık ya da sistemin temasına uyan görünüm. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Arapça, Çince, Japonca, Hintçe ve diğer çok konuşulan dillerde.' },
@@ -130,7 +130,7 @@ export const FEATURES = [
   { icon: 'bolt', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
   { icon: 'check', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
   { icon: 'pc', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
-  { icon: 'copy', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows ve Android aynı dosyayı kullanır.' },
+  { icon: 'copy', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
 export const INSTALL = [

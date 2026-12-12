@@ -326,7 +326,7 @@ public class LocalVpnService extends VpnService {
                 }
                 Builder b = new Builder()
                         .setSession("LocalDNS")
-                        .setMtu(1500)
+                        .setMtu(9000) // motorun ağ yığınıyla aynı (mobile.go mobileMTU)
                         .addAddress("10.111.0.1", 32)
                         .addRoute("0.0.0.0", 0)
                         .addDnsServer("10.111.0.2")

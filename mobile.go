@@ -32,7 +32,7 @@ import (
 )
 
 const (
-	mobileMTU  = 1500
+	mobileMTU  = 9000 // telefon içindeki arayüz: büyük paketler = daha az paket işleme (gerçek ağ etkilenmez)
 	udpIdle    = 3 * time.Minute
 	dnsUDPIdle = 20 * time.Second
 )
@@ -66,6 +66,15 @@ func newMobileStack() (*stack.Stack, *channel.Endpoint, error) {
 	})
 	sack := tcpip.TCPSACKEnabled(true)
 	_ = s.SetTransportProtocolOption(tcp.ProtocolNumber, &sack)
+	// Video gibi yüklü indirmeler için: cubic tıkanıklık denetimi, otomatik büyüyen alma tamponu, daha geniş tamponlar
+	cc := tcpip.CongestionControlOption("cubic")
+	_ = s.SetTransportProtocolOption(tcp.ProtocolNumber, &cc)
+	mod := tcpip.TCPModerateReceiveBufferOption(true)
+	_ = s.SetTransportProtocolOption(tcp.ProtocolNumber, &mod)
+	snd := tcpip.TCPSendBufferSizeRangeOption{Min: 4 << 10, Default: 1 << 20, Max: 8 << 20}
+	_ = s.SetTransportProtocolOption(tcp.ProtocolNumber, &snd)
+	rcv := tcpip.TCPReceiveBufferSizeRangeOption{Min: 4 << 10, Default: 1 << 20, Max: 8 << 20}
+	_ = s.SetTransportProtocolOption(tcp.ProtocolNumber, &rcv)
 	tf := tcp.NewForwarder(s, 0, 4096, handleTCP)
 	s.SetTransportProtocolHandler(tcp.ProtocolNumber, tf.HandlePacket)
 	uf := udp.NewForwarder(s, handleUDP)

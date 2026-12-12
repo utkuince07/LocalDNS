@@ -56,7 +56,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
   UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
 - **Reklam engelleyici (isteğe bağlı):** bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve
-  uygulamalarda, Windows'ta ve Android'de çalışır. Normal ya da Güçlü liste seçilir, açılmayan siteler izin verilenlere
+  uygulamalarda, tüm platformlarda çalışır. Normal ya da Güçlü liste seçilir, açılmayan siteler izin verilenlere
   eklenir. YouTube video reklamları gibi içerikle aynı adresten gelen reklamları kesemez.
 - **Zararlı site koruması (isteğe bağlı):** bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs
   dağıtan sitelere bağlanmadan keser. Reklam engelleyiciden ayrı bir anahtardır.
@@ -72,16 +72,23 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   sistem, ayarların özeti ve son kayıtlar hazır doldurulur, sen ne olduğunu yazıp gönderirsin (GitHub hesabı gerekir).
   **Sorun raporunu kopyala** aynı raporu panoya kopyalar. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS
   adresin rapora girmez. Uygulama açılmıyorsa: [hata bildir](../../issues/new?template=hata.yml).
+- **Engelsiz sitelerde tam hız:** erişim engeli olmayan siteler (yayın, oyun, CDN) tünele sokulmaz; sağlayıcının
+  doğruladığı en yakın sunucuya doğrudan gider. Android'de telefon içi ağ yığını büyük paketlerle (MTU 9000) çalışır;
+  aynı hız için daha az işlemci ve pil harcar.
+- **Anlık hız:** bağlıyken ana sayfada indirme / yükleme hızı küçük bir grafikle görünür.
+- **Yenilikler:** güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği bir kez gösterilir.
+- **Linux ve macOS:** `sudo ./localdns` ile başlar, arayüz tarayıcıda açılır; sistemin DNS'ini yönlendirir, kesince
+  eski haline getirir.
 - **Ses gecikmesi:** Ses sunucusu kutucuğunda Discord ses sunucusuna gecikme ms olarak görünür.
 - **Windows kısayol tuşu (isteğe bağlı, varsayılan kapalı):** **Ctrl+Alt+D** pencereyi açmadan bağlar ya da keser.
-  Tepsi menüsünden mod da değiştirilir.
-- **Android'de canlı bildirim ve ağa göre bağlanma:** bağlıyken bildirim engellenen reklam sayısını gösterir, moddan
-  moda bildirimden geçilir. **Ağa göre bağlan** ile LocalDNS yalnızca Wi‑Fi'de ya da yalnızca mobil veride çalışır;
+  Tepsi menüsünden de bağlanılır ya da kesilir.
+- **Android'de canlı bildirim ve ağa göre bağlanma:** bağlıyken bildirim engellenen reklam sayısını gösterir,
+  **Kes** düğmesiyle bildirimden kesilir. **Ağa göre bağlan** ile LocalDNS yalnızca Wi‑Fi'de ya da yalnızca mobil veride çalışır;
   öbür ağda duraklar, geri dönünce kendiliğinden açılır (Wi‑Fi adı okunmaz, konum izni gerekmez).
 - **İstatistik:** son 7 günde engellenen reklam ve zararlı siteler, en çok engellenenler ve korunan bağlantılar.
   Sayılar yalnızca senin cihazında tutulur.
 - **Açık tema ve İngilizce**, ayarları bir dosyaya kaydedip başka bir bilgisayara ya da telefona taşıma
-  (Windows ve Android aynı dosyayı kullanır).
+  (Windows, Android, Linux ve macOS aynı dosyayı kullanır).
 - **Kapatınca her şey geri alınır.** Kurulum yok; Windows'ta tek bir `.exe`.
 
 <p align="center">

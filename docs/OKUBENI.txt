@@ -17,7 +17,7 @@ Sistem tepsisi:
 
 Ne açar?
 --------
-Windows'ta tek mod var: Discord + Web. Bağlanınca ikisi birlikte açılır:
+Mod seçmek gerekmez: bağlanınca Discord ve engelli siteler birlikte açılır:
   - Discord: Discord uygulaması ve sesli sohbet. Ses düzeltmesi Ayarlar'dan
     açıldıysa ses (UDP) aşması da çalışır. Bağlandıktan sonra Discord'u tamamen
     kapatıp yeniden aç.
@@ -64,7 +64,7 @@ Ayarlar > "Başlangıç ve uyarılar":
   - "Windows açılınca başlat": oturum açınca LocalDNS pencere açmadan sistem
     tepsisinde başlar (Görev Zamanlayıcı'ya "LocalDNS" görevi eklenir, yönetici
     izni bir daha sorulmaz).
-  - "Açılınca bağlan": LocalDNS her açıldığında son seçilen modla bağlanır.
+  - "Açılınca bağlan": LocalDNS her açıldığında kendiliğinden bağlanır.
   İkisi de VARSAYILAN OLARAK KAPALIDIR; kapalıyken LocalDNS'i elle açıp bağlanırsın.
   - "Bağlantı uyarıları": DNS sunucularına ulaşılamazsa ve bağlantı geri gelirse
     bildirim gösterilir. DNS kuralı başka bir program (ör. bir VPN) tarafından
@@ -73,8 +73,7 @@ Ayarlar > "Başlangıç ve uyarılar":
   - "Kısayol tuşu: Ctrl+Alt+D": açıksa pencereyi açmadan, her yerden bu tuşlarla
     bağlanır ya da kesersin; sonuç bildirimle gösterilir. VARSAYILAN OLARAK
     KAPALIDIR. Tuş başka bir programda kullanılıyorsa açılmaz, uyarı verir.
-  - Tepsideki simgeye sağ tıklayınca mod (Discord / Web) de değiştirilebilir;
-    bağlıyken seçilirse yeni modla yeniden bağlanır.
+  - Tepsideki simgeye sağ tıklayınca menüden bağlanır ya da kesersin.
 
 Son engellenenler ve sorun raporu
 ---------------------------------
