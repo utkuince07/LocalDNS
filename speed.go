@@ -23,13 +23,13 @@ func measureUpstream(u *upstream) (int64, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 	q := buildQuery("example.com")
-	if _, err := doh(ctx, u, q); err != nil {
+	if _, err := ask(ctx, u, q); err != nil {
 		return 0, false
 	}
 	best := int64(-1)
 	for i := 0; i < 3; i++ {
 		t0 := time.Now()
-		if _, err := doh(ctx, u, q); err != nil {
+		if _, err := ask(ctx, u, q); err != nil {
 			continue
 		}
 		if ms := time.Since(t0).Milliseconds(); best < 0 || ms < best {
@@ -56,6 +56,9 @@ func dnsSpeedTest(custom string) []speedResult {
 		var ups []*upstream
 		for _, ip := range p.IPs {
 			ups = append(ups, &upstream{Name: p.Name, URL: "https://" + ip + "/dns-query", client: ipClient(p.TLSName, ip)})
+		}
+		for _, ip := range p.IPs { // DoH engelliyse DoT ile ölçülür
+			ups = append(ups, &upstream{Name: p.Name, Kind: "DoT", dot: newDoT(p.TLSName, ip)})
 		}
 		items = append(items, item{p.ID, p.Name, ups})
 	}

@@ -31,9 +31,14 @@ rm -rf "$OUT" && mkdir -p "$OUT"/{res,classes,apk/lib/arm64-v8a,apk/lib/armeabi-
 (cd .. && GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$OUT/apk/lib/arm64-v8a/liblocaldns.so" .)
 (cd .. && GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -tags androidlinux -trimpath -ldflags "-s -w" -o "$OUT/apk/lib/armeabi-v7a/liblocaldns.so" .)
 
-# 3) Kaynaklar + manifest
+# 3) Kaynaklar + manifest. Arayüz çevirileri (../i18n/*.json) assets/i18n/<kod>.js olarak eklenir.
+cp -r assets "$OUT/assets" && mkdir -p "$OUT/assets/i18n"
+for f in ../i18n/*.json; do
+  c=$(basename "$f" .json)
+  { printf 'LDL("%s",' "$c"; cat "$f"; printf ');'; } > "$OUT/assets/i18n/$c.js"
+done
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest AndroidManifest.xml -A assets "$OUT/res.zip" \
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest AndroidManifest.xml -A "$OUT/assets" "$OUT/res.zip" \
   --java "$OUT/gen" --min-sdk-version 24 --target-sdk-version 33 --version-code $CODE --version-name $VERSION
 
 # 4) Java -> dex (sürüm adı arayüzde görünsün diye koda yazılır)

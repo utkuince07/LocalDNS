@@ -46,6 +46,9 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   gibi çalışır. **Web** modu (Windows) erişim engelli siteler içindir: bütün adresler güvenli DNS'ten çözülür.
 - **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Sunucuyu sen seçersin:
   Cloudflare (varsayılan), Google, Quad9, AdGuard ya da kendi DoH adresin; birden fazlası seçilirse aynı anda sorulur.
+- **Yedek DNS yolları:** DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6 adreslerine,
+  o da olmazsa diğer güvenli DNS sağlayıcılarına geçer; çalışan yolu hatırlar, birkaç dakikada bir DoH'u yeniden dener.
+- **16 dil:** Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
 - **Bölünmüş bağlantı:** HTTPS bağlantısının ilk paketi parçalara ayrılarak gönderilir; böylece filtre hangi siteye
   bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
@@ -270,10 +273,10 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 ### English
 
 **LocalDNS** restores access to Discord (text, voice, video) in Turkey without a VPN. It runs entirely on your own
-Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL), the TLS ClientHello
+Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL; if DoH is blocked it falls back to DNS-over-TLS, IPv6 and the other providers automatically), the TLS ClientHello
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
 (optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
 selection, start at login on Windows / connect when the app opens (off by default), disconnect alerts with automatic recovery, a local-only
-statistics page, a "selected apps" mode on Android, light theme, English UI and settings export/import.
+statistics page, a "selected apps" mode on Android, light theme, a UI in 16 languages and settings export/import.
 No servers, no accounts, no telemetry. MIT licensed.

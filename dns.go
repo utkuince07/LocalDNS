@@ -23,7 +23,10 @@ import (
 type upstream struct {
 	Name, URL   string
 	Group       string // sağlayıcı adı (durum satırında tek satır)
+	Kind        string // "DoH" ya da "DoT"
+	Tier        int    // yedek yol katı (dnsfallback.go)
 	client      *http.Client
+	dot         *dotClient
 	wins, fails atomic.Int64
 	mu          sync.Mutex
 	ms          float64
@@ -35,13 +38,14 @@ type upstream struct {
 type dnsProvider struct {
 	ID, Name, TLSName string
 	IPs               []string
+	IP6               []string // yedek yol: IPv4 adresleri engellenirse
 }
 
 var dnsProviders = []dnsProvider{
-	{"cloudflare", "Cloudflare", "cloudflare-dns.com", []string{"1.1.1.1", "1.0.0.1"}},
-	{"google", "Google", "dns.google", []string{"8.8.8.8", "8.8.4.4"}},
-	{"quad9", "Quad9", "dns.quad9.net", []string{"9.9.9.9", "149.112.112.112"}},
-	{"adguard", "AdGuard", "dns.adguard-dns.com", []string{"94.140.14.14", "94.140.15.15"}},
+	{"cloudflare", "Cloudflare", "cloudflare-dns.com", []string{"1.1.1.1", "1.0.0.1"}, []string{"2606:4700:4700::1111"}},
+	{"google", "Google", "dns.google", []string{"8.8.8.8", "8.8.4.4"}, []string{"2001:4860:4860::8888"}},
+	{"quad9", "Quad9", "dns.quad9.net", []string{"9.9.9.9", "149.112.112.112"}, []string{"2620:fe::fe"}},
+	{"adguard", "AdGuard", "dns.adguard-dns.com", []string{"94.140.14.14", "94.140.15.15"}, []string{"2a10:50c0::ad1:ff"}},
 }
 
 const defaultDNS = "cloudflare"
@@ -70,27 +74,7 @@ var dohRoots *x509.CertPool
 
 // ipClient: IP'ye bağlanır (SNI gönderilmez), sertifikayı sağlayıcı adına ya da IP'ye göre doğrular.
 func ipClient(name, ip string) *http.Client {
-	tc := &tls.Config{
-		MinVersion:         tls.VersionTLS12,
-		InsecureSkipVerify: true, // varsayılan doğrulama yerine aşağıdaki (adla) doğrulama yapılır
-		VerifyConnection: func(cs tls.ConnectionState) error {
-			if len(cs.PeerCertificates) == 0 {
-				return errors.New("sertifika yok")
-			}
-			inter := x509.NewCertPool()
-			for _, c := range cs.PeerCertificates[1:] {
-				inter.AddCert(c)
-			}
-			leaf := cs.PeerCertificates[0]
-			_, err := leaf.Verify(x509.VerifyOptions{DNSName: name, Intermediates: inter, Roots: dohRoots})
-			if err != nil {
-				if _, err2 := leaf.Verify(x509.VerifyOptions{DNSName: ip, Intermediates: inter, Roots: dohRoots}); err2 == nil {
-					return nil
-				}
-			}
-			return err
-		},
-	}
+	tc := verifyByName(name, ip)
 	return &http.Client{Timeout: 3 * time.Second, Transport: newTransport(tc)}
 }
 
@@ -124,26 +108,20 @@ func setDNSServers(ids []string, custom string) ([]string, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	var list []*upstream
 	var got []string
 	seen := map[string]bool{}
 	for _, id := range ids {
-		p := providerByID(id)
-		if p == nil || seen[id] {
+		if providerByID(id) == nil || seen[id] {
 			continue
 		}
 		seen[id] = true
 		got = append(got, id)
-		for _, ip := range p.IPs {
-			list = append(list, &upstream{Name: p.Name + " " + ip, Group: p.Name, URL: "https://" + ip + "/dns-query", client: ipClient(p.TLSName, ip)})
-		}
 	}
-	if cu != "" {
-		list = append(list, customUpstream(cu))
-	}
-	if len(list) == 0 {
+	if len(got) == 0 && cu == "" {
 		return setDNSServers([]string{defaultDNS}, "")
 	}
+	list := buildTiers(got, cu)
+	curTier.Store(0)
 	upsMu.Lock()
 	upstreams, dnsIDs, dnsCustom = list, got, cu
 	upsMu.Unlock()
@@ -154,7 +132,7 @@ func setDNSServers(ids []string, custom string) ([]string, string, error) {
 // customUpstream: kullanıcının yazdığı DoH adresi (adı sistemin DNS'iyle çözülür, sertifika adla doğrulanır)
 func customUpstream(cu string) *upstream {
 	u, _ := url.Parse(cu)
-	return &upstream{Name: "Özel (" + u.Host + ")", Group: u.Host, URL: cu,
+	return &upstream{Name: "Özel (" + u.Host + ")", Group: u.Host, URL: cu, Kind: "DoH",
 		client: &http.Client{Timeout: 3 * time.Second, Transport: newTransport(&tls.Config{MinVersion: tls.VersionTLS12})}}
 }
 
@@ -198,6 +176,9 @@ func dnsStatus() map[string]any {
 	var ups []map[string]any
 	idx := map[string]int{}
 	for _, u := range getUpstreams() {
+		if u.Tier > 0 && u.wins.Load() == 0 {
+			continue // yedek yollar yalnızca kullanıldıysa listelenir
+		}
 		u.mu.Lock()
 		ms := int64(u.ms)
 		u.mu.Unlock()
@@ -214,7 +195,7 @@ func dnsStatus() map[string]any {
 		g["fails"] = g["fails"].(int64) + u.fails.Load()
 		g["wins"] = g["wins"].(int64) + u.wins.Load()
 	}
-	return map[string]any{"providers": provs, "selected": ids, "custom": cu, "upstreams": ups}
+	return map[string]any{"providers": provs, "selected": ids, "custom": cu, "upstreams": ups, "path": dnsPath()}
 }
 
 var dnsTypes = map[uint16]string{1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 65: "HTTPS"}
@@ -474,46 +455,8 @@ func doh(ctx context.Context, u *upstream, query []byte) ([]byte, error) {
 		u.fails.Add(1)
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
-	ms := float64(time.Since(t0).Milliseconds())
-	u.mu.Lock()
-	if u.ms == 0 {
-		u.ms = ms
-	} else {
-		u.ms = u.ms*0.8 + ms*0.2
-	}
-	u.mu.Unlock()
+	u.note(float64(time.Since(t0).Milliseconds()))
 	return body, nil
-}
-
-// Hepsine aynı anda sor, ilk geçerli cevabı kullan.
-func race(query []byte, key string) ([]byte, *upstream, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3500*time.Millisecond)
-	defer cancel()
-	type res struct {
-		b []byte
-		u *upstream
-	}
-	ups := getUpstreams()
-	ch := make(chan res, len(ups))
-	for _, u := range ups {
-		go func(u *upstream) {
-			b, err := doh(ctx, u, query)
-			if err != nil {
-				b = nil
-			}
-			ch <- res{b, u}
-		}(u)
-	}
-	for range ups {
-		r := <-ch
-		if r.b != nil {
-			cancel()
-			r.u.wins.Add(1)
-			cacheStore(key, r.b)
-			return r.b, r.u, nil
-		}
-	}
-	return nil, nil, errors.New("seçili DNS sunucularına ulaşılamadı")
 }
 
 func resolve(query []byte) []byte {

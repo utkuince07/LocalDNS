@@ -14,7 +14,7 @@ func TestSetDNSServers(t *testing.T) {
 	if err != nil || strings.Join(ids, ",") != "google,quad9" || cu != "" {
 		t.Fatalf("seçim yanlış: %v %q %v", ids, cu, err)
 	}
-	if n := len(getUpstreams()); n != 4 { // her sağlayıcının iki adresi
+	if n := tier0Count(); n != 4 { // ilk katta her sağlayıcının iki DoH adresi
 		t.Fatalf("%d sunucu", n)
 	}
 	if dnsLabel() != "Google + Quad9" {
@@ -27,7 +27,7 @@ func TestSetDNSServers(t *testing.T) {
 	}
 	// Yalnızca özel adres
 	ids, cu, err = setDNSServers(nil, "https://dns.ornek.com")
-	if err != nil || len(ids) != 0 || cu != "https://dns.ornek.com/dns-query" || len(getUpstreams()) != 1 {
+	if err != nil || len(ids) != 0 || cu != "https://dns.ornek.com/dns-query" || tier0Count() != 1 {
 		t.Fatalf("özel adres: %v %q %v", ids, cu, err)
 	}
 	for _, bad := range []string{"http://dns.ornek.com", "dns.ornek.com", "https://", "https://a:b@x.com/"} {
@@ -58,4 +58,14 @@ func TestIPClientVerifiesName(t *testing.T) {
 	if _, err := ipClient("example.com", "127.0.0.1").Get(ts.URL); err == nil {
 		t.Fatal("güvenilmeyen sertifika kabul edildi")
 	}
+}
+
+func tier0Count() int {
+	n := 0
+	for _, u := range getUpstreams() {
+		if u.Tier == 0 {
+			n++
+		}
+	}
+	return n
 }

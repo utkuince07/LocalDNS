@@ -311,9 +311,9 @@ public class MainActivity extends Activity {
                     }
                     break;
                 case "lang":
-                    if (value.equals("tr") || value.equals("en")) {
+                    if (L.valid(value)) {
                         ed.putString("lang", value);
-                        L.en = value.equals("en");
+                        L.set(value);
                     }
                     break;
                 case "autoConnect":

@@ -201,7 +201,7 @@ func main() {
 				"tcp": mstats.tcpOpen.Load(), "udp": mstats.udpOpen.Load(),
 				"in": mstats.bytesIn.Load(), "out": mstats.bytesOut.Load(),
 				"voice": voiceSnapshot(), "recent": recent, "log": recentLog(80), "adblock": adSnapshot(),
-				"threat": threatSnapshot(), "alert": alertSnapshot(), "dnsLabel": dnsLabel(), "speed": speedSnapshot(),
+				"threat": threatSnapshot(), "alert": alertSnapshot(), "dnsLabel": dnsLabel(), "dnsPath": int(curTier.Load()), "speed": speedSnapshot(),
 				"blocked": recentBlocked(),
 			})
 		}

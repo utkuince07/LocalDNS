@@ -116,9 +116,9 @@ final class Settings {
         String th = o.optString("theme");
         if (th.equals("dark") || th.equals("light") || th.equals("system")) ed.putString("theme", th);
         String lg = o.optString("lang");
-        if (lg.equals("tr") || lg.equals("en")) {
+        if (L.valid(lg)) {
             ed.putString("lang", lg);
-            L.en = lg.equals("en");
+            L.set(lg);
         }
         JSONArray ap = o.optJSONArray("apps");
         if (ap != null) {

@@ -117,6 +117,17 @@ header{padding:14px 16px 0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px;background:var(--card2);border-radius:11px;border:1px solid var(--line)}
 .seg button{all:unset;text-align:center;padding:7px 4px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--mut)}
 .seg button[aria-checked=true]{background:var(--ac);color:var(--onac)}
+.lsel{margin-top:8px}
+.lbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;background:var(--card2);border:1px solid var(--line);border-radius:11px;font-size:15px;font-weight:600;-webkit-tap-highlight-color:transparent}
+.lbtn svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbtn span{flex:1}.lbtn .chev{transition:transform .2s}.lsel.open .lbtn{border-color:var(--ac)}.lsel.open .chev{transform:rotate(180deg)}
+.llist{margin-top:6px;max-height:300px;overflow-y:auto;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:4px;animation:lin .16s ease-out;overscroll-behavior:contain}
+@keyframes lin{from{opacity:0;transform:translateY(-4px)}}
+.llist button{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;padding:11px 12px;border-radius:8px;font-size:15px;color:var(--fg);-webkit-tap-highlight-color:transparent}
+.llist button:active{background:var(--line)}
+.llist button span{flex:1}.llist button svg{width:18px;height:18px;fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.llist button[aria-selected=true]{color:var(--ac);font-weight:650}.llist button[aria-selected=true] svg{visibility:visible}
+@media (prefers-reduced-motion:reduce){.llist{animation:none}.lbtn .chev{transition:none}}
 input.in{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;-webkit-user-select:text;user-select:text}
 input.in::placeholder{color:var(--mut)}
 .stf{display:flex;gap:8px;margin-top:8px}
@@ -194,8 +205,7 @@ input.in::placeholder{color:var(--mut)}
 .sheet footer{display:flex;gap:8px;align-items:center;padding:10px 16px 14px;border-top:1px solid var(--line)}
 .sheet footer .btn{margin:0;flex:1}
 pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:var(--pre)}
-[data-l=en]{display:none}
-:root[lang=en] [data-l=tr]{display:none}:root[lang=en] [data-l=en]{display:revert}
+
 </style>
 <body>
 <header>
@@ -262,8 +272,8 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
       <div class=seg id=nmd role=radiogroup aria-label="Ağa göre bağlan" style="flex:1 1 100%"><button role=radio data-v=off aria-checked=true>Her ağda</button><button role=radio data-v=wifi aria-checked=false>Yalnızca Wi‑Fi</button><button role=radio data-v=cell aria-checked=false>Yalnızca mobil veri</button></div></div>
     <div class=row><span>Bağlantı uyarıları<small>Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.</small></span><button class=sw id=ntsw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
     <div class=row><span>Güncelleme bildirimleri<small>Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.</small></span><button class=sw id=unsw role=switch aria-checked=true aria-label="Güncelleme bildirimleri"></button></div>
-    <p class=st data-l=tr style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">Android'in <b>Her zaman açık VPN</b> ayarıyla LocalDNS hep açık kalır, telefon açılınca da bağlanır: VPN ayarlarında LocalDNS'in yanındaki ⚙ › Her zaman açık VPN.</p>
-    <p class=st data-l=en style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.</p>
+    <p class=st data-k=vpnHint style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">Android'in <b>Her zaman açık VPN</b> ayarıyla LocalDNS hep açık kalır, telefon açılınca da bağlanır: VPN ayarlarında LocalDNS'in yanındaki ⚙ › Her zaman açık VPN.</p>
+    
     <button class=btn id=vpnset>Android VPN ayarlarını aç</button>
   </div>
 
@@ -310,9 +320,12 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=card>
     <h3>Görünüm</h3>
     <div class=row style="margin-top:8px"><span>Tema</span>
-      <div class=seg id=thm role=radiogroup aria-label="Tema" style="flex:none;width:200px"><button role=radio data-v=dark aria-checked=true>Koyu</button><button role=radio data-v=light aria-checked=false data-en="Light">Açık</button><button role=radio data-v=system aria-checked=false>Sistem</button></div></div>
-    <div class=row><span>Dil</span>
-      <div class=seg id=lng role=radiogroup aria-label="Dil" style="flex:none;width:200px"><button role=radio data-v=tr aria-checked=true>Türkçe</button><button role=radio data-v=en aria-checked=false>English</button></div></div>
+      <div class=seg id=thm role=radiogroup aria-label="Tema" style="flex:none;width:200px"><button role=radio data-v=dark aria-checked=true>Koyu</button><button role=radio data-v=light aria-checked=false data-k=thLight>Açık</button><button role=radio data-v=system aria-checked=false>Sistem</button></div></div>
+    <div class=row style="flex-wrap:wrap"><span>Dil / Language</span>
+      <div class=lsel id=lsel style="flex:1 1 100%">
+        <button class=lbtn id=lbtn aria-haspopup=listbox aria-expanded=false aria-controls=llist><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id=lcur>Türkçe</span><svg class=chev viewBox="0 0 24 24" aria-hidden=true><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class=llist id=llist role=listbox aria-label="Dil / Language" hidden></div>
+      </div></div>
   </div>
 
   <div class=card>
@@ -377,7 +390,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <p id=uph hidden style="margin-top:10px;color:var(--mut);font-size:13px">Güncelleme uygulamanın içinde indirilip kurulur; ayarlarınız korunur.</p>
     <div id=upp hidden><div class=bar><i id=upbar></i></div><p id=upps style="margin-top:6px;font-size:13px"></p></div>
   </div>
-  <div class=card data-l=tr>
+  <div class=card data-k=helpHow>
     <h3>Nasıl çalışır?</h3>
     <p>LocalDNS telefonda bir <b>yerel VPN</b> açar. Trafik hiçbir sunucuya gönderilmez, telefondan çıkmadan şunlar yapılır:</p>
     <ol style="margin-top:8px">
@@ -386,28 +399,15 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
       <li><b>Ses:</b> sesli sohbet trafiği olduğu gibi, doğrudan gider.</li>
     </ol>
   </div>
-  <div class=card data-l=en>
-    <h3>How does it work?</h3>
-    <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p>
-    <ol style="margin-top:8px">
-      <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li>
-      <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li>
-      <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li>
-    </ol>
-  </div>
-  <div class=card data-l=tr>
+  
+  <div class=card data-k=helpModes>
     <h3>Modlar</h3>
     <p><b>Discord:</b> yalnızca Discord uygulaması LocalDNS'ten geçer; diğer uygulamalar hiç etkilenmez. Önerilen budur.</p>
     <p style="margin-top:6px"><b>Tüm uygulamalar:</b> tarayıcıda erişim engelli siteler için. Bütün uygulamalar LocalDNS'ten geçer. Bir site açılmazsa Loglar sekmesindeki <b>Site testi</b> nedenini gösterir.</p>
     <p style="margin-top:6px"><b>Seçtiğim uygulamalar:</b> yalnızca Ayarlar'da seçtiğiniz uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS'ten geçer; bankacılık gibi diğer uygulamalar hiç etkilenmez.</p>
   </div>
-  <div class=card data-l=en>
-    <h3>Modes</h3>
-    <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p>
-    <p style="margin-top:6px"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p>
-    <p style="margin-top:6px"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>
-  </div>
-  <div class=card data-l=tr>
+  
+  <div class=card data-k=helpVoice>
     <h3>Ses bağlanmıyorsa</h3>
     <ol>
       <li>Discord'u son kullanılanlardan tamamen kapatıp yeniden açın.</li>
@@ -416,23 +416,12 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
       <li>Ana sayfadaki <b>Ses sunucusu</b> satırına bakın.</li>
     </ol>
   </div>
-  <div class=card data-l=en>
-    <h3>If voice won't connect</h3>
-    <ol>
-      <li>Close Discord completely from recent apps and open it again.</li>
-      <li>Settings › Network › <b>Private DNS</b> should be "Off" or "Automatic".</li>
-      <li>Switch between Wi‑Fi and mobile data and try again.</li>
-      <li>Check the <b>Voice server</b> line on the home page.</li>
-    </ol>
-  </div>
-  <div class=card data-l=tr>
+  
+  <div class=card data-k=helpTile>
     <h3>Hızlı ayar kutucuğu</h3>
     <p>Bildirim panelini aşağı çekip düzenle (kalem) simgesinden <b>LocalDNS</b> kutucuğunu ekleyin; tek dokunuşla bağlanır ya da kesersiniz.</p>
   </div>
-  <div class=card data-l=en>
-    <h3>Quick settings tile</h3>
-    <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>
-  </div>
+  
 </main>
 
 <div class=sheet id=apsheet hidden role=dialog aria-modal=true aria-labelledby=apt>
@@ -455,7 +444,7 @@ const EN = {
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
 "Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
-"Bağlantı uyarıları":"Connection alerts","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
+"Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpModes":"<h3>Modes</h3> <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p> <p style=\"margin-top:6px\"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p> <p style=\"margin-top:6px\"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "\"Seçtiğim uygulamalar\" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"In \"Selected apps\" mode only the apps you pick here go through LocalDNS. The ad blocker and malicious site protection also work only in them.",
 "Uygulamaları seç":"Choose apps","DNS sunucusu":"DNS server","Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.":"Lookups are sent encrypted to the servers you pick, all at once; the fastest answer wins.",
@@ -522,12 +511,22 @@ const EN = {
 "İzin verilen siteler":"Allowed sites","bağlanamadı":"failed","bağlandı":"connected","bulundu":"found","henüz yok":"none yet","Sorgular":"Queries","Tünel":"Tunnel","başarısız":"failed",
 "Son hata":"Last error","Son kayıtlar":"Recent log","<özel adres>":"<custom address>","<izinli site>":"<allowed site>",
 };
-let LANG = "tr";
-const T = s => LANG === "en" && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
+// Diller: Türkçe ve İngilizce sayfada; diğerleri seçilince i18n/<kod>.js'ten yüklenir (eksik metin İngilizce görünür)
+const LANGS = [["tr","Türkçe"],["en","English"],["es","Español"],["de","Deutsch"],["fr","Français"],["pt","Português"],["it","Italiano"],["ru","Русский"],["ar","العربية"],["zh","中文（简体）"],["ja","日本語"],["ko","한국어"],["hi","हिन्दी"],["bn","বাংলা"],["id","Bahasa Indonesia"],["vi","Tiếng Việt"]];
+const RTL = {ar: 1};
+let LANG = "tr", D = {};
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const T = s => LANG === "tr" ? s : own(D, s) ? D[s] : own(EN, s) ? EN[s] : s;
+const LOADED = {en: EN};
+window.LDL = (c, o) => { LOADED[c] = o; };
+function loadLang(c){ return new Promise(res => {
+  if (c === "tr" || LOADED[c]) return res();
+  const e = document.createElement("script"); e.src = "i18n/" + c + ".js"; e.onload = e.onerror = () => { e.remove(); res(); }; document.head.appendChild(e);
+}); }
 const TF = (s, ...a) => T(s).replace(/%(\d)/g, (m, i) => a[i - 1]);
 const ORIG = new WeakMap();
 function translateDOM(){
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,[data-l],[data-en]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,[data-k],#lsel") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   let n;
   while ((n = w.nextNode())) {
     if (!ORIG.has(n)) { const t = n.nodeValue.trim(); if (!t || !(t in EN)) continue; ORIG.set(n, n.nodeValue); }
@@ -540,8 +539,9 @@ function translateDOM(){
       e.setAttribute(a, T(e.getAttribute(k)));
     }
   });
-  document.querySelectorAll("[data-en]").forEach(e => { if (!e.dataset.tr) e.dataset.tr = e.textContent; e.textContent = LANG === "en" ? e.dataset.en : e.dataset.tr; });
-  document.documentElement.lang = LANG;
+  // Aynı Türkçe metnin farklı anlamları (ör. tema "Açık") ve uzun bloklar: anahtarla (@ad) çevrilir
+  document.querySelectorAll("[data-k]").forEach(e => { if (e.dataset.tr == null) e.dataset.tr = e.innerHTML; const k = "@" + e.dataset.k, v = LANG === "tr" ? null : own(D, k) ? D[k] : own(EN, k) ? EN[k] : null; e.innerHTML = v == null ? e.dataset.tr : v; });
+  document.documentElement.lang = LANG; document.documentElement.dir = RTL[LANG] ? "rtl" : "ltr";
 }
 
 // Uygulamanın kendi küçük onay / uyarı kutusu
@@ -579,7 +579,7 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
 };
 let st = {}, mode = "discord", lastLog = "";
 const has = f => typeof LD[f] === "function";
-const nf = n => Number(n || 0).toLocaleString(LANG === "en" ? "en-US" : "tr-TR");
+const nf = n => { try { return Number(n || 0).toLocaleString(LANG === "tr" ? "tr-TR" : LANG) } catch (e) { return String(n || 0) } };
 // hx(e).v = html: içerik değişmediyse DOM'a dokunmaz
 function hx(e){ return { set v(x){ if (e._h !== x) { e._h = x; e.innerHTML = x; } } }; }
 function tx(e){ return { set v(x){ x = String(x); if (e.textContent !== x) e.textContent = x; } }; }
@@ -726,14 +726,26 @@ let curTheme = "", curLang = "";
 function applyPrefs(){
   const th = st.theme || "dark", eff = th === "system" ? (st.night === false ? "light" : "dark") : th;
   if (eff !== curTheme) { curTheme = eff; document.documentElement.dataset.theme = eff; }
-  const lg = st.lang === "en" ? "en" : "tr";
-  if (lg !== curLang) { curLang = lg; LANG = lg; translateDOM(); lastUp = ""; stLast = ""; if (tab === "stat") loadHist(); }
+  const lg = LANGS.some(l => l[0] === st.lang) ? st.lang : "tr";
+  if (lg !== curLang) { curLang = lg; loadLang(lg).then(() => { if (curLang !== lg) return; LANG = lg; D = LOADED[lg] || {}; translateDOM(); paintLangSel(); lastUp = ""; stLast = ""; if (tab === "stat") loadHist(); refresh(); }); }
   document.querySelectorAll("#thm button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === th));
-  document.querySelectorAll("#lng button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === lg));
 }
 function setPref(k, v){ if (has("setPref")) LD.setPref(k, String(v)); reload(); refresh(); }
 document.querySelectorAll("#thm button").forEach(b => b.onclick = () => setPref("theme", b.dataset.v));
-document.querySelectorAll("#lng button").forEach(b => b.onclick = () => setPref("lang", b.dataset.v));
+// Dil listesi: düğmeye basınca altında açılır, seçince kapanır
+function paintLangSel(){
+  const cur = LANGS.find(l => l[0] === LANG) || LANGS[0]; $("#lcur").textContent = cur[1];
+  const L = $("#llist");
+  if (!L.childElementCount) L.innerHTML = LANGS.map(l => `<button role=option data-v="${l[0]}" lang="${l[0]}"${RTL[l[0]] ? " dir=rtl" : ""}><span>${esc(l[1])}</span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join("");
+  L.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.v === LANG));
+}
+function langOpen(o){
+  const L = $("#llist"); L.hidden = !o; $("#lbtn").setAttribute("aria-expanded", o); $("#lsel").classList.toggle("open", o);
+  if (o) { paintLangSel(); const s = L.querySelector("[aria-selected=true]"); if (s) L.scrollTop = s.offsetTop - L.clientHeight / 2 + s.offsetHeight / 2; setTimeout(() => { const r = L.getBoundingClientRect(); if (r.bottom > innerHeight) L.scrollIntoView({block: "end", behavior: "smooth"}); }, 30); }
+}
+$("#lbtn").onclick = e => { e.stopPropagation(); langOpen($("#llist").hidden); };
+$("#llist").onclick = e => { const b = e.target.closest("button"); if (!b) return; langOpen(false); if (b.dataset.v !== LANG) setPref("lang", b.dataset.v); };
+document.addEventListener("click", e => { if (!$("#llist").hidden && !e.target.closest("#lsel")) langOpen(false); });
 
 // ---------- Ayarlar ----------
 function sw(el, on){ $(el).setAttribute("aria-checked", !!on) }
@@ -1064,7 +1076,7 @@ function reportText(){
   const names = {cloudflare:"Cloudflare", google:"Google", quad9:"Quad9", adguard:"AdGuard"};
   const dns = (st.dns || "").split(",").filter(Boolean).map(x => names[x] || x);
   if (st.dnsCustom) dns.push(T("özel adres"));
-  w("DNS", (dns.join(" + ") || "?") + (st.dnsAuto ? " · " + T("otomatik") : ""));
+  w("DNS", (dns.join(" + ") || "?") + (st.dnsAuto ? " · " + T("otomatik") : "") + (e.dnsPath ? " · " + T("Yedek yol: ") + T(["", "DoT / IPv6", "yedek sunucular"][e.dnsPath] || "") : ""));
   const f = (x, onPref) => !onPref ? T("kapalı") : !x ? T("açık") : [T("açık"), x.level, nf(x.count) + T(" adres"), nf(x.blocked) + T(" engellendi"), x.state, x.err].filter(Boolean).join(" · ");
   w(T("Reklam engelleyici"), f(e.adblock, st.adOn));
   w(T("Zararlı site koruması"), f(e.threat, st.threat));

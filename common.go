@@ -113,10 +113,14 @@ type Config struct {
 	Lang  string `json:"lang,omitempty"`
 }
 
-// tr: arayüzde görünen bir metnin seçili dildeki hali (yalnızca tr ve en)
+// uiLangs: arayüz dilleri (ui.html ve app.html'deki LANGS ile aynı sırada)
+var uiLangs = []string{"tr", "en", "es", "de", "fr", "pt", "it", "ru", "ar", "zh", "ja", "ko", "hi", "bn", "id", "vi"}
+
+// tr: motorun yazdığı bir metnin seçili dildeki hali. Kayıt satırları ve bildirimler Türkçe ya da İngilizcedir;
+// diğer diller seçiliyse İngilizce gösterilir.
 func tr(trText, enText string) string {
 	cfgMu.Lock()
-	en := cfg.Lang == "en"
+	en := cfg.Lang != "" && cfg.Lang != "tr"
 	cfgMu.Unlock()
 	if en {
 		return enText

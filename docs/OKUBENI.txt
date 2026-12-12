@@ -93,6 +93,9 @@ DNS hızı
 --------
 Ayarlar > DNS sunucusu > "Hızı ölç" her sunucunun cevap süresini gösterir.
 "Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.
+DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6
+adreslerine, o da olmazsa diğer sağlayıcılara geçer; Ayarlar'daki DNS satırında
+"Yedek yol" yazar. Birkaç dakikada bir DoH yeniden denenir.
 
 İstatistik
 ----------
@@ -102,8 +105,9 @@ bu bilgisayarda (%LOCALAPPDATA%\LocalDNS\istatistik.json) tutulur.
 
 Görünüm ve ayar dosyası
 -----------------------
-Ayarlar > Görünüm: koyu, açık ya da Windows'un temasına uyan "Sistem"; dil Türkçe
-ya da English (kayıtlar Türkçe kalabilir). Ayarlar > "Ayarlar dosyası": "Dışa aktar"
+Ayarlar > Görünüm: koyu, açık ya da Windows'un temasına uyan "Sistem"; dil listesinde
+16 dil var: Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
+Dile basınca liste aşağı açılır (kayıtlar Türkçe ya da İngilizce kalır). Ayarlar > "Ayarlar dosyası": "Dışa aktar"
 ayarları İndirilenler klasörüne bir dosya olarak kaydeder, "İçe aktar" geri yükler.
 Android sürümüyle aynı dosya kullanılır.
 

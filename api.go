@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -38,6 +39,16 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/":
 		send(200, "text/html; charset=utf-8", string(uiHTML))
+		return
+	case "/i18n/es.js", "/i18n/de.js", "/i18n/fr.js", "/i18n/pt.js", "/i18n/it.js", "/i18n/ru.js", "/i18n/ar.js", "/i18n/zh.js",
+		"/i18n/ja.js", "/i18n/ko.js", "/i18n/hi.js", "/i18n/bn.js", "/i18n/id.js", "/i18n/vi.js":
+		c := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/i18n/"), ".js")
+		b, err := i18nFS.ReadFile("i18n/" + c + ".json")
+		if err != nil {
+			send(404, "text/plain", "yok")
+			return
+		}
+		send(200, "text/javascript; charset=utf-8", "LDL("+strconv.Quote(c)+","+string(b)+");")
 		return
 	case "/proxy.pac":
 		if pacFetches.Add(1) == 1 {

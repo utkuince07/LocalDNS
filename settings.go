@@ -53,7 +53,14 @@ func parseSettings(b []byte) (settingsFile, error) {
 }
 
 func validTheme(t string) bool { return t == "dark" || t == "light" || t == "system" }
-func validLang(l string) bool  { return l == "tr" || l == "en" }
+func validLang(l string) bool {
+	for _, c := range uiLangs {
+		if c == l {
+			return true
+		}
+	}
+	return false
+}
 
 // exportPath: Windows'ta İndirilenler klasörü (yoksa LocalDNS klasörü)
 func exportPath() string {

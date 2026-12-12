@@ -110,6 +110,18 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:0 0 8px}
 .seg button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;font-size:12.5px;border-radius:7px;color:var(--mut);font-weight:600}
 .seg button:hover{color:var(--fg)}
+.lsel{position:relative;margin:0 0 8px}
+.lbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:600}
+.lbtn:hover{border-color:var(--mut)}.lbtn:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.lbtn svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbtn span{flex:1}.lbtn .chev{transition:transform .2s}.lsel.open .lbtn{border-color:var(--ac)}.lsel.open .chev{transform:rotate(180deg)}
+.llist{margin-top:6px;max-height:264px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;animation:lin .16s ease-out}
+@keyframes lin{from{opacity:0;transform:translateY(-4px)}}
+.llist button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;width:100%;padding:8px 10px;border-radius:7px;font-size:13.5px;color:var(--fg)}
+.llist button:hover,.llist button:focus-visible{background:var(--card2,var(--line))}
+.llist button span{flex:1}.llist button svg{width:16px;height:16px;fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.llist button[aria-selected=true]{color:var(--ac);font-weight:650}.llist button[aria-selected=true] svg{visibility:visible}
+@media (prefers-reduced-motion:reduce){.llist{animation:none}.lbtn .chev{transition:none}}
 .seg button[aria-checked=true]{background:var(--ac);color:var(--onac)}
 .seg button:focus-visible{outline:2px solid var(--ac)}
 .seg.dns,.seg.ad{grid-template-columns:1fr 1fr}
@@ -296,13 +308,13 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=lbl style="margin:0 2px 6px">Tema</div>
     <div class=seg role=radiogroup aria-label="Tema" id=thm>
       <button role=radio data-v=dark aria-checked=true>Koyu</button>
-      <button role=radio data-v=light aria-checked=false data-en="Light">Açık</button>
+      <button role=radio data-v=light aria-checked=false data-k=thLight>Açık</button>
       <button role=radio data-v=system aria-checked=false>Sistem</button>
     </div>
     <div class=lbl style="margin:4px 2px 6px">Dil / Language</div>
-    <div class="seg two" role=radiogroup aria-label="Dil" id=lng>
-      <button role=radio data-v=tr aria-checked=true>Türkçe</button>
-      <button role=radio data-v=en aria-checked=false>English</button>
+    <div class=lsel id=lsel>
+      <button class=lbtn id=lbtn aria-haspopup=listbox aria-expanded=false aria-controls=llist><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id=lcur>Türkçe</span><svg class=chev viewBox="0 0 24 24" aria-hidden=true><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class=llist id=llist role=listbox aria-label="Dil / Language" hidden></div>
     </div>
   </div>
   <div class=card>
@@ -446,15 +458,27 @@ const EN={
 'Bu adres ve alt adresleri artık engellenmez. İzin verilenleri Ayarlar > Reklam engelleyici\'den kaldırabilirsin.':'This address and its subdomains will no longer be blocked. You can remove allowed sites in Settings > Ad blocker.',
 'Kısayol tuşu: Ctrl+Alt+D':'Shortcut: Ctrl+Alt+D','Pencereyi açmadan, her yerden bağlanır ya da keser. Sonuç bildirimle gösterilir.':'Connects or disconnects from anywhere without opening the window. The result is shown as a notification.','Kısayol tuşu':'Shortcut',
 'Ses sunucusuna gidiş-dönüş süresi':'Round-trip time to the voice server',
+'@thLight':'Light','Yedek yol: ':'Backup path: ','DoT / IPv6':'DoT / IPv6','yedek sunucular':'backup servers',' sa ':' h ',' dk':' min','v%1 kurulsun mu?':'Install v%1?','Dil':'Language',
 'Pzt':'Mon','Sal':'Tue','Çar':'Wed','Per':'Thu','Cum':'Fri','Cmt':'Sat','Paz':'Sun',
 };
-let LANG='tr';
-const T=s=>LANG==='en'&&Object.prototype.hasOwnProperty.call(EN,s)?EN[s]:s;
+// Diller: Türkçe ve İngilizce sayfada; diğerleri seçilince /i18n/<kod>.js'ten yüklenir (eksik metin İngilizce görünür)
+const LANGS=[['tr','Türkçe'],['en','English'],['es','Español'],['de','Deutsch'],['fr','Français'],['pt','Português'],['it','Italiano'],['ru','Русский'],['ar','العربية'],['zh','中文（简体）'],['ja','日本語'],['ko','한국어'],['hi','हिन्दी'],['bn','বাংলা'],['id','Bahasa Indonesia'],['vi','Tiếng Việt']];
+const RTL={ar:1};
+let LANG='tr',D={};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const T=s=>LANG==='tr'?s:own(D,s)?D[s]:own(EN,s)?EN[s]:s;
+const LOADED={en:EN};
+window.LDL=(c,o)=>{LOADED[c]=o;};
+function loadLang(c){return new Promise(res=>{
+  if(c==='tr'||LOADED[c])return res();
+  const e=document.createElement('script');e.src='/i18n/'+c+'.js';e.onload=e.onerror=()=>{e.remove();res();};document.head.appendChild(e);
+});}
+async function useLang(c){if(!LANGS.some(l=>l[0]===c))c='tr';await loadLang(c);LANG=c;D=LOADED[c]||{};translateDOM();paintLangSel();}
 const TF=(s,...a)=>T(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
 // Sayfadaki sabit metinleri seçili dile çevirir (asıl Türkçe metin saklanır, dil değişince geri dönülebilir)
 const ORIG=new WeakMap();
 function translateDOM(root){
-  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str,[data-en]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str,[data-k],#lsel')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let n;while((n=w.nextNode())){
     if(!ORIG.has(n)){const t=n.nodeValue.trim();if(!t||!(t in EN))continue;ORIG.set(n,n.nodeValue);}
     const o=ORIG.get(n),t=o.trim();n.nodeValue=o.replace(t,T(t));
@@ -466,8 +490,9 @@ function translateDOM(root){
       e.setAttribute(a,T(e.getAttribute(k)));
     }
   });
-  (root||document.body).querySelectorAll('[data-en]').forEach(e=>{if(!e.dataset.tr)e.dataset.tr=e.textContent;e.textContent=LANG==='en'?e.dataset.en:e.dataset.tr;});
-  document.documentElement.lang=LANG;
+  // Aynı Türkçe metnin farklı anlamları (ör. tema "Açık") ve uzun bloklar: anahtarla (@ad) çevrilir
+  (root||document.body).querySelectorAll('[data-k]').forEach(e=>{if(e.dataset.tr==null)e.dataset.tr=e.innerHTML;const k='@'+e.dataset.k,v=LANG==='tr'?null:own(D,k)?D[k]:own(EN,k)?EN[k]:null;e.innerHTML=v==null?e.dataset.tr:v;});
+  document.documentElement.lang=LANG;document.documentElement.dir=RTL[LANG]?'rtl':'ltr';
 }
 
 const MN={discord:'Discord modu',web:'Web modu'};const mn=m=>T(MN[m]);
@@ -501,7 +526,7 @@ function render(){
   $('vrow').hidden=$('zrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
-    tx($('up')).v=h?h+(LANG==='en'?' h ':' sa ')+m+(LANG==='en'?' min':' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');tx($('qn')).v=s.total;}
+    tx($('up')).v=h?h+T(' sa ')+m+T(' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');tx($('qn')).v=s.total;}
   if(vr){
     const v=s.voice||{},vms=v.ms?' · <b class='+(v.ms<80?'ok':v.ms<150?'wn':'bad')+' title="'+T('Ses sunucusuna gidiş-dönüş süresi')+'">'+v.ms+' ms</b>':'';
     hx($('vo')).v='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+vms+'</small>';
@@ -577,7 +602,7 @@ function renderDNS(s){
   }
   $('dnsl').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',d.selected.includes(b.dataset.d)));
   if(document.activeElement!==$('dnsc'))$('dnsc').value=d.custom||'';
-  hx($('dnss')).v=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>'+T('ulaşılamıyor')+'</span>':'—')).join(' · ');
+  hx($('dnss')).v=d.upstreams.map(u=>esc(u.name)+': '+(u.ms?u.ms+' ms':u.fails?'<span class=bad>'+T('ulaşılamıyor')+'</span>':'—')).join(' · ')+(d.path&&d.path.tier>0?' · <span class=wn>'+T('Yedek yol: ')+esc(T(d.path.name))+'</span>':'');
 }
 async function saveDNS(ids,custom){const r=await post('/api/dns',{servers:ids,custom});if(r&&r.error){$('dnsc').focus();$('dnsc').setCustomValidity(r.error);$('dnsc').reportValidity();}tick();return r;}
 async function toggleDNS(id){
@@ -612,7 +637,7 @@ function renderUpd(){
 }
 async function upd(force){$('upk').disabled=true;if(force)$('upk').textContent=T('Güncelleme denetleniyor…');const r=await post('/api/update',{force:!!force});$('upk').disabled=false;$('upk').textContent=T('Güncellemeleri denetle');if(r){U=r;renderUpd();}}
 async function install(v){
-  const q=LANG==='en'?'Install v'+v+'?':'v'+v+' kurulsun mu?';
+  const q=TF('v%1 kurulsun mu?',v);
   if(!await ask(q,T('LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.'),T('Kur')))return;
   const r=await post('/api/update/apply',{version:v});
   if(r&&r.error){say(T('Güncelleme başlatılamadı'),r.error);return;}
@@ -650,7 +675,7 @@ $('stf').onsubmit=async e=>{e.preventDefault();const h=$('sth').value.trim(),b=$
   o.innerHTML=x;};
 
 // ---------- Ortak: engel listesi durumu (reklam ve zararlı siteler) ----------
-const nf=n=>(n||0).toLocaleString(LANG==='en'?'en-US':'tr-TR');
+const nf=n=>{try{return (n||0).toLocaleString(LANG==='tr'?'tr-TR':LANG);}catch(e){return String(n||0);}};
 function filterText(a,loading){
   if(!a.on)return T('Kapalı.');
   if(a.state==='indiriliyor')return '<span class=wn>'+T(loading)+'</span>';
@@ -669,15 +694,33 @@ mq.addEventListener&&mq.addEventListener('change',applyTheme);
 function applyPrefs(p){
   if(!p)return;const langChanged=p.lang!==LANG;PREFS=p;applyTheme();
   document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.theme));
-  document.querySelectorAll('#lng button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.lang));
-  if(langChanged){LANG=p.lang;translateDOM();if(U)renderUpd();if(!$('pstat').hidden)loadHist();}
+  if(langChanged){useLang(p.lang).then(()=>{if(U)renderUpd();if(!$('pstat').hidden)loadHist();});}
   $('asw').closest('.row').hidden=!p.canAutostart;$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
   $('ntw').setAttribute('aria-checked',!!p.notify);$('hkrow').hidden=!p.hotkeyLabel;$('hkw').setAttribute('aria-checked',!!p.hotkey);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
   $('dnsl').classList.toggle('auto',!!p.dnsAuto);
 }
 async function setPref(o){const r=await post('/api/prefs',o);if(r)applyPrefs(Object.assign({},PREFS,r));}
 document.querySelectorAll('#thm button').forEach(b=>b.onclick=()=>{PREFS.theme=b.dataset.v;applyTheme();setPref({theme:b.dataset.v});});
-document.querySelectorAll('#lng button').forEach(b=>b.onclick=()=>setPref({lang:b.dataset.v}));
+// Dil listesi: düğmeye basınca altında açılır, seçince kapanır
+function paintLangSel(){
+  const cur=LANGS.find(l=>l[0]===LANG)||LANGS[0];$('lcur').textContent=cur[1];
+  const L=$('llist');
+  if(!L.childElementCount)L.innerHTML=LANGS.map(l=>'<button role=option data-v="'+l[0]+'" lang="'+l[0]+'"'+(RTL[l[0]]?' dir=rtl':'')+'><span>'+esc(l[1])+'</span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>').join('');
+  L.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===LANG));
+}
+function langOpen(o){
+  const L=$('llist');L.hidden=!o;$('lbtn').setAttribute('aria-expanded',o);$('lsel').classList.toggle('open',o);
+  if(o){paintLangSel();const s=L.querySelector('[aria-selected=true]');if(s){L.scrollTop=s.offsetTop-L.clientHeight/2+s.offsetHeight/2;s.focus({preventScroll:true});}}
+}
+$('lbtn').onclick=e=>{e.stopPropagation();langOpen($('llist').hidden);};
+$('llist').onclick=e=>{const b=e.target.closest('button');if(!b)return;langOpen(false);$('lbtn').focus();if(b.dataset.v!==LANG)setPref({lang:b.dataset.v});};
+$('llist').onkeydown=e=>{
+  const bs=[...$('llist').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];n&&n.focus();}
+  else if(e.key==='Escape'){langOpen(false);$('lbtn').focus();}
+};
+document.addEventListener('click',e=>{if(!$('llist').hidden&&!e.target.closest('#lsel'))langOpen(false);});
+paintLangSel();
 // ---------- Başlangıç ve uyarılar ----------
 async function swPost(btn,url,key){
   const on=btn.getAttribute('aria-checked')!=='true';btn.setAttribute('aria-checked',on);btn.disabled=true;

@@ -72,6 +72,9 @@ DNS SUNUCUSU
 Ayarlar > DNS sunucusu: Cloudflare, Google, Quad9, AdGuard ya da kendi DoH
 adresiniz. "Hızı ölç" her sunucunun cevap süresini gösterir. "Otomatik seç"
 açıksa her bağlanışta en hızlı iki sunucu kullanılır.
+DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6
+adreslerine, o da olmazsa diğer sağlayıcılara geçer; sorun raporunda
+"Yedek yol" yazar. Birkaç dakikada bir DoH yeniden denenir.
 
 ZARARLI SİTE KORUMASI
 Ayarlar > "Zararlı site koruması"nı açın. Bilinen dolandırıcılık, oltalama
@@ -84,8 +87,9 @@ adresler ve korunan bağlantılar. Sayılar yalnızca telefonda tutulur, hiçbir
 yere gönderilmez. "İstatistiği sıfırla" ile silebilirsiniz.
 
 GÖRÜNÜM VE AYAR DOSYASI
-Ayarlar > Görünüm: koyu, açık ya da telefonun temasına uyan "Sistem"; dil
-Türkçe ya da English. Kayıtlar (Loglar) Türkçe kalabilir.
+Ayarlar > Görünüm: koyu, açık ya da telefonun temasına uyan "Sistem"; dil listesinde
+16 dil var: Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
+Kayıtlar (Loglar) ve bildirimler Türkçe ya da İngilizce kalır.
 Ayarlar > "Ayarlar dosyası": "Dışa aktar" ayarlarınızı bir dosyaya kaydeder,
 "İçe aktar" geri yükler. Windows sürümüyle aynı dosya kullanılır.
 

@@ -80,7 +80,7 @@ final class Engine {
                     "-dns", pr.getString("dns", "cloudflare"), "-dns-custom", pr.getString("dnsCustom", ""),
                     "-adblock", LocalVpnService.adblock(ctx), "-adallow", pr.getString("adAllow", ""),
                     "-threat=" + LocalVpnService.threat(ctx), "-dns-auto=" + pr.getBoolean("dnsAuto", false),
-                    "-lang", "en".equals(pr.getString("lang", "tr")) ? "en" : "tr");
+                    "-lang", "tr".equals(pr.getString("lang", "tr")) ? "tr" : "en");
             env(ctx, pb);
             pb.redirectErrorStream(true);
             proc = pb.start();
