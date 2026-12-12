@@ -40,6 +40,17 @@ func isDirect(n string) bool {
 	return false
 }
 
+// mustSplit: bu ada bağlantı bölünerek (DPI'ı aşma yöntemleriyle) açılmalı mı? Discord ve engelli bulunan siteler
+// evet. Diğerleri (engelsiz siteler: video, oyun, banka...) önce olduğu gibi denenir; DPI keserse yöntemlere geçilir.
+func mustSplit(n string) bool {
+	for _, d := range discordDomains {
+		if n == d || strings.HasSuffix(n, "."+d) {
+			return true
+		}
+	}
+	return webOn.Load() && webBlocked(n)
+}
+
 var overrideOn atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapılır
 
 // routeDomains: tek NRPT kuralı "." : bilgisayarın bütün DNS sorguları LocalDNS'e (güvenli DNS) gelir.
@@ -534,10 +545,17 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	learnMu.Lock()
 	known := learned[fam]
 	learnMu.Unlock()
+	split := mustSplit(name)
 	order := strats(known)
 	stagger := 700 * time.Millisecond
 	if known != "" {
 		stagger = 1500 * time.Millisecond // bu sitede çalışan yöntem belli: ona daha çok süre tanı
+	}
+	if !split {
+		// Engelsiz site: bağlantı olduğu gibi açılır (en hızlısı). DPI keserse (sıfırlama) sıradaki yöntem hemen,
+		// sessizce düşürürse kısa süre sonra başlar.
+		order = append([]string{"plain"}, without(order, "plain")...)
+		stagger = 600 * time.Millisecond
 	}
 	d := &dialer{ips: ips, port: port}
 	a, failed := raceHello(d, hello, order, stagger)
@@ -560,10 +578,13 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 		client.Close()
 		return
 	}
-	learnMu.Lock()
-	learned[fam] = a.mode
-	stratWins[a.mode]++
-	learnMu.Unlock()
+	if split || a.mode != "plain" {
+		// engelsiz sitelerin "olduğu gibi" başarıları Discord'un yöntem sırasını bozmasın
+		learnMu.Lock()
+		learned[fam] = a.mode
+		stratWins[a.mode]++
+		learnMu.Unlock()
+	}
 	stats.tunnels.Add(1)
 	noteTunnel(name)
 	logQuery(fmt.Sprintf("%s:%d", name, port), "TÜNEL", stratTR[a.mode], time.Since(t0).Milliseconds())
@@ -574,6 +595,16 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 		return
 	}
 	pipe(client, a.up)
+}
+
+func without(list []string, x string) []string {
+	out := make([]string, 0, len(list))
+	for _, s := range list {
+		if s != x {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // İstemciden TLS kaydının tamamını oku (en fazla ~17 KB)
@@ -633,6 +664,21 @@ func startProxy() error {
 	return nil
 }
 
+// connectIPs: proxy'den gelen bir sitenin bağlanılacak adresleri. Engelsiz sitelerde sağlayıcının verdiği yakın
+// (CDN) sunucu, engellilerde güvenli DNS'in adresi.
+func connectIPs(host string) []string {
+	if net.ParseIP(host) != nil {
+		return []string{host}
+	}
+	if webOn.Load() && !isLocalName(host) {
+		classify(host)
+		if ips := ispIPs(host); len(ips) > 0 {
+			return ips
+		}
+	}
+	return lookupIPs(host)
+}
+
 func handleConnect(c net.Conn) {
 	t0 := time.Now()
 	_ = c.SetDeadline(time.Now().Add(15 * time.Second))
@@ -654,7 +700,7 @@ func handleConnect(c net.Conn) {
 	if port == 0 {
 		port = 443
 	}
-	ips := lookupIPs(strings.Trim(host, "[]"))
+	ips := connectIPs(strings.Trim(host, "[]"))
 	if len(ips) == 0 {
 		ips = lookupIP6(host)
 	}

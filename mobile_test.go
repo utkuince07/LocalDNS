@@ -281,3 +281,18 @@ func TestTunnelIPsPrefersIPv4(t *testing.T) {
 		t.Fatalf("v6: %v", got)
 	}
 }
+
+// Android QUIC: engelsiz sitenin adresine geçer; Discord'un ya da hiç görülmemiş adrese geçmez
+func TestQUICAllowed(t *testing.T) {
+	noteQUIC("video.kick.test", []string{"203.0.113.10", "203.0.113.20"})
+	noteQUIC("cdn.discordapp.com", []string{"203.0.113.20"})
+	if !quicAllowed("203.0.113.10") {
+		t.Fatal("engelsiz sitenin QUIC'i geçmeli")
+	}
+	if quicAllowed("203.0.113.20") {
+		t.Fatal("Discord'la paylaşılan adrese QUIC geçmemeli")
+	}
+	if quicAllowed("198.51.100.1") {
+		t.Fatal("DNS'te görülmemiş adrese QUIC geçmemeli")
+	}
+}

@@ -114,7 +114,7 @@ func (e *Engine) Start(mode string) {
 		go historyLoop(ctx)
 		go voicePingLoop(ctx)
 		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
-		applog("[OK] Bağlı: Discord ve bütün adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())
+		applog("[OK] Bağlı: Discord ve engelli siteler (kendiliğinden algılanır) güvenli DNS'ten (%s) çözülüp tünelden açılıyor; engelsiz siteler sağlayıcının yakındaki sunucusundan, olduğu gibi açılıyor.", dnsLabel())
 		go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
 		go func() {
 			if !probe() {

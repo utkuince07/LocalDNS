@@ -613,26 +613,8 @@ public class MainActivity extends Activity {
 
         // VPN dışındaki ağın (Wi‑Fi / mobil veri) DNS sunucuları: sağlayıcının DNS'i ile karşılaştırmak için
         private String ispDns() {
-            StringBuilder sb = new StringBuilder();
-            try {
-                android.net.ConnectivityManager cm = (android.net.ConnectivityManager) a.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
-                for (android.net.Network n : cm.getAllNetworks()) {
-                    android.net.NetworkCapabilities c = cm.getNetworkCapabilities(n);
-                    if (c == null || c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)
-                            || !c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
-                    android.net.LinkProperties lp = cm.getLinkProperties(n);
-                    if (lp == null) continue;
-                    for (java.net.InetAddress d : lp.getDnsServers()) {
-                        if (!(d instanceof java.net.Inet4Address)) continue;
-                        String ip = d.getHostAddress();
-                        if (sb.indexOf(ip) >= 0) continue;
-                        if (sb.length() > 0) sb.append(',');
-                        sb.append(ip);
-                    }
-                }
-            } catch (Exception ignored) {
-            }
-            return sb.length() > 0 ? sb.toString() : "-";
+            String s = Engine.ispDns(a);
+            return s.isEmpty() ? "-" : s;
         }
 
         @JavascriptInterface

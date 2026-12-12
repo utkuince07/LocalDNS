@@ -32,7 +32,23 @@ var (
 	autoDNS  = flag.Bool("dns-auto", false, "bağlanırken en hızlı DNS sunucularını seç")
 	speedRun = flag.Bool("speedtest", false, "yalnızca DNS hız ölçümü yap, sonucu yaz ve çık")
 	langFlag = flag.String("lang", "tr", "kayıt dili: tr|en")
+	ispFlag  = flag.String("isp", "", "telefonun gerçek ağının (Wi‑Fi / mobil veri) DNS sunucuları, virgülle")
 )
+
+// setPhoneISP: engel algılama ve yakın (CDN) sunucu için sağlayıcının DNS sunucuları. Boşsa algılama kapalıdır:
+// bütün adlar güvenli DNS'ten çözülür (eski davranış).
+func setPhoneISP(list string) {
+	var isp []string
+	for _, a := range strings.Split(list, ",") {
+		if ip := net.ParseIP(strings.TrimSpace(a)); ip != nil && ip.To4() != nil && !ip.IsLoopback() {
+			isp = append(isp, ip.String())
+		}
+	}
+	setISPDNS(isp)
+	resetWebBlock()
+	flushCache()
+	webOn.Store(len(isp) > 0)
+}
 
 func emit(v any) {
 	b, _ := json.Marshal(v)
@@ -128,6 +144,7 @@ func main() {
 	if *thrFlag {
 		setThreat(true)
 	}
+	setPhoneISP(*ispFlag)
 	loadHistory()
 	tun, err := receiveTun(*sockFlag)
 	if err != nil {
@@ -241,6 +258,15 @@ func command(line string) {
 			default:
 			}
 		}
+		return
+	}
+	// isp a,b: ağ değişti (Wi‑Fi <-> mobil veri), sağlayıcının DNS sunucuları
+	if len(f) >= 1 && f[0] == "isp" {
+		list := ""
+		if len(f) > 1 {
+			list = f[1]
+		}
+		setPhoneISP(list)
 		return
 	}
 	if len(f) == 1 && f[0] == "histreset" {

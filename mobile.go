@@ -13,6 +13,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -255,7 +256,59 @@ func mobileAnswer(query []byte) []byte {
 		stats.total.Add(1)
 		return out
 	}
+	if q != nil && q.qtype == 1 {
+		if webOn.Load() && !adBlocked(q.name) && !isLocalName(q.name) {
+			classify(q.name)
+			if !mustSplit(q.name) {
+				if out := ispAnswer(query, q); out != nil {
+					noteQUIC(q.name, ispIPs(q.name))
+					return out
+				}
+			}
+		}
+		out := resolve(query)
+		noteQUIC(q.name, parseA(out))
+		return out
+	}
 	return resolve(query)
+}
+
+// QUIC (UDP 443) yalnızca engelsiz sitelerin adreslerine doğrudan geçer: video ve büyük siteler daha hızlı açılır.
+// Discord ve engelli sitelerin adreslerine giden QUIC reddedilir (bölünemez); uygulama beklemeden TCP'ye (tünele)
+// geçer. Hiç DNS cevabı görülmemiş adresler de (ör. telefonun Özel DNS'i açıkken) reddedilir.
+var (
+	quicOK    sync.Map // ip -> son görülme (unix)
+	quicSplit sync.Map
+)
+
+func noteQUIC(name string, ips []string) {
+	m := &quicOK
+	if mustSplit(name) {
+		m = &quicSplit
+	}
+	now := time.Now().Unix()
+	for _, ip := range ips {
+		m.Store(ip, now)
+	}
+	if now-quicPruned.Load() > 600 { // eski adresleri arada bir temizle
+		quicPruned.Store(now)
+		quicOK.Range(func(k, v any) bool {
+			if now-v.(int64) > 3600 {
+				quicOK.Delete(k)
+			}
+			return true
+		})
+	}
+}
+
+var quicPruned atomic.Int64
+
+func quicAllowed(ip string) bool {
+	if _, bad := quicSplit.Load(ip); bad {
+		return false
+	}
+	t, ok := quicOK.Load(ip)
+	return ok && time.Now().Unix()-t.(int64) < 3600
 }
 
 func dnsTCPMobile(c net.Conn) {
@@ -284,9 +337,9 @@ func dnsTCPMobile(c net.Conn) {
 func handleUDP(r *udp.ForwarderRequest) bool {
 	id := r.ID()
 	port := int(id.LocalPort)
-	if port == 443 {
-		// QUIC: bölünemez; düşürülünce uygulamalar TCP'ye (bölünen tünele) geçer
-		return true
+	if port == 443 && !quicAllowed(net.IP(id.LocalAddress.AsSlice()).String()) {
+		// QUIC bölünemez: reddedilir (ICMP "port kapalı"), uygulama hemen TCP'ye (bölünen tünele) geçer
+		return false
 	}
 	var wq waiter.Queue
 	ep, err := r.CreateEndpoint(&wq)

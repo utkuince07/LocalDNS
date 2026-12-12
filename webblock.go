@@ -8,6 +8,8 @@ package main
 
 import (
 	"bufio"
+	"context"
+	"crypto/tls"
 	"flag"
 	"fmt"
 	"net"
@@ -32,6 +34,7 @@ var (
 type blockVerdict struct {
 	done    chan struct{}
 	blocked bool
+	isp     []string // engelsiz adlar: sağlayıcının verdiği (doğrulanmış) adresler; CDN'lerde yakın sunucu
 	exp     time.Time
 }
 
@@ -95,13 +98,36 @@ func classify(n string) bool {
 	blockMap[n] = v
 	blockMu.Unlock()
 
-	v.blocked = detectBlock(n)
+	v.blocked, v.isp = detectBlock(n)
 	v.exp = time.Now().Add(10 * time.Minute)
+	if !v.blocked && len(v.isp) > 0 {
+		v.exp = time.Now().Add(3 * time.Minute) // CDN adresleri sık değişir
+	}
 	close(v.done)
 	if v.blocked {
 		applog("[i] Engelli site algılandı: %s → tünelden açılacak", n)
 	}
 	return v.blocked
+}
+
+// ispIPs: ad engelsiz bulunduysa sağlayıcının verdiği adresler (yalnızca bakar). Bunlar kullanılınca site,
+// güvenli DNS'in uzaktaki sunucusu yerine sağlayıcının yakınındaki (CDN) sunucusundan açılır.
+func ispIPs(n string) []string {
+	blockMu.Lock()
+	v := blockMap[n]
+	blockMu.Unlock()
+	if v == nil {
+		return nil
+	}
+	select {
+	case <-v.done:
+		if v.blocked || time.Now().After(v.exp) {
+			return nil
+		}
+		return v.isp
+	default:
+		return nil
+	}
 }
 
 func isLocalName(n string) bool {
@@ -113,10 +139,11 @@ func isLocalName(n string) bool {
 	return n == "localhost"
 }
 
-func detectBlock(n string) bool {
+// detectBlock: ad engelli mi; engelsizse kullanılabilecek sağlayıcı adresleri de döner.
+func detectBlock(n string) (bool, []string) {
 	servers := getISPDNS()
 	if len(servers) == 0 || time.Now().Unix() < ispBad.Load() {
-		return false
+		return false, nil
 	}
 	type res struct {
 		ips []string
@@ -131,8 +158,35 @@ func detectBlock(n string) bool {
 	isp := <-ispc
 	if !isp.ok {
 		ispBad.Store(time.Now().Add(time.Minute).Unix())
+		return false, nil
 	}
-	return blockedBy(safe, isp.ips, isp.ok)
+	if len(safe) == 0 {
+		return false, nil
+	}
+	if !blockedBy(safe, isp.ips, isp.ok) {
+		return false, isp.ips
+	}
+	// Adresler tamamen farklı: ya engel (sağlayıcı engel sayfasına yönlendiriyor) ya da CDN (güvenli DNS uzaktaki,
+	// sağlayıcı yakındaki sunucuyu vermiş). Sağlayıcının adresi bu site için geçerli bir sertifika sunuyorsa engel
+	// değildir; engel sayfası bu sitenin sertifikasını gösteremez, SNI'ya bakan DPI da bağlantıyı keser.
+	if len(isp.ips) > 0 && tlsCheck(isp.ips[0], n) {
+		return false, isp.ips
+	}
+	return true, nil
+}
+
+// tlsCheck: adresteki sunucu bu ad için geçerli bir TLS sertifikası sunuyor mu (kısa süre içinde)
+var tlsCheck = func(ip, name string) bool {
+	d := &net.Dialer{Timeout: 1200 * time.Millisecond}
+	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+	defer cancel()
+	c, err := d.DialContext(ctx, "tcp", net.JoinHostPort(ip, "443"))
+	if err != nil {
+		return false
+	}
+	defer c.Close()
+	tc := tls.Client(c, &tls.Config{ServerName: name, MinVersion: tls.VersionTLS12})
+	return tc.HandshakeContext(ctx) == nil
 }
 
 // blockedBy: güvenli DNS adres verdi, sağlayıcı ise hiç adres vermedi ya da tamamen farklı adresler verdi.

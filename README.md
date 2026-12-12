@@ -187,6 +187,11 @@ Discord ──► LocalDNS (kendi cihazında)
   dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Diğer her ad hem güvenli DNS'e hem sağlayıcının
   DNS'ine sorulur; sağlayıcı adı bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve Discord
   adresleri gibi yerel 443/80 dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir.
+- **Engelsiz siteler hızlı kalır:** video ve büyük siteler CDN'lerden gelir; güvenli DNS çoğu zaman yurt dışındaki,
+  sağlayıcının DNS'i ise yakındaki sunucuyu verir. Adresler farklı çıkınca sağlayıcının sunucusunun o site için geçerli
+  bir TLS sertifikası sunup sunmadığına bakılır: sunuyorsa site engelli sayılmaz ve **yakındaki sunucu** kullanılır
+  (engel sayfaları sitenin sertifikasını gösteremez). Engelsiz sitelere bağlantı önce olduğu gibi açılır; DPI keserse
+  bölme yöntemlerine geçilir. Android'de engelsiz sitelerin QUIC (UDP) trafiği de doğrudan geçer.
   DNS kuralları ve proxy ayarı doğrudan Windows'a yazılır (PowerShell başlatılmaz), bu yüzden bağlanma ve kesme anında olur;
   kuralın gerçekten çalıştığı her bağlanışta denetlenir.
 - **Bölme yöntemleri:** TLS kaydını bölme, TCP'den bölme, sıra bozma (TTL), SNI'yı bayt bayt bölme ve "acil veri"
@@ -195,7 +200,7 @@ Discord ──► LocalDNS (kendi cihazında)
   isteklerinde `Host` başlığı gizlenip bölünür.
 - **Android:** `VpnService` ile telefonda yerel bir arayüz açılır; paketler aynı uygulamadaki Go motoruna verilir.
   Motor, [gVisor](https://gvisor.dev) ağ yığınıyla bunları bağlantılara çevirir ve Windows sürümüyle **aynı kodu**
-  (DNS, bölme yöntemleri) kullanır.
+  (DNS, bölme yöntemleri, engel algılama) kullanır. Telefonun Wi‑Fi / mobil veri DNS'i motora verilir, ağ değişince güncellenir.
 
 ## Sık sorulanlar
 

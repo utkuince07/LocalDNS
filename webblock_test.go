@@ -53,6 +53,14 @@ func fakeISP(t *testing.T) string {
 			case "engelli.test":
 				binary.BigEndian.PutUint16(out[6:], 1)
 				out = append(out, 0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 195, 175, 254, 2)
+			case "cdn.test", "ayni.test": // CDN: yakındaki sunucu (güvenli DNS'ten farklı) / aynı ağ
+				ip := []byte{10, 9, 9, 9}
+				if q.name == "ayni.test" {
+					ip = []byte{66, 254, 114, 7}
+				}
+				binary.BigEndian.PutUint16(out[6:], 1)
+				out = append(out, 0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4)
+				out = append(out, ip...)
 			default:
 				out[3] = 0x83
 			}
@@ -91,6 +99,10 @@ func TestWebModeDetectsBlocked(t *testing.T) {
 	webOn.Store(true)
 	overrideOn.Store(true)
 	defer func() { webOn.Store(false); overrideOn.Store(false) }()
+	// Sertifika denetimi: yalnızca CDN'in yakın sunucusu (10.9.9.9) bu ad için geçerli sertifika sunar
+	oldTLS := tlsCheck
+	tlsCheck = func(ip, name string) bool { return ip == "10.9.9.9" && name == "cdn.test" }
+	defer func() { tlsCheck = oldTLS }()
 
 	if ips, ok := plainLookup([]string{isp}, "engelli.test"); !ok || len(ips) != 1 || ips[0] != "195.175.254.2" {
 		t.Fatalf("sağlayıcı cevabı okunamadı: %v %v", ips, ok)
@@ -107,6 +119,28 @@ func TestWebModeDetectsBlocked(t *testing.T) {
 	// Sağlayıcı ad yok diyor ama güvenli DNS biliyor: engelli
 	if got := parseA(answer(buildQuery("yok.test"))); len(got) != 1 || got[0] != "127.0.0.1" {
 		t.Fatalf("NXDOMAIN ile engellenen ad tünele verilmeliydi: %v", got)
+	}
+	// CDN: adresler farklı ama sağlayıcının sunucusu geçerli sertifika sunuyor → engel değil, yakın sunucu verilir
+	if got := parseA(answer(buildQuery("cdn.test"))); len(got) != 1 || got[0] != "10.9.9.9" {
+		t.Fatalf("CDN adı sağlayıcının yakın sunucusuyla dönmeli: %v", got)
+	}
+	if isOverridden("cdn.test") || mustSplit("cdn.test") {
+		t.Fatal("CDN adı tünele alınmamalı")
+	}
+	q6 := buildQuery("cdn.test")
+	q6[len(q6)-3] = 28 // AAAA
+	if out := answer(q6); len(out) < 12 || binary.BigEndian.Uint16(out[6:]) != 0 {
+		t.Fatal("yakın sunucu kullanılan adda AAAA boş dönmeli (IPv4'e gitsin)")
+	}
+	if got := connectIPs("cdn.test"); len(got) != 1 || got[0] != "10.9.9.9" {
+		t.Fatalf("proxy de yakın sunucuya bağlanmalı: %v", got)
+	}
+	// Aynı /24: sertifika denetimine gerek kalmadan engel değil
+	if got := parseA(answer(buildQuery("ayni.test"))); len(got) != 1 || got[0] != "66.254.114.7" {
+		t.Fatalf("aynı ağdaki sağlayıcı adresi kullanılmalı: %v", got)
+	}
+	if !mustSplit("engelli.test") || !mustSplit("cdn.discordapp.com") {
+		t.Fatal("engelli ad ve Discord bölünerek açılmalı")
 	}
 	// Sağlayıcıya ulaşılamıyorsa engel sayılmaz, gerçek adres döner
 	setISPDNS([]string{"127.0.0.1:1"})

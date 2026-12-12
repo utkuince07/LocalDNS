@@ -542,11 +542,57 @@ func answer(query []byte) []byte {
 		classify(q.name) // Web modu: engelli mi? (sağlayıcı DNS'i ile karşılaştırılır)
 	}
 	if q == nil || !isOverridden(q.name) {
+		if q != nil && webOn.Load() {
+			if out := ispAnswer(query, q); out != nil {
+				return out
+			}
+		}
 		return resolve(query)
 	}
 	stats.total.Add(1)
 	logQuery(q.name, typeName(q.qtype), "yerel → tünel", 0)
 	return localAnswer(query, q, 1)
+}
+
+// ispAnswer: engelsiz bulunan ad için sağlayıcının verdiği (doğrulanmış) adreslerle cevap. Video ve büyük siteler
+// CDN'lerden gelir; güvenli DNS'in verdiği adres çoğu zaman yurt dışındaki bir sunucudur, sağlayıcınınki ise
+// yakındaki. A sorusu bu adreslerle, AAAA boş cevaplanır (uygulama yakındaki IPv4 sunucusuna gitsin). Diğer
+// türler ve sağlayıcı adresi olmayan adlar güvenli DNS'e gider.
+func ispAnswer(query []byte, q *question) []byte {
+	if q.qtype != 1 && q.qtype != 28 {
+		return nil
+	}
+	ips := ispIPs(q.name)
+	if len(ips) == 0 {
+		return nil
+	}
+	stats.total.Add(1)
+	logQuery(q.name, typeName(q.qtype), tr("sağlayıcı (yakın sunucu)", "ISP (nearby server)"), 0)
+	return ipAnswer(query, q, ips, 60)
+}
+
+// ipAnswer: A sorusuna verilen IPv4 adresleriyle, diğer türlere boş cevap
+func ipAnswer(query []byte, q *question, ips []string, ttl uint32) []byte {
+	out := make([]byte, 12, q.end+16*len(ips))
+	out = append(out, query[12:q.end]...)
+	n := 0
+	if q.qtype == 1 {
+		for _, s := range ips {
+			ip := net.ParseIP(s).To4()
+			if ip == nil {
+				continue
+			}
+			out = append(out, 0xc0, 0x0c, 0, 1, 0, 1, byte(ttl>>24), byte(ttl>>16), byte(ttl>>8), byte(ttl), 0, 4)
+			out = append(out, ip...)
+			n++
+		}
+	}
+	copy(out[0:2], query[0:2])
+	out[2] = 0x80 | (query[2] & 0x79)
+	out[3] = 0x80
+	binary.BigEndian.PutUint16(out[4:], 1)
+	binary.BigEndian.PutUint16(out[6:], uint16(n))
+	return out
 }
 
 // localAnswer: A sorusuna 127.0.0.<last> ile, diğer türlere boş cevapla döner.
