@@ -122,6 +122,13 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 #off{position:fixed;inset:0;z-index:9;background:var(--offbg);display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px}
 #off.show{display:flex}
 /* Sağ üstteki güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var, gri = bilinmiyor */
+.upn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex:none;padding:5px 10px 5px 8px;border-radius:999px;background:#f59e0b;color:#2a1a00;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 3px #f59e0b2e,0 4px 14px #f59e0b55;animation:upnin .45s cubic-bezier(.3,1.4,.5,1),upnbeat 2.4s ease-in-out 1s infinite;-webkit-tap-highlight-color:transparent}
+.upn svg{width:14px;height:14px;stroke-width:2.4}
+.upn:hover{filter:brightness(1.06)}.upn:active{transform:scale(.95)}
+.upn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@keyframes upnin{from{opacity:0;transform:scale(.6) translateY(-4px)}}
+@keyframes upnbeat{0%,100%{box-shadow:0 0 0 3px #f59e0b2e,0 4px 14px #f59e0b55}50%{box-shadow:0 0 0 6px #f59e0b1f,0 4px 18px #f59e0b77}}
+@media (prefers-reduced-motion:reduce){.upn{animation:none}}
 .upb{all:unset;cursor:pointer;position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;transition:border-color .15s,background .15s}
 .upb:hover{border-color:#3a414c;background:var(--card2)}
 .upb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -177,6 +184,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=top>
     <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
     <h1>LocalDNS</h1>
+    <button class=upn id=upn hidden><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 19V5M6 11l6-6 6 6"/></svg><span id=upnt></span></button>
     <button class="upb busy" id=upb title="Güncelleme denetleniyor…" aria-label="Güncelleme durumu"><i></i></button>
     <button class=icon id=nquit title="Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)" aria-label="Çıkış"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
   </div>
@@ -416,7 +424,7 @@ const EN={
 'Bu sürüme geri dön':'Go back to this version',' sürümüne dönülsün mü?':'? Go back to this version',' kurulsun mu?':'? Install this version',
 'LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.':'LocalDNS closes for a few seconds and reopens with the new version. If connected, it reconnects by itself.',
 'Geri dön':'Go back','Kur':'Install','Güncelleme başlatılamadı':"Couldn't start the update",'Güncelleme bilgisi yok. Denetlemek için tıkla.':'No update info. Click to check.',
-'Yeni sürüm var: ':'New version available: ',' (kullandığın ':' (you have ','). Kurmak için tıkla.':'). Click to install.','En son sürümü kullanıyorsun (':"You're on the latest version (",
+'Yeni sürüm':'New version','Yeni sürüm var: ':'New version available: ',' (kullandığın ':' (you have ','). Kurmak için tıkla.':'). Click to install.','En son sürümü kullanıyorsun (':"You're on the latest version (",
 'Yapılamadı':"Couldn't do it",'Test ediliyor… (en fazla 20 saniye)':'Testing… (up to 20 seconds)','LocalDNS motoru cevap vermedi.':"The LocalDNS engine didn't answer.",
 "Sağlayıcının DNS'i":"ISP's DNS",'Güvenli DNS':'Secure DNS','Siteye bağlantı':'Connection to site','Yöntemsiz (doğrudan)':'No method (direct)','bulunamadı':'not found','cevap vermedi':"didn't answer",'adres yok':'no address',
 'Zararlı site listesi indiriliyor…':'Downloading the malicious site list…',' · bu oturumda ':' · this session ',
@@ -618,8 +626,13 @@ function paintUpb(u,busy){
   b.title=busy?T('Güncelleme denetleniyor…'):!u||!u.checked?(u&&u.error?u.error:T('Güncelleme bilgisi yok. Denetlemek için tıkla.'))
     :u.available?T('Yeni sürüm var: ')+u.latest+T(' (kullandığın ')+u.current+T('). Kurmak için tıkla.'):T('En son sürümü kullanıyorsun (')+u.current+').';
   b.setAttribute('aria-label',b.title);
+  // Yeni sürüm baloncuğu: başlıkta görünür, dokununca Ayarlar > Güncelleme açılır
+  const n=$('upn'),nw=!busy&&u&&u.checked&&u.available;
+  if(nw){const t=T('Yeni sürüm')+' v'+u.latest;if($('upnt').textContent!==t)$('upnt').textContent=t;n.title=b.title;}
+  if(n.hidden===!!nw)n.hidden=!nw;
 }
 $('upb').onclick=()=>{$('nset').click();$('upc').scrollIntoView({block:'start'});upd(true);};
+$('upn').onclick=()=>{$('nset').click();$('upc').scrollIntoView({block:'start',behavior:'smooth'});};
 setTimeout(()=>{paintUpb(null,true);upd(true);},1500);
 setInterval(()=>upd(true),6*3600*1000);
 

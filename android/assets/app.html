@@ -26,6 +26,13 @@ header{padding:14px 16px 0}
 .top h1{flex:1;margin:0;font-size:17px;font-weight:650}
 .top small{color:var(--mut);font-size:12px}
 /* Sağ üstteki güncelleme ışığı: yeşil = en son sürüm, turuncu = yeni sürüm var, gri = bilinmiyor */
+.upn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex:none;padding:5px 10px 5px 8px;border-radius:999px;background:#f59e0b;color:#2a1a00;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 3px #f59e0b2e,0 4px 14px #f59e0b55;animation:upnin .45s cubic-bezier(.3,1.4,.5,1),upnbeat 2.4s ease-in-out 1s infinite;-webkit-tap-highlight-color:transparent}
+.upn svg{width:14px;height:14px;stroke-width:2.4}
+.upn:hover{filter:brightness(1.06)}.upn:active{transform:scale(.95)}
+.upn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@keyframes upnin{from{opacity:0;transform:scale(.6) translateY(-4px)}}
+@keyframes upnbeat{0%,100%{box-shadow:0 0 0 3px #f59e0b2e,0 4px 14px #f59e0b55}50%{box-shadow:0 0 0 6px #f59e0b1f,0 4px 18px #f59e0b77}}
+@media (prefers-reduced-motion:reduce){.upn{animation:none}}
 .upb{all:unset;position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:none;transition:border-color .15s,background .15s}
 .upb:active{transform:scale(.94)}
 .upb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -196,6 +203,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <div class=logo aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=2.5 /><circle cx=5 cy=6 r=1.8 /><circle cx=19 cy=6 r=1.8 /><circle cx=12 cy=20 r=1.8 /><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></div>
     <h1>LocalDNS</h1>
     <small id=ver></small>
+    <button class=upn id=upn hidden><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 19V5M6 11l6-6 6 6"/></svg><span id=upnt></span></button>
     <button class="upb busy" id=upb aria-label="Güncelleme durumu"><i></i></button>
   </div>
   <div class=tabs role=tablist>
@@ -960,9 +968,15 @@ function paintUpb(u, busy){
   $("#upb").className = "upb" + (busy ? " busy" : ok ? (u.available ? " new" : " ok") : "");
   $("#upb").setAttribute("aria-label", busy ? T("Güncelleme denetleniyor") : !ok ? T("Güncelleme bilgisi yok")
     : u.available ? T("Yeni sürüm var: ") + u.releases[0].version : T("En son sürümü kullanıyorsunuz"));
+  // Yeni sürüm baloncuğu: sürüm numarasının yanında görünür, dokununca Yardım > Güncelleme açılır
+  const n = $("#upn"), nw = !busy && ok && u.available;
+  if (nw) { const t = T("Yeni") + " v" + u.releases[0].version; if ($("#upnt").textContent !== t) $("#upnt").textContent = t; }
+  if (n.hidden === !!nw) n.hidden = !nw;
+  $("#ver").hidden = !!nw && innerWidth < 350; // çok dar ekranda baloncuğa yer açılır
 }
 function checkUpd(){ lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = T("Denetleniyor…"); if (has("checkUpdate")) LD.checkUpdate(); }
 $("#upb").onclick = () => { showTab("help"); $("#phelp").scrollTop = 0; checkUpd(); };
+$("#upn").onclick = () => { showTab("help"); const c = $("#upk").closest(".card"); if (c) c.scrollIntoView({block: "start", behavior: "smooth"}); };
 setTimeout(checkUpd, 1500);
 setInterval(checkUpd, 6 * 3600 * 1000);
 setInterval(paintUpd, 1000);
