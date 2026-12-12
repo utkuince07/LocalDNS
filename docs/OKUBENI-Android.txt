@@ -10,15 +10,12 @@ KURULUM
    Gereksinim: Android 7.0 veya üstü.
 
 KULLANIM
-1. LocalDNS'i açın. Modu seçin:
-   - Discord (önerilen): yalnızca Discord uygulaması LocalDNS'ten geçer,
-     diğer uygulamalar hiç etkilenmez.
-   - Tüm uygulamalar: tarayıcıda discord.com gibi siteler de açılsın
-     isterseniz.
-   - Seçtiğim uygulamalar: yalnızca Ayarlar > "Seçtiğim uygulamalar"da
-     işaretlediğiniz uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS'ten
-     geçer. Bankacılık gibi diğer uygulamalar hiç etkilenmez. Reklam
-     engelleyici ve zararlı site koruması da yalnızca seçilenlerde çalışır.
+1. LocalDNS'i açın. Mod seçmek yok: bağlanınca Discord (yazı, ses, görüntü),
+   erişim engelli siteler ve bütün uygulamalar LocalDNS'ten geçer.
+   Yalnızca birkaç uygulama geçsin isterseniz Ayarlar > "Seçtiğim uygulamalar"
+   > "Yalnızca seçtiğim uygulamalar"ı açın ve uygulamaları işaretleyin (ör. bir
+   tarayıcı ve Discord). Bankacılık gibi diğerleri hiç etkilenmez; reklam
+   engelleyici ve zararlı site koruması da yalnızca seçilenlerde çalışır.
 2. Ortadaki düğmeye dokunun. İlk seferde Android "Bağlantı isteği" (VPN izni)
    sorar; "Tamam" deyin.
    LocalDNS gerçek bir VPN değildir: trafiğiniz hiçbir sunucuya gönderilmez.
@@ -95,7 +92,7 @@ Ayarlar > "Ayarlar dosyası": "Dışa aktar" ayarlarınızı bir dosyaya kaydede
 
 REKLAM ENGELLEYİCİ
 Ayarlar > "Reklam engelleyici"yi açın. Bağlıyken bütün uygulamalarda reklam
-ve izleme adresleri kesilir (Discord modunda bile). "Normal" liste çoğu kişi
+ve izleme adresleri kesilir. "Normal" liste çoğu kişi
 için yeterlidir; "Güçlü" daha çok keser ama bazı siteleri bozabilir. Açılmayan
 siteyi "İzin verilenler"e ekleyin. YouTube ve Instagram'daki gibi içerikle
 aynı adresten gelen reklamlar kesilemez.
@@ -138,8 +135,6 @@ SORUN OLURSA
   - Discord'u tamamen kapatıp açın.
   - Ayarlar > Ağ > Özel DNS'i "Kapalı" ya da "Otomatik" yapın.
   - Wi-Fi ile mobil veri arasında geçiş yapıp tekrar deneyin.
-- "Discord uygulaması bulunamadı": Discord yüklü değil ya da farklı bir
-  sürüm kullanılıyor. "Tüm uygulamalar" modunu deneyin.
 - Bir site açılmıyorsa Loglar > "Site testi"ne adresini yazın: engelin
   DNS'te mi, site adında (SNI) mı yoksa IP'de mi olduğunu söyler.
 - Loglar sekmesindeki kayıtlar sorunu bulmaya yardımcı olur. Bir sorun

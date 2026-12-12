@@ -7,7 +7,7 @@ export default function Modes() {
       <div className="wrap">
         <div className="shead">
           <h2>Tek düğme: Discord da, engelli siteler de</h2>
-          <p className="lead">Windows'ta mod seçmek yok: bağlanınca ikisi birlikte açılır. Yönetici izni ister ve kesince her şeyi geri alır.</p>
+          <p className="lead">Mod seçmek yok: bağlanınca ikisi birlikte açılır, Windows'ta da telefonda da. Kesince her şey geri alınır.</p>
         </div>
         <div className="modes2">
           {MODES.map((m) => (

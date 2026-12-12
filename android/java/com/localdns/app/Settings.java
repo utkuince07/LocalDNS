@@ -79,8 +79,7 @@ final class Settings {
         }
         SharedPreferences.Editor ed = LocalVpnService.prefs(c).edit();
         String m = o.optString("mode");
-        if (m.equals("discord") || m.equals("all") || m.equals("apps")) ed.putString("mode", m);
-        else if (m.equals("web") || m.equals("hepsi")) ed.putString("mode", "all"); // Windows modları
+        if (!m.isEmpty()) ed.putString("mode", LocalVpnService.cleanMode(m)); // eski "discord" ve Windows modları -> "all"
         JSONArray d = o.optJSONArray("dns");
         if (d != null) {
             StringBuilder sb = new StringBuilder();

@@ -37,7 +37,7 @@ public class LocalVpnService extends VpnService {
 
     // Arayüzün okuduğu durum
     static volatile String state = "off"; // off | connecting | on | paused | error
-    static volatile String mode = "discord";
+    static volatile String mode = "all";
     static volatile long since = 0;
     static volatile String error = "";
     static volatile Engine engine;
@@ -91,11 +91,13 @@ public class LocalVpnService extends VpnService {
     }
 
     static String savedMode(Context c) {
-        return cleanMode(prefs(c).getString("mode", "discord"));
+        return cleanMode(prefs(c).getString("mode", "all"));
     }
 
+    // Tek mod: bütün uygulamalar (Discord dahil). "apps" = Ayarlar'da "yalnızca seçtiğim uygulamalar" açık.
+    // Eski sürümlerin "discord" modu da bütün uygulamalara çevrilir.
     static String cleanMode(String m) {
-        return "all".equals(m) || "apps".equals(m) ? m : "discord";
+        return "apps".equals(m) ? m : "all";
     }
 
     /** "Seçtiğim uygulamalar" modunda VPN'den geçen paketler. */
@@ -113,8 +115,7 @@ public class LocalVpnService extends VpnService {
     }
 
     static String modeLabel(String m) {
-        return "all".equals(m) ? L.t("Tüm uygulamalar", "All apps")
-                : "apps".equals(m) ? L.t("Seçtiğim uygulamalar", "Selected apps") : L.t("Discord uygulaması", "Discord app");
+        return "apps".equals(m) ? L.t("Seçtiğim uygulamalar", "Selected apps") : L.t("Tüm uygulamalar", "All apps");
     }
 
     /** Reklam engelleyici listesi: "normal" | "pro", kapalıysa "". */
@@ -300,10 +301,6 @@ public class LocalVpnService extends VpnService {
         synchronized (lock) {
             teardown();
             try {
-                if ("discord".equals(m) && !discordInstalled(this)) {
-                    throw new Exception(L.t("Discord uygulaması bu telefonda bulunamadı. \"Tüm uygulamalar\" modunu deneyin.",
-                            "The Discord app was not found on this phone. Try the \"All apps\" mode."));
-                }
                 java.util.List<String> chosen = new java.util.ArrayList<>();
                 if ("apps".equals(m)) {
                     for (String p : apps(this)) {
@@ -328,13 +325,11 @@ public class LocalVpnService extends VpnService {
                     b.addAddress("fd00:111::1", 128).addRoute("::", 0);
                 } catch (IllegalArgumentException ignored) {
                 }
-                // Discord modu: yalnızca Discord uygulaması. Reklam engelleyici açıksa bütün uygulamaların DNS'i için
-                // hepsi VPN'e alınır; motor Discord dışındaki bağlantıları bölmeden olduğu gibi aktarır.
-                // Seçtiğim uygulamalar modu: yalnızca seçilenler (filtreler de yalnızca onlarda çalışır).
+                // Varsayılan: bütün uygulamalar (Discord dahil). "Yalnızca seçtiğim uygulamalar" açıksa yalnızca
+                // seçilenler (filtreler de yalnızca onlarda çalışır).
                 if ("apps".equals(m)) {
                     for (String p : chosen) b.addAllowedApplication(p);
-                } else if ("discord".equals(m) && adblock(this).isEmpty() && !threat(this)) b.addAllowedApplication(DISCORD);
-                else b.addDisallowedApplication(getPackageName());
+                } else b.addDisallowedApplication(getPackageName());
                 if (Build.VERSION.SDK_INT >= 29) b.setMetered(false);
                 b.setBlocking(true);
                 tun = b.establish();
@@ -473,17 +468,6 @@ public class LocalVpnService extends VpnService {
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    @SuppressWarnings("deprecation")
-    private PendingIntent modeIntent(String m, int req) {
-        Intent i = new Intent(this, LocalVpnService.class).setAction(ACTION_START).putExtra(EXTRA_MODE, m);
-        int f = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
-        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(this, req, i, f) : PendingIntent.getService(this, req, i, f);
-    }
-
-    private static String shortMode(String m) {
-        return "all".equals(m) ? L.t("Tümü", "All") : "apps".equals(m) ? L.t("Seçtiklerim", "Selected") : "Discord";
-    }
-
     private void showNotification(String text, boolean withStop) {
         lastNote = text;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -510,16 +494,6 @@ public class LocalVpnService extends VpnService {
                     new Intent(this, LocalVpnService.class).setAction(ACTION_STOP),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             nb.addAction(new Notification.Action.Builder(null, L.t("Kes", "Disconnect"), stop).build());
-            // Bildirimden mod değiştirme (diğer iki mod); duraklatılmışken gösterilmez
-            if ("on".equals(state)) {
-                int req = 10;
-                for (String m : new String[]{"discord", "all", "apps"}) {
-                    if (m.equals(mode)) continue;
-                    if ("apps".equals(m) && apps(this).isEmpty()) continue;
-                    if ("discord".equals(m) && !discordInstalled(this)) continue;
-                    nb.addAction(new Notification.Action.Builder(null, shortMode(m), modeIntent(m, req++)).build());
-                }
-            }
         }
         startForeground(NOTIF_ID, nb.build());
     }

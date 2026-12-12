@@ -60,16 +60,27 @@ header{padding:14px 16px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .lbl{font-size:12.5px;color:var(--mut);font-weight:600;margin:2px 2px -4px}
 
-.power{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:26px 16px 20px}
-.go{all:unset;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);color:var(--mut);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
+.power{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:26px 16px 18px;background:radial-gradient(120% 70% at 50% 0%,var(--acd),transparent 70%),var(--card)}
+.gw{position:relative;display:grid;place-items:center;width:150px;height:150px}
+.gw::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ac) 35%,transparent);pointer-events:none}
+.gw.on::before{border-style:solid;animation:ring 2.4s ease-out infinite}
+.go{all:unset;position:relative;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--ac) 18%,var(--card2)),var(--card2) 70%);border:2px solid color-mix(in srgb,var(--ac) 55%,var(--line));color:var(--ac);box-shadow:0 6px 24px #0003;transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
 .go svg{width:46px;height:46px;stroke-width:2.2}
 .go:active{transform:scale(.97)}
-.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 8px var(--acd),0 10px 36px #2dd4bf33}
-.go.busy{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s ease-in-out infinite}
-.go.err{border-color:var(--err);color:var(--err)}
-.go.pz{border-color:var(--warn);color:var(--warn)}
+.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 8px var(--acd),0 10px 36px #2dd4bf40}
+.go.busy{border-color:var(--warn);color:var(--warn);background:var(--card2);animation:pulse 1.2s ease-in-out infinite}
+.go.err{border-color:var(--err);color:var(--err);background:var(--card2)}
+.go.pz{border-color:var(--warn);color:var(--warn);background:var(--card2)}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #f5b04118}}
-#big{font-size:24px;font-weight:700;margin:0}
+@keyframes ring{from{transform:scale(.86);opacity:.9}to{transform:scale(1.08);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gw.on::before,.go.busy{animation:none}}
+#big{font-size:24px;font-weight:700;margin:12px 0 0}
+.reach{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);width:100%;display:grid;gap:12px;text-align:start}
+.reach li{display:flex;align-items:center;gap:12px}
+.reach li>span{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--card2);color:var(--mut);transition:color .25s,background .25s}
+.reach svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.reach div{display:flex;flex-direction:column;min-width:0}.reach b{font-size:14.5px;font-weight:650}.reach small{font-size:12.5px;color:var(--mut);line-height:1.35}
+.reach.on li>span{color:var(--ac);background:var(--acd)}
 #big.on{color:var(--ok)}#big.busy,#big.pz{color:var(--warn)}#big.err{color:var(--err)}
 .blk div{align-items:center}
 .blk span:first-child{font-size:13px}
@@ -79,16 +90,6 @@ header{padding:14px 16px 0}
 .blk button:active{background:var(--acd)}
 #sub{margin:4px 0 0;color:var(--mut);font-size:13.5px;max-width:34ch}
 
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modes button{all:unset;display:flex;flex-direction:column;gap:8px;padding:13px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
-.modes button svg{width:23px;height:23px;color:var(--mut)}
-.modes b{font-size:15px;font-weight:650}
-.modes small{font-size:12px;color:var(--mut);line-height:1.35}
-.modes button.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
-.modes button.wide span{display:flex;flex-direction:column;gap:2px}
-.modes button[aria-checked=true]{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
-.modes button[aria-checked=true] svg{color:var(--ac)}
-.modes button.dis{opacity:.45}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
@@ -228,22 +229,18 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 
 <main class=page id=phome>
   <div class="card power">
-    <button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
-    <div>
-      <p id=big role=status>Kapalı</p>
-      <p id=sub>Bağlanmak için dokun.</p>
-    </div>
+    <div class=gw id=gw><button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button></div>
+    <p id=big role=status>Kapalı</p>
+    <p id=sub>Bağlanmak için dokun.</p>
+    <ul class=reach id=reach aria-label="Başlatınca şunlar açılır">
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg></span><div><b>Discord</b><small>Yazı, sesli ve görüntülü sohbet</small></div></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><b>Engelli siteler</b><small>Kendiliğinden algılanır, tünelden açılır</small></div></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Güvenli DNS</b><small>Adresler sağlayıcının DNS'i yerine şifreli çözülür</small></div></li>
+    </ul>
   </div>
 
   <div class="card ecard" id=errc hidden><h3>Bağlanılamadı</h3><p id=errt></p></div>
   <div class=card id=pdc hidden><h3>Telefonda Özel DNS açık</h3><p id=pdt></p></div>
-
-  <div class=lbl>Mod</div>
-  <div class=modes role=radiogroup aria-label="Kullanım modu">
-    <button role=radio data-m=discord aria-checked=true><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg><b>Discord</b><small id=dsm>Yalnızca Discord uygulaması, ses dahil</small></button>
-    <button role=radio data-m=all aria-checked=false><svg viewBox="0 0 24 24"><rect x=6 y=2.5 width=12 height=19 rx=2.5 /><path d="M11 18.5h2"/></svg><b>Tüm uygulamalar</b><small>Tarayıcı ve diğer uygulamalar da</small></button>
-    <button role=radio data-m=apps aria-checked=false class=wide><svg viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><path d="M14.5 17.5l2 2 4-4"/></svg><span><b>Seçtiğim uygulamalar</b><small id=apm>Yalnızca seçtiğiniz uygulamalar</small></span></button>
-  </div>
 
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles hidden>
@@ -279,7 +276,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 
   <div class=card>
     <h3>Seçtiğim uygulamalar</h3>
-    <p>"Seçtiğim uygulamalar" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.</p>
+    <div class=row><span>Yalnızca seçtiğim uygulamalar<small>Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.</small></span><button class=sw id=onsw role=switch aria-checked=false aria-label="Yalnızca seçtiğim uygulamalar"></button></div>
     <p class=st id=apc></p>
     <button class=btn id=apb>Uygulamaları seç</button>
   </div>
@@ -400,12 +397,6 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     </ol>
   </div>
   
-  <div class=card data-k=helpModes>
-    <h3>Modlar</h3>
-    <p><b>Discord:</b> yalnızca Discord uygulaması LocalDNS'ten geçer; diğer uygulamalar hiç etkilenmez. Önerilen budur.</p>
-    <p style="margin-top:6px"><b>Tüm uygulamalar:</b> tarayıcıda erişim engelli siteler için. Bütün uygulamalar LocalDNS'ten geçer. Bir site açılmazsa Loglar sekmesindeki <b>Site testi</b> nedenini gösterir.</p>
-    <p style="margin-top:6px"><b>Seçtiğim uygulamalar:</b> yalnızca Ayarlar'da seçtiğiniz uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS'ten geçer; bankacılık gibi diğer uygulamalar hiç etkilenmez.</p>
-  </div>
   
   <div class=card data-k=helpVoice>
     <h3>Ses bağlanmıyorsa</h3>
@@ -444,7 +435,7 @@ const EN = {
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
 "Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
-"Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpModes":"<h3>Modes</h3> <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p> <p style=\"margin-top:6px\"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p> <p style=\"margin-top:6px\"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
+"Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpModes":"<h3>Modes</h3> <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p> <p style=\"margin-top:6px\"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p> <p style=\"margin-top:6px\"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"When off, every app goes through LocalDNS. When on, only the ones you pick do; the ad blocker and malicious site protection also work only in them.","Yazı, sesli ve görüntülü sohbet":"Text, voice and video chat","Kendiliğinden algılanır, tünelden açılır":"Detected automatically, opened through the tunnel","Adresler sağlayıcının DNS'i yerine şifreli çözülür":"Addresses are resolved encrypted instead of via your ISP's DNS","Başlatınca şunlar açılır":"When started, these open","Engelli siteler":"Blocked websites","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "\"Seçtiğim uygulamalar\" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"In \"Selected apps\" mode only the apps you pick here go through LocalDNS. The ad blocker and malicious site protection also work only in them.",
 "Uygulamaları seç":"Choose apps","DNS sunucusu":"DNS server","Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.":"Lookups are sent encrypted to the servers you pick, all at once; the fastest answer wins.",
@@ -554,7 +545,7 @@ function ask(title, msg, yes){ return new Promise(res => {
 }); }
 const say = (t, m) => ask(t, m);
 const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
-  _s: {state:"off", mode:"discord", since:0, err:"", discord:true, engine:{}, version:"önizleme", dns:"cloudflare", dnsCustom:"", apps:"", theme:"dark", lang:"tr", notify:true, night:true},
+  _s: {state:"off", mode:"all", since:0, err:"", discord:true, engine:{}, version:"önizleme", dns:"cloudflare", dnsCustom:"", apps:"", theme:"dark", lang:"tr", notify:true, night:true},
   state(){ return JSON.stringify(this._s) },
   start(m){ this._s.state="connecting"; this._s.mode=m; setTimeout(()=>{ this._s.state="on"; this._s.since=Date.now(); this._s.engine={dns:1284,avgMs:23,tunnels:96,in:31457280,out:4194304,voice:{ok:true,host:"rotterdam1234.discord.media",ms:38},blocked:(this._s.adOn||this._s.threat)?[{name:"ads.doubleclick.net",threat:false,count:4},{name:"giris-banka-guvenli.example",threat:true,count:1},{name:"app-measurement.com",threat:false,count:2}]:[],log:["12:00:01  [OK] Bağlandı."],adblock:this._s.adOn?{on:true,level:"normal",state:"hazır",count:174248,blocked:312}:null,threat:this._s.threat?{on:true,state:"hazır",count:262879,blocked:2}:null,dnsLabel:"Cloudflare + Quad9"} }, 900) },
   stop(){ this._s.state="off" }, setMode(m){ this._s.mode=m }, openDiscord(){},
@@ -577,7 +568,7 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   deviceInfo(){ return JSON.stringify({android:"14",api:34,model:"Önizleme",abi:"arm64-v8a",version:"önizleme"}) },
   copy(t){ this._clip=t; return true }
 };
-let st = {}, mode = "discord", lastLog = "";
+let st = {}, mode = "all", lastLog = "";
 const has = f => typeof LD[f] === "function";
 const nf = n => { try { return Number(n || 0).toLocaleString(LANG === "tr" ? "tr-TR" : LANG) } catch (e) { return String(n || 0) } };
 // hx(e).v = html: içerik değişmediyse DOM'a dokunmaz
@@ -630,14 +621,15 @@ document.addEventListener("touchend", e => {
 
 // ---------- Ana sayfa ----------
 const appList = () => (st.apps || "").split(",").filter(Boolean);
-document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
-  if (b.classList.contains("dis")) return;
-  const m = b.dataset.m;
+// "Yalnızca seçtiğim uygulamalar": açıkken mod "apps", kapalıyken "all" (bütün uygulamalar, Discord dahil)
+function setOnly(on){
+  if (on && !appList().length && has("listApps")) { openApps(false, true); return; } // önce uygulama seçilsin
+  const m = on ? "apps" : "all";
   if (m === mode) return;
-  if (m === "apps" && !appList().length && has("listApps")) { openApps(true); return; } // önce uygulama seçilsin
-  mode = m; LD.setMode(m); paintModes();
-  if (st.state === "on") LD.start(m); // bağlıyken yeni modla yeniden kur
-});
+  mode = m; LD.setMode(m); paintSettings();
+  if (st.state === "on" || st.state === "paused") LD.start(m); // bağlıyken yeni ayarla yeniden kur
+}
+$("#onsw").onclick = () => setOnly(mode !== "apps");
 $("#go").onclick = () => {
   if (st.state === "on" || st.state === "connecting" || st.state === "paused") LD.stop();
   else if (mode === "apps" && !appList().length && has("listApps")) openApps(true);
@@ -646,27 +638,18 @@ $("#go").onclick = () => {
 };
 $("#od").onclick = () => LD.openDiscord();
 
-function paintModes(){
-  document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-checked", b.dataset.m === mode));
-}
 function dur(ms){
   const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
   return h ? h + T(" sa ") + m + T(" dk") : m ? m + T(" dk ") + (s % 60) + T(" sn") : s + T(" sn");
 }
 function mb(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round((n || 0) / 1024) + " KB" }
-const modeName = m => T(m === "all" ? "Tüm uygulamalar" : m === "apps" ? "Seçtiğim uygulamalar" : "Discord uygulaması");
+const modeName = m => T(m === "apps" ? "Seçtiğim uygulamalar" : "Tüm uygulamalar");
 
 function refresh(){
   reload();
   applyPrefs();
-  if (st.state !== "on" && st.state !== "connecting") { if (st.mode) mode = st.mode } else mode = st.mode;
-  paintModes();
+  mode = st.mode === "apps" ? "apps" : "all";
   tx($("#ver")).v = st.version ? "v" + st.version : "";
-  const dm = document.querySelector(".modes button[data-m=discord]");
-  dm.classList.toggle("dis", !st.discord);
-  tx($("#dsm")).v = T(st.discord ? "Yalnızca Discord uygulaması, ses dahil" : "Discord uygulaması yüklü değil");
-  const n = appList().length;
-  tx($("#apm")).v = n ? TF("%1 uygulama seçili", n) : T("Yalnızca seçtiğiniz uygulamalar");
 
   const go = $("#go"), big = $("#big"), sub = $("#sub");
   go.className = "go"; big.className = "";
@@ -693,8 +676,9 @@ function refresh(){
   tx($("#errt")).v = st.err || "";
 
   const on = st.state === "on";
+  $("#gw").classList.toggle("on", on); $("#reach").classList.toggle("on", on);
   $("#tiles").hidden = !on; $("#tip").hidden = on;
-  $("#after").hidden = !(on && mode === "discord" && st.discord && Date.now() - st.since < 120000);
+  $("#after").hidden = !(on && st.discord && Date.now() - st.since < 120000);
   if (on) {
     tx($("#up")).v = dur(Date.now() - st.since);
     hx($("#qn")).v = nf(e.dns) + (e.avgMs ? ` <small>· ${T("ort. ")}${e.avgMs} ms</small>` : "");
@@ -752,7 +736,7 @@ function sw(el, on){ $(el).setAttribute("aria-checked", !!on) }
 function paintSettings(){
   sw("#acsw", st.autoConnect); sw("#ntsw", st.notify !== false); sw("#unsw", st.updNotify !== false);
   document.querySelectorAll("#nmd button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === (st.netMode || "off")));
-  sw("#dasw", st.dnsAuto); sw("#thsw", st.threat);
+  sw("#dasw", st.dnsAuto); sw("#thsw", st.threat); sw("#onsw", mode === "apps");
   const apps = appList();
   tx($("#apc")).v = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
   paintDns(); paintAd(); paintThreat(); paintExport();
@@ -860,12 +844,12 @@ $("#exb").onclick = () => { exTimer = 0; if (has("exportSettings")) LD.exportSet
 $("#imb").onclick = () => { exTimer = 0; if (has("importSettings")) LD.importSettings(); };
 
 // ---------- Uygulama seçici ----------
-let APPS = null, apSel = new Set(), apThen = false;
+let APPS = null, apSel = new Set(), apThen = false, apOnly = false;
 const NAMES = {};
 function appName(p){ return NAMES[p] || p.split(".").pop() }
-function openApps(thenConnect){
+function openApps(thenConnect, only){
   if (!has("listApps")) return;
-  apThen = !!thenConnect; apSel = new Set(appList());
+  apThen = !!thenConnect; apOnly = !!only; apSel = new Set(appList());
   $("#apsheet").hidden = false; $("#apq").value = "";
   if (!APPS) { LD.listApps(); const t = setInterval(() => { const s = LD.appsResult(); if (!s) return; clearInterval(t); try { APPS = JSON.parse(s).apps || [] } catch (e) { APPS = [] } APPS.forEach(a => NAMES[a.pkg] = a.name); paintApps(true) }, 300); }
   else paintApps(true);
@@ -887,7 +871,7 @@ $("#apx").onclick = () => { $("#apsheet").hidden = true; };
 $("#aps").onclick = () => {
   LD.setApps([...apSel].join(",")); $("#apsheet").hidden = true; reload();
   if (!apSel.size) { refresh(); return; }
-  if (apThen || mode === "apps") { mode = "apps"; LD.setMode("apps"); paintModes(); if (apThen && st.state !== "on") LD.start("apps"); else reconnect(); }
+  if (apThen || apOnly || mode === "apps") { mode = "apps"; LD.setMode("apps"); if (apThen && st.state !== "on") LD.start("apps"); else reconnect(); }
   refresh();
 };
 

@@ -22,7 +22,7 @@ import (
 
 var (
 	sockFlag = flag.String("sock", "", "TUN tanıtıcısının alınacağı soyut unix soketi")
-	modeFlag = flag.String("mode", "discord", "discord|all")
+	modeFlag = flag.String("mode", "all", "all|apps (eski: discord)")
 	tzFlag   = flag.Int("tz", 0, "yerel saat farkı (saniye); kayıt saatleri için")
 	dnsFlag  = flag.String("dns", "", "DNS sağlayıcıları, virgülle (cloudflare,google,quad9,adguard)")
 	dnsURL   = flag.String("dns-custom", "", "isteğe bağlı özel DoH adresi (https://…)")
@@ -145,9 +145,7 @@ func main() {
 	if *thrFlag {
 		applog("%s", tr("[i] Zararlı site koruması açık.", "[i] Malicious site protection is on."))
 	}
-	if *modeFlag == "discord" {
-		applog("[i] Discord açıksa tamamen kapatıp yeniden açın; eski bağlantılar ancak böyle yenilenir.")
-	}
+	applog("[i] Discord açıksa tamamen kapatıp yeniden açın; eski bağlantılar ancak böyle yenilenir.")
 
 	ctx, cancel := context.WithCancel(context.Background())
 	// Uygulama kapanırsa (stdin kapanır) ya da sinyal gelirse çık
