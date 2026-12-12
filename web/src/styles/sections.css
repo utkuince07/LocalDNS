@@ -218,7 +218,7 @@
 @media(max-width:600px){
   .sseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
   .sseg button{padding:4px 6px;font-size:12.5px;text-align:center;line-height:1.2}
-  .navin .btn.sm{display:none}
+  .navin .btn.sm{padding:0 12px;margin-left:auto}
   .how,.inst,.grid4{grid-template-columns:minmax(0,1fr)}
   .sic{width:48px;height:48px;border-radius:14px}
   .st{padding:6px}

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import { APP, NAV } from '../data.js';
+import { NAV, myDownload } from '../data.js';
 
 export default function Nav() {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
+  const dl = myDownload();
   const panel = useRef(null);
   const toggleBtn = useRef(null);
 
@@ -43,7 +44,7 @@ export default function Nav() {
         <div className="links">
           {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
         </div>
-        <a className="btn sm" href={APP.file} download><Icon name="down" size={18} />İndir</a>
+        <a className="btn sm" href={dl.href} download={dl.file || undefined} title={dl.label}><Icon name="down" size={18} />İndir</a>
         <button ref={toggleBtn} className="burger" aria-expanded={open} aria-controls="mmenu"
           aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} onClick={() => setOpen((o) => !o)}>
           <Icon name={open ? 'close' : 'menu'} size={22} />

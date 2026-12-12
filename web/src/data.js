@@ -10,6 +10,21 @@ export const APP = {
   github: REPO ? `https://github.com/${REPO}` : '',
 };
 
+// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta zip.
+// iPhone / iPad / Mac için sürüm yok: kurulum bölümüne gider.
+export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
+  const p = typeof navigator !== 'undefined' ? navigator.platform || '' : '';
+  if (/Android/i.test(ua)) return { os: 'android', href: APP.apk, label: 'Android için indir', file: true };
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1))
+    return { os: 'ios', href: '#kurulum', label: 'Kurulum', file: false };
+  if (/Macintosh|Mac OS X/i.test(ua)) return { os: 'mac', href: '#kurulum', label: 'Kurulum', file: false };
+  if (/Linux|X11|CrOS/i.test(ua) && !/Windows/i.test(ua)) {
+    const arm = /aarch64|arm64|armv8/i.test(ua + ' ' + p);
+    return { os: 'linux', href: arm ? APP.linuxArm : APP.linux, label: 'Linux için indir', file: true };
+  }
+  return { os: 'windows', href: APP.file, label: 'Windows için indir', file: true };
+}
+
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
   { id: 'uygulama', label: 'Uygulama' },
