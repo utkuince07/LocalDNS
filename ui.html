@@ -48,29 +48,33 @@ header{padding:16px 16px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .lbl{font-size:12px;color:var(--mut);font-weight:600;margin:2px 2px -4px}
 
-.power{display:flex;align-items:center;gap:16px;padding:18px 16px}
-.go{all:unset;cursor:pointer;flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);color:var(--mut);transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
-.go svg{width:36px;height:36px;stroke-width:2.2}
-.go:hover{border-color:#3a414c;color:var(--fg)}
-.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 6px var(--acd),0 8px 30px #2dd4bf33}
-.go.busy{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s ease-in-out infinite}
-.go.err{border-color:var(--err);color:var(--err)}
+.power{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 16px;background:radial-gradient(120% 70% at 50% 0%,var(--acd),transparent 70%),var(--card)}
+.gw{position:relative;display:grid;place-items:center;width:132px;height:132px}
+.gw::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ac) 35%,transparent);transition:opacity .3s}
+.go{all:unset;cursor:pointer;position:relative;width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--ac) 18%,var(--card2)),var(--card2) 70%);border:2px solid color-mix(in srgb,var(--ac) 55%,var(--line));color:var(--ac);box-shadow:0 6px 24px #0003;transition:background .25s,border-color .25s,color .25s,box-shadow .25s,transform .15s}
+.go svg{width:40px;height:40px;stroke-width:2.3}
+.go:hover{border-color:var(--ac);box-shadow:0 0 0 6px var(--acd),0 8px 28px #2dd4bf2a}
+.go:active{transform:scale(.96)}
+.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 7px var(--acd),0 10px 34px #2dd4bf40}
+.gw.on::before{border-style:solid;animation:ring 2.4s ease-out infinite}
+.go.busy{border-color:var(--warn);color:var(--warn);background:var(--card2);animation:pulse 1.2s ease-in-out infinite}
+.go.err{border-color:var(--err);color:var(--err);background:var(--card2)}
 .go[disabled]{cursor:default}
-.go:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+.go:focus-visible{outline:2px solid var(--ac);outline-offset:6px}
 @keyframes pulse{50%{box-shadow:0 0 0 8px #f5b04118}}
-.pw{min-width:0}
-#big{font-size:22px;font-weight:700;margin:0}
+@keyframes ring{from{transform:scale(.86);opacity:.9}to{transform:scale(1.08);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gw.on::before,.go.busy{animation:none}}
+#big{font-size:22px;font-weight:700;margin:10px 0 0}
 #big.on{color:var(--ok)}#big.busy{color:var(--warn)}#big.err{color:var(--err)}
-#sub{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+#sub{margin:4px 0 0;color:var(--mut);font-size:12.5px;max-width:330px}#sub:empty{display:none}
 #gol{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 8px}
+.reach{list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);width:100%;display:grid;gap:10px;text-align:start}
+.reach li{display:flex;align-items:center;gap:11px}
+.reach li>span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--card2);color:var(--mut);transition:color .25s,background .25s}
+.reach svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.reach div{display:flex;flex-direction:column;min-width:0}.reach b{font-size:13.5px;font-weight:650}.reach small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.reach.on li>span{color:var(--ac);background:var(--acd)}
 
-.mode1{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
-.mode1 .mi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--card2,var(--line))}
-.mode1 svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mode1 div{display:flex;flex-direction:column;gap:2px;margin-inline-start:4px;min-width:0}
-.mode1 b{font-size:14px;font-weight:650}
-.mode1 small{font-size:11.5px;color:var(--mut);line-height:1.3}
-.mode1.on{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}.mode1.on svg{stroke:var(--ac)}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile.wide{grid-column:1/-1}
@@ -208,18 +212,15 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 
 <main class=page id=phome>
   <div class="card power">
-    <button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button>
-    <div class=pw>
-      <p id=big role=status>Kapalı</p>
-      <p id=sub></p>
-      <span id=gol>Bağlanmak için dokun</span>
-    </div>
-  </div>
-
-  <div class=mode1 id=mode1>
-    <span class=mi><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg></span>
-    <span class=mi><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
-    <div><b>Discord + Web</b><small>Discord (ses dahil) ve erişim engelli siteler birlikte</small></div>
+    <div class=gw id=gw><button class=go id=go aria-label="Bağlan / Bağlantıyı kes"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></button></div>
+    <p id=big role=status>Kapalı</p>
+    <p id=sub></p>
+    <span id=gol>Bağlanmak için dokun</span>
+    <ul class=reach id=reach aria-label="Başlatınca şunlar açılır">
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg></span><div><b>Discord</b><small>Yazı, sesli ve görüntülü sohbet</small></div></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><b>Engelli siteler</b><small>Kendiliğinden algılanır, tünelden açılır</small></div></li>
+      <li><span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Güvenli DNS</b><small>Adresler sağlayıcının DNS'i yerine şifreli çözülür</small></div></li>
+    </ul>
   </div>
 
   <div class=lbl>Durum</div>
@@ -415,8 +416,10 @@ const EN={
 'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.':'Only Discord addresses are redirected (voice included). Other sites and apps use the normal DNS. Needs administrator permission.',
 'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.':'For blocked websites: addresses are resolved via secure DNS, and blocked sites are detected and opened through the tunnel like in Discord mode. Needs administrator permission.',
 'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Web mode is on. Blocked sites are detected and opened through the tunnel.',
-'Discord (ses dahil) ve erişim engelli siteler birlikte':'Discord (voice included) and blocked websites together',
-'Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer. Yönetici izni ister.':'Discord and blocked websites open together: addresses are resolved via secure DNS, blocked sites are detected automatically and go through the tunnel. Requires administrator permission.',
+'Yazı, sesli ve görüntülü sohbet':'Text, voice and video chat',
+'Kendiliğinden algılanır, tünelden açılır':'Detected automatically, opened through the tunnel',
+'Adresler sağlayıcının DNS\'i yerine şifreli çözülür':'Addresses are resolved encrypted instead of via your ISP\'s DNS',
+'Başlatınca şunlar açılır':'When started, these open',
 'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.':'Discord and blocked websites are open. Blocked sites are detected automatically and go through the tunnel.',
 'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.':'Discord mode is on. Discord addresses are redirected; everything else is normal.',
 ' için Windows yönetici izni istiyor.':' needs Windows administrator permission.','Doğrudan':'Direct','güvenli DNS':'secure DNS','Yöntem ':'Method ',
@@ -495,7 +498,6 @@ function translateDOM(root){
   document.documentElement.lang=LANG;document.documentElement.dir=RTL[LANG]?'rtl':'ltr';
 }
 
-const DESC='Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer. Yönetici izni ister.';
 let S=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
@@ -504,13 +506,13 @@ function hx(e){return{set v(x){if(e._h!==x){e._h=x;e.innerHTML=x;}}};}
 function tx(e){return{set v(x){x=String(x);if(e.textContent!==x)e.textContent=x;}};}
 function render(){
   const s=S,busy=['başlıyor','duruyor','yeniden'].includes(s.state),run=busy||s.state==='açık';
-  $('mode1').classList.toggle('on',s.state==='açık');
+  $('gw').classList.toggle('on',s.state==='açık');$('reach').classList.toggle('on',s.state==='açık');
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
   tx($('big')).v=T({'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı');
   tx($('sub')).v=s.msg||(s.state==='açık'?T('Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.')
     :s.state==='yeniden'?'Discord + Web'+T(' için Windows yönetici izni istiyor.')
-    :T(DESC));
+    :'');
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık';

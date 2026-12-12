@@ -20,8 +20,6 @@ export const NAV = [
   { id: 'sss', label: 'SSS' },
 ];
 
-// Windows'ta tek mod (Discord + Web): ikisini birlikte açar
-export const MODE = { name: 'Discord + Web', short: 'Discord (ses dahil) ve erişim engelli siteler birlikte' };
 export const MODES = [
   { id: 'discord', icon: 'head', name: 'Discord',
     lead: 'Discord uygulaması, tarayıcıda Discord ve sesli sohbet.',

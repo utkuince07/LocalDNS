@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import { APP, MODE, METHODS, SITETEST } from '../data.js';
+import { APP, METHODS, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
 
 const BIG = { 'kapalı': 'Kapalı', 'başlıyor': 'Bağlanıyor…', 'açık': 'Bağlı', 'duruyor': 'Kesiliyor…' };
 const SUB = 'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.';
-const DESC = "Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer.";
+const REACH = [
+  ['head', 'Discord', 'Yazı, sesli ve görüntülü sohbet'],
+  ['globe', 'Engelli siteler', 'Kendiliğinden algılanır, tünelden açılır'],
+  ['shield', 'Güvenli DNS', "Adresler sağlayıcının DNS'i yerine şifreli çözülür"],
+];
 const TABS = [['home', 'Ana sayfa'], ['set', 'Ayarlar'], ['stat', 'İstatistik'], ['log', 'Loglar']];
 // Uygulamadaki sekme simgeleriyle aynı
 const TAB_ICONS = {
@@ -126,19 +130,20 @@ export default function AppDemo({ demo }) {
         {tab === 'home' && (
           <div className="pane">
             <div className="pc">
-              <button className={`pb ${cls}`} onClick={demo.toggle} disabled={busy}
-                aria-label={on ? 'Bağlantıyı kes' : 'Bağlan'}>
-                <Icon name="power" size={32} strokeWidth={2.2} />
-              </button>
-              <div>
-                <strong className={cls} aria-live="polite">{BIG[state]}</strong>
-                <small>{on ? SUB : DESC}</small>
-                <u>{on ? 'Kesmek için dokun' : busy ? 'Bekleyin…' : 'Bağlanmak için dokun'}</u>
+              <div className={`pg ${on ? 'on' : ''}`}>
+                <button className={`pb ${cls}`} onClick={demo.toggle} disabled={busy}
+                  aria-label={on ? 'Bağlantıyı kes' : 'Bağlan'}>
+                  <Icon name="power" size={34} strokeWidth={2.2} />
+                </button>
               </div>
-            </div>
-            <div className={`md1 ${on ? 'on' : ''}`}>
-              <span><Icon name="head" size={18} /></span><span><Icon name="globe" size={18} /></span>
-              <div><b>{MODE.name}</b><small>{MODE.short}</small></div>
+              <strong className={cls} aria-live="polite">{BIG[state]}</strong>
+              {on && <small>{SUB}</small>}
+              <u>{on ? 'Kesmek için dokun' : busy ? 'Bekleyin…' : 'Bağlanmak için dokun'}</u>
+              <ul className={`rch ${on ? 'on' : ''}`}>
+                {REACH.map(([ic, t, d]) => (
+                  <li key={t}><span><Icon name={ic} size={17} /></span><div><b>{t}</b><small>{d}</small></div></li>
+                ))}
+              </ul>
             </div>
             <div className="lb">Durum</div>
             {on ? (
