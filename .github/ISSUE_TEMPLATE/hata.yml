@@ -6,14 +6,7 @@ body:
     id: platform
     attributes:
       label: Nerede?
-      options: [Windows, Android]
-    validations:
-      required: true
-  - type: dropdown
-    id: mode
-    attributes:
-      label: Hangi mod?
-      options: [Discord, Oyun, Web, Tüm uygulamalar (Android)]
+      options: [Windows, Android, Linux]
     validations:
       required: true
   - type: input
@@ -31,8 +24,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Loglar
-      description: Uygulamadaki Loglar sekmesinden ilgili satırlar. Kişisel bilgi içermediğinden emin olun.
+      label: Sorun raporu
+      description: Uygulamada "Sorun raporunu kopyala" düğmesine basıp buraya yapıştır (sürüm, sistem ve son kayıtlar). Ziyaret ettiğin siteler rapora girmez.
       render: text
   - type: input
     id: version

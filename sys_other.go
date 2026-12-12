@@ -45,6 +45,9 @@ func parseResolv(p string) []string {
 }
 
 func downloadsDir() string { return "" }
-func revealFile(string)    {}
+
+// openURL: Linux'ta sudo'yu çalıştıran kullanıcının tarayıcısında açar
+func openURL(u string)  { openUI(u) }
+func revealFile(string) {}
 
 func osVersion() string { return runtimeOS() }

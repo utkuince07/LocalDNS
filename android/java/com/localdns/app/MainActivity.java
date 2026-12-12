@@ -702,6 +702,19 @@ public class MainActivity extends Activity {
             });
         }
 
+        // Yalnızca LocalDNS'in GitHub hata kaydı adresi açılır
+        @JavascriptInterface
+        public boolean openIssue(String url) {
+            if (!ok() || url == null || url.length() > 8000
+                    || !url.startsWith("https://github.com/utkuince07/LocalDNS/issues/new?")) return false;
+            try {
+                a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void openDiscord() {
             if (!ok()) return;

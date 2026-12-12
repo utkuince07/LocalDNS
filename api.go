@@ -120,6 +120,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		send(404, "text/plain", "yok")
 		return
 	}
+	if r.URL.Path == "/api/report/issue" {
+		u := issueURL(platformName(), reportText())
+		openURL(u)
+		js(map[string]string{"url": u})
+		return
+	}
 	if r.URL.Path == "/api/settings/import" && r.Method == "POST" && r.Header.Get("x-localdns") == "1" {
 		b, _ := io.ReadAll(io.LimitReader(r.Body, 64<<10))
 		st, err := parseSettings(b)

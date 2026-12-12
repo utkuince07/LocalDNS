@@ -360,7 +360,8 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=card>
     <h3>Sorun raporu</h3>
     <p class=hint>Sürüm, Windows sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez. Göndermeden önce okuyabilirsin.</p>
-    <button class="btn wide" id=rpb>Sorun raporunu kopyala</button>
+    <button class="btn wide pri" id=rpi>GitHub'da bildir</button>
+    <button class="btn wide" id=rpb style="margin-top:8px">Sorun raporunu kopyala</button>
     <p class=hint id=rps hidden style="margin:8px 0 0"></p>
   </div>
   <div class=stats id=sts></div>
@@ -383,7 +384,7 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={'Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
+const EN={'GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
 'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',
@@ -832,6 +833,10 @@ $('rpb').onclick=async()=>{
   if(!r){e.innerHTML='<span class=bad>'+T('LocalDNS motoruna ulaşılamıyor…')+'</span>';return;}
   e.innerHTML=await copyText(r.text)?'<span class=ok>'+T('Panoya kopyalandı. Bir mesaja ya da GitHub\'daki sorun kaydına yapıştırabilirsin.')+'</span>':'<span class=bad>'+T('Kopyalanamadı.')+'</span>';
 };
+// GitHub'da hata kaydı: rapor hazır doldurulmuş olarak tarayıcıda açılır, kullanıcı okuyup gönderir
+$('rpi').onclick=async()=>{const r=await post('/api/report/issue');const e=$('rps');e.hidden=false;
+  e.innerHTML=r&&r.url?'<span class=ok>'+T("Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve \"Create\"e bas (GitHub hesabı gerekir).")+'</span>'
+    :'<span class=bad>'+T('LocalDNS motoruna ulaşılamıyor…')+'</span>';};
 // ---------- Ayarlar dosyası ----------
 let lastExport='';
 $('exb').onclick=async()=>{const r=await post('/api/settings/export');const e=$('exs');e.hidden=false;

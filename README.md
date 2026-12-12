@@ -67,8 +67,10 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   tarafından silinirse, Android'de motor durursa LocalDNS kendiliğinden yeniden kurar.
 - **Engellenene tek dokunuşla izin:** Loglar'daki **Son engellenenler** listesinde reklam engelleyicinin ya da zararlı
   site korumasının kestiği adresler görünür; bozulan bir site için **İzin ver**'e basınca yeniden bağlanmadan açılır.
-- **Sorun raporu:** Loglar'daki **Sorun raporunu kopyala** sürümü, sistemi, ayarların özetini ve son kayıtları panoya
-  kopyalar. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.
+- **Sorun bildir:** Loglar › Sorun raporu › **GitHub'da bildir**, tarayıcıda bu depoda yeni bir hata kaydı açar; sürüm,
+  sistem, ayarların özeti ve son kayıtlar hazır doldurulur, sen ne olduğunu yazıp gönderirsin (GitHub hesabı gerekir).
+  **Sorun raporunu kopyala** aynı raporu panoya kopyalar. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS
+  adresin rapora girmez. Uygulama açılmıyorsa: [hata bildir](../../issues/new?template=hata.yml).
 - **Ses gecikmesi:** Ses sunucusu kutucuğunda Discord ses sunucusuna gecikme ms olarak görünür.
 - **Windows kısayol tuşu (isteğe bağlı, varsayılan kapalı):** **Ctrl+Alt+D** pencereyi açmadan bağlar ya da keser.
   Tepsi menüsünden mod da değiştirilir.

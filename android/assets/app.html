@@ -380,7 +380,8 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=card>
     <h3>Sorun raporu</h3>
     <p>Sürüm, Android sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğiniz siteler, izin verdiğiniz siteler ve özel DNS adresiniz rapora girmez.</p>
-    <button class=btn id=rpb style="margin-top:10px">Sorun raporunu kopyala</button>
+    <button class="btn pri" id=rpi style="margin-top:10px">GitHub'da bildir</button>
+    <button class=btn id=rpb style="margin-top:8px">Sorun raporunu kopyala</button>
     <p class=st id=rps hidden></p>
   </div>
   <div class=stats>
@@ -444,6 +445,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
+"GitHub'da bildir":"Report on GitHub","Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve \"Create\"e bas (GitHub hesabı gerekir).":"GitHub opened in your browser. Describe what happened in a few sentences and press \"Create\" (a GitHub account is needed).","Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp \"Create\"e dokunun (GitHub hesabı gerekir).":"GitHub opened in your browser. Describe what happened in a few sentences and press \"Create\" (a GitHub account is needed).","Açılamadı.":"Couldn't open.",
 "Tünel hızı":"Tunnel speed","Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı":"Live download / upload speed of Discord and sites opened through the tunnel","Anlık hız":"Live speed","Yenilikler":"What's new","LocalDNS bu sürüme güncellendi. Yenilikler:":"LocalDNS was updated to this version. What's new:",
 "Güncelleme durumu":"Update status","Ana sayfa":"Home","Ayarlar":"Settings","İstatistik":"Statistics","Loglar":"Logs","Yardım":"Help",
 "Bağlan / Bağlantıyı kes":"Connect / Disconnect","Kapalı":"Off","Bağlanmak için dokun.":"Tap to connect.","Bağlanılamadı":"Couldn't connect",
@@ -1150,6 +1152,22 @@ function reportText(){
   if (!(e.log || []).length) L.push("—");
   return L.join("\n");
 }
+// GitHub'da hata kaydı: rapor hazır doldurulur. Adres çok uzunsa en eski kayıt satırları atılır.
+function issueURL(text){
+  const L = text.replace(/\n+$/, "").split("\n");
+  let head = L.indexOf(T("Son kayıtlar") + ":") + 1 || L.length;
+  for (;;) {
+    const u = "https://github.com/utkuince07/LocalDNS/issues/new?" + new URLSearchParams({template: "hata.yml", platform: "Android", log: L.join("\n")});
+    if (u.length <= 7000 || head >= L.length) return u;
+    L.splice(head, 1);
+  }
+}
+$("#rpi").onclick = () => {
+  const p = $("#rps"); p.hidden = false;
+  const ok = has("openIssue") && LD.openIssue(issueURL(reportText()));
+  p.className = "st " + (ok ? "ok" : "bad");
+  p.textContent = T(ok ? "Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp \"Create\"e dokunun (GitHub hesabı gerekir)." : "Açılamadı.");
+};
 $("#rpb").onclick = () => {
   const ok = has("copy") && LD.copy(reportText());
   const p = $("#rps"); p.hidden = false;

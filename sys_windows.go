@@ -116,6 +116,15 @@ func downloadsDir() string {
 }
 
 // revealFile: dosyayı Dosya Gezgini'nde seçili gösterir
+// openURL: adresi varsayılan tarayıcıda açar (yalnızca sabit GitHub adresleri için kullanılır)
+func openURL(u string) {
+	verb, _ := windows.UTF16PtrFromString("open")
+	file, err := windows.UTF16PtrFromString(u)
+	if err == nil {
+		_ = windows.ShellExecute(0, verb, file, nil, nil, windows.SW_SHOWNORMAL)
+	}
+}
+
 func revealFile(p string) {
 	win, err := windows.GetWindowsDirectory()
 	if err != nil || win == "" {

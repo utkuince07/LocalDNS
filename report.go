@@ -127,3 +127,39 @@ func customHost(cu string) string {
 	}
 	return cu
 }
+
+// GitHub'da hazır doldurulmuş hata kaydı: rapor "Sorun raporu" alanına konur. Adres çok uzun olmasın diye
+// (tarayıcılar ve GitHub ~8 KB üstünü kesebilir) en eski kayıt satırları atılır; üstteki özet hep kalır.
+const issueBase = "https://github.com/utkuince07/LocalDNS/issues/new"
+
+func issueURL(platform, report string) string {
+	lines := strings.Split(strings.TrimRight(report, "\n"), "\n")
+	head := len(lines)
+	for i, l := range lines {
+		if strings.HasSuffix(l, ":") && (strings.HasPrefix(l, "Son kayıtlar") || strings.HasPrefix(l, "Recent log")) {
+			head = i + 1
+			break
+		}
+	}
+	for {
+		q := url.Values{}
+		q.Set("template", "hata.yml")
+		q.Set("platform", platform)
+		q.Set("log", strings.Join(lines, "\n"))
+		u := issueBase + "?" + q.Encode()
+		if len(u) <= 7000 || head >= len(lines) {
+			return u
+		}
+		lines = append(lines[:head], lines[head+1:]...)
+	}
+}
+
+func platformName() string {
+	switch runtime.GOOS {
+	case "windows":
+		return "Windows"
+	case "linux":
+		return "Linux"
+	}
+	return ""
+}

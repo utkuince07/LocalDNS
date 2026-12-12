@@ -23,7 +23,7 @@ export default function Hero() {
               <a className="btn big" href={main.href} download><Icon name="down" />{main.label} için indir</a>
               {alts.map((a) => <a key={a.os} className="btn big ghost" href={a.href} download><Icon name={a.icon} />{a.label}</a>)}
             </div>
-            <span className="meta">Sürüm {APP.version} · {APP.os} · {APP.apkOs} · Linux (64 bit)</span>
+            <span className="meta">{APP.os} · {APP.apkOs} · Linux (64 bit)</span>
           </div>
         </div>
         <PacketScene />
