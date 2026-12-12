@@ -65,6 +65,22 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- Ana ekran widget'ı: durum + bağlan / kes -->
+        <receiver
+            android:name=".StatusWidget"
+            android:exported="true"
+            android:label="LocalDNS">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+        <receiver
+            android:name=".StatusWidget$Toggle"
+            android:exported="false" />
+
         <!-- Arka planda yeni sürüm denetimi (~12 saatte bir); yeni sürümde bildirim -->
         <service
             android:name=".UpdateCheckJob"

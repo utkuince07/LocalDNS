@@ -241,7 +241,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		cfg.AutoStart = body.Enabled
 		cfgMu.Unlock()
 		saveConfig()
-		applog(tr("[i] Windows açılınca başlatma: %s", "[i] Start with Windows: %s"), onOff(body.Enabled))
+		applog(tr("[i] Açılışta başlatma: %s", "[i] Start at boot: %s"), onOff(body.Enabled))
 	case "/api/autoconnect":
 		cfgMu.Lock()
 		cfg.AutoConnect = body.Enabled
@@ -434,7 +434,7 @@ func uiPrefs() map[string]any {
 		lg = "tr"
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
-		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": isWindows,
+		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
 		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew}
 }
 

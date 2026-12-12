@@ -9,10 +9,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$(pwd)
 SDK=${ANDROID_SDK:-$HOME/android-sdk}
-BT=$SDK/build-tools
-JAR=$SDK/platform/android.jar
-VERSION=${APP_VERSION:-2.0}   # ör. etiket v2.1.0 -> 2.1.0
-CODE=${APP_CODE:-1}            # her sürümde büyümeli (CI'da çalışma numarası)
+BT=${ANDROID_BT:-$SDK/build-tools}            # F-Droid: $ANDROID_HOME/build-tools/34.0.0
+JAR=${ANDROID_JAR:-$SDK/platform/android.jar}  # F-Droid: $ANDROID_HOME/platforms/android-34/android.jar
+VERSION=${APP_VERSION:-2.0.0}  # ör. etiket v2.1.0 -> 2.1.0
+# Sürüm kodu sürüm adından: 2.1.3 -> 2001003 (her sürümde büyür, F-Droid de aynı kodu üretir)
+IFS=. read -r V1 V2 V3 <<< "$VERSION"
+CODE=${APP_CODE:-$(( ${V1:-0} * 1000000 + ${V2:-0} * 1000 + ${V3:-0} ))}
+# STORE=1: mağaza (F-Droid) derlemesi: uygulama içi güncelleme kapalı, imzasız APK (out/LocalDNS-unsigned.apk)
+[ "$CODE" -ge 1 ] || CODE=1
+STORE=${STORE:-0}
 
 # 1) Android araçları (build-tools 34 + platform 34), yalnızca bir kez
 if [ ! -x "$BT/aapt2" ] || [ ! -f "$JAR" ]; then
@@ -43,7 +48,8 @@ done
 
 # 4) Java -> dex (sürüm adı arayüzde görünsün diye koda yazılır)
 mkdir -p "$OUT/gen/com/localdns/app"
-printf 'package com.localdns.app;\n\nfinal class BuildConfigVersion {\n    static final String NAME = "%s";\n}\n' "$VERSION" \
+SELF=true; [ "$STORE" = 1 ] && SELF=false
+printf 'package com.localdns.app;\n\nfinal class BuildConfigVersion {\n    static final String NAME = "%s";\n    static final boolean SELF_UPDATE = %s;\n}\n' "$VERSION" "$SELF" \
   > "$OUT/gen/com/localdns/app/BuildConfigVersion.java"
 find java "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -classpath "$BT/core-lambda-stubs.jar" -d "$OUT/classes" @"$OUT/sources.txt"
@@ -53,6 +59,11 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath
 cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT/apk" && zip -q -r "$OUT/unsigned.apk" classes.dex lib)
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
+if [ "$STORE" = 1 ]; then
+  cp "$OUT/aligned.apk" "$OUT/LocalDNS-unsigned.apk"
+  echo "Hazır (imzasız, mağaza derlemesi): $OUT/LocalDNS-unsigned.apk"
+  exit 0
+fi
 ALIAS=${KEY_ALIAS:-localdns}
 if [ -n "${KEYSTORE_FILE:-}" ]; then
   KS=$KEYSTORE_FILE

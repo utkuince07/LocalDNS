@@ -50,18 +50,31 @@ ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
 Elle düzeltmek isterseniz: Sistem Ayarları > Ağ > (Wi-Fi) > Ayrıntılar > DNS
 bölümünden 127.0.0.1'i silin.
 
+GÜNCELLEME VE AÇILIŞTA BAŞLATMA
+- Ayarlar > Güncelleme: yeni sürüm varsa "Bu sürümü kur"a basın; LocalDNS
+  indirir, GitHub'ın SHA-256 özetiyle doğrular, kendini değiştirir ve yeni
+  sürümle yeniden açılır (bağlıysa yine bağlanır). Homebrew ile kurduysanız:
+  brew upgrade localdns
+- Ayarlar > "Bilgisayar açılınca başlat": LocalDNS'in root'a ait bir kopyası
+  launchd (/Library/LaunchDaemons/com.localdns.app.plist) ile
+  sistem açılınca arka planda başlar. Arayüz: http://127.0.0.1:8053
+  (ya da sudo localdns yazınca açılır). Kapatınca servis kaldırılır.
+
+KOLAY KURULUM
+  curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh
+  sudo localdns
+
 MAC'TE OLMAYANLAR
 - Ses düzeltmesi (zapret) yalnızca Windows'ta var.
 - Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
   da kapsar.
-- Otomatik güncelleme yok: yeni sürümü yukarıdaki komutla yeniden indirin.
-  Uygulama yeni sürüm çıkınca haber verir.
 
 SEÇENEKLER
   -start web     açılınca bağlan
   -no-open       arayüzü tarayıcıda açma
   -ui 8053       arayüz portu
   -restore       kalan DNS ayarını geri al ve çık
+  -autostart     açılış servisi için (arayüzü açmaz)
 
 Sorun bildirmek için: arayüzde Loglar > Sorun raporu > "GitHub'da bildir".
 Kaynak kodu: https://github.com/utkuince07/LocalDNS

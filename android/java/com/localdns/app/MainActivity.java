@@ -619,7 +619,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkUpdate() {
-            if (!ok()) return;
+            if (!ok() || !BuildConfigVersion.SELF_UPDATE) return;
             updJson = "";
             Thread t = new Thread(() -> {
                 String j = Updater.check(BuildConfigVersion.NAME);
@@ -632,6 +632,12 @@ public class MainActivity extends Activity {
             t.start();
         }
 
+        // F-Droid gibi mağaza derlemeleri: güncellemeyi mağaza yapar, uygulama içi güncelleme yoktur
+        @JavascriptInterface
+        public boolean store() {
+            return !BuildConfigVersion.SELF_UPDATE;
+        }
+
         @JavascriptInterface
         public String updateInfo() {
             return ok() ? updJson : "";
@@ -641,7 +647,7 @@ public class MainActivity extends Activity {
         // Dönüş: "" başladı, "izin" = önce "bilinmeyen uygulamaları yükle" izni gerekli
         @JavascriptInterface
         public String installUpdate(final String version) {
-            if (!ok() || !Updater.validVersion(version)) return "";
+            if (!ok() || !BuildConfigVersion.SELF_UPDATE || !Updater.validVersion(version)) return "";
             if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) return "izin";
             SelfUpdate.start(a, version);
             return "";
@@ -675,7 +681,7 @@ public class MainActivity extends Activity {
         // Eski yol (tarayıcıyla indirme): uygulama içi kurulum çalışmazsa yedek
         @JavascriptInterface
         public void openUpdate(final String version) {
-            if (!ok() || !Updater.validVersion(version)) return;
+            if (!ok() || !BuildConfigVersion.SELF_UPDATE || !Updater.validVersion(version)) return;
             a.runOnUiThread(() -> {
                 try {
                     a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.apkUrl(version))));

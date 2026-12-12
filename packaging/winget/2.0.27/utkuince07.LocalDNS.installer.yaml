@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: utkuince07.LocalDNS
+PackageVersion: 2.0.27
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: LocalDNS.exe
+  PortableCommandAlias: localdns
+MinimumOSVersion: 10.0.17763.0
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/utkuince07/LocalDNS/releases/download/v2.0.27/LocalDNS.zip
+  InstallerSha256: 44F2452273233AD3C684A6C4B19054DA7FC6D9E1B071B0E02AD4386CC0CAC1AE
+ManifestType: installer
+ManifestVersion: 1.6.0

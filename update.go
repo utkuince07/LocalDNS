@@ -3,13 +3,17 @@
 package main
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
 	"path"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -55,7 +59,21 @@ type updInfo struct {
 	State     string    `json:"state"`
 	StateErr  string    `json:"stateErr,omitempty"`
 	Target    string    `json:"target,omitempty"`
-	CanApply  bool      `json:"canApply"` // bu cihazda tek tuşla kurulabilir mi (Windows)
+	CanApply  bool      `json:"canApply"`          // bu cihazda tek tuşla kurulabilir mi
+	Manager   string    `json:"manager,omitempty"` // paket yöneticisiyle kurulduysa güncelleme komutu
+}
+
+// packageManager: program bir paket yöneticisinin klasöründeyse onun güncelleme komutu (uygulama kendini
+// değiştirmez; yoksa paket yöneticisi eski sürümü kurulu sanır)
+func packageManager(exe string) string {
+	e := strings.ToLower(strings.ReplaceAll(exe, "\\", "/"))
+	switch {
+	case strings.Contains(e, "/cellar/localdns/"):
+		return "brew upgrade localdns"
+	case strings.Contains(e, "/microsoft/winget/packages/"):
+		return "winget upgrade utkuince07.LocalDNS"
+	}
+	return ""
 }
 
 type appRelease struct {
@@ -170,7 +188,7 @@ func fetchReleases() ([]relInfo, error) {
 			ri.Date = r.Published[:10]
 		}
 		for _, a := range r.Assets {
-			if strings.EqualFold(a.Name, "LocalDNS.zip") {
+			if strings.EqualFold(a.Name, pkgName(runtime.GOOS, runtime.GOARCH)) {
 				ri.zipURL, ri.zipDigest = a.URL, a.Digest
 			}
 		}
@@ -222,6 +240,11 @@ func checkUpdate(force bool) updInfo {
 		}
 	}
 	u := updInfo{Current: appVersion, Releases: list, Checked: list != nil, Error: errMsg, CanApply: canSelfUpdate}
+	if exe, err := os.Executable(); err == nil && canSelfUpdate {
+		if u.Manager = packageManager(exe); u.Manager != "" {
+			u.CanApply = false
+		}
+	}
 	for _, r := range list {
 		if r.Newer {
 			u.Available = true
@@ -277,4 +300,46 @@ func exeFromZip(data []byte) ([]byte, error) {
 		}
 	}
 	return nil, errors.New("pakette LocalDNS.exe yok")
+}
+
+// pkgName: sürümdeki bu sistemin paketi
+func pkgName(goos, arch string) string {
+	switch goos {
+	case "linux":
+		return "LocalDNS-linux-" + arch + ".tar.gz"
+	case "darwin":
+		return "LocalDNS-macos-" + arch + ".tar.gz"
+	}
+	return "LocalDNS.zip"
+}
+
+// binFromTarGz: Linux / macOS paketinden (LocalDNS/localdns) program dosyası; magic dosyanın başı olmalı
+func binFromTarGz(data, magic []byte) ([]byte, error) {
+	gz, err := gzip.NewReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	defer gz.Close()
+	tarR := tar.NewReader(gz)
+	for {
+		h, err := tarR.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if h.Typeflag != tar.TypeReg || path.Base(h.Name) != "localdns" {
+			continue
+		}
+		b, err := io.ReadAll(io.LimitReader(tarR, 100<<20))
+		if err != nil {
+			return nil, err
+		}
+		if len(b) < 1<<20 || !bytes.HasPrefix(b, magic) {
+			return nil, errors.New("pakette geçerli bir localdns programı yok")
+		}
+		return b, nil
+	}
+	return nil, errors.New("pakette localdns programı yok")
 }

@@ -24,6 +24,8 @@ import (
 // linuxSys: gerçek çalışma (root, -dry yok). main() açılışta belirler.
 var linuxSys bool
 
+func linuxOrMacSys() bool { return linuxSys }
+
 // Dosya yolları değişken: testler geçici dosyalarla çalışır.
 var (
 	resolvConf   = "/etc/resolv.conf"

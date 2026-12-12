@@ -1,0 +1,38 @@
+# F-Droid tarifi (taslak). fdroiddata deposuna (gitlab.com/fdroid/fdroiddata) metadata/com.localdns.app.yml
+# olarak birleştirme isteği (merge request) açılır. Açıklama, simge ve ekran görüntüleri bu depodaki
+# fastlane/metadata/android klasöründen okunur. STORE=1: uygulama içi güncelleme kapalı, imzasız APK.
+Categories:
+  - Connectivity
+  - Internet
+License: MIT
+SourceCode: https://github.com/utkuince07/LocalDNS
+IssueTracker: https://github.com/utkuince07/LocalDNS/issues
+Changelog: https://github.com/utkuince07/LocalDNS/releases
+
+AutoName: LocalDNS
+
+RepoType: git
+Repo: https://github.com/utkuince07/LocalDNS.git
+
+Builds:
+  - versionName: 2.0.28
+    versionCode: 2000028
+    commit: v2.0.28
+    sudo:
+      - apt-get update
+      - apt-get install -y -t bookworm-backports golang-go
+    output: android/out/LocalDNS-unsigned.apk
+    scandelete:
+      - rsrc_windows_amd64.syso
+      - winres
+      - desktop
+    build:
+      - export GOTOOLCHAIN=auto
+      - export ANDROID_BT=$$SDK$$/build-tools/34.0.0 ANDROID_JAR=$$SDK$$/platforms/android-34/android.jar
+      - STORE=1 APP_VERSION=$$VERSION$$ android/build.sh
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+# Sürüm kodu sürüm adından türetilir (android/build.sh): 2.0.28 -> 2000028 (1000000*a + 1000*b + c)
+CurrentVersion: 2.0.28
+CurrentVersionCode: 2000028

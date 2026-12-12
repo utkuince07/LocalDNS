@@ -1,5 +1,5 @@
 import Icon from './Icons.jsx';
-import { APP, ANDROID_INSTALL, INSTALL, LINUX_INSTALL, MAC_CMD, MAC_INSTALL, REQS } from '../data.js';
+import { APP, ANDROID_INSTALL, BREW_CMD, INSTALL, INSTALL_CMD, LINUX_INSTALL, MAC_INSTALL, REQS } from '../data.js';
 
 export default function Install() {
   return (
@@ -23,6 +23,7 @@ export default function Install() {
           <ol>
             {LINUX_INSTALL.map((s) => <li key={s.title}><b>{s.title}:</b> {s.text}</li>)}
           </ol>
+          <div className="code"><pre>{INSTALL_CMD}</pre></div>
           <div className="dlrow">
             <a className="btn sm" href={APP.linux} download><Icon name="down" size={18} />amd64</a>
             <a className="btn sm ghost" href={APP.linuxArm} download><Icon name="down" size={18} />arm64</a>
@@ -33,7 +34,8 @@ export default function Install() {
           <ol>
             {MAC_INSTALL.map((s) => <li key={s.title}><b>{s.title}:</b> {s.text}</li>)}
           </ol>
-          <div className="code"><pre>{MAC_CMD}</pre></div>
+          <div className="code"><pre>{INSTALL_CMD}</pre></div>
+          <div className="code"><pre>{BREW_CMD}</pre></div>
           <div className="dlrow">
             <a className="btn sm" href={APP.mac} download><Icon name="down" size={18} />Apple Silicon</a>
             <a className="btn sm ghost" href={APP.macIntel} download><Icon name="down" size={18} />Intel</a>

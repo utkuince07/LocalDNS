@@ -34,7 +34,7 @@ public class UpdateCheckJob extends JobService {
         try {
             JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
             if (js == null) return;
-            if (!LocalVpnService.prefs(c).getBoolean("updNotify", true)) {
+            if (!BuildConfigVersion.SELF_UPDATE || !LocalVpnService.prefs(c).getBoolean("updNotify", true)) {
                 js.cancel(JOB_ID);
                 return;
             }

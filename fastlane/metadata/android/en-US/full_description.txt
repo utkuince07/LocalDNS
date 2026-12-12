@@ -1,0 +1,18 @@
+<p>LocalDNS is a small app that opens Discord and blocked websites on your phone. No account, no server: everything runs on the phone and your traffic doesn't pass through any relay server.</p>
+<p><b>How does it work?</b> Android shows it as a "VPN", but LocalDNS is a local redirection:</p>
+<ul>
+<li><b>Secure DNS:</b> names are resolved with encrypted DNS (DoH) instead of your ISP's DNS. Cloudflare, Google, Quad9, AdGuard or your own DoH address.</li>
+<li><b>Split connection:</b> for blocked sites the first packet of an HTTPS connection is split, so the filter can't read which site you connect to. Sites that aren't blocked open at full speed, untouched.</li>
+<li><b>Discord:</b> text, voice and video chat work.</li>
+</ul>
+<p><b>More</b></p>
+<ul>
+<li>Optional ad blocker and malicious site protection</li>
+<li>Selected apps: limit LocalDNS to a few apps</li>
+<li>Connect by network: only on Wi-Fi or only on mobile data</li>
+<li>Quick settings tile and home screen widget to connect / disconnect with one tap</li>
+<li>Site test: finds whether a block is in DNS, the site name or the IP</li>
+<li>Statistics for the last 7 days (kept only on your device)</li>
+<li>Light / dark theme, 16 languages</li>
+</ul>
+<p>Open source (MIT). Windows, Linux and macOS versions are also available.</p>

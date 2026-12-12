@@ -253,7 +253,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   <div class=card id=stc>
     <h3>Başlangıç ve uyarılar</h3>
     <div class="row sub"><span>Windows açılınca başlat<small>Oturum açınca sistem tepsisinde, pencere açmadan başlar.</small></span><button class=sw id=asw role=switch aria-checked=false aria-label="Windows açılınca başlat"></button></div>
-    <div class="row sub"><span>Açılınca bağlan<small>LocalDNS her açıldığında son seçilen modla bağlanır.</small></span><button class=sw id=acw role=switch aria-checked=false aria-label="Açılınca bağlan"></button></div>
+    <div class="row sub"><span>Açılınca bağlan<small>LocalDNS her açıldığında kendiliğinden bağlanır.</small></span><button class=sw id=acw role=switch aria-checked=false aria-label="Açılınca bağlan"></button></div>
     <div class="row sub"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim gösterir.</small></span><button class=sw id=ntw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
     <div class="row sub" id=hkrow><span>Kısayol tuşu: Ctrl+Alt+D<small>Pencereyi açmadan, her yerden bağlanır ya da keser. Sonuç bildirimle gösterilir.</small></span><button class=sw id=hkw role=switch aria-checked=false aria-label="Kısayol tuşu"></button></div>
   </div>
@@ -384,7 +384,7 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={'GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
+const EN={'Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
 'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',
@@ -396,7 +396,7 @@ const EN={'GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı.
 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.':'Nothing is downloaded by itself. Check; a new version shows up here.',
 'Güncellemeleri denetle':'Check for updates','Başlangıç ve uyarılar':'Startup and alerts','Windows açılınca başlat':'Start with Windows',
 'Oturum açınca sistem tepsisinde, pencere açmadan başlar.':'Starts in the system tray when you sign in, without opening the window.',
-'Açılınca bağlan':'Connect on launch','LocalDNS her açıldığında son seçilen modla bağlanır.':'LocalDNS connects with the last mode every time it opens.',
+'Açılınca bağlan':'Connect on launch','LocalDNS her açıldığında kendiliğinden bağlanır.':'LocalDNS connects by itself every time it opens.',
 'Bağlantı uyarıları':'Connection alerts','Bağlantı koparsa ve geri gelirse bildirim gösterir.':'Shows a notification when the connection drops and comes back.',
 'DNS sunucusu':'DNS server','Adres sorguları şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır. Birden fazla seçebilirsin; biri engellenirse diğeri çalışır.':'Lookups are sent encrypted (DoH) to the servers you pick, all at once; the fastest answer wins. Pick more than one so another works if one is blocked.',
 'DNS sunucuları':'DNS servers','Özel DoH adresi (isteğe bağlı)':'Custom DoH address (optional)','Özel DoH adresi':'Custom DoH address','Kaydet':'Save',
@@ -585,7 +585,7 @@ async function whatsNew(v){
   $('wny').onclick=done;d.onclick=e=>{if(e.target===d)done();};d.onkeydown=e=>{if(e.key==='Escape')done();};
 }
 async function tick(){
-  try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;$('off').className='';render();if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
+  try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;if(S.version){if(window.LDV&&LDV!==S.version){location.reload();return}window.LDV=S.version}$('off').className='';render();if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
   catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
@@ -663,6 +663,7 @@ function renderUpd(){
   else if(u.state==='yeniden başlatılıyor')t='<span class=ok>'+esc(u.target)+T(' kuruldu.')+'</span>'+T(' LocalDNS kapanıp yeni sürümle açılıyor…');
   else if(u.state==='hata')t='<span class=bad>'+T('Kurulamadı: ')+esc(u.stateErr||'')+'</span>';
   else if(u.checked)t=u.available?'<b class=ok>'+T('Yeni sürüm var.')+'</b>':T('En son sürümü kullanıyorsun.');
+  if(u.manager&&u.available&&!u.error)t+='<br>'+T('Paket yöneticisiyle kuruldu; güncellemek için:')+' <code>'+esc(u.manager)+'</code>';
   hx($('upt')).v=t;
   hx($('upl')).v=(u.releases||[]).filter(r=>r.newer).map(r=>
     '<div class=rel><div class=row><span><b>'+esc(r.version)+'</b> <span class=dim>'+esc(r.date||'')+'</span></span>'
@@ -733,7 +734,7 @@ function applyPrefs(p){
   if(!p)return;const langChanged=p.lang!==LANG;PREFS=p;applyTheme();
   document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.theme));
   if(langChanged){useLang(p.lang).then(()=>{if(U)renderUpd();if(!$('pstat').hidden)loadHist();});}
-  $('asw').closest('.row').hidden=!p.canAutostart;$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
+  $('asw').closest('.row').hidden=!p.canAutostart;if(p.platform&&p.platform!=='windows'){const r=$('asw').closest('.row').firstElementChild;r.firstChild.textContent=T('Bilgisayar açılınca başlat');r.querySelector('small').textContent=T('Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.');$('asw').setAttribute('aria-label',T('Bilgisayar açılınca başlat'))}$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
   $('ntw').setAttribute('aria-checked',!!p.notify);$('hkrow').hidden=!p.hotkeyLabel;$('hkw').setAttribute('aria-checked',!!p.hotkey);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
   $('dnsl').classList.toggle('auto',!!p.dnsAuto);
 }

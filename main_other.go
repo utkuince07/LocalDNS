@@ -34,7 +34,11 @@ func main() {
 		return
 	}
 	if alreadyRunning() {
-		fmt.Printf("LocalDNS zaten çalışıyor: http://127.0.0.1:%d\n", *uiPort)
+		url := fmt.Sprintf("http://127.0.0.1:%d/", *uiPort)
+		fmt.Println("LocalDNS zaten çalışıyor:", url)
+		if !*noOpenFlag && !startedHidden() {
+			openUI(url) // ör. açılışta servis olarak başladıysa: arayüzü aç
+		}
 		return
 	}
 	if err := boot(admin); err != nil {
@@ -46,7 +50,8 @@ func main() {
 	if !admin {
 		fmt.Println("Bağlanmak için root gerekli: sudo ./localdns")
 	}
-	if !*dryFlag && !*noOpenFlag {
+	go cleanupOldExe()
+	if !*dryFlag && !*noOpenFlag && !startedHidden() {
 		openUI(url)
 	}
 	if m := launchMode(); m != "" {
@@ -61,4 +66,5 @@ func main() {
 	case <-sig:
 	}
 	eng.Shutdown()
+	execPending() // güncellemeden sonra: yeni sürüm aynı süreçte açılır
 }

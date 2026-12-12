@@ -128,7 +128,7 @@ func (e *Engine) importSettings(s settingsFile) error {
 	if s.ZapretProfile >= 1 && s.ZapretProfile <= len(zapretProfiles) && s.ZapretProfile != zapretProfile() {
 		e.SetZapretProfile(s.ZapretProfile)
 	}
-	if s.AutoStart != nil && *s.AutoStart != autoStart && isWindows {
+	if s.AutoStart != nil && *s.AutoStart != autoStart && autostartSupported() {
 		if err := setAutostart(*s.AutoStart); err != nil {
 			return err
 		}

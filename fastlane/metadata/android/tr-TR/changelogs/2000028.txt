@@ -1,0 +1,3 @@
+- Ana ekran widget'ı: durum ve tek dokunuşla bağlan / kes
+- Telefon içi ağ yığını büyük paketlerle çalışır (daha hızlı, daha az pil)
+- Engeli olmayan siteler ve canlı yayınlar tam hızla açılır

@@ -16,6 +16,8 @@ var (
 	macMu  sync.Mutex
 )
 
+func linuxOrMacSys() bool { return macSys }
+
 func platformInit(dry bool) bool {
 	noZapret = true
 	macRun = func(args ...string) (string, error) {

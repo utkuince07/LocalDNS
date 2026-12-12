@@ -280,7 +280,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 <main class=page id=pset hidden>
   <div class=card>
     <h3>Başlangıç ve uyarılar</h3>
-    <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
+    <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda kendiliğinden bağlanır. Kapalıyken siz elle bağlanırsınız.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
     <div class=row style="flex-wrap:wrap"><span>Ağa göre bağlan<small>Bağlandıktan sonra yalnızca seçtiğiniz ağda çalışır; öbür ağa geçince duraklar, geri dönünce kendiliğinden açılır. Wi‑Fi adı okunmaz, konum izni gerekmez.</small></span>
       <div class=seg id=nmd role=radiogroup aria-label="Ağa göre bağlan" style="flex:1 1 100%"><button role=radio data-v=off aria-checked=true>Her ağda</button><button role=radio data-v=wifi aria-checked=false>Yalnızca Wi‑Fi</button><button role=radio data-v=cell aria-checked=false>Yalnızca mobil veri</button></div></div>
     <div class=row><span>Bağlantı uyarıları<small>Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.</small></span><button class=sw id=ntsw role=switch aria-checked=true aria-label="Bağlantı uyarıları"></button></div>
@@ -445,6 +445,8 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
+"Paket yöneticisiyle kuruldu; güncellemek için:":"Installed with a package manager; to update:",
+"Bilgisayar açılınca başlat":"Start when the computer starts","Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.":"Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.",
 "GitHub'da bildir":"Report on GitHub","Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve \"Create\"e bas (GitHub hesabı gerekir).":"GitHub opened in your browser. Describe what happened in a few sentences and press \"Create\" (a GitHub account is needed).","Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp \"Create\"e dokunun (GitHub hesabı gerekir).":"GitHub opened in your browser. Describe what happened in a few sentences and press \"Create\" (a GitHub account is needed).","Açılamadı.":"Couldn't open.",
 "Tünel hızı":"Tunnel speed","Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı":"Live download / upload speed of Discord and sites opened through the tunnel","Anlık hız":"Live speed","Yenilikler":"What's new","LocalDNS bu sürüme güncellendi. Yenilikler:":"LocalDNS was updated to this version. What's new:",
 "Güncelleme durumu":"Update status","Ana sayfa":"Home","Ayarlar":"Settings","İstatistik":"Statistics","Loglar":"Logs","Yardım":"Help",
@@ -454,7 +456,7 @@ const EN = {
 "Durum":"Status","Çalışma süresi":"Uptime","DNS sorgusu":"DNS queries","Korunan bağlantı":"Protected connections",
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
-"Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
+"Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda kendiliğinden bağlanır. Kapalıyken siz elle bağlanırsınız.":"LocalDNS connects by itself every time you open it. When off, you connect yourself.",
 "Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","Kapalı: bütün uygulamalar LocalDNS'ten geçer":"Off: every app goes through LocalDNS","Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"When off, every app goes through LocalDNS. When on, only the ones you pick do; the ad blocker and malicious site protection also work only in them.","Yazı, sesli ve görüntülü sohbet":"Text, voice and video chat","Kendiliğinden algılanır, tünelden açılır":"Detected automatically, opened through the tunnel","Adresler sağlayıcının DNS'i yerine şifreli çözülür":"Addresses are resolved encrypted instead of via your ISP's DNS","Başlatınca şunlar açılır":"When started, these open","Engelli siteler":"Blocked websites","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "Uygulamaları seç":"Choose apps","DNS sunucusu":"DNS server","Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.":"Lookups are sent encrypted to the servers you pick, all at once; the fastest answer wins.",
@@ -589,6 +591,7 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
 };
 let st = {}, mode = "all", lastLog = "";
 const has = f => typeof LD[f] === "function";
+const STORE = has("store") && LD.store(); // F-Droid derlemesi: güncellemeyi mağaza yapar
 const nf = n => { try { return Number(n || 0).toLocaleString(LANG === "tr" ? "tr-TR" : LANG) } catch (e) { return String(n || 0) } };
 // hx(e).v = html: içerik değişmediyse DOM'a dokunmaz
 function hx(e){ return { set v(x){ if (e._h !== x) { e._h = x; e.innerHTML = x; } } }; }
@@ -1041,8 +1044,9 @@ function paintUpb(u, busy){
   if (n.hidden === !!nw) n.hidden = !nw;
   $("#ver").hidden = !!nw && innerWidth < 350; // çok dar ekranda baloncuğa yer açılır
 }
-function checkUpd(){ lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = T("Denetleniyor…"); if (has("checkUpdate")) LD.checkUpdate(); }
+function checkUpd(){ if (STORE) return; lastUp = ""; paintUpb(null, true); $("#upk").disabled = true; $("#upk").textContent = T("Denetleniyor…"); if (has("checkUpdate")) LD.checkUpdate(); }
 $("#upb").onclick = () => { showTab("help"); $("#phelp").scrollTop = 0; checkUpd(); };
+if (STORE) { ["#upc", "#upb", "#upn"].forEach(s => { const e = $(s); if (e) e.hidden = true; }); $("#unsw").closest(".row").hidden = true; }
 function openUpdSection(){ showTab("help"); const c = $("#upk").closest(".card"); if (c) c.scrollIntoView({block: "start", behavior: "smooth"}); }
 $("#upn").onclick = openUpdSection;
 setTimeout(checkUpd, 1500);

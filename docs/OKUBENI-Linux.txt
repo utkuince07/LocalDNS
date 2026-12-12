@@ -40,18 +40,31 @@ Program beklenmedik şekilde kapandıysa yeniden başlatmak yeterlidir; kalan
 ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
      sudo ./localdns -restore
 
+GÜNCELLEME VE AÇILIŞTA BAŞLATMA
+- Ayarlar > Güncelleme: yeni sürüm varsa "Bu sürümü kur"a basın; LocalDNS
+  indirir, GitHub'ın SHA-256 özetiyle doğrular, kendini değiştirir ve yeni
+  sürümle yeniden açılır (bağlıysa yine bağlanır). Homebrew ile kurduysanız:
+  brew upgrade localdns
+- Ayarlar > "Bilgisayar açılınca başlat": LocalDNS'in root'a ait bir kopyası
+  systemd servisi (/etc/systemd/system/localdns.service) ile
+  sistem açılınca arka planda başlar. Arayüz: http://127.0.0.1:8053
+  (ya da sudo localdns yazınca açılır). Kapatınca servis kaldırılır.
+
+KOLAY KURULUM
+  curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh
+  sudo localdns
+
 LİNUX'TA OLMAYANLAR
 - Ses düzeltmesi (zapret) yalnızca Windows'ta var.
 - Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
   da kapsar. İsterseniz tarayıcının proxy ayarına otomatik yapılandırma
   adresi olarak http://127.0.0.1:8153/proxy.pac yazabilirsiniz.
-- Otomatik güncelleme yok: yeni sürümü GitHub'dan indirip eskisinin yerine
-  koyun. Uygulama yeni sürüm çıkınca haber verir.
 
 SEÇENEKLER
   -start web     açılınca bağlan
   -no-open       arayüzü tarayıcıda açma
   -ui 8053       arayüz portu
   -restore       kalan DNS ayarını geri al ve çık
+  -autostart     açılış servisi için (arayüzü açmaz)
 
 Kaynak kodu ve sorunlar: https://github.com/utkuince07/LocalDNS

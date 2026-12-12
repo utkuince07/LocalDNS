@@ -257,3 +257,20 @@
 .adseg button:focus-visible{outline:2px solid var(--ac)}
 .adcard .tin span.dim{color:var(--mut)}
 .adcard .tv span{color:var(--fg)}
+
+/* şeffaflık */
+.tplist{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tplist li{display:flex;gap:16px;align-items:flex-start;padding:20px}
+.tplist .cic{flex:none;margin:0}
+.tplist h3{margin:0 0 2px;font-size:17px}
+.tplist p{margin:0}
+.tplist .tpwhen{font-size:14px;font-weight:600;color:var(--ac);margin-bottom:6px}
+.tpcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.tpcols h3{margin:0 0 10px;font-size:17px}
+.tpx,.tpok{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tpx li,.tpok li{display:flex;gap:10px;align-items:center}
+.tpx svg{color:var(--coral)}
+.tpok svg{color:var(--ac)}
+.tpnote{font-size:14px;color:var(--mut);margin:14px 0 0}
+@media (max-width:760px){.tplist,.tpcols{grid-template-columns:1fr}}
+.andr .code pre{white-space:pre-wrap;word-break:break-all;user-select:all}

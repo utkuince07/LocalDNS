@@ -1,0 +1,18 @@
+<p>LocalDNS, Discord'u ve erişim engelli siteleri telefonda açan küçük bir uygulamadır. Hesap yok, sunucu yok: her şey telefonun içinde çalışır, trafiğin araya giren bir sunucuya gönderilmez.</p>
+<p><b>Nasıl çalışır?</b> Android bunu "VPN" olarak gösterir ama LocalDNS yerel bir yönlendirmedir:</p>
+<ul>
+<li><b>Güvenli DNS:</b> adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Cloudflare, Google, Quad9, AdGuard ya da kendi DoH adresin.</li>
+<li><b>Bölünmüş bağlantı:</b> engelli sitelerde HTTPS bağlantısının ilk paketi parçalara ayrılır; filtre hangi siteye bağlandığını okuyamaz. Engeli olmayan siteler hiç dokunulmadan tam hızla açılır.</li>
+<li><b>Discord:</b> yazı, ses ve görüntülü sohbet çalışır.</li>
+</ul>
+<p><b>Diğer özellikler</b></p>
+<ul>
+<li>İsteğe bağlı reklam engelleyici ve zararlı site koruması</li>
+<li>Seçtiğim uygulamalar: LocalDNS'i yalnızca birkaç uygulamayla sınırla</li>
+<li>Ağa göre bağlan: yalnızca Wi-Fi'de ya da yalnızca mobil veride</li>
+<li>Hızlı ayar kutucuğu ve ana ekran widget'ı ile tek dokunuşla bağlan / kes</li>
+<li>Site testi: engelin DNS'te mi, site adında mı, IP'de mi olduğunu bulur</li>
+<li>Son 7 günün istatistikleri (yalnızca cihazında tutulur)</li>
+<li>Açık / koyu tema, 16 dil</li>
+</ul>
+<p>Kaynak kodu açıktır (MIT). Windows, Linux ve macOS sürümleri de vardır.</p>

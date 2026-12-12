@@ -76,9 +76,13 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   doğruladığı en yakın sunucuya doğrudan gider. Android'de telefon içi ağ yığını büyük paketlerle (MTU 9000) çalışır;
   aynı hız için daha az işlemci ve pil harcar.
 - **Anlık hız:** bağlıyken ana sayfada indirme / yükleme hızı küçük bir grafikle görünür.
+- **Şeffaflık:** LocalDNS'in internete çıktığı her yer (DNS sağlayıcısı, sürüm denetimi, listeler…) ve hiç
+  gönderilmeyenler [sitede](https://utkuince07.github.io/LocalDNS/#seffaflik) tek tek yazılı. Kullanım istatistiği,
+  telemetri ya da hesap yoktur.
 - **Yenilikler:** güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği bir kez gösterilir.
-- **Linux ve macOS:** `sudo ./localdns` ile başlar, arayüz tarayıcıda açılır; sistemin DNS'ini yönlendirir, kesince
-  eski haline getirir.
+- **Linux ve macOS:** tek komutla (ya da Homebrew ile) kurulur, `sudo localdns` ile başlar, arayüz tarayıcıda açılır;
+  sistemin DNS'ini yönlendirir, kesince eski haline getirir. Uygulama içi güncelleme ve açılışta başlatma Windows'taki
+  gibi çalışır.
 - **Ses gecikmesi:** Ses sunucusu kutucuğunda Discord ses sunucusuna gecikme ms olarak görünür.
 - **Windows kısayol tuşu (isteğe bağlı, varsayılan kapalı):** **Ctrl+Alt+D** pencereyi açmadan bağlar ya da keser.
   Tepsi menüsünden de bağlanılır ya da kesilir.
@@ -149,33 +153,47 @@ Sekmeler arasında üstteki düğmelerle ya da ekranı sağa sola kaydırarak ge
 **Loglar › Site testi**'ne adresini yaz: engelin DNS'te mi, site adında mı yoksa IP'de mi olduğunu söyler.
 
 > Android bu izni "VPN" olarak adlandırır, ama LocalDNS trafiği hiçbir sunucuya göndermez: telefon içinde çalışan
-> yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
+> yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla ya da ana ekrana ekleyeceğin **LocalDNS
+> widget'ıyla** tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
 
 ### Linux
 
 ```bash
-tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS
-sudo ./localdns
+curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh
 ```
+
+```bash
+sudo localdns
+```
+
+Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar (elle kurmak
+istersen: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`). Homebrew de olur:
+`brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
 
 Arayüz tarayıcıda açılır (açılmazsa `http://127.0.0.1:8053`); ortadaki düğmeye bas. Bağlanınca sistemin DNS'i
 LocalDNS'e yönlendirilir: systemd-resolved varsa `/run` altına geçici bir ayar dosyası yazılır, yoksa
 `/etc/resolv.conf` yedeklenip değiştirilir. Kesince ya da Ctrl+C ile kapatınca eski hali geri gelir; beklenmedik
-kapanmadan sonra `sudo ./localdns -restore` da geri alır. Ses düzeltmesi (zapret) ve otomatik güncelleme Linux'ta
-yoktur. Ayrıntılar: [docs/OKUBENI-Linux.txt](docs/OKUBENI-Linux.txt)
+kapanmadan sonra `sudo localdns -restore` da geri alır. Windows'taki gibi **uygulama içi güncelleme** (Ayarlar ›
+Güncelleme) ve Ayarlar › **Bilgisayar açılınca başlat** (systemd servisi) vardır. Ses düzeltmesi (zapret) yalnızca
+Windows'ta. Ayrıntılar: [docs/OKUBENI-Linux.txt](docs/OKUBENI-Linux.txt)
 
 ### macOS
 
 ```bash
-curl -L https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS-macos-arm64.tar.gz | tar xz
-cd LocalDNS && sudo ./localdns
+curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh
 ```
 
-Intel Mac'te dosya adındaki `arm64` yerine `amd64` yaz. Arayüz tarayıcıda açılır; düğmeye basınca açık ağ
+```bash
+sudo localdns
+```
+
+Betik Apple Silicon / Intel'i kendisi seçer. Homebrew ile:
+`brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`. Arayüz tarayıcıda açılır; düğmeye basınca açık ağ
 hizmetlerinin (Wi-Fi, Ethernet) DNS'i 127.0.0.1 yapılır, kesince eski değerler geri konur (`sudo ./localdns -restore`
 da geri alır). Dosyayı tarayıcıyla indirdiysen macOS'un engelini bir kez kaldır: klasörde
-`xattr -dr com.apple.quarantine .` Ses düzeltmesi (zapret) ve otomatik güncelleme macOS'ta yoktur.
+`xattr -dr com.apple.quarantine .` (betikle ya da Homebrew ile kurunca gerekmez). Uygulama içi güncelleme ve
+**Bilgisayar açılınca başlat** (launchd) macOS'ta da var; ses düzeltmesi (zapret) yalnızca Windows'ta.
 Ayrıntılar: [docs/OKUBENI-macOS.txt](docs/OKUBENI-macOS.txt)
 
 **Güncellemeden sonra** ilk açılışta (Windows, Android) o sürümün yenilikleri küçük bir pencerede bir kez gösterilir.

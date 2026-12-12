@@ -49,6 +49,8 @@ jobs:
   release:
     needs: ui
     runs-on: ubuntu-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}   # isteğe bağlı: winget-pkgs'e otomatik gönderim
     steps:
       - name: Etiket biçimi
         run: |
@@ -120,7 +122,6 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/localdns.keystore"
           export KEYSTORE_FILE="$RUNNER_TEMP/localdns.keystore"
           export APP_VERSION="${GITHUB_REF_NAME#v}"
-          export APP_CODE=$((GITHUB_RUN_NUMBER + 10))
           android/build.sh
           rm -f "$KEYSTORE_FILE"
 
@@ -150,3 +151,29 @@ jobs:
             gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
+
+      - name: Paket tanımları (Homebrew, winget)
+        run: |
+          # Formula/localdns.rb ve packaging/winget/<sürüm>/ bu sürümün dosyalarına ve özetlerine göre yazılır, main'e işlenir.
+          V="${GITHUB_REF_NAME#v}"
+          cp SHA256SUMS.txt "$RUNNER_TEMP/sums.txt"
+          git fetch -q origin main
+          git checkout -qf -B main origin/main
+          packaging/update.sh "$V" "$RUNNER_TEMP/sums.txt"
+          git add Formula packaging/winget
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git -c user.name="LocalDNS" -c user.email="localdns@users.noreply.github.com" commit -q -m "Paketler: $V (Homebrew, winget)"
+          for i in 1 2 3 4; do
+            git push -q origin main && exit 0
+            sleep $((i * 5)); git pull -q --rebase origin main
+          done
+          exit 1
+
+      - name: winget'e gönder (WINGET_TOKEN sırrı varsa)
+        if: ${{ env.WINGET_TOKEN != '' }}
+        continue-on-error: true
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: utkuince07.LocalDNS
+          installers-regex: '^LocalDNS\.zip$'
+          token: ${{ secrets.WINGET_TOKEN }}

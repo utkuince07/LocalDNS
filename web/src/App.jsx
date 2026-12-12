@@ -9,6 +9,7 @@ import Adblock from './components/Adblock.jsx';
 import Features from './components/Features.jsx';
 import Voice from './components/Voice.jsx';
 import Safety from './components/Safety.jsx';
+import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
 import Cta from './components/Cta.jsx';
@@ -32,6 +33,7 @@ export default function App() {
         <Features />
         <Voice />
         <Safety />
+        <Transparency />
         <Install />
         <Faq />
         <Cta />

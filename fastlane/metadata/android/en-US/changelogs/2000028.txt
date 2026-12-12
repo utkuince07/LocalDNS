@@ -1,0 +1,3 @@
+- Home screen widget: status and one-tap connect / disconnect
+- The on-phone network stack uses large packets (faster, less battery)
+- Unblocked sites and live streams open at full speed

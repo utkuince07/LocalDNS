@@ -10,6 +10,7 @@ import android.service.quicksettings.TileService;
 /** Bildirim panelindeki hızlı ayar kutucuğu: tek dokunuşla bağlan / kes. */
 public class ToggleTile extends TileService {
     static void refresh(Context c) {
+        StatusWidget.refresh(c);
         try {
             TileService.requestListeningState(c, new ComponentName(c, ToggleTile.class));
         } catch (Exception ignored) {

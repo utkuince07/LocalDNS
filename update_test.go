@@ -6,10 +6,25 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestPackageManager(t *testing.T) {
+	for p, w := range map[string]string{
+		"/opt/homebrew/Cellar/localdns/2.0.28/bin/localdns":                                     "brew upgrade localdns",
+		"/home/linuxbrew/.linuxbrew/Cellar/localdns/2.0.28/bin/localdns":                        "brew upgrade localdns",
+		`C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\utkuince07.LocalDNS_x\LocalDNS.exe`: "winget upgrade utkuince07.LocalDNS",
+		"/usr/local/bin/localdns":                    "",
+		`C:\Users\a\Downloads\LocalDNS\LocalDNS.exe`: "",
+	} {
+		if g := packageManager(p); g != w {
+			t.Errorf("%s: %q", p, g)
+		}
+	}
+}
 
 func TestNewer(t *testing.T) {
 	cases := []struct {
@@ -46,7 +61,9 @@ func TestFetchReleases(t *testing.T) {
 				{"tag_name": "v2.02", "body": "bozuk etiket"},
 				{"tag_name": "v2.1.0", "body": "taslak", "draft": true},
 				{"tag_name": "v2.0.3", "body": "## Yenilikler\n- DNS seçimi", "published_at": "2026-12-11T10:00:00Z",
-					"assets": []map[string]string{{"name": "LocalDNS.zip", "browser_download_url": "https://github.com/x/LocalDNS.zip", "digest": "sha256:ab"}}},
+					"assets": []map[string]string{
+						{"name": "LocalDNS.apk", "browser_download_url": "https://github.com/x/LocalDNS.apk", "digest": "sha256:cd"},
+						{"name": pkgName(runtime.GOOS, runtime.GOARCH), "browser_download_url": "https://github.com/x/pkg", "digest": "sha256:ab"}}},
 				{"tag_name": "v2.0.0", "body": "- ilk sürüm"},
 			})
 		case strings.Contains(r.URL.Path, "/compare/v2.0.0...v2.0.1"):
