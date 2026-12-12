@@ -121,7 +121,6 @@ func main() {
 		applog("[!] %v", err)
 		_, _, _ = setDNSServers(ids, "")
 	}
-	phoneDiscordOnly = *modeFlag == "discord" && (*adFlag != "" || *thrFlag)
 	setAllow([]string{*adAllowF})
 	if *adFlag != "" {
 		setAdblock(true, *adFlag, []string{*adAllowF})

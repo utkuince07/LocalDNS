@@ -79,9 +79,6 @@ func writeExport() (string, error) {
 
 // importSettings: dosyadaki ayarları uygular (bağlıysa gerekenler yeniden kurulur)
 func (e *Engine) importSettings(s settingsFile) error {
-	if s.Mode != "" && validMode(s.Mode) {
-		e.setMode(s.Mode)
-	}
 	if s.DNS != nil || s.DNSCustom != "" {
 		ids, cu, err := setDNSServers(s.DNS, s.DNSCustom)
 		if err != nil {

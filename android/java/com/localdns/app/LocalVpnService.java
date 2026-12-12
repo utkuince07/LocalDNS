@@ -125,13 +125,23 @@ public class LocalVpnService extends VpnService {
         return "pro".equals(p.getString("adLevel", "normal")) ? "pro" : "normal";
     }
 
+    // Arayüz durumu saniyede bir sorar: paket yöneticisine her seferinde gitmemek için sonuç 10 sn saklanır
+    private static volatile long discordAt;
+    private static volatile boolean discordHas;
+
     static boolean discordInstalled(Context c) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (discordAt != 0 && now - discordAt < 10000) return discordHas;
+        boolean has;
         try {
             c.getPackageManager().getPackageInfo(DISCORD, 0);
-            return true;
+            has = true;
         } catch (PackageManager.NameNotFoundException e) {
-            return false;
+            has = false;
         }
+        discordHas = has;
+        discordAt = now;
+        return has;
     }
 
     static void start(Context c, String m) {

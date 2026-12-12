@@ -91,20 +91,3 @@ func TestReportPrivacy(t *testing.T) {
 		t.Fatalf("rapor eksik:\n%s", r)
 	}
 }
-
-// Mod değiştirme: kapalıyken yalnızca seçili mod değişir
-func TestSwitchModeOff(t *testing.T) {
-	eng.mu.Lock()
-	oldS, oldM := eng.State, eng.Mode
-	eng.State, eng.Mode = "kapalı", "discord"
-	eng.mu.Unlock()
-	defer func() { eng.mu.Lock(); eng.State, eng.Mode = oldS, oldM; eng.mu.Unlock() }()
-	eng.SwitchMode("web")
-	if s := eng.snapshot(); s.Mode != "web" || s.State != "kapalı" {
-		t.Fatalf("mod değişmedi: %s %s", s.Mode, s.State)
-	}
-	eng.SwitchMode("olmayan")
-	if eng.snapshot().Mode != "web" {
-		t.Fatal("geçersiz mod kabul edildi")
-	}
-}

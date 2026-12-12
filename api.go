@@ -155,8 +155,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.Start(mode)
 	case "/api/stop":
 		eng.Stop()
-	case "/api/mode":
-		eng.setMode(mode)
 	case "/api/repair":
 		eng.Repair()
 	case "/api/zapret":
@@ -246,10 +244,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		if err := allowHost(body.Host); err != nil {
 			js(map[string]string{"error": err.Error()})
 			return
-		}
-	case "/api/mode/switch":
-		if validMode(body.Mode) {
-			go eng.SwitchMode(body.Mode)
 		}
 	case "/api/hotkey":
 		if err := setHotkey(body.Enabled); err != nil {

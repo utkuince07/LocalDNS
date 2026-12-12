@@ -168,9 +168,7 @@ func validMode(m string) bool { return m == "discord" || m == "web" }
 
 func normMode(string) string { return "web" }
 
-var modeNames = map[string]string{"discord": "Discord + Web", "web": "Discord + Web"}
-
-func hasDiscord(m string) bool { return validMode(m) }
+var modeNames = map[string]string{"web": "Discord + Web"}
 
 // ---------- PowerShell betiği (NRPT / PAC ayarla, geri al) ----------
 // Betik diske yazılmaz: yönetici olarak çalışan PowerShell'e ortam değişkeniyle verilir. Böylece başka bir

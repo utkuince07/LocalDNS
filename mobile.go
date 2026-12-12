@@ -385,10 +385,5 @@ func voiceSnapshot() voiceInfo {
 	return voice
 }
 
-// phoneDiscordOnly: Discord modunda reklam engelleyici açıkken bütün uygulamalar VPN'den geçer (DNS'leri için);
-// Discord dışındaki bağlantılar bölünmeden, olduğu gibi aktarılır.
-var phoneDiscordOnly bool
-
-func tunnelFor(name string) bool {
-	return !phoneDiscordOnly || suffixMatch(name, discordDomains)
-}
+// tunnelFor: telefonda VPN'den geçen bütün bağlantılar bölünerek (tünelden) aktarılır.
+func tunnelFor(string) bool { return true }

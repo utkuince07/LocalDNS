@@ -11,7 +11,7 @@ func TestModes(t *testing.T) {
 			t.Fatalf("%q geçerli bir mod olmamalı", m)
 		}
 	}
-	if !validMode("discord") || !validMode("web") || !hasDiscord("web") {
+	if !validMode("discord") || !validMode("web") {
 		t.Fatal("mod listesi yanlış")
 	}
 	// Tek mod: eski "discord" değeri de birleşik moda çevrilir
@@ -20,11 +20,10 @@ func TestModes(t *testing.T) {
 			t.Fatalf("normMode(%q) = %q", m, normMode(m))
 		}
 	}
-	d := strings.Join(domainsFor("discord"), ",")
-	if !strings.Contains(d, "discord.com") || !isOverridden("cdn.discordapp.com") || isOverridden("example.com") {
-		t.Fatalf("Discord adresleri yanlış: %s", d)
+	if !strings.Contains(strings.Join(discordDomains, ","), "discord.com") || !isOverridden("cdn.discordapp.com") || isOverridden("example.com") {
+		t.Fatal("Discord adresleri yanlış")
 	}
-	if w := domainsFor("web"); len(w) != 1 || w[0] != "." {
-		t.Fatalf("Web modu tek \".\" kuralı kullanmalı: %v", w)
+	if w := routeDomains(); len(w) != 1 || w[0] != "." {
+		t.Fatalf("tek \".\" kuralı kullanılmalı: %v", w)
 	}
 }

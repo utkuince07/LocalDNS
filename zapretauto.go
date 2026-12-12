@@ -49,7 +49,7 @@ func stopZapretWizard() {
 // StartZapretWizard: Discord modunda bağlıyken yöntemleri sırayla dener
 func (e *Engine) StartZapretWizard() error {
 	s := e.snapshot()
-	if s.State != "açık" || !hasDiscord(s.Mode) {
+	if s.State != "açık" {
 		return errors.New(tr("Önce bağlan, sonra Discord'da bir ses kanalına gir.",
 			"Connect first, then join a voice channel in Discord."))
 	}

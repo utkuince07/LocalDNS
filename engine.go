@@ -68,23 +68,6 @@ func (e *Engine) setZapretVersion(v string) {
 	e.mu.Unlock()
 }
 
-func (e *Engine) setMode(m string) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if e.State != "kapalı" && e.State != "hata" {
-		return
-	}
-	m = normMode(m)
-	e.Mode, e.Msg = m, ""
-	if e.State == "hata" {
-		e.State = "kapalı"
-	}
-	cfgMu.Lock()
-	cfg.Mode = m
-	cfgMu.Unlock()
-	go saveConfig()
-}
-
 // Start arka planda çalışır; ilerleme durum alanlarından izlenir.
 func (e *Engine) Start(mode string) {
 	e.mu.Lock()
@@ -94,7 +77,7 @@ func (e *Engine) Start(mode string) {
 	}
 	mode = normMode(mode)
 	e.Mode = mode
-	domains := domainsFor(mode)
+	domains := routeDomains()
 	if !e.Admin {
 		e.State, e.Msg = "hata", tr("Yönetici izni gerekli. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç.", "Administrator permission is required. Right-click LocalDNS and choose \"Run as administrator\".")
 		e.mu.Unlock()
@@ -114,7 +97,7 @@ func (e *Engine) Start(mode string) {
 		if dnsAutoOn() {
 			autoPickDNS()
 		}
-		msg, err := e.apply(mode, domains)
+		msg, err := e.apply(domains)
 		if err != nil {
 			applog("[HATA] %v", err)
 			e.teardown()
@@ -138,7 +121,7 @@ func (e *Engine) Start(mode string) {
 	}()
 }
 
-func (e *Engine) apply(mode string, domains []string) (string, error) {
+func (e *Engine) apply(domains []string) (string, error) {
 	e.mu.Lock()
 	e.applied = true
 	e.mu.Unlock()
@@ -147,48 +130,37 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 	if err := startDNS(); err != nil {
 		return "", err
 	}
-	if mode == "web" {
-		resetWebBlock()
-		isp := systemDNSServers()
-		setISPDNS(isp)
-		if len(isp) == 0 {
-			applog("[!] Sağlayıcının DNS sunucusu bulunamadı; engelli siteler kendiliğinden algılanamaz.")
-		} else {
-			applog("[i] Engel algılama için sağlayıcı DNS'i: %s", strings.Join(isp, ", "))
-		}
-		sni := startSNI() // 443 doluysa tarayıcılar yine proxy'den (PAC) geçer
-		startHTTP80()
-		webOn.Store(true)
-		dnsOK := routeOn(domains)
-		pacOK := pacOn()
-		if !dnsOK && !pacOK {
-			return "", errors.New(tr("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı", "Couldn't set up the DNS redirect or the browser proxy"))
-		}
-		msg := tr("Tarayıcın açıksa tamamen kapatıp yeniden aç. Tarayıcıda \"güvenli DNS / DNS-over-HTTPS\" ve tarayıcı VPN'i kapalı olmalı.",
-			"If your browser is open, close it completely and reopen it. The browser's \"secure DNS / DNS-over-HTTPS\" and browser VPN must be off.")
-		if !dnsOK {
-			msg = tr("Bütün DNS yönlendirmesi kurulamadı; yalnızca proxy ayarını kullanan tarayıcılar çalışır. ", "The full DNS redirect couldn't be set up; only browsers using the proxy will work. ") + msg
-		}
-		if !pacOK {
-			msg = tr("Tarayıcı proxy ayarı yapılamadı; adresler yine güvenli DNS'ten çözülür. ", "The browser proxy couldn't be set; addresses are still resolved via secure DNS. ") + msg
-		}
-		if !sni {
-			if !pacOK {
-				return "", errors.New(tr("443 portu başka bir program tarafından kullanılıyor ve tarayıcı proxy ayarı yapılamadı", "Port 443 is used by another program and the browser proxy couldn't be set"))
-			}
-			msg = tr("443 portu başka bir program tarafından kullanılıyor: Discord uygulaması bağlanamayabilir, tarayıcılar proxy'den çalışır. ", "Port 443 is used by another program: the Discord app may not connect; browsers work through the proxy. ") + msg
-		}
-		return msg, nil
+	resetWebBlock()
+	isp := systemDNSServers()
+	setISPDNS(isp)
+	if len(isp) == 0 {
+		applog("[!] Sağlayıcının DNS sunucusu bulunamadı; engelli siteler kendiliğinden algılanamaz.")
+	} else {
+		applog("[i] Engel algılama için sağlayıcı DNS'i: %s", strings.Join(isp, ", "))
 	}
-	sni := startSNI()
-	if !routeOn(domains) {
-		return "", errors.New(tr("DNS yönlendirmesi kurulamadı", "Couldn't set up the DNS redirect"))
+	sni := startSNI() // 443 doluysa tarayıcılar yine proxy'den (PAC) geçer
+	startHTTP80()
+	webOn.Store(true)
+	dnsOK := routeOn(domains)
+	pacOK := pacOn()
+	if !dnsOK && !pacOK {
+		return "", errors.New(tr("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı", "Couldn't set up the DNS redirect or the browser proxy"))
 	}
-	var warn []string
+	msg := tr("Tarayıcın açıksa tamamen kapatıp yeniden aç. Tarayıcıda \"güvenli DNS / DNS-over-HTTPS\" ve tarayıcı VPN'i kapalı olmalı.",
+		"If your browser is open, close it completely and reopen it. The browser's \"secure DNS / DNS-over-HTTPS\" and browser VPN must be off.")
+	if !dnsOK {
+		msg = tr("Bütün DNS yönlendirmesi kurulamadı; yalnızca proxy ayarını kullanan tarayıcılar çalışır. ", "The full DNS redirect couldn't be set up; only browsers using the proxy will work. ") + msg
+	}
+	if !pacOK {
+		msg = tr("Tarayıcı proxy ayarı yapılamadı; adresler yine güvenli DNS'ten çözülür. ", "The browser proxy couldn't be set; addresses are still resolved via secure DNS. ") + msg
+	}
 	if !sni {
-		warn = append(warn, tr("443 portu başka bir program tarafından kullanılıyor: bağlantı kurulamayabilir.", "Port 443 is used by another program: connections may fail."))
+		if !pacOK {
+			return "", errors.New(tr("443 portu başka bir program tarafından kullanılıyor ve tarayıcı proxy ayarı yapılamadı", "Port 443 is used by another program and the browser proxy couldn't be set"))
+		}
+		msg = tr("443 portu başka bir program tarafından kullanılıyor: Discord uygulaması bağlanamayabilir, tarayıcılar proxy'den çalışır. ", "Port 443 is used by another program: the Discord app may not connect; browsers work through the proxy. ") + msg
 	}
-	return strings.Join(warn, " "), nil
+	return msg, nil
 }
 
 func (e *Engine) teardown() {
@@ -272,7 +244,7 @@ func (e *Engine) SetZapretEnabled(on bool) {
 	saveConfig()
 	e.mu.Lock()
 	e.ZapretOn = on
-	discordOn := e.State == "açık" && hasDiscord(e.Mode)
+	discordOn := e.State == "açık"
 	e.mu.Unlock()
 	if on {
 		applog("[i] Ses düzeltmesi (zapret) açıldı.")
@@ -308,7 +280,7 @@ func (e *Engine) SetZapretProfile(p int) {
 		e.setZapret("indiriliyor", tr("Yeniden başlatılıyor…", "Restarting…"))
 		time.Sleep(700 * time.Millisecond) // WinDivert bıraksın
 		s := e.snapshot()
-		if s.State == "açık" && hasDiscord(s.Mode) && zapretEnabled() {
+		if s.State == "açık" && zapretEnabled() {
 			startZapret()
 		} else {
 			e.setZapret("kapalı", "")
@@ -338,7 +310,7 @@ func (e *Engine) UpdateZapret() {
 		ok := downloadZapret()
 		e.setZapretVersion(zapretVersion())
 		s := e.snapshot()
-		if s.State == "açık" && hasDiscord(s.Mode) && zapretEnabled() {
+		if s.State == "açık" && zapretEnabled() {
 			startZapret()
 		} else if ok {
 			m := "Kuruldu: " + s.ZapretVersion
@@ -354,19 +326,6 @@ func dnsAutoOn() bool {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
 	return cfg.DNSAuto
-}
-
-// restartIfRouteChanged: Discord modunda bağlıyken engel listelerinden biri açılıp kapanınca DNS yönlendirmesi
-// değişir (yalnızca Discord adresleri <-> bütün adresler): bağlantı kendiliğinden yeniden kurulur.
-func (e *Engine) restartIfRouteChanged(before bool) {
-	cfgMu.Lock()
-	after := cfg.AdBlock || cfg.Threat
-	cfgMu.Unlock()
-	s := e.snapshot()
-	if before == after || s.State != "açık" || s.Mode != "discord" {
-		return
-	}
-	go e.Restart()
 }
 
 // Restart: bağlantıyı kesip aynı modla yeniden kurar
@@ -385,7 +344,7 @@ func (e *Engine) Restart() {
 // SetAdblock: reklam engelleyici ayarı
 func (e *Engine) SetAdblock(on bool, level string, allow []string) {
 	cfgMu.Lock()
-	was, before := cfg.AdBlock, cfg.AdBlock || cfg.Threat
+	was := cfg.AdBlock
 	cfg.AdBlock, cfg.AdLevel, cfg.AdAllow = on, level, normalizeAllow(allow)
 	if adLevelByID(cfg.AdLevel) == nil {
 		cfg.AdLevel = "normal"
@@ -397,7 +356,6 @@ func (e *Engine) SetAdblock(on bool, level string, allow []string) {
 	if on != was {
 		applog("[i] Reklam engelleyici %s.", map[bool]string{true: "açıldı", false: "kapatıldı"}[on])
 	}
-	e.restartIfRouteChanged(before)
 	if on {
 		flushCache() // önceden çözülmüş reklam adresleri önbellekten dönmesin
 	}
@@ -406,7 +364,7 @@ func (e *Engine) SetAdblock(on bool, level string, allow []string) {
 // SetThreat: zararlı site koruması
 func (e *Engine) SetThreat(on bool) {
 	cfgMu.Lock()
-	was, before := cfg.Threat, cfg.AdBlock || cfg.Threat
+	was := cfg.Threat
 	cfg.Threat = on
 	cfgMu.Unlock()
 	saveConfig()
@@ -414,7 +372,6 @@ func (e *Engine) SetThreat(on bool) {
 	if on != was {
 		applog("[i] Zararlı site koruması %s.", map[bool]string{true: "açıldı", false: "kapatıldı"}[on])
 	}
-	e.restartIfRouteChanged(before)
 	if on {
 		flushCache()
 	}

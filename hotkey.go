@@ -22,24 +22,3 @@ func hotkeyToggle() {
 		}
 	}
 }
-
-// SwitchMode: tepsi menüsünden mod değiştirme; bağlıysa yeni modla yeniden bağlanır
-func (e *Engine) SwitchMode(m string) {
-	if !validMode(m) {
-		return
-	}
-	s := e.snapshot()
-	if s.Mode == m {
-		return
-	}
-	switch s.State {
-	case "kapalı", "hata":
-		e.setMode(m)
-	case "açık":
-		e.Stop()
-		for i := 0; i < 100 && e.snapshot().State != "kapalı"; i++ {
-			time.Sleep(100 * time.Millisecond)
-		}
-		e.Start(m)
-	}
-}
