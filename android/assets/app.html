@@ -97,6 +97,9 @@ header{padding:14px 16px 0}
 .tile>span:last-child{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .tile small{font-weight:400;color:var(--mut)}
 .tile.wide{grid-column:1/-1}
+.live>div{display:flex;align-items:center;gap:10px}.live #spv{flex:none;font-size:14.5px;font-weight:600;white-space:nowrap}
+.live svg{flex:1;min-width:0;height:34px}.live .a{fill:var(--acd);stroke:none}.live .d{fill:none;stroke:var(--ac);stroke-width:1.6;vector-effect:non-scaling-stroke}.live .u{fill:none;stroke:var(--mut);stroke-width:1.3;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.live .ar{color:var(--ac)}.live .au{color:var(--mut)}
 .tip{color:var(--mut);font-size:13px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px}
 .ok{color:var(--ok)}.bad{color:var(--err)}.dim{color:var(--mut);font-weight:400}.wn{color:var(--warn)}
 
@@ -193,6 +196,9 @@ input.in::placeholder{color:var(--mut)}
 .dlg>div{width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px var(--shadow)}
 .dlg h4{margin:0 0 4px;font-size:15px;font-weight:650}
 .dlg p{margin:0;color:var(--mut);font-size:13.5px}
+.wnl{color:var(--fg);margin:8px 0 0;padding-left:18px;font-size:13.5px;max-height:45vh;overflow:auto}.wnl li{margin:3px 0}
+.wnb{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acd);color:var(--ac);margin-bottom:8px}
+.wnb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 .dlg .acts{display:flex;gap:8px;margin-top:14px}.dlg .acts .btn{flex:1;margin:0}
 /* Uygulama seçici (Seçtiğim uygulamalar modu) */
 .sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
@@ -257,6 +263,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <div class=tile><span>DNS sorgusu</span><span id=qn>—</span></div>
     <div class=tile><span>Korunan bağlantı</span><span id=tn>—</span></div>
     <div class=tile><span>Veri</span><span id=dt>—</span></div>
+    <div class="tile wide live"><span>Anlık hız</span><div><span id=spv></span><svg id=spg viewBox="0 0 120 32" preserveAspectRatio=none aria-hidden=true></svg></div></div>
     <div class=tile id=tad hidden><span>Engellenen reklam</span><span id=adn>—</span></div>
     <div class=tile id=tth hidden><span>Engellenen zararlı site</span><span id=thn>—</span></div>
     <div class="tile wide"><span>Ses sunucusu</span><span id=vo>—</span></div>
@@ -431,11 +438,13 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <footer><span class=dim id=apn style="flex:none;font-size:13px"></span><button class=btn id=apx>Vazgeç</button><button class="btn pri" id=aps>Kaydet</button></footer>
 </div>
 
+<div class="dlg wn" id=wn hidden role=dialog aria-modal=true aria-labelledby=wnt><div><span class=wnb aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg></span><h4 id=wnt></h4><p>LocalDNS bu sürüme güncellendi. Yenilikler:</p><ul class=wnl id=wnl></ul><div class=acts><button class="btn pri" id=wny>Tamam</button></div></div></div>
 <div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
 const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
+"Tünel hızı":"Tunnel speed","Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı":"Live download / upload speed of Discord and sites opened through the tunnel","Anlık hız":"Live speed","Yenilikler":"What's new","LocalDNS bu sürüme güncellendi. Yenilikler:":"LocalDNS was updated to this version. What's new:",
 "Güncelleme durumu":"Update status","Ana sayfa":"Home","Ayarlar":"Settings","İstatistik":"Statistics","Loglar":"Logs","Yardım":"Help",
 "Bağlan / Bağlantıyı kes":"Connect / Disconnect","Kapalı":"Off","Bağlanmak için dokun.":"Tap to connect.","Bağlanılamadı":"Couldn't connect",
 "Mod":"Mode",
@@ -525,7 +534,7 @@ function loadLang(c){ return new Promise(res => {
 const TF = (s, ...a) => T(s).replace(/%(\d)/g, (m, i) => a[i - 1]);
 const ORIG = new WeakMap();
 function translateDOM(){
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,[data-k],#lsel") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement && n.parentElement.closest("script,pre,#str,#upl,#wnl,#wnt,[data-k],#lsel") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
   let n;
   while ((n = w.nextNode())) {
     if (!ORIG.has(n)) { const t = n.nodeValue.trim(); if (!t || !(t in EN)) continue; ORIG.set(n, n.nodeValue); }
@@ -581,6 +590,29 @@ const has = f => typeof LD[f] === "function";
 const nf = n => { try { return Number(n || 0).toLocaleString(LANG === "tr" ? "tr-TR" : LANG) } catch (e) { return String(n || 0) } };
 // hx(e).v = html: içerik değişmediyse DOM'a dokunmaz
 function hx(e){ return { set v(x){ if (e._h !== x) { e._h = x; e.innerHTML = x; } } }; }
+// Canlı hız: her yenilemede gelen toplam bayt farkından hız hesaplanır, son 60 ölçüm çizilir
+const SPD = {pi: 0, po: 0, pt: 0, hi: [], ho: []};
+function liveTick(inB, outB, on){
+  if (!on) { SPD.pt = 0; SPD.hi = []; SPD.ho = []; return false; }
+  if (!SPD.hi.length) { SPD.hi = Array(60).fill(0); SPD.ho = Array(60).fill(0); } // boş geçmiş: çizgi soldan başlasın
+  const now = performance.now();
+  if (SPD.pt && now - SPD.pt <= 200) return true;
+  if (SPD.pt && inB >= SPD.pi && outB >= SPD.po) {
+    const dt = (now - SPD.pt) / 1000;
+    SPD.hi.push((inB - SPD.pi) / dt); SPD.ho.push((outB - SPD.po) / dt);
+    if (SPD.hi.length > 60) { SPD.hi.shift(); SPD.ho.shift(); }
+  }
+  SPD.pi = inB; SPD.po = outB; SPD.pt = now; return true;
+}
+function rateTxt(b){ return b < 1024 ? Math.round(b) + " B/s" : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + " KB/s" : (b / 1048576).toFixed(1) + " MB/s" }
+function paintLive(v, g){
+  const hi = SPD.hi, ho = SPD.ho, n = hi.length, li = n ? hi[n - 1] : 0, lo = n ? ho[n - 1] : 0;
+  hx(v).v = `<span class=ar>↓</span> ${rateTxt(li)} <span class=au>↑</span> ${rateTxt(lo)}`;
+  if (n < 2) { hx(g).v = ""; return; }
+  const mx = Math.max(2048, ...hi, ...ho) * 1.1, X = i => (120 * (i + 60 - n) / 59).toFixed(1), Y = x => (31 - 29 * x / mx).toFixed(1);
+  const L = a => a.map((x, i) => (i ? "L" : "M") + X(i) + " " + Y(x)).join("");
+  hx(g).v = `<path class=a d="${L(hi)}L${X(n - 1)} 32L${X(0)} 32Z"/><path class=d d="${L(hi)}"/><path class=u d="${L(ho)}"/>`;
+}
 function tx(e){ return { set v(x){ x = String(x); if (e.textContent !== x) e.textContent = x; } }; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) }
 function reload(){ try { st = JSON.parse(LD.state()) } catch (e) {} if (st.openUpd) setTimeout(openUpdSection, 0) } // güncelleme bildirimine dokunuldu
@@ -685,6 +717,7 @@ function refresh(){
   tx($("#errt")).v = st.err || "";
 
   const on = st.state === "on";
+  if (liveTick(e.in || 0, e.out || 0, on)) paintLive($("#spv"), $("#spg"));
   $("#gw").classList.toggle("on", on); $("#reach").classList.toggle("on", on);
   $("#tiles").hidden = !on; $("#tip").hidden = on;
   $("#after").hidden = !(on && st.discord && Date.now() - st.since < 120000);
@@ -929,6 +962,7 @@ function paintUpd(){
   if (!s || s === lastUp) return;
   lastUp = s;
   let u; try { u = JSON.parse(s) } catch (e) { return }
+  whatsNew(u);
   $("#upk").disabled = false; $("#upk").textContent = T("Güncellemeleri denetle");
   $("#upv").textContent = u.current ? T("· kullandığınız v") + u.current : "";
   $("#updot").hidden = !u.available;
@@ -977,6 +1011,21 @@ function paintProg(){
   if (p.state === "hata" || p.state === "onay") { clearInterval(progTimer); progTimer = setInterval(paintProg, 1500); }
 }
 setTimeout(paintProg, 500);
+
+// Yenilikler: güncellemeden sonraki ilk açılışta bu sürümün notları bir kez gösterilir. Notlar sürüm
+// listesinden gelir; liste alınamazsa pencere açılmaz ve sonraki açılışta yeniden denenir.
+let wnDone = false;
+function whatsNew(u){
+  const v = st.whatsNew;
+  if (wnDone || !v || !u || u.error || !(u.releases || []).length) return;
+  wnDone = true;
+  const r = u.releases.find(x => x.version === v), ns = r && r.notes || [];
+  $("#wnt").textContent = T("Yenilikler") + " · v" + v;
+  $("#wnl").innerHTML = ns.length ? ns.map(x => "<li>" + esc(x) + "</li>").join("") : "<li>" + T("Değişiklik notu yok.") + "</li>";
+  const d = $("#wn"); d.hidden = false;
+  const done = () => { d.hidden = true; d.onclick = null; if (has("setPref")) LD.setPref("seenVersion", v); st.whatsNew = ""; };
+  $("#wny").onclick = done; d.onclick = e => { if (e.target === d) done(); };
+}
 
 // Sağ üstteki ışık: açılışta ve 6 saatte bir sürümler denetlenir; dokununca Yardım'daki Güncelleme açılır
 function paintUpb(u, busy){

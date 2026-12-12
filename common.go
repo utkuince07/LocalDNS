@@ -111,6 +111,30 @@ type Config struct {
 	// Görünüm: tema (dark | light | system) ve dil (tr | en)
 	Theme string `json:"theme,omitempty"`
 	Lang  string `json:"lang,omitempty"`
+	// Yenilikler penceresi gösterilmiş son sürüm
+	SeenVersion string `json:"seenVersion,omitempty"`
+}
+
+// whatsNew: güncellemeden sonra ilk açılışta arayüzün göstereceği sürüm ("" = gösterme). Arayüz gösterince
+// /api/whatsnew/seen ile kapatılır; pencere hiç açılmadıysa sonraki açılışta yine gösterilir.
+var whatsNew string
+
+func checkWhatsNew(hadConfig bool) {
+	cfgMu.Lock()
+	seen := cfg.SeenVersion
+	if appVersion == "dev" || seen == appVersion {
+		cfgMu.Unlock()
+		return
+	}
+	if !hadConfig || (seen != "" && !newer(appVersion, seen)) {
+		// ilk kurulum ya da eski sürüme dönüş: gösterilecek yenilik yok
+		cfg.SeenVersion = appVersion
+		cfgMu.Unlock()
+		saveConfig()
+		return
+	}
+	whatsNew = appVersion
+	cfgMu.Unlock()
 }
 
 // uiLangs: arayüz dilleri (ui.html ve app.html'deki LANGS ile aynı sırada)
@@ -134,10 +158,12 @@ var (
 )
 
 func loadConfig() {
-	if b, err := os.ReadFile(filepath.Join(dataDir, "config.json")); err == nil {
+	b, err := os.ReadFile(filepath.Join(dataDir, "config.json"))
+	if err == nil {
 		_ = json.Unmarshal(b, &cfg)
 	}
 	cfg.Mode = normMode(cfg.Mode)
+	checkWhatsNew(err == nil)
 }
 
 func saveConfig() {
@@ -228,7 +254,7 @@ func runHidden(name string, args ...string) {
 }
 
 func hasLeftovers() bool {
-	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active"} {
+	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active", "resolv-backup.json"} {
 		if _, err := os.Stat(filepath.Join(secureDir(), f)); err == nil {
 			return true
 		}

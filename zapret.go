@@ -549,11 +549,18 @@ func downloadZapret() bool {
 	return ok
 }
 
+// noZapret: zapret (winws) yalnızca Windows'ta var; Linux masaüstünde açılışta true olur
+var noZapret bool
+
 func startZapret() {
 	zMu.Lock()
 	running := winws != nil
 	zMu.Unlock()
 	if running {
+		return
+	}
+	if noZapret {
+		eng.setZapret("kapalı", tr("Bu sistemde yok", "Not available on this system"))
 		return
 	}
 	if !zapretEnabled() {

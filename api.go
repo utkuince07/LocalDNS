@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -104,7 +105,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
 			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60), "adblock": adSnapshot(),
 			"threat": threatSnapshot(), "alert": alertSnapshot(), "wizard": zapretWizardSnapshot(), "speed": speedSnapshot(),
-			"prefs": uiPrefs(), "blocked": recentBlocked(),
+			"prefs": uiPrefs(), "blocked": recentBlocked(), "in": tunIn.Load(), "out": tunOut.Load(), "platform": runtime.GOOS,
 		})
 		return
 	case "/api/history":
@@ -272,6 +273,11 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		saveConfig()
 		js(uiPrefs())
 		return
+	case "/api/whatsnew/seen":
+		cfgMu.Lock()
+		cfg.SeenVersion, whatsNew = appVersion, ""
+		cfgMu.Unlock()
+		saveConfig()
 	case "/api/history/reset":
 		resetHistory()
 	case "/api/zapret/auto":
@@ -423,7 +429,7 @@ func uiPrefs() map[string]any {
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
 		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": isWindows,
-		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel}
+		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew}
 }
 
 // launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı

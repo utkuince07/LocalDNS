@@ -1,0 +1,57 @@
+LocalDNS - Linux sürümü
+=======================
+
+Discord'u ve erişim engelli siteleri açar. Bilgisayarınızda çalışır; trafiğiniz
+hiçbir sunucuya gönderilmez. Adresler şifreli (güvenli) DNS'ten çözülür,
+engelli siteler kendiliğinden algılanıp yerel tünelden açılır.
+
+GEREKSİNİM
+64 bit Linux (x86_64 ya da arm64). Ubuntu, Debian, Fedora, Arch, Mint vb.
+systemd-resolved kullanan ve kullanmayan dağıtımların ikisinde de çalışır.
+
+KURULUM
+1. Bilgisayarınıza uygun dosyayı indirin:
+     LocalDNS-linux-amd64.tar.gz  (çoğu bilgisayar)
+     LocalDNS-linux-arm64.tar.gz  (ARM: Raspberry Pi, bazı dizüstüler)
+2. Açın:
+     tar xzf LocalDNS-linux-amd64.tar.gz
+     cd LocalDNS
+
+KULLANIM
+1. Başlatın (sistemin DNS ayarını değiştirdiği için root gerekir):
+     sudo ./localdns
+2. Arayüz tarayıcınızda açılır. Açılmazsa adresi kendiniz açın:
+     http://127.0.0.1:8053
+3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp yeniden açın.
+   Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı.
+4. Kesmek için düğmeye yeniden basın. Programı kapatmak için terminalde
+   Ctrl+C. Kapanırken DNS ayarı kendiliğinden eski haline döner.
+
+NE DEĞİŞİR?
+- systemd-resolved varsa: /run/systemd/resolved.conf.d/localdns.conf
+  dosyası yazılır (DNS=127.0.0.1). /run geçici olduğu için bilgisayar yeniden
+  başlayınca bu ayar kendiliğinden silinir.
+- Yoksa: /etc/resolv.conf yedeklenir ve "nameserver 127.0.0.1" yazılır.
+  Bağlantı kesilince eski dosya (ya da bağlantı) aynen geri konur.
+Ayarlar ve yedekler /var/lib/LocalDNS klasöründedir.
+
+DNS BOZULDU / İNTERNET ÇALIŞMIYOR
+Program beklenmedik şekilde kapandıysa yeniden başlatmak yeterlidir; kalan
+ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
+     sudo ./localdns -restore
+
+LİNUX'TA OLMAYANLAR
+- Ses düzeltmesi (zapret) yalnızca Windows'ta var.
+- Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
+  da kapsar. İsterseniz tarayıcının proxy ayarına otomatik yapılandırma
+  adresi olarak http://127.0.0.1:8153/proxy.pac yazabilirsiniz.
+- Otomatik güncelleme yok: yeni sürümü GitHub'dan indirip eskisinin yerine
+  koyun. Uygulama yeni sürüm çıkınca haber verir.
+
+SEÇENEKLER
+  -start web     açılınca bağlan
+  -no-open       arayüzü tarayıcıda açma
+  -ui 8053       arayüz portu
+  -restore       kalan DNS ayarını geri al ve çık
+
+Kaynak kodu ve sorunlar: https://github.com/utkuince07/LocalDNS

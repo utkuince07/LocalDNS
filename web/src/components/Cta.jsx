@@ -9,6 +9,7 @@ export default function Cta() {
         <div className="dlrow">
           <a className="btn big dark" href={APP.file} download><Icon name="down" />Windows</a>
           <a className="btn big dark" href={APP.apk} download><Icon name="phone" />Android</a>
+          <a className="btn big dark" href={APP.linux} download><Icon name="pc" />Linux</a>
         </div>
       </div>
     </section>

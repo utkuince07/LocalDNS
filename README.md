@@ -6,11 +6,11 @@
 
 <p align="center">
   Türkiye'de Discord'u <b>VPN'siz</b> açan küçük bir uygulama: mesajlar, sesli sohbet ve görüntü.<br>
-  Windows ve Android için. Hesap yok, sunucu yok; her şey kendi bilgisayarında ya da telefonunda çalışır.
+  Windows, Android ve Linux için. Hesap yok, sunucu yok; her şey kendi bilgisayarında ya da telefonunda çalışır.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ İndir (Windows · Android)</b></a> ·
+  <a href="../../releases/latest"><b>⬇ İndir (Windows · Android · Linux)</b></a> ·
   <a href="https://utkuince07.github.io/LocalDNS/">Web sitesi</a> ·
   <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
   <a href="#sık-sorulanlar">SSS</a> ·
@@ -36,6 +36,7 @@
 |---|---|---|
 | **Windows** | [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) | Windows 10 / 11, 64 bit |
 | **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0 ve üstü |
+| **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64 bit, root (`sudo`) |
 
 Bütün sürümler ve değişiklikler: [Releases](../../releases). Dosyalar bu depodaki koddan GitHub Actions ile
 otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
@@ -141,6 +142,22 @@ Sekmeler arasında üstteki düğmelerle ya da ekranı sağa sola kaydırarak ge
 > yerel bir yönlendirmedir. Bildirim panelindeki **LocalDNS** kutucuğuyla tek dokunuşla açıp kapatabilirsin.
 > Ayrıntılar: [docs/OKUBENI-Android.txt](docs/OKUBENI-Android.txt)
 
+### Linux
+
+```bash
+tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS
+sudo ./localdns
+```
+
+Arayüz tarayıcıda açılır (açılmazsa `http://127.0.0.1:8053`); ortadaki düğmeye bas. Bağlanınca sistemin DNS'i
+LocalDNS'e yönlendirilir: systemd-resolved varsa `/run` altına geçici bir ayar dosyası yazılır, yoksa
+`/etc/resolv.conf` yedeklenip değiştirilir. Kesince ya da Ctrl+C ile kapatınca eski hali geri gelir; beklenmedik
+kapanmadan sonra `sudo ./localdns -restore` da geri alır. Ses düzeltmesi (zapret) ve otomatik güncelleme Linux'ta
+yoktur. Ayrıntılar: [docs/OKUBENI-Linux.txt](docs/OKUBENI-Linux.txt)
+
+**Güncellemeden sonra** ilk açılışta (Windows, Android) o sürümün yenilikleri küçük bir pencerede bir kez gösterilir.
+Bağlıyken ana sayfada **anlık indirme / yükleme hızı** küçük bir grafikle görünür.
+
 ## Nasıl çalışır
 
 ```
@@ -227,6 +244,7 @@ Android için ayrıca JDK 17+, `curl`, `unzip`, `zip`.
 (cd desktop && cargo build --release) && mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
 ./build.sh                # Windows: LocalDNS.exe (uiapp/ yoksa yerleşik WebView2 penceresiyle)
 android/build.sh          # Android: LocalDNS.apk (ilk seferde Android araçlarını indirir)
+go build -o localdns .    # Linux: localdns (sudo ./localdns; -dry ile sistem ayarına dokunmaz)
 go test ./...             # motor testleri
 cd web && npm ci && npm run dev   # tanıtım sitesi
 ```
@@ -268,10 +286,10 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 ### English
 
 **LocalDNS** restores access to Discord (text, voice, video) in Turkey without a VPN. It runs entirely on your own
-Windows PC or Android phone: DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL; if DoH is blocked it falls back to DNS-over-TLS, IPv6 and the other providers automatically), the TLS ClientHello
+Windows PC, Android phone or Linux machine (`sudo ./localdns`, UI in the browser): DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL; if DoH is blocked it falls back to DNS-over-TLS, IPv6 and the other providers automatically), the TLS ClientHello
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
 (optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
 selection, start at login on Windows / connect when the app opens (off by default), disconnect alerts with automatic recovery, a local-only
-statistics page, a "selected apps" mode on Android, light theme, a UI in 16 languages and settings export/import.
+statistics page, a live speed graph, a "what's new" note after updates, a "selected apps" mode on Android, light theme, a UI in 16 languages and settings export/import.
 No servers, no accounts, no telemetry. MIT licensed.

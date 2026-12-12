@@ -80,6 +80,9 @@ func (e *Engine) Start(mode string) {
 	domains := routeDomains()
 	if !e.Admin {
 		e.State, e.Msg = "hata", tr("Yönetici izni gerekli. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç.", "Administrator permission is required. Right-click LocalDNS and choose \"Run as administrator\".")
+		if !isWindows {
+			e.Msg = tr("Root izni gerekli. LocalDNS'i \"sudo ./localdns\" ile başlat.", "Root permission is required. Start LocalDNS with \"sudo ./localdns\".")
+		}
 		e.mu.Unlock()
 		return
 	}

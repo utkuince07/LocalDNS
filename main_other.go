@@ -1,6 +1,7 @@
 //go:build !windows && !android && !androidlinux
 
-// Windows dışında yalnızca test içindir: pencere yok, motor ve API çalışır.
+// Windows dışı masaüstü (Linux): pencere yok; motor ve arayüz (tarayıcıda http://127.0.0.1:8053) çalışır.
+// Sistemin DNS ayarı için root gerekir: sudo ./localdns. -dry ile sistem ayarlarına dokunulmaz (test).
 package main
 
 import (
@@ -11,19 +12,50 @@ import (
 	"syscall"
 )
 
+var (
+	dryFlag     = flag.Bool("dry", false, "sistem ayarlarına dokunma (test)")
+	restoreFlag = flag.Bool("restore", false, "kalan DNS ayarını geri al ve çık")
+	noOpenFlag  = flag.Bool("no-open", false, "arayüzü tarayıcıda açma")
+)
+
 func main() {
 	flag.Parse()
-	if err := boot(true); err != nil {
+	admin := platformInit(*dryFlag)
+	if *restoreFlag {
+		initPaths()
+		if !admin {
+			fmt.Println("root gerekli: sudo ./localdns -restore")
+			os.Exit(1)
+		}
+		if !sysRestore() {
+			os.Exit(1)
+		}
+		fmt.Println("Tamam: DNS ayarı geri alındı.")
+		return
+	}
+	if alreadyRunning() {
+		fmt.Printf("LocalDNS zaten çalışıyor: http://127.0.0.1:%d\n", *uiPort)
+		return
+	}
+	if err := boot(admin); err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
-	if validMode(*startFlag) {
-		eng.Start(*startFlag)
+	url := fmt.Sprintf("http://127.0.0.1:%d/", *uiPort)
+	fmt.Println("LocalDNS arayüzü:", url)
+	if !admin {
+		fmt.Println("Bağlanmak için root gerekli: sudo ./localdns")
+	}
+	if !*dryFlag && !*noOpenFlag {
+		openUI(url)
+	}
+	if m := launchMode(); m != "" {
+		eng.Start(m)
 	}
 	done := make(chan struct{})
 	quitFn = func() { close(done) }
 	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	select {
 	case <-done:
 	case <-sig:

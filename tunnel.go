@@ -403,11 +403,29 @@ func noteVoice(name string, ok bool, strat, errS string) {
 	}
 }
 
+// Tünelden geçen veri (arayüzdeki canlı hız göstergesi için): in = sunucudan gelen, out = giden
+var tunIn, tunOut atomic.Int64
+
+// countReader: okunan baytları sayar (sayaç bağlantı sürerken artar, kapanmasını beklemez)
+type countReader struct {
+	r io.Reader
+	n *atomic.Int64
+}
+
+func (c countReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	if n > 0 {
+		c.n.Add(int64(n))
+	}
+	return n, err
+}
+
+// pipe: a = istemci (uygulama/tarayıcı), b = gerçek sunucu
 func pipe(a, b net.Conn) {
 	done := make(chan struct{}, 2)
-	cp := func(dst, src net.Conn) { _, _ = io.Copy(dst, src); done <- struct{}{} }
-	go cp(a, b)
-	go cp(b, a)
+	cp := func(dst net.Conn, src io.Reader) { _, _ = io.Copy(dst, src); done <- struct{}{} }
+	go cp(a, countReader{b, &tunIn})
+	go cp(b, countReader{a, &tunOut})
 	<-done
 	a.Close()
 	b.Close()

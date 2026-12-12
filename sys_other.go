@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -15,9 +16,19 @@ var consoleLog = true
 
 func hideWindow(*exec.Cmd) {}
 
-// systemDNSServers: /etc/resolv.conf'taki sunucular (yalnızca testler için; Android kullanmaz)
+// systemDNSServers: sağlayıcının DNS sunucuları. Linux'ta LocalDNS bağlıyken /etc/resolv.conf bizim dosyamızdır:
+// önce yedeği, sonra resolv.conf, sonra systemd-resolved'in gerçek sunucu listesi okunur.
 func systemDNSServers() []string {
-	b, err := os.ReadFile("/etc/resolv.conf")
+	for _, p := range []string{filepath.Join(secureDir(), "resolv.conf.bak"), "/etc/resolv.conf", "/run/systemd/resolve/resolv.conf"} {
+		if out := parseResolv(p); len(out) > 0 {
+			return out
+		}
+	}
+	return nil
+}
+
+func parseResolv(p string) []string {
+	b, err := os.ReadFile(p)
 	if err != nil {
 		return nil
 	}

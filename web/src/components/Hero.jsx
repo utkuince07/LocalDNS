@@ -14,7 +14,7 @@ export default function Hero() {
               <a className="btn big" href={APP.file} download><Icon name="down" />Windows için indir</a>
               <a className="btn big ghost" href={APP.apk} download><Icon name="phone" />Android</a>
             </div>
-            <span className="meta">Sürüm {APP.version} · {APP.os} · {APP.apkOs}</span>
+            <span className="meta">Sürüm {APP.version} · {APP.os} · {APP.apkOs} · <a href={APP.linux} download>Linux (64 bit)</a></span>
           </div>
         </div>
         <PacketScene />

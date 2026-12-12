@@ -1,4 +1,5 @@
-# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows) ve LocalDNS.apk (Android)
+# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows), LocalDNS.apk (Android) ve
+# LocalDNS-linux-*.tar.gz (Linux)
 # derlenir ve GitHub Releases'a konur.
 #
 # Gerekli sırlar (Settings > Secrets and variables > Actions):
@@ -84,6 +85,17 @@ jobs:
           cp LocalDNS.exe docs/OKUBENI.txt paket/
           (cd paket && zip -q ../LocalDNS.zip LocalDNS.exe OKUBENI.txt)
 
+      - name: Linux (LocalDNS-linux-amd64/arm64.tar.gz)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for a in amd64 arm64; do
+            rm -rf LocalDNS && mkdir LocalDNS
+            GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
+            cp docs/OKUBENI-Linux.txt LocalDNS/OKUBENI.txt
+            tar czf "LocalDNS-linux-$a.tar.gz" --owner=0 --group=0 LocalDNS
+          done
+          rm -rf LocalDNS
+
       - name: Android (LocalDNS.apk)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -109,7 +121,7 @@ jobs:
           cat NOTES.md
 
       - name: Sağlama toplamları
-        run: sha256sum LocalDNS.zip LocalDNS.apk > SHA256SUMS.txt
+        run: sha256sum LocalDNS.zip LocalDNS.apk LocalDNS-linux-*.tar.gz > SHA256SUMS.txt
 
       - name: GitHub sürümünü oluştur
         env:
@@ -117,12 +129,12 @@ jobs:
         run: |
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi

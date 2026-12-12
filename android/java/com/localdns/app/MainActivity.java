@@ -116,6 +116,35 @@ public class MainActivity extends Activity {
     /** Güncelleme bildirimine dokunuldu: arayüz bir sonraki durum okumasında Yardım › Güncelleme'yi açar. */
     static volatile boolean openUpd = false;
 
+    // Yenilikler: güncellemeden sonraki ilk açılışta gösterilecek sürüm ("" = gösterme). İlk kurulumda ya da
+    // eski sürüme dönüşte gösterilecek bir şey yok; pencere kapatılınca setPref("seenVersion") ile kaydedilir.
+    static volatile String wnCache;
+
+    static String whatsNew(android.content.Context c) {
+        if (wnCache == null) wnCache = computeWhatsNew(c);
+        return wnCache;
+    }
+
+    private static String computeWhatsNew(android.content.Context c) {
+        String v = BuildConfigVersion.NAME;
+        if (!Updater.validVersion(v)) return "";
+        android.content.SharedPreferences pr = LocalVpnService.prefs(c);
+        String seen = pr.getString("seenVersion", "");
+        if (seen.equals(v)) return "";
+        boolean fresh;
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            fresh = pi.firstInstallTime == pi.lastUpdateTime;
+        } catch (Exception e) {
+            fresh = true;
+        }
+        if (fresh || (!seen.isEmpty() && !Updater.newer(v, seen))) {
+            pr.edit().putString("seenVersion", v).apply();
+            return "";
+        }
+        return v;
+    }
+
     private void handleIntent(Intent i) {
         if (i != null && i.getBooleanExtra(UpdateCheckJob.EXTRA_UPDATE, false)) {
             i.removeExtra(UpdateCheckJob.EXTRA_UPDATE);
@@ -254,6 +283,8 @@ public class MainActivity extends Activity {
                 String pd = privateDns(a);
                 if (!pd.isEmpty()) o.put("privDns", pd);
                 o.put("night", a.night());
+                String wn = whatsNew(a);
+                if (!wn.isEmpty()) o.put("whatsNew", wn);
             } catch (JSONException ignored) {
             }
             // Motorun durum satırı zaten JSON: her saniye yeniden ayrıştırıp yazmak yerine olduğu gibi eklenir
@@ -324,6 +355,11 @@ public class MainActivity extends Activity {
                     ed.putBoolean(key, value.equals("true")).apply();
                     UpdateCheckJob.schedule(a);
                     return;
+                case "seenVersion":
+                    if (!value.equals(BuildConfigVersion.NAME)) return;
+                    ed.putString(key, value);
+                    wnCache = "";
+                    break;
                 case "netMode":
                     if (value.equals("off") || value.equals("wifi") || value.equals("cell")) ed.putString(key, value);
                     break;

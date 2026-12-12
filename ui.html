@@ -81,6 +81,9 @@ header{padding:16px 16px 0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
 .tile>span:first-child{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px}
 .tile>span:last-child{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.live>div{display:flex;align-items:center;gap:10px}.live #spv{flex:none;font-size:13.5px;font-weight:600;white-space:nowrap}
+.live svg{flex:1;min-width:0;height:32px}.live .a{fill:var(--acd);stroke:none}.live .d{fill:none;stroke:var(--ac);stroke-width:1.6;vector-effect:non-scaling-stroke}.live .u{fill:none;stroke:var(--mut);stroke-width:1.3;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.live .ar{color:var(--ac)}.live .au{color:var(--mut)}
 .tile small{font-weight:400;color:var(--mut)}
 .tip{color:var(--mut);font-size:12.5px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px}
 .ok{color:var(--ok)}.bad{color:var(--err)}.dim{color:var(--mut);font-weight:400}.wn{color:var(--warn)}
@@ -91,6 +94,9 @@ header{padding:16px 16px 0}
 .dlg>div{width:100%;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 40px #0008}
 .dlg h4{margin:0 0 4px;font-size:14px;font-weight:650}
 .dlg p{margin:0;color:var(--mut);font-size:12.5px}
+.wn>div{max-width:340px}.wn .notes{max-height:240px;margin:8px 0 0;color:var(--fg)}
+.wnb{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acd);color:var(--ac);margin-bottom:8px}
+.wnb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 .dlg .acts{display:flex;gap:8px;margin-top:12px}.dlg .acts .btn{flex:1;padding:8px 10px}
 @keyframes dfade{from{opacity:0}}
 .hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
@@ -229,6 +235,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
     <div class="tile wide" id=brow hidden><span>Engelli siteler</span><span id=bo></span></div>
     <div class="tile wide" id=prow hidden><span>Tarayıcı</span><span id=po></span></div>
+    <div class="tile wide live" id=srow hidden title="Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı"><span>Tünel hızı</span><div><span id=spv></span><svg id=spg viewBox="0 0 120 32" preserveAspectRatio=none aria-hidden=true></svg></div></div>
     <div class=tile id=urow hidden><span>Çalışma süresi</span><span id=up></span></div>
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
@@ -362,6 +369,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 
 <div id=off><div id=offt>Bağlantı yok…</div></div>
 
+<div class="dlg wn" id=wn hidden role=dialog aria-modal=true aria-labelledby=wnt><div><span class=wnb aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg></span><h4 id=wnt></h4><p id=wns>LocalDNS bu sürüme güncellendi. Yenilikler:</p><ul class=notes id=wnl></ul><div class=acts><button class="btn pri" id=wny>Tamam</button></div></div></div>
 <div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -375,7 +383,7 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={
+const EN={'Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
 'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',
@@ -477,7 +485,7 @@ const TF=(s,...a)=>T(s).replace(/%(\d)/g,(m,i)=>a[i-1]);
 // Sayfadaki sabit metinleri seçili dile çevirir (asıl Türkçe metin saklanır, dil değişince geri dönülebilir)
 const ORIG=new WeakMap();
 function translateDOM(root){
-  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#str,[data-k],#lsel')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('script,pre,#lg,.notes,#wnt,#str,[data-k],#lsel')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   let n;while((n=w.nextNode())){
     if(!ORIG.has(n)){const t=n.nodeValue.trim();if(!t||!(t in EN))continue;ORIG.set(n,n.nodeValue);}
     const o=ORIG.get(n),t=o.trim();n.nodeValue=o.replace(t,T(t));
@@ -500,6 +508,25 @@ const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type
 // hx(e).v=html: içerik değişmediyse DOM'a dokunmaz (her saniyelik yenilemede gereksiz yeniden çizim olmasın)
 function hx(e){return{set v(x){if(e._h!==x){e._h=x;e.innerHTML=x;}}};}
 function tx(e){return{set v(x){x=String(x);if(e.textContent!==x)e.textContent=x;}};}
+// Canlı hız: her yoklamada gelen toplam bayt farkından hız hesaplanır, son 60 ölçüm çizilir
+const SPD={pi:0,po:0,pt:0,hi:[],ho:[]};
+function liveTick(inB,outB,on){
+  if(!on){SPD.pt=0;SPD.hi=[];SPD.ho=[];return false;}
+  if(!SPD.hi.length){SPD.hi=Array(60).fill(0);SPD.ho=Array(60).fill(0);}
+  const now=performance.now();
+  if(SPD.pt&&now-SPD.pt>200&&inB>=SPD.pi&&outB>=SPD.po){const dt=(now-SPD.pt)/1000;SPD.hi.push((inB-SPD.pi)/dt);SPD.ho.push((outB-SPD.po)/dt);if(SPD.hi.length>60){SPD.hi.shift();SPD.ho.shift();}}
+  else if(SPD.pt&&now-SPD.pt<=200)return true;
+  SPD.pi=inB;SPD.po=outB;SPD.pt=now;return true;
+}
+function rateTxt(b){return b<1024?Math.round(b)+' B/s':b<1048576?(b/1024).toFixed(b<10240?1:0)+' KB/s':(b/1048576).toFixed(1)+' MB/s'}
+function paintLive(v,g){
+  const hi=SPD.hi,ho=SPD.ho,n=hi.length,li=n?hi[n-1]:0,lo=n?ho[n-1]:0;
+  hx(v).v='<span class=ar>↓</span> '+rateTxt(li)+' <span class=au>↑</span> '+rateTxt(lo);
+  if(n<2){hx(g).v='';return;}
+  const mx=Math.max(2048,...hi,...ho)*1.1,X=i=>(120*(i+60-n)/59).toFixed(1),Y=x=>(31-29*x/mx).toFixed(1);
+  const L=a=>a.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x)).join('');
+  hx(g).v='<path class=a d="'+L(hi)+'L'+X(n-1)+' 32L'+X(0)+' 32Z"/><path class=d d="'+L(hi)+'"/><path class=u d="'+L(ho)+'"/>';
+}
 function render(){
   const s=S,busy=['başlıyor','duruyor','yeniden'].includes(s.state),run=busy||s.state==='açık';
   $('gw').classList.toggle('on',s.state==='açık');$('reach').classList.toggle('on',s.state==='açık');
@@ -512,14 +539,16 @@ function render(){
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık';
-  const wb=s.state==='açık';$('brow').hidden=!wb;$('prow').hidden=!wb;
+  const wb=s.state==='açık',lx=s.platform==='linux'; // Linux: tarayıcı proxy'si ve zapret yok
+  $('brow').hidden=!wb;$('prow').hidden=!wb||lx;$('zsw').closest('.card').hidden=lx;
   if(wb)hx($('po')).v=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
     :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'
     :'<span class=wn>'+T('Tarayıcı proxy ayarını henüz almadı')+'</span> <small class=dim>· '+T("tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN'i kapalı olmalı")+'</small>';
   if(wb){const bl=s.webBlocked||[];hx($('bo')).v=bl.length?'<span class=ok>'+bl.length+T(' engelli site tünelden açılıyor')+'</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
     :'<span class=dim>'+T('Henüz engelli site açılmadı')+'</span>'+(s.browserConns>0?' <small class=dim>· '+T("tarayıcı proxy'de ")+s.browserConns+T(' bağlantı')+'</small>':'');}
-  $('vrow').hidden=$('zrow').hidden=!vr;
-  const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=!on;$('tip').hidden=on;
+  $('vrow').hidden=!vr;$('zrow').hidden=!vr||lx;$('vrow').classList.toggle('wide',lx);
+  const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=$('srow').hidden=!on;$('tip').hidden=on;
+  if(liveTick(s.in||0,s.out||0,on))paintLive($('spv'),$('spg'));
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
     tx($('up')).v=h?h+T(' sa ')+m+T(' dk'):String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');tx($('qn')).v=s.total;}
   if(vr){
@@ -540,8 +569,22 @@ function render(){
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
   const lt=s.log.join('\n');if(lg._t!==lt){lg._t=lt;lg.textContent=lt;if(bottom)lg.scrollTop=lg.scrollHeight;}
 }
+// Yenilikler: güncellemeden sonraki ilk açılışta bu sürümün notları bir kez gösterilir
+let wnBusy=false;
+async function whatsNew(v){
+  if(wnBusy)return;wnBusy=true;
+  const r=await post('/api/update',{force:true});
+  if(!r||r.error){wnBusy=false;return;} // notlar alınamadı: sonraki açılışta yeniden denenir
+  U=r;renderUpd();
+  const rel=(r.releases||[]).find(x=>x.version===v),ns=rel&&rel.notes||[];
+  tx($('wnt')).v=T('Yenilikler')+' · v'+v;
+  hx($('wnl')).v=ns.length?ns.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>'+T('Değişiklik notu yok.')+'</li>';
+  const d=$('wn');d.hidden=false;$('wny').focus();
+  const done=()=>{d.hidden=true;d.onclick=d.onkeydown=null;post('/api/whatsnew/seen');};
+  $('wny').onclick=done;d.onclick=e=>{if(e.target===d)done();};d.onkeydown=e=>{if(e.key==='Escape')done();};
+}
 async function tick(){
-  try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;$('off').className='';render();}
+  try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;$('off').className='';render();if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
   catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});

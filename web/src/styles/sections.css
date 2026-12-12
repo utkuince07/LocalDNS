@@ -17,7 +17,7 @@
 .htop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 64px;align-items:end}
 .hero h1{max-width:12ch}
 .hside{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
-.meta{font-size:14px;color:var(--mut)}
+.meta{font-size:14px;color:var(--mut)}.meta a{white-space:nowrap;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* paket sahnesi */
 .scene{margin:clamp(32px,4.5vw,56px) 0 0;background:linear-gradient(180deg,#0b2e2f,#071f20);border:1px solid var(--line);border-radius:26px;padding:16px clamp(14px,2.4vw,26px) 20px;box-shadow:0 40px 100px #0008,inset 0 1px 0 #ffffff12}
