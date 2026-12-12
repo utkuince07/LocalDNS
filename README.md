@@ -43,7 +43,7 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 ## Ne yapar?
 
 - **Tek düğme:** bağlanınca Discord (ses dahil) ve erişim engelli siteler birlikte açılır; mod seçmek gerekmez.
-  Telefonda istersen Ayarlar'dan **Yalnızca seçtiğim uygulamalar**ı açıp LocalDNS'i birkaç uygulamayla sınırlayabilirsin.
+  Telefonda istersen ana sayfadaki **Seçtiğim uygulamalar** anahtarını açıp LocalDNS'i birkaç uygulamayla sınırlayabilirsin.
 - **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Sunucuyu sen seçersin:
   Cloudflare (varsayılan), Google, Quad9, AdGuard ya da kendi DoH adresin; birden fazlası seçilirse aynı anda sorulur.
 - **Yedek DNS yolları:** DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6 adreslerine,
@@ -118,8 +118,8 @@ doğrudan güncelleme bölümünü açar.
 3. Discord'u son kullanılanlardan tamamen kapatıp yeniden aç.
 
 Bağlanınca Discord ve tarayıcı dahil bütün uygulamalar LocalDNS'ten geçer. Yalnızca birkaç uygulama geçsin
-istersen (ör. bir tarayıcı ve Discord; bankacılık gibi diğerleri hiç etkilenmesin) **Ayarlar › Seçtiğim
-uygulamalar › Yalnızca seçtiğim uygulamalar**ı aç.
+istersen (ör. bir tarayıcı ve Discord; bankacılık gibi diğerleri hiç etkilenmesin) ana sayfadaki **Seçtiğim
+uygulamalar** anahtarını aç ve uygulamaları seç (Ayarlar'da da var).
 
 **Ayarlar** sekmesinde DNS sunucusu, reklam engelleyici, zararlı site koruması, tema ve dil bulunur. **Uygulama
 açılınca bağlan** varsayılan olarak kapalıdır; kapalıyken uygulamadan elle bağlanırsın.

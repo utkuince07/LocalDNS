@@ -145,6 +145,10 @@ input.in::placeholder{color:var(--mut)}
 .row{display:flex;align-items:center;gap:12px}
 .row>span{flex:1;min-width:0;font-size:14.5px;font-weight:600}
 .row>span small{display:block;font-size:12.5px;font-weight:400;color:var(--mut);margin-top:2px;line-height:1.4}
+.hap i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--card2);color:var(--mut);transition:color .2s,background .2s}
+.hap i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hap.on{border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}.hap.on i{color:var(--ac);background:var(--acd)}
+.hap .btn{margin-top:10px;width:100%;box-sizing:border-box;text-align:center}
 .row+.row{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .adh{display:flex;align-items:center;gap:10px}.adh h3{flex:1;margin:0}
 .sw{all:unset;position:relative;width:44px;height:26px;border-radius:13px;background:var(--sw);flex:none;transition:background .15s}
@@ -241,6 +245,11 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 
   <div class="card ecard" id=errc hidden><h3>Bağlanılamadı</h3><p id=errt></p></div>
   <div class=card id=pdc hidden><h3>Telefonda Özel DNS açık</h3><p id=pdt></p></div>
+
+  <div class="card hap" id=hap>
+    <div class=row><i aria-hidden=true><svg viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><path d="M14.5 17.5l2 2 4-4"/></svg></i><span>Seçtiğim uygulamalar<small id=hapt></small></span><button class=sw id=honsw role=switch aria-checked=false aria-label="Yalnızca seçtiğim uygulamalar"></button></div>
+    <button class=btn id=hapb hidden>Uygulamaları seç</button>
+  </div>
 
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles hidden>
@@ -435,7 +444,7 @@ const EN = {
 "Veri":"Data","Engellenen reklam":"Ads blocked","Engellenen zararlı site":"Malicious sites blocked","Ses sunucusu":"Voice server",
 "Bağlanınca durum bilgileri burada görünür.":"Status details appear here once connected.","Şimdi Discord'u yeniden aç":"Now reopen Discord",
 "Discord'u aç":"Open Discord","Başlangıç ve uyarılar":"Startup and alerts","Uygulama açılınca bağlan":"Connect when the app opens","LocalDNS'i her açtığınızda son seçilen modla bağlanır. Kapalıyken siz elle bağlanırsınız.":"Connects with the last mode every time you open LocalDNS. When off, you connect manually.",
-"Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpModes":"<h3>Modes</h3> <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p> <p style=\"margin-top:6px\"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p> <p style=\"margin-top:6px\"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"When off, every app goes through LocalDNS. When on, only the ones you pick do; the ad blocker and malicious site protection also work only in them.","Yazı, sesli ve görüntülü sohbet":"Text, voice and video chat","Kendiliğinden algılanır, tünelden açılır":"Detected automatically, opened through the tunnel","Adresler sağlayıcının DNS'i yerine şifreli çözülür":"Addresses are resolved encrypted instead of via your ISP's DNS","Başlatınca şunlar açılır":"When started, these open","Engelli siteler":"Blocked websites","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
+"Bağlantı uyarıları":"Connection alerts","@vpnHint":"With Android's <b>Always-on VPN</b> setting LocalDNS stays on and also connects when the phone starts: in VPN settings tap ⚙ next to LocalDNS › Always-on VPN.","@helpHow":"<h3>How does it work?</h3> <p>LocalDNS opens a <b>local VPN</b> on the phone. No traffic is sent to any server; this all happens on the phone:</p> <ol style=\"margin-top:8px\"> <li><b>Secure DNS:</b> lookups are sent encrypted to the servers you pick (Cloudflare by default), so DNS blocks don't apply.</li> <li><b>Split connection:</b> the first packet of an HTTPS connection is split so the filter can't read the address.</li> <li><b>Voice:</b> voice chat traffic goes directly, unchanged.</li> </ol>","@helpModes":"<h3>Modes</h3> <p><b>Discord:</b> only the Discord app goes through LocalDNS; other apps aren't affected at all. This is the recommended mode.</p> <p style=\"margin-top:6px\"><b>All apps:</b> for blocked websites in the browser. Every app goes through LocalDNS. If a site won't open, the <b>Site test</b> on the Logs tab shows why.</p> <p style=\"margin-top:6px\"><b>Selected apps:</b> only the apps you pick in Settings (e.g. a browser and Discord) go through LocalDNS; other apps such as banking aren't affected.</p>","@helpVoice":"<h3>If voice won't connect</h3> <ol> <li>Close Discord completely from recent apps and open it again.</li> <li>Settings › Network › <b>Private DNS</b> should be \"Off\" or \"Automatic\".</li> <li>Switch between Wi‑Fi and mobile data and try again.</li> <li>Check the <b>Voice server</b> line on the home page.</li> </ol>","@helpTile":"<h3>Quick settings tile</h3> <p>Pull down the notification panel, tap edit (pencil) and add the <b>LocalDNS</b> tile to connect or disconnect with one tap.</p>","@thLight":"Light","Yedek yol: ":"Backup path: ","Kapalı: bütün uygulamalar LocalDNS'ten geçer":"Off: every app goes through LocalDNS","Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"When off, every app goes through LocalDNS. When on, only the ones you pick do; the ad blocker and malicious site protection also work only in them.","Yazı, sesli ve görüntülü sohbet":"Text, voice and video chat","Kendiliğinden algılanır, tünelden açılır":"Detected automatically, opened through the tunnel","Adresler sağlayıcının DNS'i yerine şifreli çözülür":"Addresses are resolved encrypted instead of via your ISP's DNS","Başlatınca şunlar açılır":"When started, these open","Engelli siteler":"Blocked websites","DoT / IPv6":"DoT / IPv6","yedek sunucular":"backup servers","Dil":"Language","Güncelleme bildirimleri":"Update notifications","Yeni sürüm çıkınca telefona bildirim gönderir (günde birkaç kez kontrol edilir). Kendiliğinden hiçbir şey indirilmez.":"Sends a notification when a new version is out (checked a few times a day). Nothing is downloaded by itself.","Bağlantı koparsa bildirim gösterir; LocalDNS kendiliğinden yeniden bağlanmayı dener.":"Shows a notification if the connection drops; LocalDNS tries to reconnect by itself.",
 "Android VPN ayarlarını aç":"Open Android VPN settings",
 "\"Seçtiğim uygulamalar\" modunda yalnızca burada seçtiğiniz uygulamalar LocalDNS'ten geçer. Reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.":"In \"Selected apps\" mode only the apps you pick here go through LocalDNS. The ad blocker and malicious site protection also work only in them.",
 "Uygulamaları seç":"Choose apps","DNS sunucusu":"DNS server","Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.":"Lookups are sent encrypted to the servers you pick, all at once; the fastest answer wins.",
@@ -629,7 +638,8 @@ function setOnly(on){
   mode = m; LD.setMode(m); paintSettings();
   if (st.state === "on" || st.state === "paused") LD.start(m); // bağlıyken yeni ayarla yeniden kur
 }
-$("#onsw").onclick = () => setOnly(mode !== "apps");
+$("#onsw").onclick = $("#honsw").onclick = () => setOnly(mode !== "apps");
+$("#hapb").onclick = () => openApps(false);
 $("#go").onclick = () => {
   if (st.state === "on" || st.state === "connecting" || st.state === "paused") LD.stop();
   else if (mode === "apps" && !appList().length && has("listApps")) openApps(true);
@@ -739,6 +749,11 @@ function paintSettings(){
   sw("#dasw", st.dnsAuto); sw("#thsw", st.threat); sw("#onsw", mode === "apps");
   const apps = appList();
   tx($("#apc")).v = apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 6).join(", ") + (apps.length > 6 ? "…" : "")) : T("Henüz uygulama seçilmedi");
+  // Ana sayfadaki "Seçtiğim uygulamalar" kartı
+  const only = mode === "apps";
+  sw("#honsw", only); $("#hap").classList.toggle("on", only); $("#hapb").hidden = !only;
+  tx($("#hapt")).v = only ? (apps.length ? TF("%1 uygulama seçili: %2", apps.length, apps.map(p => appName(p)).slice(0, 4).join(", ") + (apps.length > 4 ? "…" : "")) : T("Henüz uygulama seçilmedi"))
+    : T("Kapalı: bütün uygulamalar LocalDNS'ten geçer");
   paintDns(); paintAd(); paintThreat(); paintExport();
 }
 $("#acsw").onclick = () => setPref("autoConnect", !st.autoConnect);

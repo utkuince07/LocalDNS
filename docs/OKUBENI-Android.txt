@@ -12,8 +12,8 @@ KURULUM
 KULLANIM
 1. LocalDNS'i açın. Mod seçmek yok: bağlanınca Discord (yazı, ses, görüntü),
    erişim engelli siteler ve bütün uygulamalar LocalDNS'ten geçer.
-   Yalnızca birkaç uygulama geçsin isterseniz Ayarlar > "Seçtiğim uygulamalar"
-   > "Yalnızca seçtiğim uygulamalar"ı açın ve uygulamaları işaretleyin (ör. bir
+   Yalnızca birkaç uygulama geçsin isterseniz ana sayfadaki "Seçtiğim
+   uygulamalar" anahtarını açın ve uygulamaları işaretleyin (ör. bir
    tarayıcı ve Discord). Bankacılık gibi diğerleri hiç etkilenmez; reklam
    engelleyici ve zararlı site koruması da yalnızca seçilenlerde çalışır.
 2. Ortadaki düğmeye dokunun. İlk seferde Android "Bağlantı isteği" (VPN izni)
