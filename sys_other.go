@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -19,6 +20,9 @@ func hideWindow(*exec.Cmd) {}
 // systemDNSServers: sağlayıcının DNS sunucuları. Linux'ta LocalDNS bağlıyken /etc/resolv.conf bizim dosyamızdır:
 // önce yedeği, sonra resolv.conf, sonra systemd-resolved'in gerçek sunucu listesi okunur.
 func systemDNSServers() []string {
+	if out := platformDNSServers(); len(out) > 0 { // macOS: networksetup yedeği / scutil
+		return out
+	}
 	for _, p := range []string{filepath.Join(secureDir(), "resolv.conf.bak"), "/etc/resolv.conf", "/run/systemd/resolve/resolv.conf"} {
 		if out := parseResolv(p); len(out) > 0 {
 			return out
@@ -50,4 +54,11 @@ func downloadsDir() string { return "" }
 func openURL(u string)  { openUI(u) }
 func revealFile(string) {}
 
-func osVersion() string { return runtimeOS() }
+func osVersion() string {
+	if runtime.GOOS == "darwin" { // sorun raporu için: "macOS 14.5 (darwin/arm64)"
+		if out, err := exec.Command("/usr/bin/sw_vers", "-productVersion").Output(); err == nil {
+			return "macOS " + strings.TrimSpace(string(out)) + " (" + runtimeOS() + ")"
+		}
+	}
+	return runtimeOS()
+}

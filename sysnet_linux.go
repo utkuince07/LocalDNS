@@ -295,3 +295,5 @@ func openUI(url string) {
 		}()
 	}
 }
+
+func platformDNSServers() []string { return nil }

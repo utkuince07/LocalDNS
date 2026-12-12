@@ -7,18 +7,20 @@ export const APP = {
   version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''), os: 'Windows 10 ve 11 (64 bit)',
   file: REL + 'LocalDNS.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
+  mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
   issue: REPO ? `https://github.com/${REPO}/issues/new?template=hata.yml` : '',
 };
 
 // Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta zip.
-// iPhone / iPad / Mac için sürüm yok: kurulum bölümüne gider.
+// Mac'te Apple Silicon (arm64) dosyası; Intel için kurulum bölümünde ayrı bağlantı var. iPhone / iPad için
+// sürüm yok: kurulum bölümüne gider.
 export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
   const p = typeof navigator !== 'undefined' ? navigator.platform || '' : '';
   if (/Android/i.test(ua)) return { os: 'android', href: APP.apk, label: 'Android için indir', file: true };
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1))
     return { os: 'ios', href: '#kurulum', label: 'Kurulum', file: false };
-  if (/Macintosh|Mac OS X/i.test(ua)) return { os: 'mac', href: '#kurulum', label: 'Kurulum', file: false };
+  if (/Macintosh|Mac OS X/i.test(ua)) return { os: 'mac', href: APP.mac, label: 'macOS için indir', file: true };
   if (/Linux|X11|CrOS/i.test(ua) && !/Windows/i.test(ua)) {
     const arm = /aarch64|arm64|armv8/i.test(ua + ' ' + p);
     return { os: 'linux', href: arm ? APP.linuxArm : APP.linux, label: 'Linux için indir', file: true };
@@ -127,7 +129,7 @@ export const FEATURES = [
   { icon: 'shield', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer.' },
   { icon: 'bolt', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
   { icon: 'check', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
-  { icon: 'pc', title: 'Linux sürümü', text: 'sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
+  { icon: 'pc', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
   { icon: 'copy', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows ve Android aynı dosyayı kullanır.' },
 ];
 
@@ -151,11 +153,19 @@ export const LINUX_INSTALL = [
   { title: 'Bağlan', text: 'Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca sistemin DNS ayarı eski haline döner.' },
 ];
 
+export const MAC_INSTALL = [
+  { title: 'İndir', text: 'Terminal\'i aç ve aşağıdaki komutu yapıştır (Intel Mac\'te arm64 yerine amd64). Tarayıcıyla indirdiysen klasörde bir kez: xattr -dr com.apple.quarantine .' },
+  { title: 'Başlat', text: 'cd LocalDNS && sudo ./localdns — Mac şifreni ister, arayüz tarayıcıda açılır.' },
+  { title: 'Bağlan', text: 'Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca Wi‑Fi/Ethernet DNS ayarı eski haline döner.' },
+];
+export const MAC_CMD = 'curl -L https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS-macos-arm64.tar.gz | tar xz';
+
 export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
 
 export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },
   { q: 'Linux\'ta çalışıyor mu?', a: 'Evet, 64 bit Linux için (x86_64 ve arm64) sürüm var. sudo ./localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca sistemin DNS\'i LocalDNS\'e yönlendirilir (systemd-resolved varsa geçici bir ayar dosyasıyla, yoksa /etc/resolv.conf ile); kesince eski hali geri gelir. Ses düzeltmesi (zapret) ve otomatik güncelleme Linux\'ta yok.' },
+  { q: 'Mac\'te çalışıyor mu?', a: 'Evet, macOS 11 ve üstü için Apple Silicon (M1 ve sonrası) ve Intel sürümü var. Terminal\'de sudo ./localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca Wi‑Fi ve Ethernet\'in DNS\'i 127.0.0.1 yapılır, kesince eski değerler geri konur. Uygulama Apple\'a ücretli imzalatılmadığı için tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . demen gerekir; Terminal\'deki curl komutuyla indirirsen gerekmez. Ses düzeltmesi (zapret) ve otomatik güncelleme Mac\'te yok.' },
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
   { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Bağlıyken bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },

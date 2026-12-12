@@ -254,7 +254,7 @@ func runHidden(name string, args ...string) {
 }
 
 func hasLeftovers() bool {
-	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active", "resolv-backup.json"} {
+	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active", "resolv-backup.json", "macdns-backup.json"} {
 		if _, err := os.Stat(filepath.Join(secureDir(), f)); err == nil {
 			return true
 		}

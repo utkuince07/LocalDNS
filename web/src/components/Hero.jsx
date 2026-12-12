@@ -9,6 +9,7 @@ export default function Hero() {
     { os: 'windows', href: APP.file, label: 'Windows', icon: 'pc' },
     { os: 'android', href: APP.apk, label: 'Android', icon: 'phone' },
     { os: 'linux', href: d.os === 'linux' ? d.href : APP.linux, label: 'Linux', icon: 'pc' },
+    { os: 'mac', href: APP.mac, label: 'macOS', icon: 'pc' },
   ];
   const main = all.find((x) => x.os === d.os) || all[0];
   const alts = all.filter((x) => x !== main);
@@ -23,7 +24,7 @@ export default function Hero() {
               <a className="btn big" href={main.href} download><Icon name="down" />{main.label} için indir</a>
               {alts.map((a) => <a key={a.os} className="btn big ghost" href={a.href} download><Icon name={a.icon} />{a.label}</a>)}
             </div>
-            <span className="meta">{APP.os} · {APP.apkOs} · Linux (64 bit)</span>
+            <span className="meta">{APP.os} · {APP.apkOs} · Linux · macOS 11+</span>
           </div>
         </div>
         <PacketScene />

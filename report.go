@@ -160,6 +160,8 @@ func platformName() string {
 		return "Windows"
 	case "linux":
 		return "Linux"
+	case "darwin":
+		return "macOS"
 	}
 	return ""
 }

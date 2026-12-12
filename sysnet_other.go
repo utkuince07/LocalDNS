@@ -1,4 +1,4 @@
-//go:build !windows && (android || androidlinux || !linux)
+//go:build !windows && !darwin && (android || androidlinux || !linux)
 
 package main
 
@@ -8,5 +8,6 @@ func pacOn() bool                   { return ps("pac", nil) }
 func sysRestore() bool              { return ps("restore", nil) }
 func flushSystemDNS()               {}
 
-func platformInit(bool) bool { return true }
-func openUI(string)          {}
+func platformInit(bool) bool       { return true }
+func openUI(string)                {}
+func platformDNSServers() []string { return nil }

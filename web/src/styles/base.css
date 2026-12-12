@@ -30,8 +30,7 @@ img{max-width:100%}
 .btn.dark{background:var(--pink);color:#e6fffb}
 .btn.dark:hover{box-shadow:0 10px 30px #07262466}
 .dlrow{display:flex;flex-wrap:wrap;gap:10px}
-.hero .dlrow .btn.big{padding:0 18px}
-@media(max-width:600px){.hero .dlrow .btn.big{flex:1 1 0;justify-content:center}.hero .dlrow .btn.big:first-child{flex-basis:100%}}
+.hero .dlrow .btn.big{flex:1 1 0;justify-content:center;padding:0 14px}.hero .dlrow .btn.big:first-child{flex-basis:100%}
 
 .logo{width:32px;height:32px;border-radius:9px;background:var(--acbg);color:var(--acink);display:grid;place-items:center;flex:none}
 .brand{display:flex;align-items:center;gap:10px;font:700 18px var(--disp);color:var(--ink);text-decoration:none;letter-spacing:-.01em}

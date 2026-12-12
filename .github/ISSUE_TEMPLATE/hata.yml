@@ -6,7 +6,7 @@ body:
     id: platform
     attributes:
       label: Nerede?
-      options: [Windows, Android, Linux]
+      options: [Windows, Android, Linux, macOS]
     validations:
       required: true
   - type: input

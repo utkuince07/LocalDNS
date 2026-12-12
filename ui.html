@@ -540,7 +540,7 @@ function render(){
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık';
-  const wb=s.state==='açık',lx=s.platform==='linux'; // Linux: tarayıcı proxy'si ve zapret yok
+  const wb=s.state==='açık',lx=!!s.platform&&s.platform!=='windows'; // Linux / macOS: tarayıcı proxy'si ve zapret yok
   $('brow').hidden=!wb;$('prow').hidden=!wb||lx;$('zsw').closest('.card').hidden=lx;
   if(wb)hx($('po')).v=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
     :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'

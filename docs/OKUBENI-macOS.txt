@@ -1,0 +1,67 @@
+LocalDNS - macOS sürümü
+=======================
+
+Discord'u ve erişim engelli siteleri açar. Mac'inizde çalışır; trafiğiniz
+hiçbir sunucuya gönderilmez. Adresler şifreli (güvenli) DNS'ten çözülür,
+engelli siteler kendiliğinden algılanıp yerel tünelden açılır.
+
+GEREKSİNİM
+macOS 11 (Big Sur) veya üstü.
+  LocalDNS-macos-arm64.tar.gz  Apple Silicon (M1, M2, M3, M4...)
+  LocalDNS-macos-amd64.tar.gz  Intel işlemcili Mac'ler
+Hangisi olduğunu  > Bu Mac Hakkında'daki "Çip" / "İşlemci" satırı söyler.
+
+KURULUM (önerilen: Terminal ile, tek seferde)
+Terminal'i açın (Uygulamalar > İzlenceler > Terminal) ve yapıştırın:
+  Apple Silicon:
+     curl -L https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS-macos-arm64.tar.gz | tar xz
+  Intel:
+     curl -L https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS-macos-amd64.tar.gz | tar xz
+Sonra:
+     cd LocalDNS
+
+Dosyayı tarayıcıyla indirdiyseniz: dosyaya çift tıklayıp açın, Terminal'de
+klasöre gidin ve macOS'un "geliştirici doğrulanamadı" engelini bir kez kaldırın:
+     cd ~/Downloads/LocalDNS
+     xattr -dr com.apple.quarantine .
+(LocalDNS, Apple'a para ödenerek imzalanmış bir uygulama değildir; kaynak kodu
+GitHub'dadır.)
+
+KULLANIM
+1. Başlatın (sistemin DNS ayarını değiştirdiği için yönetici şifresi istenir):
+     sudo ./localdns
+2. Arayüz tarayıcınızda açılır. Açılmazsa adresi kendiniz açın:
+     http://127.0.0.1:8053
+3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp (Cmd+Q)
+   yeniden açın. Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı.
+4. Kesmek için düğmeye yeniden basın. Programı kapatmak için Terminal'de
+   Ctrl+C. Kapanırken DNS ayarı kendiliğinden eski haline döner.
+
+NE DEĞİŞİR?
+Bağlanınca açık ağ hizmetlerinin (Wi-Fi, Ethernet...) DNS sunucusu
+127.0.0.1 yapılır (Sistem Ayarları > Ağ > Ayrıntılar > DNS'te görürsünüz).
+Önceki değerler yedeklenir; kesince aynen geri konur.
+Ayarlar ve yedekler: /Library/Application Support/LocalDNS
+
+DNS BOZULDU / İNTERNET ÇALIŞMIYOR
+Program beklenmedik şekilde kapandıysa yeniden başlatmak yeterlidir; kalan
+ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
+     sudo ./localdns -restore
+Elle düzeltmek isterseniz: Sistem Ayarları > Ağ > (Wi-Fi) > Ayrıntılar > DNS
+bölümünden 127.0.0.1'i silin.
+
+MAC'TE OLMAYANLAR
+- Ses düzeltmesi (zapret) yalnızca Windows'ta var.
+- Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
+  da kapsar.
+- Otomatik güncelleme yok: yeni sürümü yukarıdaki komutla yeniden indirin.
+  Uygulama yeni sürüm çıkınca haber verir.
+
+SEÇENEKLER
+  -start web     açılınca bağlan
+  -no-open       arayüzü tarayıcıda açma
+  -ui 8053       arayüz portu
+  -restore       kalan DNS ayarını geri al ve çık
+
+Sorun bildirmek için: arayüzde Loglar > Sorun raporu > "GitHub'da bildir".
+Kaynak kodu: https://github.com/utkuince07/LocalDNS
