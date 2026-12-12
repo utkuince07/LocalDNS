@@ -6,8 +6,8 @@ export default function Modes() {
     <section className="band deep" id="modlar">
       <div className="wrap">
         <div className="shead">
-          <h2>Ne açmak istiyorsan o mod</h2>
-          <p className="lead">Son seçtiğin mod hatırlanır. İkisi de yönetici izni ister ve kesince her şeyi geri alır.</p>
+          <h2>Tek düğme: Discord da, engelli siteler de</h2>
+          <p className="lead">Windows'ta mod seçmek yok: bağlanınca ikisi birlikte açılır. Yönetici izni ister ve kesince her şeyi geri alır.</p>
         </div>
         <div className="modes2">
           {MODES.map((m) => (

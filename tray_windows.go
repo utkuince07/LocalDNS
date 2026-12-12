@@ -66,11 +66,7 @@ const (
 	cmdOpen = 1
 	cmdConn = 2
 	cmdQuit = 3
-	cmdMode = 10 // + modeOrder içindeki sıra
 )
-
-// Tepsi menüsünde gösterilen modlar
-var modeOrder = []string{"discord", "web"}
 
 type notifyIconData struct {
 	CbSize           uint32
@@ -179,7 +175,7 @@ func trayTip() string {
 	s := eng.snapshot()
 	switch s.State {
 	case "açık":
-		return "LocalDNS – Bağlı (" + modeNames[s.Mode] + " modu)"
+		return "LocalDNS – Bağlı"
 	case "başlıyor":
 		return "LocalDNS – Bağlanıyor…"
 	case "duruyor":
@@ -208,7 +204,7 @@ func (t *tray) menu() {
 	appendMenu(m, mfString, cmdOpen, "LocalDNS'i aç")
 	pSetMenuDefaultItem.Call(m, cmdOpen, 0)
 	busy := s.State == "başlıyor" || s.State == "duruyor"
-	label := "Bağlan (" + modeNames[s.Mode] + " modu)"
+	label := tr("Bağlan", "Connect")
 	if s.State == "açık" {
 		label = "Bağlantıyı kes"
 	}
@@ -217,18 +213,6 @@ func (t *tray) menu() {
 		fl |= mfGrayed
 	}
 	appendMenu(m, fl, cmdConn, label)
-	appendMenu(m, mfSeparator, 0, "")
-	// Mod seçimi: bağlıysa yeni modla yeniden bağlanır
-	for i, md := range modeOrder {
-		f := uintptr(mfString)
-		if md == s.Mode {
-			f |= mfChecked
-		}
-		if busy {
-			f |= mfGrayed
-		}
-		appendMenu(m, f, uintptr(cmdMode+i), tr(modeNames[md]+" modu", modeNames[md]+" mode"))
-	}
 	appendMenu(m, mfSeparator, 0, "")
 	appendMenu(m, mfString, cmdQuit, tr("Çıkış", "Quit"))
 
@@ -249,10 +233,6 @@ func (t *tray) menu() {
 		}
 	case cmdQuit:
 		t.quit()
-	default:
-		if i := int(cmd) - cmdMode; i >= 0 && i < len(modeOrder) {
-			go eng.SwitchMode(modeOrder[i])
-		}
 	}
 }
 

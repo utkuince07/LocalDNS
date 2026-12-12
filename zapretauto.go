@@ -50,8 +50,8 @@ func stopZapretWizard() {
 func (e *Engine) StartZapretWizard() error {
 	s := e.snapshot()
 	if s.State != "açık" || !hasDiscord(s.Mode) {
-		return errors.New(tr("Önce Discord modunda bağlan, sonra Discord'da bir ses kanalına gir.",
-			"Connect in Discord mode first, then join a voice channel in Discord."))
+		return errors.New(tr("Önce bağlan, sonra Discord'da bir ses kanalına gir.",
+			"Connect first, then join a voice channel in Discord."))
 	}
 	stopZapretWizard()
 	if !zapretEnabled() {

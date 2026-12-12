@@ -3,7 +3,7 @@ LocalDNS
 
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
-Ana sayfada modu (Discord / Web) seç, büyük yuvarlak güç düğmesine bas.
+Ana sayfadaki büyük yuvarlak güç düğmesine bas.
 
 Sistem tepsisi:
   - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
@@ -15,30 +15,28 @@ Sistem tepsisi:
   - Simge görünmüyorsa saatin yanındaki ^ okuna tıkla; oradan görev çubuğuna
     sürükleyerek hep görünür yapabilirsin.
 
-Modlar
-------
-  Discord - Yalnızca Discord adresleri (discord.com, discord.gg, discord.media ...).
-     Windows'a "bu adresleri 127.0.0.1'e sor" kuralı (NRPT) eklenir. Diğer bütün
-     programlar ve siteler normal DNS'ini kullanmaya devam eder. Yönetici izni ister.
-     Ses düzeltmesi Ayarlar'dan açıldıysa ses (UDP) aşması da bu modda çalışır.
-     Bağlandıktan sonra Discord'u tamamen kapatıp yeniden aç.
-
-  Web - Erişim engelli siteler için. Bilgisayarın bütün DNS sorguları LocalDNS'ten
-     geçer. Her ad hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı
-     engel sayfası adresi verirse site engelli sayılır ve Discord modundaki gibi
-     bölünmüş bağlantıyla (tünel) açılır. Engelsiz sitelere dokunulmaz. Yönetici
-     izni ister. Tarayıcı açıksa tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i
-     (ör. Opera VPN) ve kendi "DNS-over-HTTPS / güvenli DNS" ayarı kapalı olmalı.
-     Ana sayfadaki "Tarayıcı" satırı "Proxy'yi kullanıyor" demeli.
-     IP adresinden engellenen siteleri açamaz.
+Ne açar?
+--------
+Windows'ta tek mod var: Discord + Web. Bağlanınca ikisi birlikte açılır:
+  - Discord: Discord uygulaması ve sesli sohbet. Ses düzeltmesi Ayarlar'dan
+    açıldıysa ses (UDP) aşması da çalışır. Bağlandıktan sonra Discord'u tamamen
+    kapatıp yeniden aç.
+  - Engelli siteler: bilgisayarın bütün DNS sorguları LocalDNS'ten geçer. Her ad
+    hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı engel sayfası
+    adresi verirse site engelli sayılır ve bölünmüş bağlantıyla (tünel) açılır.
+    Engelsiz sitelere dokunulmaz. Tarayıcı açıksa tamamen kapatıp yeniden aç;
+    tarayıcının kendi VPN'i (ör. Opera VPN) ve kendi "DNS-over-HTTPS / güvenli
+    DNS" ayarı kapalı olmalı. Ana sayfadaki "Tarayıcı" satırı "Proxy'yi
+    kullanıyor" demeli.
+Yönetici izni ister. Kesince her şey geri alınır. IP adresinden engellenen siteleri açamaz.
 
 Site açılmıyorsa: Site testi
 ----------------------------
 Ayarlar > "Site testi"ne sitenin adresini yaz (ör. ornek.com) ve "Test et"e bas.
 Sağlayıcının DNS'i ile güvenli DNS karşılaştırılır, siteye bağlanılır ve her bölme
 yöntemi tek tek denenir; sonunda engelin türü yazar:
-  - "yalnızca DNS ile engellenmiş"   -> Web modu açar.
-  - "adına (SNI) bakılarak engelleniyor" ve çalışan yöntemler -> Web modu o
+  - "yalnızca DNS ile engellenmiş"   -> LocalDNS açar.
+  - "adına (SNI) bakılarak engelleniyor" ve çalışan yöntemler -> LocalDNS o
     yöntemlerle açar.
   - "hiçbiri işe yaramadı"            -> sağlayıcının DPI'ı bu yöntemleri tanıyor.
   - "siteye bağlanılamıyor"           -> IP engeli; LocalDNS bunu aşamaz.
@@ -47,7 +45,7 @@ Sonuç Loglar sekmesine de yazılır; sorun bildirirken oradan kopyala.
 Reklam engelleyici
 ------------------
 Ayarlar > "Reklam engelleyici"yi aç. Bağlıyken reklam ve izleme adresleri DNS'te
-kesilir; tarayıcıda ve bütün programlarda geçerlidir (Discord modunda da bütün
+kesilir; tarayıcıda ve bütün programlarda geçerlidir (bağlıyken bütün
 adresler LocalDNS'e sorulur). "Normal" liste çoğu kişi için yeterlidir, "Güçlü"
 daha çok adres keser ama bazı siteleri bozabilir. Açılmayan bir siteyi "İzin
 verilenler"e ekle. Liste (Hagezi) haftada bir GitHub'dan yenilenir. YouTube video
@@ -127,7 +125,7 @@ Discord uygulamasında ses (zapret)
 Ses sunucuları (discord.media) tünele alınmaz: güvenli DNS ile gerçek adresleri
 verilir ve Discord sese doğrudan bağlanır. Çoğu bağlantıda bu yeterlidir.
 
-"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Yalnızca Discord modu açıkken
+"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Bağlıyken
 Discord uygulamasında ses hâlâ "RTC Bağlanıyor"da kalıyorsa Ayarlar'dan aç.
 
 Bazı internet sağlayıcıları Discord UYGULAMASININ ses paketlerini (UDP) engeller;
@@ -173,7 +171,7 @@ varsa zapret çalıştırılmaz, yeniden indirilir. Ayar betiği diske yazılmaz
 İnternet gittiyse
 -----------------
 LocalDNS çökerse ya da bilgisayar aniden kapanırsa yönlendirme kuralı Windows'ta kalabilir
-ve Discord açılmayabilir (Web modundaysan hiçbir site açılmayabilir). LocalDNS'i tekrar
+ve Discord açılmayabilir (bazı siteler de açılmayabilir). LocalDNS'i tekrar
 açman yeterli: açılışta bunu fark edip kuralı kaldırır. Olmazsa
 Ayarlar'daki "DNS'i onar" butonuna bas (yönetici izni ister).
 

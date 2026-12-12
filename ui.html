@@ -64,16 +64,13 @@ header{padding:16px 16px 0}
 #sub{margin:4px 0 0;color:var(--mut);font-size:12.5px}
 #gol{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 8px}
 
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modes button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px 11px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
-.modes button svg{width:22px;height:22px;color:var(--mut)}
-.modes b{font-size:14px;font-weight:650}
-.modes small{font-size:11.5px;color:var(--mut);line-height:1.3}
-.modes button:hover{border-color:#3a414c}
-.modes button[aria-checked=true]{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}
-.modes button[aria-checked=true] svg{color:var(--ac)}
-.modes button[disabled]{cursor:default}.modes button[disabled]:not([aria-checked=true]){opacity:.4}
-.modes button:focus-visible{outline:2px solid var(--ac)}
+.mode1{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);transition:border-color .15s,background .15s}
+.mode1 .mi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--card2,var(--line))}
+.mode1 svg{width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode1 div{display:flex;flex-direction:column;gap:2px;margin-inline-start:4px;min-width:0}
+.mode1 b{font-size:14px;font-weight:650}
+.mode1 small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.mode1.on{border-color:var(--ac);background:linear-gradient(var(--acd),var(--acd)),var(--card)}.mode1.on svg{stroke:var(--ac)}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile.wide{grid-column:1/-1}
@@ -219,10 +216,10 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     </div>
   </div>
 
-  <div class=lbl>Mod</div>
-  <div class=modes role=radiogroup aria-label="Kullanım modu">
-    <button role=radio data-m=discord aria-checked=false><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg><b>Discord</b><small>Sadece Discord, ses dahil</small></button>
-    <button role=radio data-m=web aria-checked=false><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Web</b><small>Erişim engelli siteler</small></button>
+  <div class=mode1 id=mode1>
+    <span class=mi><svg viewBox="0 0 24 24" aria-hidden=true><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg></span>
+    <span class=mi><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+    <div><b>Discord + Web</b><small>Discord (ses dahil) ve erişim engelli siteler birlikte</small></div>
   </div>
 
   <div class=lbl>Durum</div>
@@ -283,7 +280,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
   </div>
   <div class=card>
     <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
-    <p class=hint>Varsayılan olarak kapalı. Yalnızca Discord modunda, Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
+    <p class=hint>Varsayılan olarak kapalı. Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
     <div class="lbl" style="margin:0 0 6px">Yöntem</div>
     <div class="seg prof" role=radiogroup aria-label="Ses aşma yöntemi">
       <button role=radio data-p=1 aria-checked=true>1 · Standart</button>
@@ -400,7 +397,7 @@ const EN={
 'Listeyi şimdi güncelle':'Update lists now','Zararlı site koruması':'Malicious site protection',
 'Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.':'Blocks known scam, phishing (fake bank / login pages) and malware sites before you connect. Works in browsers and apps while connected.',
 'Ses düzeltmesi (zapret)':'Voice fix (zapret)','Ses düzeltmesi':'Voice fix',
-'Varsayılan olarak kapalı. Yalnızca Discord modunda, Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Discord modunda bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur.':'Off by default. Turn it on only if voice still doesn\'t connect in the Discord app (Discord mode); needed when your ISP blocks voice packets. The official zapret release is downloaded automatically and touches only Discord voice ports.',
+'Varsayılan olarak kapalı. Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur.':'Off by default. Turn it on only if voice still doesn\'t connect in the Discord app; needed when your ISP blocks voice packets. The official zapret release is downloaded automatically and touches only Discord voice ports.',
 'Yöntem':'Method','Ses aşma yöntemi':'Voice method','1 · Standart':'1 · Standard','2 · Güçlü':'2 · Strong','3 · Alternatif':'3 · Alternative',
 'Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord\'da ses kanalından çıkıp tekrar gir. Discord\'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.':'If voice is stuck on "RTC Connecting", pick the next method and rejoin the voice channel after each choice. Turning off Discord Settings > Voice & Video > "Quality of Service High Packet Priority" also helps.',
 'Yöntemleri otomatik dene':'Try methods automatically','Yeniden indir':'Download again','Şimdi indir':'Download now','İndiriliyor…':'Downloading…',
@@ -418,6 +415,9 @@ const EN={
 'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.':'Only Discord addresses are redirected (voice included). Other sites and apps use the normal DNS. Needs administrator permission.',
 'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.':'For blocked websites: addresses are resolved via secure DNS, and blocked sites are detected and opened through the tunnel like in Discord mode. Needs administrator permission.',
 'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Web mode is on. Blocked sites are detected and opened through the tunnel.',
+'Discord (ses dahil) ve erişim engelli siteler birlikte':'Discord (voice included) and blocked websites together',
+'Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer. Yönetici izni ister.':'Discord and blocked websites open together: addresses are resolved via secure DNS, blocked sites are detected automatically and go through the tunnel. Requires administrator permission.',
+'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.':'Discord and blocked websites are open. Blocked sites are detected automatically and go through the tunnel.',
 'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.':'Discord mode is on. Discord addresses are redirected; everything else is normal.',
 ' için Windows yönetici izni istiyor.':' needs Windows administrator permission.','Doğrudan':'Direct','güvenli DNS':'secure DNS','Yöntem ':'Method ',
 'Antivirüs engelledi':'Blocked by antivirus','ayarlardan aç':'turn on in Settings','Kurulu: ':'Installed: ','Henüz kurulmadı.':'Not installed yet.',
@@ -495,10 +495,8 @@ function translateDOM(root){
   document.documentElement.lang=LANG;document.documentElement.dir=RTL[LANG]?'rtl':'ltr';
 }
 
-const MN={discord:'Discord modu',web:'Web modu'};const mn=m=>T(MN[m]);
-const DESC={discord:'Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer siteler ve uygulamalar normal DNS\'i kullanır. Yönetici izni ister.',
- web:'Erişim engelli siteler için: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp Discord modundaki gibi tünelden açılır. Yönetici izni ister.'};
-let S=null,sel=null,fails=0;
+const DESC='Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS\'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer. Yönetici izni ister.';
+let S=null,fails=0;
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
 // hx(e).v=html: içerik değişmediyse DOM'a dokunmaz (her saniyelik yenilemede gereksiz yeniden çizim olmasın)
@@ -506,18 +504,17 @@ function hx(e){return{set v(x){if(e._h!==x){e._h=x;e.innerHTML=x;}}};}
 function tx(e){return{set v(x){x=String(x);if(e.textContent!==x)e.textContent=x;}};}
 function render(){
   const s=S,busy=['başlıyor','duruyor','yeniden'].includes(s.state),run=busy||s.state==='açık';
-  if(!sel||run)sel=s.mode;
-  document.querySelectorAll('.modes button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.m===sel);b.disabled=run;});
+  $('mode1').classList.toggle('on',s.state==='açık');
   const cls=s.state==='açık'?'on':busy?'busy':s.state==='hata'?'err':'';
   $('big').className=cls;
   tx($('big')).v=T({'açık':'Bağlı','başlıyor':'Bağlanıyor…','duruyor':'Kesiliyor…','yeniden':'İzin bekleniyor','hata':'Hata'}[s.state]||'Kapalı');
-  tx($('sub')).v=s.msg||(s.state==='açık'?T(s.mode==='web'?'Web modu etkin. Engelli siteler algılanıp tünelden açılıyor.':'Discord modu etkin. Discord adresleri yönlendiriliyor; diğer her şey normal.')
-    :s.state==='yeniden'?mn(s.mode)+T(' için Windows yönetici izni istiyor.')
-    :T(DESC[sel]));
+  tx($('sub')).v=s.msg||(s.state==='açık'?T('Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.')
+    :s.state==='yeniden'?'Discord + Web'+T(' için Windows yönetici izni istiyor.')
+    :T(DESC));
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
-  const vr=s.state==='açık'&&s.mode==='discord';
-  const wb=s.state==='açık'&&s.mode==='web';$('brow').hidden=!wb;$('prow').hidden=!wb;
+  const vr=s.state==='açık';
+  const wb=s.state==='açık';$('brow').hidden=!wb;$('prow').hidden=!wb;
   if(wb)hx($('po')).v=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
     :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'
     :'<span class=wn>'+T('Tarayıcı proxy ayarını henüz almadı')+'</span> <small class=dim>· '+T("tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN'i kapalı olmalı")+'</small>';
@@ -550,8 +547,7 @@ async function tick(){
   catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
 document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
-document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{if(b.disabled)return;sel=b.dataset.m;post('/api/mode',{mode:sel});if(S)render();});
-$('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:sel});tick();};
+$('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:'web'});tick();};
 // Sekmeler: seçili sekmenin arkasındaki vurgu kayarak gider, sayfa da o yönden gelir
 const TABS=['home','set','stat','log'];let curTab='home';
 function moveInd(instant){
@@ -764,7 +760,7 @@ function renderWizard(w,s){
       :w.result==='none'?'<span class=wn>'+T('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.')+'</span>'
       :'<span class=bad>'+T('zapret başlatılamadı. Ana sayfadaki hata mesajına bak.')+'</span>';
   }else box.hidden=true;
-  $('wzb').hidden=w.on;$('wzb').disabled=!(s.state==='açık'&&s.mode==='discord');
+  $('wzb').hidden=w.on;$('wzb').disabled=s.state!=='açık';
 }
 $('wzb').onclick=async()=>{const r=await post('/api/zapret/auto',{enabled:true});if(r&&r.error)say(T('Yapılamadı'),r.error);tick();};
 function renderExtra(s){

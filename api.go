@@ -149,9 +149,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewDecoder(io.LimitReader(r.Body, 10000)).Decode(&body)
 	mode := body.Mode
-	if !validMode(mode) {
-		mode = "discord"
-	}
+	mode = normMode(mode)
 	switch r.URL.Path {
 	case "/api/start":
 		eng.Start(mode)

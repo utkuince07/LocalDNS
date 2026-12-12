@@ -12,7 +12,7 @@ export const APP = {
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
   { id: 'uygulama', label: 'Uygulama' },
-  { id: 'modlar', label: 'Modlar' },
+  { id: 'modlar', label: 'Ne açar?' },
   { id: 'reklam', label: 'Reklam' },
   { id: 'ozellikler', label: 'Özellikler' },
   { id: 'ses', label: 'Ses' },
@@ -20,11 +20,13 @@ export const NAV = [
   { id: 'sss', label: 'SSS' },
 ];
 
+// Windows'ta tek mod (Discord + Web): ikisini birlikte açar
+export const MODE = { name: 'Discord + Web', short: 'Discord (ses dahil) ve erişim engelli siteler birlikte' };
 export const MODES = [
-  { id: 'discord', icon: 'head', name: 'Discord', short: 'Sadece Discord, ses dahil',
+  { id: 'discord', icon: 'head', name: 'Discord',
     lead: 'Discord uygulaması, tarayıcıda Discord ve sesli sohbet.',
-    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Diğer sitelere ve programlara dokunmaz', 'Ses yine de bağlanmazsa isteğe bağlı UDP aşması (zapret)'] },
-  { id: 'web', icon: 'globe', name: 'Web', short: 'Erişim engelli siteler',
+    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Ses doğrudan bağlanır; gerekirse isteğe bağlı UDP aşması (zapret)'] },
+  { id: 'web', icon: 'globe', name: 'Engelli siteler',
     lead: 'Erişim engeli konmuş sitelere tarayıcıdan girmek için.',
     points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve tünelden açılır', 'Tarayıcının LocalDNS\'i kullanıp kullanmadığı ana sayfada görünür', 'IP adresinden engellenen siteleri açamaz'] },
 ];
@@ -58,7 +60,7 @@ export const SITETEST = [
 ];
 
 export const VERDICTS = [
-  { k: 'ok', t: 'Yalnızca DNS engeli', d: 'Web modu açar.' },
+  { k: 'ok', t: 'Yalnızca DNS engeli', d: 'LocalDNS açar.' },
   { k: 'ok', t: 'Ada (SNI) bakan engel', d: 'Çalışan yöntemler listelenir; tünel onları kullanır.' },
   { k: 'bad', t: 'Hiçbir yöntem işe yaramadı', d: 'Sağlayıcının filtresi bu yöntemleri tanıyor.' },
   { k: 'bad', t: 'Siteye bağlanılamıyor', d: 'IP engeli. Bunu DNS ya da bölme aşamaz.' },
@@ -115,7 +117,7 @@ export const INSTALL = [
   { title: 'İndir', text: 'LocalDNS.zip dosyasını indir.' },
   { title: 'Çıkar', text: 'Zip\'e sağ tıkla, "Tümünü ayıkla"yı seç.' },
   { title: 'Aç', text: 'LocalDNS.exe\'ye çift tıkla, yönetici iznine "Evet" de.' },
-  { title: 'Bağlan', text: "Modu seç (Discord ya da Web), güç düğmesine bas. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç." },
+  { title: 'Bağlan', text: "Güç düğmesine bas: Discord ve engelli siteler birlikte açılır. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç." },
 ];
 
 export const ANDROID_INSTALL = [
@@ -131,8 +133,8 @@ export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord modunda yalnızca Discord uygulaması, "Tüm uygulamalar" modunda tarayıcı da, "Seçtiğim uygulamalar" modunda yalnızca Ayarlar\'da işaretlediğin uygulamalar LocalDNS\'ten geçer. Ses doğrudan gider.' },
   { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
-  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Discord modunda Windows'a yalnızca Discord adresleri için kural eklenir. Web modunda ve reklam engelleyici açıkken bütün adresler LocalDNS'in güvenli DNS'inden çözülür; Web modunda tarayıcıya bir proxy betiği de verilir. Bağlantıyı kesince hepsi geri alınır." },
-  { q: 'Web modunda site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne (Android'de Loglar sekmesinde) sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
+  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Bağlıyken bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
+  { q: 'Engelli bir site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne (Android'de Loglar sekmesinde) sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
   { q: 'Reklam engelleyici her reklamı keser mi?', a: 'Sitelerin ve uygulamaların çoğundaki reklam ve izleyicileri keser, çünkü onları sunan adreslere bağlanılamaz. YouTube video reklamları ve Instagram/Facebook akışındaki reklamlar içerikle aynı adresten geldiği için kesilemez. Tarayıcıda "güvenli DNS" (Android\'de Ayarlar › Ağ › Özel DNS) açıksa tarayıcı LocalDNS\'i atlar; kapalı olmalı.' },
   { q: 'Bilgisayar ya da telefon açılınca kendiliğinden başlar mı?', a: 'Yalnızca sen istersen. Ayarlar > Başlangıç ve uyarılar\'da "Windows açılınca başlat" ve "Açılınca bağlan" anahtarları var (Android\'de yalnızca "Uygulama açılınca bağlan"); hepsi varsayılan olarak kapalı. Kapalıyken LocalDNS\'i her zamanki gibi elle açıp bağlanırsın. Android\'in "Her zaman açık VPN" ayarı da desteklenir.' },
   { q: 'Reklam engelleyici bir siteyi bozdu, ne yapmalıyım?', a: 'Loglar sekmesindeki "Son engellenenler" listesinde o sitenin adresini bul ve "İzin ver"e bas; yeniden bağlanmaya gerek kalmadan açılır. Sorun sürerse "Sorun raporunu kopyala" ile raporu GitHub\'daki sorun kaydına yapıştırabilirsin; rapora ziyaret ettiğin siteler girmez.' },

@@ -1,4 +1,4 @@
-// LocalDNS: Discord'u ve erişim engelli siteleri açan DNS + DPI aşma uygulaması (Discord ve Web modu).
+// LocalDNS: Discord'u ve erişim engelli siteleri açan DNS + DPI aşma uygulaması (Windows: tek mod, Discord + Web).
 // Ortak parçalar: bayraklar, yollar, kayıt, ayarlar, PowerShell betiği.
 package main
 
@@ -130,16 +130,14 @@ func tr(trText, enText string) string {
 
 var (
 	cfgMu sync.Mutex
-	cfg   = Config{Mode: "discord"}
+	cfg   = Config{Mode: "web"}
 )
 
 func loadConfig() {
 	if b, err := os.ReadFile(filepath.Join(dataDir, "config.json")); err == nil {
 		_ = json.Unmarshal(b, &cfg)
 	}
-	if !validMode(cfg.Mode) {
-		cfg.Mode = "discord"
-	}
+	cfg.Mode = normMode(cfg.Mode)
 }
 
 func saveConfig() {
@@ -164,12 +162,15 @@ func zapretProfile() int {
 	return cfg.ZapretProfile
 }
 
-// Modlar: discord (yalnızca Discord, ses dahil) | web (erişim engelli siteler)
+// Windows'ta tek mod var: "web" = Discord (ses dahil) + erişim engelli siteler birlikte. Eski sürümlerin
+// "discord" değeri (ayar dosyası, ayar dışa aktarımı, güncelleyicinin -start bayrağı) aynı moda çevrilir.
 func validMode(m string) bool { return m == "discord" || m == "web" }
 
-var modeNames = map[string]string{"discord": "Discord", "web": "Web"}
+func normMode(string) string { return "web" }
 
-func hasDiscord(m string) bool { return m == "discord" }
+var modeNames = map[string]string{"discord": "Discord + Web", "web": "Discord + Web"}
+
+func hasDiscord(m string) bool { return validMode(m) }
 
 // ---------- PowerShell betiği (NRPT / PAC ayarla, geri al) ----------
 // Betik diske yazılmaz: yönetici olarak çalışan PowerShell'e ortam değişkeniyle verilir. Böylece başka bir

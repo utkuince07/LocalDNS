@@ -215,8 +215,8 @@ func siteTest(host string) siteReport {
 	switch {
 	case r.DirectOK && r.DNSBlocked:
 		r.Kind = "dns"
-		r.Verdict = tr("Site yalnızca DNS ile engellenmiş. Web modu bu siteyi açar; açılmıyorsa tarayıcıyı tamamen kapatıp yeniden aç, tarayıcının VPN'i ve \"güvenli DNS\" ayarı kapalı olsun.",
-			"The site is blocked only by DNS. Web mode opens it; if it doesn't, close the browser completely and reopen it, with the browser's VPN and \"secure DNS\" off.")
+		r.Verdict = tr("Site yalnızca DNS ile engellenmiş. LocalDNS bağlıyken bu siteyi açar; açılmıyorsa tarayıcıyı tamamen kapatıp yeniden aç, tarayıcının VPN'i ve \"güvenli DNS\" ayarı kapalı olsun.",
+			"The site is blocked only by DNS. LocalDNS opens it while connected; if it doesn't, close the browser completely and reopen it, with the browser's VPN and \"secure DNS\" off.")
 	case r.DirectOK:
 		r.Kind = "ok"
 		r.Verdict = tr("Bu bilgisayardan siteye engelsiz bağlanılıyor. Tarayıcıda açılmıyorsa tarayıcının VPN'ini ve \"güvenli DNS\" ayarını kapatıp tarayıcıyı yeniden aç.",
@@ -224,7 +224,7 @@ func siteTest(host string) siteReport {
 	case len(works) > 0:
 		r.Kind = "sni"
 		r.Verdict = tr("Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: ", "The site is blocked by its name (SNI). LocalDNS can open it with: ") + strings.Join(localNames(works), ", ") +
-			tr(". Web modunda tarayıcı bu siteye tünelden bağlanır.", ". In Web mode the browser connects to it through the tunnel.")
+			tr(". Bağlıyken tarayıcı bu siteye tünelden bağlanır.", ". While connected the browser reaches it through the tunnel.")
 	default:
 		r.Kind = "dpi"
 		r.Verdict = tr("Site engelli ve LocalDNS'in yöntemlerinin hiçbiri bu bağlantıda işe yaramadı (sağlayıcının DPI'ı bu yöntemleri tanıyor).",

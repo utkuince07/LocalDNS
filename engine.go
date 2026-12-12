@@ -1,10 +1,9 @@
 // Motor: modları başlatır, durdurur, ayarları geri alır.
 //
-//	Discord: yalnızca Discord adreslerinin DNS sorguları LocalDNS'e gider (Windows NRPT kuralı); 443 yönlendirmesi
-//	         ve isteğe bağlı zapret ile ses (UDP) aşması açılır. Diğer sitelere dokunulmaz.
-//	Web    : erişim engelli siteler için. Bütün DNS sorguları güvenli DNS'ten çözülür (NRPT "." kuralı), böylece
-//	         sağlayıcının engel sayfası adresi hiç dönmez. Ayrıca tarayıcıya proxy betiği (PAC) verilir; proxy'yi
-//	         kullanan tarayıcılarda bağlantının ilk paketi bölünerek ad (SNI) engeli de aşılır.
+//	Tek mod (Discord + Web): bütün DNS sorguları güvenli DNS'ten çözülür (NRPT "." kuralı), böylece sağlayıcının
+//	engel sayfası adresi hiç dönmez. Discord adresleri ve engelli algılanan siteler 443 yönlendirmesiyle tünelden
+//	geçer; tarayıcıya proxy betiği (PAC) verilir ve proxy'yi kullanan programlarda bağlantının ilk paketi bölünerek
+//	ad (SNI) engeli aşılır. İsteğe bağlı zapret ile Discord sesi (UDP) de aşılır.
 package main
 
 import (
@@ -75,6 +74,7 @@ func (e *Engine) setMode(m string) {
 	if e.State != "kapalı" && e.State != "hata" {
 		return
 	}
+	m = normMode(m)
 	e.Mode, e.Msg = m, ""
 	if e.State == "hata" {
 		e.State = "kapalı"
@@ -92,6 +92,7 @@ func (e *Engine) Start(mode string) {
 		e.mu.Unlock()
 		return
 	}
+	mode = normMode(mode)
 	e.Mode = mode
 	domains := domainsFor(mode)
 	if !e.Admin {
@@ -127,16 +128,8 @@ func (e *Engine) Start(mode string) {
 		go historyLoop(ctx)
 		go voicePingLoop(ctx)
 		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
-		if mode == "web" {
-			applog("[OK] Web modu açık: adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())
-		} else {
-			if len(domains) == 1 && domains[0] == "." {
-				applog("[OK] Discord modu açık; reklam engelleyici için bütün DNS sorguları LocalDNS'ten geçiyor.")
-			} else {
-				applog("[OK] Discord modu açık: %s", strings.Join(domains, ", "))
-			}
-			go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
-		}
+		applog("[OK] Bağlı: Discord ve bütün adresler güvenli DNS'ten (%s) çözülüyor; engelli siteler kendiliğinden algılanıp tünelden açılıyor.", dnsLabel())
+		go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
 		go func() {
 			if !probe() {
 				applog("[!] DNS sunucularına (%s) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", dnsLabel())
@@ -163,9 +156,7 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		} else {
 			applog("[i] Engel algılama için sağlayıcı DNS'i: %s", strings.Join(isp, ", "))
 		}
-		if !startSNI() {
-			return "", errors.New(tr("443 portu başka bir program tarafından kullanılıyor; Web modu açılamadı", "Port 443 is used by another program; Web mode couldn't start"))
-		}
+		sni := startSNI() // 443 doluysa tarayıcılar yine proxy'den (PAC) geçer
 		startHTTP80()
 		webOn.Store(true)
 		dnsOK := routeOn(domains)
@@ -180,6 +171,12 @@ func (e *Engine) apply(mode string, domains []string) (string, error) {
 		}
 		if !pacOK {
 			msg = tr("Tarayıcı proxy ayarı yapılamadı; adresler yine güvenli DNS'ten çözülür. ", "The browser proxy couldn't be set; addresses are still resolved via secure DNS. ") + msg
+		}
+		if !sni {
+			if !pacOK {
+				return "", errors.New(tr("443 portu başka bir program tarafından kullanılıyor ve tarayıcı proxy ayarı yapılamadı", "Port 443 is used by another program and the browser proxy couldn't be set"))
+			}
+			msg = tr("443 portu başka bir program tarafından kullanılıyor: Discord uygulaması bağlanamayabilir, tarayıcılar proxy'den çalışır. ", "Port 443 is used by another program: the Discord app may not connect; browsers work through the proxy. ") + msg
 		}
 		return msg, nil
 	}

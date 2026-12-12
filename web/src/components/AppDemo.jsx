@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import { APP, MODES, METHODS, SITETEST } from '../data.js';
+import { APP, MODE, METHODS, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
 
 const BIG = { 'kapalı': 'Kapalı', 'başlıyor': 'Bağlanıyor…', 'açık': 'Bağlı', 'duruyor': 'Kesiliyor…' };
-const SUB = {
-  discord: 'Discord adresleri yönlendiriliyor; diğer her şey normal.',
-  web: 'Siteler güvenli DNS ve bölünmüş bağlantıyla açılıyor.',
-};
-const DESC = {
-  discord: "Yalnızca Discord adresleri yönlendirilir (ses dahil). Diğer her şey normal DNS'i kullanır.",
-  web: "Erişim engelli siteler için: bütün adresler güvenli DNS'ten çözülür, tarayıcıda bağlantı bölünür.",
-};
+const SUB = 'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.';
+const DESC = "Discord ve erişim engelli siteler birlikte açılır: adresler güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer.";
 const TABS = [['home', 'Ana sayfa'], ['set', 'Ayarlar'], ['stat', 'İstatistik'], ['log', 'Loglar']];
 // Uygulamadaki sekme simgeleriyle aynı
 const TAB_ICONS = {
@@ -28,11 +22,10 @@ const WIZ_SEC = 30;
 const VERDICT = 'Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).';
 
 export default function AppDemo({ demo }) {
-  const { state, mode, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked } = demo;
+  const { state, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked } = demo;
   const on = state === 'açık';
   const busy = state === 'başlıyor' || state === 'duruyor';
   const cls = on ? 'on' : busy ? 'busy' : '';
-  const modeName = MODES.find((m) => m.id === mode).name;
   const [zapret, setZapret] = useState(false);
   const [site, setSite] = useState('ornek-site.com');
   const [test, setTest] = useState(null); // null | 'run' | 'done'
@@ -70,7 +63,7 @@ export default function AppDemo({ demo }) {
   // Ses yöntemlerini sırayla dener; kullanıcı "Ses geliyor"a basınca o yöntemde kalır
   const stopWiz = (text) => { clearInterval(wizT.current); setWiz(text ? { done: text } : null); };
   const startWiz = () => {
-    if (!(on && mode === 'discord')) { setWiz({ done: 'Önce Discord modunda bağlan.' }); return; }
+    if (!on) { setWiz({ done: 'Önce bağlan.' }); return; }
     if (!zapret) setZapret(true);
     let step = 1;
     let left = WIZ_SEC;
@@ -139,30 +132,25 @@ export default function AppDemo({ demo }) {
               </button>
               <div>
                 <strong className={cls} aria-live="polite">{BIG[state]}</strong>
-                <small>{on ? `${modeName} modu etkin. ${SUB[mode]}` : DESC[mode]}</small>
+                <small>{on ? SUB : DESC}</small>
                 <u>{on ? 'Kesmek için dokun' : busy ? 'Bekleyin…' : 'Bağlanmak için dokun'}</u>
               </div>
             </div>
-            <div className="lb">Mod</div>
-            <div className="md" role="radiogroup" aria-label="Mod">
-              {MODES.map((m) => (
-                <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'on' : ''}
-                  disabled={state !== 'kapalı'} onClick={() => demo.setMode(m.id)}>
-                  <Icon name={m.icon} size={19} /><b>{m.name}</b><small>{m.short}</small>
-                </button>
-              ))}
+            <div className={`md1 ${on ? 'on' : ''}`}>
+              <span><Icon name="head" size={18} /></span><span><Icon name="globe" size={18} /></span>
+              <div><b>{MODE.name}</b><small>{MODE.short}</small></div>
             </div>
             <div className="lb">Durum</div>
             {on ? (
               <div className="ti">
-                {mode === 'web' && <>
+                <>
                   <div className="w"><span>Engelli siteler</span><b><i>{tunnels ? `${Math.min(tunnels, 3)} engelli site tünelden açılıyor` : 'Henüz engelli site açılmadı'}</i></b></div>
                   <div className="w"><span>Tarayıcı</span><b><i>Proxy'yi kullanıyor</i> <small>· {queries} bağlantı</small></b></div>
-                </>}
-                {mode === 'discord' && <>
+                </>
+                <>
                   <div><span>Ses sunucusu</span><b>{voice ? <><i>Doğrudan</i> <small>· 38 ms · güvenli DNS</small></> : <small>Bir ses kanalına gir</small>}</b></div>
                   <div><span>UDP ses aşması</span><b>{zapret ? <i>Açık</i> : 'Kapalı'} <small>{zapret ? `· yöntem ${method}` : "· gerekirse Ayarlar'dan"}</small></b></div>
-                </>}
+                </>
                 <div><span>Çalışma süresi</span><b>{formatUptime(uptime)}</b></div>
                 <div><span>DNS sorgusu</span><b>{queries}</b></div>
               </div>

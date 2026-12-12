@@ -20,8 +20,8 @@
 <table align="center">
   <tr>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: Discord modunda bağlı, ses sunucusu gecikmesiyle"><br>
-      <b>🖥️ Windows</b><br><sub>Discord modunda bağlı</sub>
+      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: bağlı, ses sunucusu gecikmesiyle"><br>
+      <b>🖥️ Windows</b><br><sub>Bağlı</sub>
     </td>
     <td align="center" valign="bottom">
       <img src="docs/screenshots/android-app-v2.png" width="440" alt="LocalDNS Android: ana sayfa ve Loglar sekmesindeki son engellenenler ile sorun raporu"><br>
@@ -42,8 +42,8 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 
 ## Ne yapar?
 
-- **İki mod.** **Discord** modunda sadece Discord adresleri LocalDNS'ten geçer; bilgisayarın geri kalanı her zamanki
-  gibi çalışır. **Web** modu (Windows) erişim engelli siteler içindir: bütün adresler güvenli DNS'ten çözülür.
+- **Tek düğme (Windows):** bağlanınca Discord (ses dahil) ve erişim engelli siteler birlikte açılır; mod seçmek gerekmez.
+  Telefonda **Discord**, **Tüm uygulamalar** ya da **Seçtiğim uygulamalar** modu seçilir.
 - **Güvenli DNS:** adresler sağlayıcının DNS'i yerine şifreli DNS (DoH) ile çözülür. Sunucuyu sen seçersin:
   Cloudflare (varsayılan), Google, Quad9, AdGuard ya da kendi DoH adresin; birden fazlası seçilirse aynı anda sorulur.
 - **Yedek DNS yolları:** DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6 adreslerine,
@@ -91,12 +91,10 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 
 1. `LocalDNS.zip`'i indir, sağ tıkla › **Tümünü ayıkla**.
 2. `LocalDNS.exe`'yi aç, yönetici iznine **Evet** de.
-3. Modu seç, güç düğmesine bas. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç.
+3. Güç düğmesine bas. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç.
 
-| Mod | Ne yapar? | İzin |
-|---|---|---|
-| **Discord** | Yalnızca Discord adresleri, ses dahil; diğer her şeye dokunmaz | Yönetici |
-| **Web** | Erişim engelli siteler: adresler güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden açılır | Yönetici |
+Windows'ta tek mod var: **Discord + Web**. Discord (ses dahil) ve erişim engelli siteler birlikte açılır: adresler
+güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tünelden geçer. Yönetici izni ister.
 
 
 **Ayarlar › Başlangıç ve uyarılar**'daki **Windows açılınca başlat** açıksa LocalDNS oturum açınca pencere açmadan
@@ -154,11 +152,10 @@ Discord ──► LocalDNS (kendi cihazında)
               └─ ses (UDP) ────────► doğrudan                        → gerekirse zapret (Windows)
 ```
 
-- **Windows:** Discord modunda Windows'a yalnızca Discord adreslerine özel DNS kuralları (NRPT) eklenir; bu adresler
-  yerel bir 443 dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Web modunda tek bir NRPT kuralı (`.`)
-  bütün DNS sorgularını LocalDNS'e verir. Her ad hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı adı
-  bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve Discord modundaki gibi yerel 443/80
-  dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir.
+- **Windows:** tek bir NRPT kuralı (`.`) bütün DNS sorgularını LocalDNS'e verir. Discord adresleri yerel bir 443
+  dinleyicisine gelir ve oradan bölünerek gerçek sunucuya gider. Diğer her ad hem güvenli DNS'e hem sağlayıcının
+  DNS'ine sorulur; sağlayıcı adı bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve Discord
+  adresleri gibi yerel 443/80 dinleyicisinden bölünerek açılır. Engelsiz adlara gerçek adres döner. Ayrıca tarayıcıya bir proxy betiği (PAC) verilir.
   DNS kuralları ve proxy ayarı doğrudan Windows'a yazılır (PowerShell başlatılmaz), bu yüzden bağlanma ve kesme anında olur;
   kuralın gerçekten çalıştığı her bağlanışta denetlenir.
 - **Bölme yöntemleri:** TLS kaydını bölme, TCP'den bölme, sıra bozma (TTL), SNI'yı bayt bayt bölme ve "acil veri"
@@ -187,7 +184,7 @@ istisna başka programlarca kötüye kullanılamaz.
 zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
 </details>
 
-<details><summary><b>Web modu açık ama site açılmıyor</b></summary>
+<details><summary><b>Bağlıyım ama engelli bir site açılmıyor</b></summary>
 
 - Tarayıcıyı **tamamen** kapatıp yeniden açın (sistem tepsisinde de açık kalmasın).
 - Tarayıcının kendi VPN'i (ör. Opera VPN) ya da proxy eklentisi açıksa kapatın.
@@ -202,7 +199,7 @@ zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman ge
 
 <details><summary><b>Bilgisayarımın ayarları değişiyor mu?</b></summary>
 
-Discord modunda yalnızca Discord adresleri için, Web modunda bütün adresler için DNS kuralı eklenir; bunlar
+Bağlıyken bütün adresler için bir DNS kuralı eklenir ve tarayıcıya bir proxy betiği verilir; bunlar
 bağlantıyı kesince, Çıkış'ta ya da Windows kapanırken kaldırılır.
 Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa Ayarlar'daki **DNS'i onar** düğmesi var.
 </details>
