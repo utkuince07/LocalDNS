@@ -60,19 +60,6 @@ func reportText() string {
 	if allowN > 0 {
 		w(tr("İzin verilen", "Allowed"), itoa(allowN)+tr(" site", " sites"))
 	}
-	z := yesNo(s.ZapretOn)
-	if s.ZapretOn {
-		z += " · " + tr("yöntem ", "method ") + itoa(zapretProfile()) + " · " + s.ZapretState
-		if s.ZapretVersion != "" {
-			z += " · " + s.ZapretVersion
-		}
-		if s.ZapretMsg != "" {
-			z += " · " + s.ZapretMsg
-		}
-	}
-	if isWindows {
-		w(tr("Ses düzeltmesi", "Voice fix"), z)
-	}
 	voiceMu.Lock()
 	v := voice
 	voiceMu.Unlock()

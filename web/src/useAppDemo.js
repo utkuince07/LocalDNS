@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { METHODS } from './data.js';
 
 // Canlı demo: uygulamanın durum akışını taklit eder, gerçek bağlantı yapmaz.
 export const DNS_LIST = [['cf', 'Cloudflare'], ['google', 'Google'], ['quad9', 'Quad9'], ['adguard', 'AdGuard']];
@@ -10,7 +9,6 @@ const stamp = () => new Date().toLocaleTimeString('tr-TR', { hour12: false });
 export function useAppDemo() {
   const [state, setState] = useState('kapalı'); // kapalı | başlıyor | açık | duruyor
   const [tab, setTab] = useState('home');
-  const [method, setMethodRaw] = useState(1);
   const [uptime, setUptime] = useState(0);
   const [queries, setQueries] = useState(0);
   const [voice, setVoice] = useState(null); // null: kanala girilmedi, true: bağlandı
@@ -95,11 +93,6 @@ export function useAppDemo() {
     log(`[OK] İzin verildi: ${h}`);
   }, [log]);
 
-  const setMethod = useCallback((n) => {
-    setMethodRaw(n);
-    log(`[i] Ses aşma yöntemi: ${n} (${METHODS[n - 1].name})`);
-    if (state === 'açık') log(`[OK] Ses (UDP) aşması yeniden başlatıldı (yöntem ${n}).`);
-  }, [state, log]);
 
   const setAd = useCallback((v) => {
     setAdRaw(v);
@@ -128,9 +121,9 @@ export function useAppDemo() {
   const repair = useCallback(() => log("[OK] DNS ve proxy ayarları eski hâline döndürüldü."), [log]);
 
   return {
-    state, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked,
+    state, tab, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked,
     allow,
-    connect, disconnect, toggle, setTab, setMethod, setAd, setAdLevel, toggleDns, checkUpdate, repair, log,
+    connect, disconnect, toggle, setTab, setAd, setAdLevel, toggleDns, checkUpdate, repair, log,
   };
 }
 

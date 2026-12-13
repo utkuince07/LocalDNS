@@ -18,9 +18,8 @@ Sistem tepsisi:
 Ne açar?
 --------
 Mod seçmek gerekmez: bağlanınca Discord ve engelli siteler birlikte açılır:
-  - Discord: Discord uygulaması ve sesli sohbet. Ses düzeltmesi Ayarlar'dan
-    açıldıysa ses (UDP) aşması da çalışır. Bağlandıktan sonra Discord'u tamamen
-    kapatıp yeniden aç.
+  - Discord: Discord uygulaması ve sesli sohbet. Bağlandıktan sonra Discord'u
+    tamamen kapatıp yeniden aç.
   - Engelli siteler: bilgisayarın bütün DNS sorguları LocalDNS'ten geçer. Her ad
     hem güvenli DNS'e hem sağlayıcının DNS'ine sorulur; sağlayıcı engel sayfası
     adresi verirse site engelli sayılır ve bölünmüş bağlantıyla (tünel) açılır.
@@ -119,56 +118,24 @@ geçilmez. Silip yeniden kurmak gerekmez.
 Güç düğmesine tekrar basmak ya da Çıkış (tepsi menüsü veya penceredeki çıkış düğmesi)
 bütün kuralları geri alır. Windows kapatılırken de kurallar geri alınır.
 
-Discord uygulamasında ses (zapret)
-----------------------------------
+Discord uygulamasında ses
+------------------------
 Ses sunucuları (discord.media) tünele alınmaz: güvenli DNS ile gerçek adresleri
-verilir ve Discord sese doğrudan bağlanır. Çoğu bağlantıda bu yeterlidir.
+verilir ve Discord sese doğrudan bağlanır. Ses ve oyun (CS2 vb.) paketlerine
+LocalDNS hiç dokunmaz, bu yüzden ping ve paket kaybını etkilemez.
 
-"Ses düzeltmesi (zapret)" VARSAYILAN OLARAK KAPALIDIR. Bağlıyken
-Discord uygulamasında ses hâlâ "RTC Bağlanıyor"da kalıyorsa Ayarlar'dan aç.
-
-Bazı internet sağlayıcıları Discord UYGULAMASININ ses paketlerini (UDP) engeller;
-tarayıcıda ses çalışır, uygulamada "RTC Bağlanıyor"da kalır. Bunu DNS ile aşmak
-mümkün değildir. LocalDNS bunun için zapret'i (açık kaynak, WinDivert sürücüsü
-kullanır) kullanır:
-
-  - Ayarlar'dan açınca, ilk bağlanışta zapret'in resmi sürümü GitHub'dan otomatik
-    indirilir ve C:\ProgramData\LocalDNS\zapret klasörüne kurulur. Pencerede
-    "Ses (UDP) aşması: Açık" yazmalı.
-  - Açıldıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
+  - Bağlandıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
     "Discord'dan çık") yeniden aç ve ses kanalına gir.
-  - zapret yalnızca Discord ses portlarına (UDP 19294-19344, 50000-50100) dokunur;
-    oyunların (CS2 vb.) ve diğer uygulamaların UDP paketleri ona hiç uğramaz.
-  - Ses aşması "Açık" olduğu hâlde Discord uygulamasında ses "RTC Bağlanıyor"da
-    kalıyorsa Ayarlar > Ses düzeltmesi > "Yöntem"den sıradakini seç
-    (1 Standart, 2 Güçlü, 3 Alternatif, 4 Geniş aralık). 4. yöntem
-    50000-65535 aralığını da yakalar; yalnızca diğerleri çalışmazsa seç.
-    Her seçimden sonra Discord'da ses
-    kanalından çıkıp tekrar gir. Hangisi sağlayıcında çalışıyorsa onda kalır.
-  - Hangisinin çalıştığını bulmak için "Yöntemleri otomatik dene"ye bas ve
-    Discord'da bir ses kanalına gir: LocalDNS yöntemleri sırayla (her biri 30 sn)
-    dener; ses gelince "Ses geliyor"a bas, o yöntemde kalır. LocalDNS sesi
-    duyamadığı için bu onayı senin vermen gerekir.
   - Discord'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket
     Önceliğini Etkinleştir" seçeneğini kapatmak da ses sorununa iyi gelir.
-  - Ayarlar > "Ses düzeltmesi" ile açıp kapatabilir, "Yeniden indir" ile
-    güncelleyebilirsin.
-
-Pencerede "Hata" yazıyorsa:
-  - "Antivirüs engelledi": Windows Defender, zapret'in kullandığı WinDivert
-    sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Ana ekranda çıkan
-    "Defender istisnası ekle ve yeniden indir" düğmesine bas; yalnızca
-    C:\ProgramData\LocalDNS\zapret klasörü istisnaya eklenir. Başka bir antivirüs
-    kullanıyorsan bu klasörü onun ayarlarından elle istisnaya ekle.
-  - "İndirilemedi": zapret yalnızca github.com'dan, resmi sürümden indirilir.
-    github.com açılmıyorsa önce LocalDNS'i bağlayıp tekrar dene.
+  - Eski sürümlerdeki "Ses düzeltmesi (zapret)" kaldırıldı. Kurulu kaldıysa
+    LocalDNS ilk açılışta onu durdurur, klasörünü ve Defender istisnasını siler.
 
 Güvenlik
 --------
 LocalDNS yönetici olarak çalıştığı için çalıştırdığı her şey yalnızca yöneticilerin
-yazabildiği C:\ProgramData\LocalDNS klasöründe durur. zapret'in dosyalarının özeti
-kurulumda kaydedilir ve her çalıştırmadan önce kontrol edilir; değişmiş bir dosya
-varsa zapret çalıştırılmaz, yeniden indirilir. Ayar betiği diske yazılmaz.
+yazabildiği C:\ProgramData\LocalDNS klasöründe durur. Sürücü kurmaz, başka bir
+program indirip çalıştırmaz. Ayar betiği diske yazılmaz.
 
 İnternet gittiyse
 -----------------

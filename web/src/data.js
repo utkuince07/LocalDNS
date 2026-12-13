@@ -34,7 +34,6 @@ export const NAV = [
   { id: 'modlar', label: 'Ne açar?' },
   { id: 'reklam', label: 'Reklam' },
   { id: 'ozellikler', label: 'Özellikler' },
-  { id: 'ses', label: 'Ses' },
   { id: 'seffaflik', label: 'Şeffaflık' },
   { id: 'kurulum', label: 'Kurulum' },
   { id: 'sss', label: 'SSS' },
@@ -43,7 +42,7 @@ export const NAV = [
 export const MODES = [
   { id: 'discord', icon: 'head', name: 'Discord',
     lead: 'Discord uygulaması, tarayıcıda Discord ve sesli sohbet.',
-    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Ses doğrudan bağlanır; gerekirse isteğe bağlı UDP aşması (zapret)'] },
+    points: ['discord.com, discord.gg, discord.media ve diğer Discord adresleri', 'Ses doğrudan bağlanır; ses ve oyun paketlerine dokunulmaz'] },
   { id: 'web', icon: 'globe', name: 'Engelli siteler',
     lead: 'Erişim engeli konmuş sitelere tarayıcıdan girmek için.',
     points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve tünelden açılır', 'Tarayıcının LocalDNS\'i kullanıp kullanmadığı ana sayfada görünür', 'IP adresinden engellenen siteleri açamaz'] },
@@ -84,16 +83,6 @@ export const VERDICTS = [
   { k: 'bad', t: 'Siteye bağlanılamıyor', d: 'IP engeli. Bunu DNS ya da bölme aşamaz.' },
 ];
 
-const PORTS = '19294-19344,50000-65535';
-const BASE = [`--wf-udp=${PORTS}`, `--filter-udp=${PORTS}`];
-export const METHODS = [
-  { n: 1, name: 'Standart', text: 'Yalnızca Discord ve STUN ses paketlerinden önce sahte paket gönderir. Çoğu bağlantıda yeterli.',
-    args: [...BASE, '--filter-l7=discord,stun', '--dpi-desync=fake', '--dpi-desync-repeats=6'] },
-  { n: 2, name: 'Güçlü', text: 'Ses portlarındaki tüm paketlere sahte ve değiştirilmiş paket ekler.',
-    args: [...BASE, '--dpi-desync=fake,tamper', '--dpi-desync-any-protocol', '--dpi-desync-repeats=6'] },
-  { n: 3, name: 'Alternatif', text: 'Sahte paketi daha çok tekrar eder ve bağlantının yalnızca ilk paketlerine uygular.',
-    args: [...BASE, '--dpi-desync=fake', '--dpi-desync-any-protocol', '--dpi-desync-cutoff=n4', '--dpi-desync-repeats=11'] },
-];
 
 export const SAFETY = [
   { icon: 'bolt', title: 'Anında bağlanır', text: "DNS kuralı ve proxy ayarı doğrudan Windows'a yazılır, kuralın çalıştığı her bağlanışta denetlenir. Kesince her şey aynı anda geri alınır." },
@@ -119,7 +108,7 @@ export const FEATURES = [
   { icon: 'power', title: 'Açılışta başlat', text: 'İstersen Windows açılınca tepside başlar, uygulama açılınca bağlanır. Anahtar varsayılan olarak kapalı: kapalıyken LocalDNS\'i sen açarsın.' },
   { icon: 'bolt', title: 'En hızlı DNS', text: '"Hızı ölç" her DNS sunucusunun cevap süresini gösterir. "Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.' },
   { icon: 'shield', title: 'Bağlantı uyarıları', text: 'Bağlantı koparsa ve geri gelirse bildirim gösterir. DNS kuralı başka bir program tarafından silinirse ya da telefonda motor durursa kendiliğinden yeniden kurar.' },
-  { icon: 'head', title: 'Ses yöntemini bulur', text: 'Ses sunucusuna gecikme ms olarak görünür. Discord\'da ses bağlanmıyorsa "Yöntemleri otomatik dene": yöntemler sırayla denenir, ses gelince "Ses geliyor"a basarsın, o yöntemde kalır.' },
+  { icon: 'head', title: 'Ses doğrudan gider', text: 'Discord ses sunucuları güvenli DNS ile bulunur, ses doğrudan bağlanır. Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz; gecikme ana sayfada ms olarak görünür.' },
   { icon: 'check', title: 'Tek dokunuşla izin', text: 'Loglar\'daki "Son engellenenler" listesi reklam engelleyicinin kestiği adresleri gösterir. Bozulan site için "İzin ver"e basarsın, yeniden bağlanmadan açılır.' },
   { icon: 'menu', title: 'Sorun raporu', text: 'Tek tuşla sürüm, sistem, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.' },
   { icon: 'pc', title: 'Kısayol tuşu', text: 'İstersen Ctrl+Alt+D pencereyi açmadan bağlar ya da keser (varsayılan kapalı).' },
@@ -157,7 +146,6 @@ export const TRANSPARENCY = {
     { icon: 'down', to: 'GitHub: yeni sürüm denetimi', when: 'Uygulama açılınca ve birkaç saatte bir', what: 'Yalnızca "yeni sürüm var mı?" sorusu. Kendiliğinden hiçbir şey indirilmez; F-Droid ve Homebrew sürümlerinde güncellemeyi mağaza yapar.' },
     { icon: 'block', to: 'Reklam ve zararlı site listeleri', when: 'Yalnızca bu anahtarları açtıysan, haftada bir', what: 'Listeler GitHub\'dan (yedeği GitLab) indirilir. Hangi sitelere girdiğin gönderilmez; eşleştirme cihazında yapılır.' },
     { icon: 'head', to: 'Discord ses sunucusu', when: 'Bağlıyken', what: 'Ana sayfadaki gecikme (ms) için küçük bir ölçüm paketi.' },
-    { icon: 'shield', to: 'zapret (yalnızca Windows)', when: 'Yalnızca ses düzeltmesini açtıysan', what: 'Program GitHub\'dan indirilir ve GitHub\'ın bildirdiği SHA-256 özetiyle doğrulanır.' },
     { icon: 'menu', to: 'GitHub hata kaydı', when: 'Yalnızca "GitHub\'da bildir"e basarsan', what: 'Tarayıcıda dolu bir form açılır; göndermeden önce okur, istediğini silersin.' },
   ],
   never: ['Kullanım istatistiği ya da telemetri', 'Ziyaret ettiğin sitelerin listesi', 'Cihaz ya da reklam kimliği', 'Otomatik çökme raporu', 'Hesap, e-posta, telefon numarası'],
@@ -183,11 +171,10 @@ export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Wi
 
 export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },
-  { q: 'Linux\'ta çalışıyor mu?', a: 'Evet, 64 bit Linux için (x86_64 ve arm64) sürüm var. Tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca sistemin DNS\'i LocalDNS\'e yönlendirilir (systemd-resolved varsa geçici bir ayar dosyasıyla, yoksa /etc/resolv.conf ile); kesince eski hali geri gelir. Uygulama içi güncelleme ve açılışta başlatma Linux\'ta da var; ses düzeltmesi (zapret) yalnızca Windows\'ta.' },
-  { q: 'Mac\'te çalışıyor mu?', a: 'Evet, macOS 11 ve üstü için Apple Silicon (M1 ve sonrası) ve Intel sürümü var. Terminal\'de tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca Wi‑Fi ve Ethernet\'in DNS\'i 127.0.0.1 yapılır, kesince eski değerler geri konur. Terminal\'deki kurulum komutuyla ya da Homebrew ile kurarsan macOS engeli çıkmaz; tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . demen gerekir (uygulama Apple\'a ücretli imzalatılmadı). Uygulama içi güncelleme ve açılışta başlatma Mac\'te de var; ses düzeltmesi (zapret) yalnızca Windows\'ta.' },
-  { q: "Antivirüs zapret'i engelledi, ne yapmalıyım?", a: 'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir; bu bir yanlış alarmdır. Uygulamada çıkan "Defender istisnası ekle ve yeniden indir" düğmesine bas. Düğme yalnızca LocalDNS\'in zapret klasörünü istisnaya ekler.' },
-  { q: 'Bağlıyken oyunda (CS2 vb.) ping yükseliyor ya da paket kaybı oluyor.', a: 'LocalDNS 2.0.29 ve sonrasında oyun paketlerine dokunulmaz: ses düzeltmesi (zapret) yalnızca Discord\'un ses portlarını (UDP 19294-19344, 50000-50100) yakalar ve sahte paketleri yalnızca bağlantının ilk paketlerine ekler; bağlıyken yapılan denetim de Windows\'un DNS önbelleğini boşaltmaz. Uygulamayı güncelle. Ses düzeltmesinde 4. yöntemi (Geniş aralık) seçtiysen başka bir yöntemi dene; o yöntem daha geniş bir port aralığını yakalar.' },
-  { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp yeniden aç. Olmazsa Ayarlar\'dan ses aşmasını (zapret) aç; yine olmazsa sıradaki yöntemi seç ve ses kanalına yeniden gir. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
+  { q: 'Linux\'ta çalışıyor mu?', a: 'Evet, 64 bit Linux için (x86_64 ve arm64) sürüm var. Tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca sistemin DNS\'i LocalDNS\'e yönlendirilir (systemd-resolved varsa geçici bir ayar dosyasıyla, yoksa /etc/resolv.conf ile); kesince eski hali geri gelir. Uygulama içi güncelleme ve açılışta başlatma Linux\'ta da var.' },
+  { q: 'Mac\'te çalışıyor mu?', a: 'Evet, macOS 11 ve üstü için Apple Silicon (M1 ve sonrası) ve Intel sürümü var. Terminal\'de tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca Wi‑Fi ve Ethernet\'in DNS\'i 127.0.0.1 yapılır, kesince eski değerler geri konur. Terminal\'deki kurulum komutuyla ya da Homebrew ile kurarsan macOS engeli çıkmaz; tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . demen gerekir (uygulama Apple\'a ücretli imzalatılmadı). Uygulama içi güncelleme ve açılışta başlatma Mac\'te de var.' },
+  { q: 'Bağlıyken oyunda (CS2 vb.) ping yükseliyor ya da paket kaybı oluyor.', a: 'LocalDNS ses ve oyun paketlerine dokunmaz: yalnızca DNS sorularını ve HTTPS bağlantılarının ilk paketini işler. 2.0.29 ile eski ses düzeltmesi (zapret) tamamen kaldırıldı; kurulu kaldıysa uygulama onu ilk açılışta durdurup siler. Bağlıyken yapılan denetim de Windows\'un DNS önbelleğini boşaltmaz. Sorun sürüyorsa uygulamayı güncelle.' },
+  { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp (sağ alttaki simgeden "Discord\'dan çık") yeniden aç ve LocalDNS\'in bağlı olduğundan emin ol. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
   { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Bağlıyken bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
   { q: 'Engelli bir site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne (Android'de Loglar sekmesinde) sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
   { q: 'Bir hata buldum, nasıl bildiririm?', a: 'Uygulamada Loglar > Sorun raporu > "GitHub\'da bildir"e bas. Tarayıcıda GitHub açılır ve sürüm, sistem, ayarların özeti ve son kayıtlar hazır doldurulmuş olur; ne olduğunu birkaç cümleyle yazıp gönderirsin (GitHub hesabı gerekir). Ziyaret ettiğin siteler rapora girmez. Uygulama açılmıyorsa aşağıdaki "Sorun bildir" bağlantısını kullan.' },

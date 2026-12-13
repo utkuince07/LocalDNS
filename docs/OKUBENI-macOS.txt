@@ -65,7 +65,6 @@ KOLAY KURULUM
   sudo localdns
 
 MAC'TE OLMAYANLAR
-- Ses düzeltmesi (zapret) yalnızca Windows'ta var.
 - Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
   da kapsar.
 

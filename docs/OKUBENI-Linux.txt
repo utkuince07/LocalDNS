@@ -55,7 +55,6 @@ KOLAY KURULUM
   sudo localdns
 
 LİNUX'TA OLMAYANLAR
-- Ses düzeltmesi (zapret) yalnızca Windows'ta var.
 - Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
   da kapsar. İsterseniz tarayıcının proxy ayarına otomatik yapılandırma
   adresi olarak http://127.0.0.1:8153/proxy.pac yazabilirsiniz.

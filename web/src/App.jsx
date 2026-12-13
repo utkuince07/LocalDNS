@@ -7,7 +7,6 @@ import Modes from './components/Modes.jsx';
 import SiteTest from './components/SiteTest.jsx';
 import Adblock from './components/Adblock.jsx';
 import Features from './components/Features.jsx';
-import Voice from './components/Voice.jsx';
 import Safety from './components/Safety.jsx';
 import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
@@ -31,7 +30,6 @@ export default function App() {
         <SiteTest />
         <Adblock />
         <Features />
-        <Voice />
         <Safety />
         <Transparency />
         <Install />

@@ -147,7 +147,9 @@ func nrptClear() (int, error) {
 }
 
 // nrptVerify: Windows'a rastgele bir ad sorar; soru bizim DNS sunucumuza ulaşırsa yönlendirme çalışıyor demektir.
-func nrptVerify(domains []string, limit time.Duration) bool { return nrptVerifyOpt(domains, limit, true) }
+func nrptVerify(domains []string, limit time.Duration) bool {
+	return nrptVerifyOpt(domains, limit, true)
+}
 
 // nrptVerifyOpt: nudge false ise DNS istemcisi hizmetine dokunulmaz ve sistemin DNS önbelleği boşaltılmaz
 // (bağlıyken 20 saniyede bir yapılan denetim: önbellek boşaltma oyunlarda ve uygulamalarda anlık takılmaya yol açar).

@@ -11,25 +11,23 @@ import (
 )
 
 type settingsFile struct {
-	App           string   `json:"app"`
-	Format        int      `json:"format"`
-	Mode          string   `json:"mode,omitempty"`
-	DNS           []string `json:"dns,omitempty"`
-	DNSCustom     string   `json:"dnsCustom,omitempty"`
-	DNSAuto       *bool    `json:"dnsAuto,omitempty"`
-	AdBlock       *bool    `json:"adBlock,omitempty"`
-	AdLevel       string   `json:"adLevel,omitempty"`
-	AdAllow       []string `json:"adAllow,omitempty"`
-	Threat        *bool    `json:"threat,omitempty"`
-	Zapret        *bool    `json:"zapret,omitempty"`
-	ZapretProfile int      `json:"zapretProfile,omitempty"`
-	AutoStart     *bool    `json:"autoStart,omitempty"`
-	AutoConnect   *bool    `json:"autoConnect,omitempty"`
-	Notify        *bool    `json:"notify,omitempty"`
-	Hotkey        *bool    `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D
-	Theme         string   `json:"theme,omitempty"`
-	Lang          string   `json:"lang,omitempty"`
-	Apps          []string `json:"apps,omitempty"` // Android: seçili uygulamalar
+	App         string   `json:"app"`
+	Format      int      `json:"format"`
+	Mode        string   `json:"mode,omitempty"`
+	DNS         []string `json:"dns,omitempty"`
+	DNSCustom   string   `json:"dnsCustom,omitempty"`
+	DNSAuto     *bool    `json:"dnsAuto,omitempty"`
+	AdBlock     *bool    `json:"adBlock,omitempty"`
+	AdLevel     string   `json:"adLevel,omitempty"`
+	AdAllow     []string `json:"adAllow,omitempty"`
+	Threat      *bool    `json:"threat,omitempty"`
+	AutoStart   *bool    `json:"autoStart,omitempty"`
+	AutoConnect *bool    `json:"autoConnect,omitempty"`
+	Notify      *bool    `json:"notify,omitempty"`
+	Hotkey      *bool    `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D
+	Theme       string   `json:"theme,omitempty"`
+	Lang        string   `json:"lang,omitempty"`
+	Apps        []string `json:"apps,omitempty"` // Android: seçili uygulamalar
 }
 
 func bp(b bool) *bool { return &b }
@@ -39,7 +37,7 @@ func exportSettings() settingsFile {
 	defer cfgMu.Unlock()
 	return settingsFile{App: "LocalDNS", Format: 1, Mode: cfg.Mode, DNS: cfg.DNS, DNSCustom: cfg.DNSCustom,
 		DNSAuto: bp(cfg.DNSAuto), AdBlock: bp(cfg.AdBlock), AdLevel: cfg.AdLevel, AdAllow: cfg.AdAllow,
-		Threat: bp(cfg.Threat), Zapret: bp(cfg.Zapret != nil && *cfg.Zapret), ZapretProfile: cfg.ZapretProfile,
+		Threat:    bp(cfg.Threat),
 		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify), Hotkey: bp(cfg.Hotkey),
 		Theme: cfg.Theme, Lang: cfg.Lang}
 }
@@ -121,12 +119,6 @@ func (e *Engine) importSettings(s settingsFile) error {
 	e.SetAdblock(ad, lvl, allow)
 	if s.Threat != nil && *s.Threat != thr {
 		e.SetThreat(*s.Threat)
-	}
-	if s.Zapret != nil && *s.Zapret != zapretEnabled() {
-		e.SetZapretEnabled(*s.Zapret)
-	}
-	if s.ZapretProfile >= 1 && s.ZapretProfile <= len(zapretProfiles) && s.ZapretProfile != zapretProfile() {
-		e.SetZapretProfile(s.ZapretProfile)
 	}
 	if s.AutoStart != nil && *s.AutoStart != autoStart && autostartSupported() {
 		if err := setAutostart(*s.AutoStart); err != nil {

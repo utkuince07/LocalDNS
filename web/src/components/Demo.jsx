@@ -4,7 +4,7 @@ import TrayMenu from './TrayMenu.jsx';
 const FACTS = [
   ['Tek dosya', 'LocalDNS.exe; kurulum sihirbazı yok.'],
   ['Tepside çalışır', 'Pencereyi kapatınca saatin yanına iner, bağlantı açık kalır.'],
-  ['Ayarlar', 'DNS sunucusu, reklam engelleyici, ses düzeltmesi ve site testi tek sayfada.'],
+  ['Ayarlar', 'DNS sunucusu, reklam engelleyici, zararlı site koruması ve site testi tek sayfada.'],
   ['Kendini günceller', 'Sağ üstteki ışık yeşilse en son sürümdesin; turuncuysa yeni sürüm tek tıkla kurulur.'],
 ];
 

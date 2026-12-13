@@ -53,8 +53,8 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
 - **16 dil:** Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
 - **Bölünmüş bağlantı:** HTTPS bağlantısının ilk paketi parçalara ayrılarak gönderilir; böylece filtre hangi siteye
   bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
-- **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider. Windows'ta gerekirse isteğe bağlı
-  UDP ses aşması ([zapret](https://github.com/bol-van/zapret)) açılabilir.
+- **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider; ses ve oyun paketlerine hiç
+  dokunulmaz, ek bir sürücü ya da program kurulmaz.
 - **Reklam engelleyici (isteğe bağlı):** bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve
   uygulamalarda, tüm platformlarda çalışır. Normal ya da Güçlü liste seçilir, açılmayan siteler izin verilenlere
   eklenir. YouTube video reklamları gibi içerikle aynı adresten gelen reklamları kesemez.
@@ -114,8 +114,7 @@ güvenli DNS'ten çözülür, engelli siteler kendiliğinden algılanıp tüneld
 
 **Ayarlar › Başlangıç ve uyarılar**'daki **Windows açılınca başlat** açıksa LocalDNS oturum açınca pencere açmadan
 tepside başlar; **Açılınca bağlan** açıksa son seçtiğin modla kendiliğinden bağlanır. İkisi de varsayılan olarak
-kapalıdır. Discord'da ses bağlanmıyorsa Ayarlar › Ses düzeltmesi › **Yöntemleri otomatik dene**: LocalDNS yöntemleri
-sırayla dener, ses gelince **Ses geliyor**'a basarsın ve o yöntemde kalır.
+kapalıdır.
 
 Pencereyi kapatınca LocalDNS saatin yanındaki **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak için
 tepsi simgesine sağ tıkla › **Çıkış**. Ayrıntılar: [docs/OKUBENI.txt](docs/OKUBENI.txt)
@@ -175,8 +174,8 @@ Arayüz tarayıcıda açılır (açılmazsa `http://127.0.0.1:8053`); ortadaki d
 LocalDNS'e yönlendirilir: systemd-resolved varsa `/run` altına geçici bir ayar dosyası yazılır, yoksa
 `/etc/resolv.conf` yedeklenip değiştirilir. Kesince ya da Ctrl+C ile kapatınca eski hali geri gelir; beklenmedik
 kapanmadan sonra `sudo localdns -restore` da geri alır. Windows'taki gibi **uygulama içi güncelleme** (Ayarlar ›
-Güncelleme) ve Ayarlar › **Bilgisayar açılınca başlat** (systemd servisi) vardır. Ses düzeltmesi (zapret) yalnızca
-Windows'ta. Ayrıntılar: [docs/OKUBENI-Linux.txt](docs/OKUBENI-Linux.txt)
+Güncelleme) ve Ayarlar › **Bilgisayar açılınca başlat** (systemd servisi) vardır.
+Ayrıntılar: [docs/OKUBENI-Linux.txt](docs/OKUBENI-Linux.txt)
 
 ### macOS
 
@@ -193,7 +192,7 @@ Betik Apple Silicon / Intel'i kendisi seçer. Homebrew ile:
 hizmetlerinin (Wi-Fi, Ethernet) DNS'i 127.0.0.1 yapılır, kesince eski değerler geri konur (`sudo ./localdns -restore`
 da geri alır). Dosyayı tarayıcıyla indirdiysen macOS'un engelini bir kez kaldır: klasörde
 `xattr -dr com.apple.quarantine .` (betikle ya da Homebrew ile kurunca gerekmez). Uygulama içi güncelleme ve
-**Bilgisayar açılınca başlat** (launchd) macOS'ta da var; ses düzeltmesi (zapret) yalnızca Windows'ta.
+**Bilgisayar açılınca başlat** (launchd) macOS'ta da var.
 Ayrıntılar: [docs/OKUBENI-macOS.txt](docs/OKUBENI-macOS.txt)
 
 **Güncellemeden sonra** ilk açılışta (Windows, Android) o sürümün yenilikleri küçük bir pencerede bir kez gösterilir.
@@ -205,7 +204,7 @@ Bağlıyken ana sayfada **anlık indirme / yükleme hızı** küçük bir grafik
 Discord ──► LocalDNS (kendi cihazında)
               ├─ DNS sorusu ──────► şifreli DNS (seçtiğin sunucu)   → DNS engeli aşılır
               ├─ HTTPS bağlantısı ─► ilk paket bölünerek gönderilir → SNI filtresi adı okuyamaz
-              └─ ses (UDP) ────────► doğrudan                        → gerekirse zapret (Windows)
+              └─ ses (UDP) ────────► doğrudan                        → ses paketlerine dokunulmaz
 ```
 
 - **Windows:** tek bir NRPT kuralı (`.`) bütün DNS sorgularını LocalDNS'e verir. Discord adresleri yerel bir 443
@@ -231,18 +230,9 @@ Discord ──► LocalDNS (kendi cihazında)
 
 <details><summary><b>Discord uygulamasında ses "RTC Bağlanıyor"da kalıyor</b></summary>
 
-Önce Discord'u tamamen kapatıp yeniden aç. Windows'ta yine olmazsa **Ayarlar › Ses düzeltmesi**'ni aç ve gerekirse
-sıradaki yöntemi dene. Discord'da "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur. Android'de
+Önce Discord'u tamamen kapatıp yeniden aç ve LocalDNS'in bağlı olduğundan emin ol. Ses sunucuları güvenli DNS ile
+bulunur ve ses doğrudan gider. Discord'da "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur. Android'de
 Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
-</details>
-
-<details><summary><b>Windows Defender zapret'i engelledi</b></summary>
-
-zapret'in kullandığı WinDivert sürücüsü bazı antivirüslerce "HackTool" diye işaretlenir; bu bir yanlış alarmdır.
-Uygulamadaki **Defender istisnası ekle ve yeniden indir** düğmesi yalnızca LocalDNS'in zapret klasörünü
-(`C:\ProgramData\LocalDNS\zapret`) istisnaya ekler. Bu klasöre yalnızca yöneticiler yazabilir, bu yüzden
-istisna başka programlarca kötüye kullanılamaz.
-zapret varsayılan olarak kapalıdır; sesin çalışması için çoğu zaman gerekmez.
 </details>
 
 <details><summary><b>Bağlıyım ama engelli bir site açılmıyor</b></summary>
@@ -268,16 +258,15 @@ Program çökerse bir sonraki açılışta kendisi temizler. İnternet bozulursa
 <details><summary><b>Verilerim bir yere gidiyor mu?</b></summary>
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Tek dış bağlantı DNS sorguları için
-seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1), Windows'ta isteğe bağlı zapret'in GitHub'dan indirilmesi ve
+seçtiğin DNS sunucusudur (varsayılan Cloudflare 1.1.1.1) ve
 reklam engelleyici ya da zararlı site koruması açıksa engel listelerinin GitHub'dan (haftada bir) indirilmesidir.
 İstatistik sayfasındaki sayılar yalnızca senin cihazında tutulur.
 </details>
 
 <details><summary><b>Yönetici izni güvenli mi?</b></summary>
 
-LocalDNS yönetici iznini yalnızca Windows'un DNS kurallarını yazmak ve isteğe bağlı zapret'i çalıştırmak için kullanır.
-Yönetici olarak çalıştırdığı her şey yalnızca yöneticilerin yazabildiği yerlerden gelir; zapret dosyaları her
-başlatmadan önce özetleriyle karşılaştırılır. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
+LocalDNS yönetici iznini yalnızca Windows'un DNS kurallarını yazmak için kullanır. Sürücü kurmaz, başka program
+indirip çalıştırmaz; yönetici olarak çalıştırdığı her şey yalnızca yöneticilerin yazabildiği yerlerden gelir. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
 </details>
 
 ## Kaynaktan derleme
@@ -301,7 +290,7 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
 
 | Yol | İçerik |
 |---|---|
-| `*.go` | Motor: DNS (DoH + önbellek), DPI aşma yöntemleri, engel algılama, zapret, Android ağ yığını |
+| `*.go` | Motor: DNS (DoH + önbellek), DPI aşma yöntemleri, engel algılama, Android ağ yığını |
 | `desktop/` | Windows penceresi ve sistem tepsisi (Rust + Tauri); `LocalDNS.exe`'nin içine gömülür |
 | `ui.html` | Windows penceresinin arayüzü (motor sunar, Tauri penceresi gösterir) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
@@ -314,9 +303,6 @@ Android anahtarı verilmezse `android/build.sh` kendine ait bir imza anahtarı o
   yöntemleri buradan uyarlandı (`desync.go`).
 - [ByeDPI](https://github.com/hufrea/byedpi) (hufrea, MIT): "acil veri" (OOB) yöntemi fikri.
 - [Tauri](https://tauri.app) (MIT/Apache-2.0): Windows penceresi ve sistem tepsisi.
-- [zapret](https://github.com/bol-van/zapret) (bol-van, MIT): Windows'ta isteğe bağlı UDP ses aşması. Pakete dahil
-  değildir; kullanıcı açınca resmi sürüm indirilir.
-- [WinDivert](https://github.com/basil00/WinDivert) (zapret ile gelir)
 - [Hagezi DNS engel listeleri](https://github.com/hagezi/dns-blocklists) (GPL-3.0): reklam engelleyicinin ve zararlı
   site korumasının (Threat Intelligence Feeds) listeleri. Pakete dahil değildir; özellik açılınca indirilir.
 - [gVisor](https://gvisor.dev) (Apache-2.0): Android'deki ağ yığını
@@ -334,7 +320,7 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 **LocalDNS** restores access to Discord (text, voice, video) in Turkey without a VPN. It runs entirely on your own
 Windows PC, Android phone, Linux machine or Mac (`sudo ./localdns`, UI in the browser): DNS for selected domains is resolved over DNS-over-HTTPS (user-selectable: Cloudflare, Google, Quad9, AdGuard or a custom URL; if DoH is blocked it falls back to DNS-over-TLS, IPv6 and the other providers automatically), the TLS ClientHello
 is split so SNI-based DPI cannot read it (the working strategy is learned per domain), and voice traffic goes direct
-(optional zapret UDP desync on Windows). On Android it uses a local `VpnService` + gVisor netstack and can be limited
+(voice and game packets are never touched). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
 selection, start at login on Windows / connect when the app opens (off by default), disconnect alerts with automatic recovery, a local-only
 statistics page, a live speed graph, a "what's new" note after updates, a "selected apps" mode on Android, light theme, a UI in 16 languages and settings export/import.

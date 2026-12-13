@@ -30,7 +30,7 @@ body{background:#041314}
 .hero,.alt,.deep,.paper,.cta,.band{background:transparent}
 
 /* ---- cam yüzey ---- */
-.scene,.hcard,.card,.inst li,.andr,.qa,.tcard,.mode,.mcard,.ctain,.nav,.sseg,.seg,.read,.sic,.burger,.code,.note,.btn.ghost,.btn.dark,.tin span,.gl{
+.scene,.hcard,.card,.inst li,.andr,.qa,.tcard,.mode,.ctain,.nav,.sseg,.seg,.read,.sic,.burger,.code,.note,.btn.ghost,.btn.dark,.tin span,.gl{
   position:relative;
   background:var(--gfill),var(--gtint);
   -webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);
@@ -40,14 +40,14 @@ body{background:#041314}
 .read{position:absolute}
 .st .sic{position:relative}
 /* ışığı yakalayan kenar */
-.scene::before,.hcard::before,.card::before,.inst li::before,.andr::before,.qa::before,.tcard::before,.mode::before,.mcard::before,.ctain::before,.nav::before,.sseg::before,.seg::before,.read::before,.sic::before,.burger::before,.code::before,.btn::before,.gl::before{
+.scene::before,.hcard::before,.card::before,.inst li::before,.andr::before,.qa::before,.tcard::before,.mode::before,.ctain::before,.nav::before,.sseg::before,.seg::before,.read::before,.sic::before,.burger::before,.code::before,.btn::before,.gl::before{
   content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 72%,rgba(255,255,255,.38));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
 }
 /* imleci izleyen yansıma */
-.scene::after,.hcard::after,.card::after,.inst li::after,.andr::after,.qa::after,.tcard::after,.mode::after,.mcard::after,.ctain::after,.btn::after,.gl::after{
+.scene::after,.hcard::after,.card::after,.inst li::after,.andr::after,.qa::after,.tcard::after,.mode::after,.ctain::after,.btn::after,.gl::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
   background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 60%);
 }
@@ -134,7 +134,7 @@ body{background:#041314}
 .chead{background:rgba(255,255,255,.04)}
 .chead button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
 .note{border-radius:16px;--gtint:rgba(20,120,108,.25)}
-.mcard{border-radius:18px}
+
 .dstage::before{background:radial-gradient(closest-side,rgba(45,212,191,.28),transparent)}
 .dstage .app{box-shadow:0 50px 100px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1)}
 

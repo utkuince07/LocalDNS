@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import { APP, METHODS, SITETEST } from '../data.js';
+import { APP, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
 
 const BIG = { 'kapalı': 'Kapalı', 'başlıyor': 'Bağlanıyor…', 'açık': 'Bağlı', 'duruyor': 'Kesiliyor…' };
@@ -22,15 +22,13 @@ const TAB_ICONS = {
 const WEEK = [['Cum', 418], ['Cmt', 515], ['Paz', 602], ['Pzt', 377], ['Sal', 461], ['Çar', 388]];
 const TOP = [['doubleclick.net', 812], ['googlesyndication.com', 604], ['app-measurement.com', 377], ['adservice.google.com', 215]];
 const SPEED = [['Cloudflare', 18], ['Quad9', 27], ['Google', 31], ['AdGuard', 44]];
-const WIZ_SEC = 30;
 const VERDICT = 'Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).';
 
 export default function AppDemo({ demo }) {
-  const { state, tab, method, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked } = demo;
+  const { state, tab, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked } = demo;
   const on = state === 'açık';
   const busy = state === 'başlıyor' || state === 'duruyor';
   const cls = on ? 'on' : busy ? 'busy' : '';
-  const [zapret, setZapret] = useState(false);
   const [site, setSite] = useState('ornek-site.com');
   const [test, setTest] = useState(null); // null | 'run' | 'done'
   const [flash, setFlash] = useState(false);
@@ -46,13 +44,6 @@ export default function AppDemo({ demo }) {
   const [threat, setThreat] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [exported, setExported] = useState(false);
-  const [wiz, setWiz] = useState(null); // { step, left } | { done: metin }
-  const wizT = useRef(null);
-  useEffect(() => () => clearInterval(wizT.current), []);
-  // bağlantı kesilince deneme durur
-  useEffect(() => {
-    if (!on) { clearInterval(wizT.current); setWiz((w) => (w && w.step ? null : w)); }
-  }, [on]);
 
   const sw = (label, value, set, logOn, logOff) => (
     <button className={`dsw ${value ? 'on' : ''}`} role="switch" aria-checked={value} aria-label={label}
@@ -62,33 +53,6 @@ export default function AppDemo({ demo }) {
   const measure = () => {
     setSpeed('run');
     setTimeout(() => { setSpeed('done'); demo.log('[OK] DNS hızı: Cloudflare 18 ms · Quad9 27 ms · Google 31 ms · AdGuard 44 ms'); }, 1200);
-  };
-
-  // Ses yöntemlerini sırayla dener; kullanıcı "Ses geliyor"a basınca o yöntemde kalır
-  const stopWiz = (text) => { clearInterval(wizT.current); setWiz(text ? { done: text } : null); };
-  const startWiz = () => {
-    if (!on) { setWiz({ done: 'Önce bağlan.' }); return; }
-    if (!zapret) setZapret(true);
-    let step = 1;
-    let left = WIZ_SEC;
-    setWiz({ step, left });
-    demo.log('[i] Ses yöntemleri sırayla deneniyor: yöntem 1');
-    clearInterval(wizT.current);
-    wizT.current = setInterval(() => {
-      left -= 1;
-      if (left <= 0) {
-        step += 1;
-        left = WIZ_SEC;
-        if (step > METHODS.length) { stopWiz('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.'); return; }
-        demo.log(`[i] Ses yöntemi ${step} deneniyor`);
-      }
-      setWiz({ step, left });
-    }, 1000);
-  };
-  const confirmWiz = () => {
-    if (!wiz || !wiz.step) return;
-    demo.setMethod(wiz.step);
-    stopWiz(`Yöntem ${wiz.step} (${METHODS[wiz.step - 1].name}) kaydedildi.`);
   };
 
   // güncelleme ışığı: Ayarlar'ı açar, Güncelleme kartını gösterir
@@ -152,10 +116,7 @@ export default function AppDemo({ demo }) {
                   <div className="w"><span>Engelli siteler</span><b><i>{tunnels ? `${Math.min(tunnels, 3)} engelli site tünelden açılıyor` : 'Henüz engelli site açılmadı'}</i></b></div>
                   <div className="w"><span>Tarayıcı</span><b><i>Proxy'yi kullanıyor</i> <small>· {queries} bağlantı</small></b></div>
                 </>
-                <>
-                  <div><span>Ses sunucusu</span><b>{voice ? <><i>Doğrudan</i> <small>· 38 ms · güvenli DNS</small></> : <small>Bir ses kanalına gir</small>}</b></div>
-                  <div><span>UDP ses aşması</span><b>{zapret ? <i>Açık</i> : 'Kapalı'} <small>{zapret ? `· yöntem ${method}` : "· gerekirse Ayarlar'dan"}</small></b></div>
-                </>
+                <div className="w"><span>Ses sunucusu</span><b>{voice ? <><i>Doğrudan</i> <small>· 38 ms · güvenli DNS</small></> : <small>Bir ses kanalına gir</small>}</b></div>
                 <div><span>Çalışma süresi</span><b>{formatUptime(uptime)}</b></div>
                 <div><span>DNS sorgusu</span><b>{queries}</b></div>
               </div>
@@ -209,27 +170,6 @@ export default function AppDemo({ demo }) {
               <div className="scr"><b>Zararlı site koruması</b>{sw('Zararlı site koruması', threat, setThreat, '[OK] Zararlı site koruması açıldı (262.879 adres).', '[i] Zararlı site koruması kapatıldı.')}</div>
               <p>Dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser.</p>
               <p>{threat ? <><span className="okc">Açık</span> · 262.879 adres</> : 'Kapalı.'}</p>
-            </div>
-
-            <div className="sc">
-              <div className="scr"><b>Ses düzeltmesi (zapret)</b><button className={`dsw ${zapret ? 'on' : ''}`} role="switch" aria-checked={zapret} aria-label="Ses düzeltmesi" onClick={() => setZapret(!zapret)} /></div>
-              <p>Varsayılan olarak kapalı; yalnızca Discord'da ses yine de bağlanmazsa açılır. Yöntem:</p>
-              <div className="sg" role="radiogroup" aria-label="Ses aşma yöntemi">
-                {METHODS.map((x) => (
-                  <button key={x.n} role="radio" aria-checked={method === x.n} className={method === x.n ? 'on' : ''}
-                    onClick={() => demo.setMethod(x.n)}>{x.n} · {x.name}</button>
-                ))}
-              </div>
-              <p>{METHODS[method - 1].text}</p>
-              {wiz && wiz.step ? (
-                <div className="wiz" aria-live="polite">
-                  <span>Yöntem {wiz.step} deneniyor ({wiz.step}/{METHODS.length}) · {wiz.left} sn. Ses gelince "Ses geliyor"a bas.</span>
-                  <div><button className="dbtn pri" onClick={confirmWiz}>Ses geliyor</button><button className="dbtn" onClick={() => stopWiz('Durduruldu.')}>Durdur</button></div>
-                </div>
-              ) : <>
-                <button className="dbtn" onClick={startWiz}>Yöntemleri otomatik dene</button>
-                {wiz && wiz.done && <p className="okc">{wiz.done}</p>}
-              </>}
             </div>
 
             <div className="sc">

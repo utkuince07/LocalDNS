@@ -9,7 +9,7 @@ export default function Footer() {
         {NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
         {APP.github && <a href={APP.github}>GitHub</a>}
         {APP.issue && <a href={APP.issue}>Sorun bildir</a>}
-        <span>Ses aşması için <a href="https://github.com/bol-van/zapret">zapret</a>, pencere için <a href="https://tauri.app">Tauri</a> kullanır.</span>
+        <span>Pencere için <a href="https://tauri.app">Tauri</a> kullanır.</span>
       </div>
     </footer>
   );

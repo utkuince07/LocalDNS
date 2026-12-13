@@ -98,13 +98,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"zapretState": s.ZapretState, "zapretMsg": s.ZapretMsg, "zapretOn": s.ZapretOn, "zapretVersion": s.ZapretVersion, "zapretProfile": zapretProfile(), "version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "showReq": showReq.Load(), "browserConns": browserConns.Load(),
-			"zapretAV": s.ZapretState == "hata" && strings.HasPrefix(s.ZapretMsg, avPrefix),
-			"zapret":   s.ZapretState == "açık", "runFor": runFor,
-			"total": n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
+			"version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "showReq": showReq.Load(), "browserConns": browserConns.Load(),
+			"runFor": runFor,
+			"total":  n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,
 			"voice": v, "strategies": strat, "recent": recent, "log": recentLog(60), "adblock": adSnapshot(),
-			"threat": threatSnapshot(), "alert": alertSnapshot(), "wizard": zapretWizardSnapshot(), "speed": speedSnapshot(),
+			"threat": threatSnapshot(), "alert": alertSnapshot(), "speed": speedSnapshot(),
 			"prefs": uiPrefs(), "blocked": recentBlocked(), "in": tunIn.Load(), "out": tunOut.Load(), "platform": runtime.GOOS,
 		})
 		return
@@ -145,7 +144,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Path    string   `json:"path"`
 		Mode    string   `json:"mode"`
 		Enabled bool     `json:"enabled"`
-		Profile int      `json:"profile"`
 		Force   bool     `json:"force"`
 		Version string   `json:"version"`
 		Servers []string `json:"servers"`
@@ -164,12 +162,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		eng.Stop()
 	case "/api/repair":
 		eng.Repair()
-	case "/api/zapret":
-		eng.SetZapretEnabled(body.Enabled)
-	case "/api/zapret/update":
-		eng.UpdateZapret()
-	case "/api/zapret/profile":
-		eng.SetZapretProfile(body.Profile)
 	case "/api/dns":
 		ids, cu, err := setDNSServers(body.Servers, body.Custom)
 		if err != nil {
@@ -187,11 +179,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case "/api/update/apply":
 		if err := startUpdate(body.Version); err != nil {
-			js(map[string]string{"error": err.Error()})
-			return
-		}
-	case "/api/zapret/exclude":
-		if err := eng.ExcludeZapret(); err != nil {
 			js(map[string]string{"error": err.Error()})
 			return
 		}
@@ -286,17 +273,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		saveConfig()
 	case "/api/history/reset":
 		resetHistory()
-	case "/api/zapret/auto":
-		if !body.Enabled {
-			stopZapretWizard()
-			break
-		}
-		if err := eng.StartZapretWizard(); err != nil {
-			js(map[string]string{"error": err.Error()})
-			return
-		}
-	case "/api/zapret/auto/ok":
-		eng.ConfirmZapretWizard()
 	case "/api/settings/export":
 		p, err := writeExport()
 		if err != nil {
@@ -383,7 +359,7 @@ func boot(admin bool) error {
 	if _, _, err := setDNSServers(cfg.DNS, cfg.DNSCustom); err != nil {
 		_, _, _ = setDNSServers(cfg.DNS, "")
 	}
-	eng.Mode, eng.Admin, eng.ZapretOn = cfg.Mode, admin, zapretEnabled()
+	eng.Mode, eng.Admin = cfg.Mode, admin
 	setAdblock(cfg.AdBlock, cfg.AdLevel, cfg.AdAllow)
 	setThreat(cfg.Threat)
 	go adRefresher(context.Background())
@@ -393,7 +369,6 @@ func boot(admin bool) error {
 			applog("[!] %v", err)
 		}
 	}
-	eng.ZapretVersion = zapretVersion()
 	if err := startAPI(); err != nil {
 		return err
 	}
@@ -458,10 +433,10 @@ func waitBoot() { <-bootDone }
 
 func bootSlow(admin bool) {
 	if admin {
-		if err := lockDir(secureDir()); err != nil { // ayar yedekleri ve zapret yalnızca yöneticilere açık
+		if err := lockDir(secureDir()); err != nil { // ayar yedekleri yalnızca yöneticilere açık
 			applog("[!] Güvenli klasör kilitlenemedi: %v", err)
 		}
-		migrateOldZapret()
+		removeOldZapret()
 		syncAutostart()
 	}
 	if hasLeftovers() { // önceki çalışma düzgün kapanmamış: kalan kuralları kaldır

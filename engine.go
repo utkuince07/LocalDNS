@@ -3,7 +3,7 @@
 //	Tek mod (Discord + Web): bütün DNS sorguları güvenli DNS'ten çözülür (NRPT "." kuralı), böylece sağlayıcının
 //	engel sayfası adresi hiç dönmez. Discord adresleri ve engelli algılanan siteler 443 yönlendirmesiyle tünelden
 //	geçer; tarayıcıya proxy betiği (PAC) verilir ve proxy'yi kullanan programlarda bağlantının ilk paketi bölünerek
-//	ad (SNI) engeli aşılır. İsteğe bağlı zapret ile Discord sesi (UDP) de aşılır.
+//	ad (SNI) engeli aşılır. Discord sesi (UDP) güvenli DNS ile bulunan ses sunucusuna doğrudan gider.
 package main
 
 import (
@@ -15,27 +15,22 @@ import (
 )
 
 type Engine struct {
-	mu            sync.Mutex
-	State         string `json:"state"` // kapalı | başlıyor | açık | duruyor | hata
-	Mode          string `json:"mode"`
-	Msg           string `json:"msg"`
-	Admin         bool   `json:"admin"`
-	ZapretState   string `json:"zapretState"` // kapalı | indiriliyor | açık | hata
-	ZapretMsg     string `json:"zapretMsg"`
-	ZapretOn      bool   `json:"zapretOn"`
-	ZapretVersion string `json:"zapretVersion"`
-	Since         int64  `json:"-"`
-	applied       bool
-	cancel        context.CancelFunc // bağlıyken çalışan denetim ve istatistik döngüleri
+	mu      sync.Mutex
+	State   string `json:"state"` // kapalı | başlıyor | açık | duruyor | hata
+	Mode    string `json:"mode"`
+	Msg     string `json:"msg"`
+	Admin   bool   `json:"admin"`
+	Since   int64  `json:"-"`
+	applied bool
+	cancel  context.CancelFunc // bağlıyken çalışan denetim ve istatistik döngüleri
 }
 
-var eng = &Engine{State: "kapalı", Mode: "discord", ZapretState: "kapalı"}
+var eng = &Engine{State: "kapalı", Mode: "discord"}
 
 func (e *Engine) snapshot() Engine {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return Engine{State: e.State, Mode: e.Mode, Msg: e.Msg, Admin: e.Admin, ZapretState: e.ZapretState,
-		ZapretMsg: e.ZapretMsg, ZapretOn: e.ZapretOn, ZapretVersion: e.ZapretVersion, Since: e.Since}
+	return Engine{State: e.State, Mode: e.Mode, Msg: e.Msg, Admin: e.Admin, Since: e.Since}
 }
 
 func (e *Engine) set(state, msg string) {
@@ -48,24 +43,6 @@ func (e *Engine) isActive() bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.State == "açık" || e.State == "başlıyor"
-}
-
-func (e *Engine) setZapret(state, msg string) {
-	e.mu.Lock()
-	e.ZapretState, e.ZapretMsg = state, msg
-	e.mu.Unlock()
-}
-
-func (e *Engine) setZapretMsg(msg string) {
-	e.mu.Lock()
-	e.ZapretMsg = msg
-	e.mu.Unlock()
-}
-
-func (e *Engine) setZapretVersion(v string) {
-	e.mu.Lock()
-	e.ZapretVersion = v
-	e.mu.Unlock()
 }
 
 // Start arka planda çalışır; ilerleme durum alanlarından izlenir.
@@ -115,7 +92,6 @@ func (e *Engine) Start(mode string) {
 		go voicePingLoop(ctx)
 		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
 		applog("[OK] Bağlı: Discord ve engelli siteler (kendiliğinden algılanır) güvenli DNS'ten (%s) çözülüp tünelden açılıyor; engelsiz siteler sağlayıcının yakındaki sunucusundan, olduğu gibi açılıyor.", dnsLabel())
-		go startZapret() // açıksa ve gerekirse indirir; bağlantıyı bekletmez
 		go func() {
 			if !probe() {
 				applog("[!] DNS sunucularına (%s) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", dnsLabel())
@@ -173,9 +149,6 @@ func (e *Engine) teardown() {
 		e.cancel = nil
 	}
 	e.mu.Unlock()
-	stopZapretWizard()
-	stopZapret()
-	e.setZapret("kapalı", "")
 	webOn.Store(false)
 	stopHTTP80()
 	stopSNI()
@@ -218,8 +191,6 @@ func (e *Engine) shutdown() {
 	applog("[i] Kapatılıyor…")
 	if st != "kapalı" && st != "hata" {
 		e.teardown()
-	} else {
-		stopZapret()
 	}
 	saveHistory()
 }
@@ -238,91 +209,6 @@ func (e *Engine) Repair() {
 		ps("restore", nil) // eski sürümlerden kalmış olabilecek her şey için
 	}
 	applog("[OK] Onarım tamamlandı.")
-}
-
-func (e *Engine) SetZapretEnabled(on bool) {
-	cfgMu.Lock()
-	cfg.Zapret = &on
-	cfgMu.Unlock()
-	saveConfig()
-	e.mu.Lock()
-	e.ZapretOn = on
-	discordOn := e.State == "açık"
-	e.mu.Unlock()
-	if on {
-		applog("[i] Ses düzeltmesi (zapret) açıldı.")
-	} else {
-		applog("[i] Ses düzeltmesi (zapret) kapatıldı.")
-	}
-	if !discordOn {
-		return
-	}
-	if on {
-		go startZapret()
-	} else {
-		stopZapret()
-		e.setZapret("kapalı", tr("Ayarlardan kapatıldı", "Turned off in Settings"))
-	}
-}
-
-// Ses aşma yöntemini değiştir; winws çalışıyorsa yeni yöntemle yeniden başlat.
-func (e *Engine) SetZapretProfile(p int) {
-	if p < 1 || p > len(zapretProfiles) {
-		return
-	}
-	cfgMu.Lock()
-	cfg.ZapretProfile = p
-	cfgMu.Unlock()
-	saveConfig()
-	applog("[i] Ses aşma yöntemi: %d", p)
-	if !zapretRunning() {
-		return
-	}
-	go func() {
-		stopZapret()
-		e.setZapret("indiriliyor", tr("Yeniden başlatılıyor…", "Restarting…"))
-		time.Sleep(700 * time.Millisecond) // WinDivert bıraksın
-		s := e.snapshot()
-		if s.State == "açık" && zapretEnabled() {
-			startZapret()
-		} else {
-			e.setZapret("kapalı", "")
-		}
-	}()
-}
-
-// Kullanıcı düğmeye bastığında: Defender istisnası ekle, sonra zapret'i yeniden indir.
-func (e *Engine) ExcludeZapret() error {
-	if !e.snapshot().Admin {
-		return errors.New(tr("Yönetici izni gerekli.", "Administrator permission is required."))
-	}
-	if err := addDefenderExclusion(); err != nil {
-		applog("[!] Defender istisnası eklenemedi: %v", err)
-		return errors.New("İstisna eklenemedi. Windows Güvenliği > Virüs ve tehdit koruması > Dışlamalar bölümünden " + zapretHome() + " klasörünü elle ekle.")
-	}
-	e.UpdateZapret()
-	return nil
-}
-
-func (e *Engine) UpdateZapret() {
-	go func() {
-		running := zapretRunning()
-		stopZapret()
-		e.setZapret("kapalı", "")
-		time.Sleep(500 * time.Millisecond) // WinDivert sürücüsü dosyayı bıraksın
-		ok := downloadZapret()
-		e.setZapretVersion(zapretVersion())
-		s := e.snapshot()
-		if s.State == "açık" && zapretEnabled() {
-			startZapret()
-		} else if ok {
-			m := "Kuruldu: " + s.ZapretVersion
-			if !running {
-				m += ". Bağlanınca açılır."
-			}
-			e.setZapret("kapalı", m)
-		}
-	}()
 }
 
 func dnsAutoOn() bool {

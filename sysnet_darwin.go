@@ -19,7 +19,6 @@ var (
 func linuxOrMacSys() bool { return macSys }
 
 func platformInit(dry bool) bool {
-	noZapret = true
 	macRun = func(args ...string) (string, error) {
 		out, err := exec.Command("/usr/sbin/networksetup", args...).CombinedOutput()
 		return string(out), err

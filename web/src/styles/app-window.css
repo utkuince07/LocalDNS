@@ -138,8 +138,6 @@
 .spd div:first-child span:first-child{color:var(--a-fg);font-weight:600}
 .spd i{display:block;height:5px;border-radius:3px;background:var(--a-ac)}
 .spd div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.wiz{background:var(--a-bg);border:1px solid var(--a-line);border-radius:9px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:6px}
-.wiz div{display:flex;gap:6px}.wiz .dbtn{flex:1}
 .kp{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .kp div{background:var(--a-card);border:1px solid var(--a-line);border-radius:11px;padding:8px 10px}
 .kp b{display:block;font-size:17px;font-variant-numeric:tabular-nums}

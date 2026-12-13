@@ -107,7 +107,6 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .btn:hover{border-color:var(--ac)}.btn:focus-visible{outline:2px solid var(--ac)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:var(--onac)}
 .btn.wide{display:block;box-sizing:border-box;width:100%}
-.btn.zav{margin-top:8px}
 .btn[disabled]{opacity:.55;cursor:default}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .sw{all:unset;cursor:pointer;position:relative;width:42px;height:24px;border-radius:12px;background:var(--sw);flex:none;transition:background .15s}
@@ -115,7 +114,6 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true]::after{transform:translateX(18px);background:#fff}
 .sw:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:0 0 8px}
-.seg.prof{grid-template-columns:1fr 1fr}
 .seg button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;font-size:12.5px;border-radius:7px;color:var(--mut);font-weight:600}
 .seg button:hover{color:var(--fg)}
 .lsel{position:relative;margin:0 0 8px}
@@ -232,8 +230,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
 
   <div class=lbl>Durum</div>
   <div class=tiles id=tiles>
-    <div class=tile id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
-    <div class=tile id=zrow hidden><span>UDP ses aşması</span><span id=zp></span></div>
+    <div class="tile wide" id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
     <div class="tile wide" id=brow hidden><span>Engelli siteler</span><span id=bo></span></div>
     <div class="tile wide" id=prow hidden><span>Tarayıcı</span><span id=po></span></div>
     <div class="tile wide live" id=srow hidden title="Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı"><span>Tünel hızı</span><div><span id=spv></span><svg id=spg viewBox="0 0 120 32" preserveAspectRatio=none aria-hidden=true></svg></div></div>
@@ -241,7 +238,6 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=tile id=qrow hidden><span>DNS sorgusu</span><span id=qn></span></div>
   </div>
   <div class=tip id=tip>Bağlanınca durum bilgileri burada görünür.</div>
-  <button class="btn wide zav" hidden>Defender istisnası ekle ve yeniden indir</button>
 </main>
 
 <section class=page id=pset hidden>
@@ -286,23 +282,6 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
     <div class=row><h3 style="margin:0">Zararlı site koruması</h3><button class=sw id=thsw role=switch aria-checked=false aria-label="Zararlı site koruması"></button></div>
     <p class=hint>Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.</p>
     <p class=hint id=ths style="margin:0"></p>
-  </div>
-  <div class=card>
-    <div class=row><h3 style="margin:0">Ses düzeltmesi (zapret)</h3><button class=sw id=zsw role=switch aria-checked=true aria-label="Ses düzeltmesi"></button></div>
-    <p class=hint>Varsayılan olarak kapalı. Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur. <span id=zver></span></p>
-    <div class="lbl" style="margin:0 0 6px">Yöntem</div>
-    <div class="seg prof" role=radiogroup aria-label="Ses aşma yöntemi">
-      <button role=radio data-p=1 aria-checked=true>1 · Standart</button>
-      <button role=radio data-p=2 aria-checked=false>2 · Güçlü</button>
-      <button role=radio data-p=3 aria-checked=false>3 · Alternatif</button>
-      <button role=radio data-p=4 aria-checked=false>4 · Geniş aralık</button>
-    </div>
-    <p class=hint>Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord'da ses kanalından çıkıp tekrar gir. Discord'da Ayarlar &gt; Ses ve Görüntü &gt; "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.</p>
-    <button class="btn wide" id=wzb>Yöntemleri otomatik dene</button>
-    <div class=wiz id=wiz hidden></div>
-    <button class="btn wide" id=zupd style="margin-top:8px">Yeniden indir</button>
-    <button class="btn wide zav" hidden>Defender istisnası ekle ve yeniden indir</button>
-    <p class="hint zav" style="margin:8px 0 0" hidden>Windows Defender, zapret'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Düğme yalnızca LocalDNS\zapret klasörünü istisnaya ekler.</p>
   </div>
   <div class=card>
     <h3>Site testi</h3>
@@ -386,15 +365,15 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={'4 · Geniş aralık':'4 · Wide range','Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
+const EN={'Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
 'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',
 'Bağlan / Bağlantıyı kes':'Connect / Disconnect','Kapalı':'Off','Bağlanmak için dokun':'Tap to connect','Mod':'Mode',
 'Durum':'Status',
-'Ses sunucusu':'Voice server','UDP ses aşması':'UDP voice bypass','Engelli siteler':'Blocked sites','Tarayıcı':'Browser',
+'Ses sunucusu':'Voice server','Engelli siteler':'Blocked sites','Tarayıcı':'Browser',
 'Çalışma süresi':'Uptime','DNS sorgusu':'DNS queries','Bağlanınca durum bilgileri burada görünür.':'Status details appear here once connected.',
-'Defender istisnası ekle ve yeniden indir':'Add Defender exclusion and download again','Güncelleme':'Updates',
+'Güncelleme':'Updates',
 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.':'Nothing is downloaded by itself. Check; a new version shows up here.',
 'Güncellemeleri denetle':'Check for updates','Başlangıç ve uyarılar':'Startup and alerts','Windows açılınca başlat':'Start with Windows',
 'Oturum açınca sistem tepsisinde, pencere açmadan başlar.':'Starts in the system tray when you sign in, without opening the window.',
@@ -408,12 +387,12 @@ const EN={'4 · Geniş aralık':'4 · Wide range','Paket yöneticisiyle kuruldu;
 'Engel listesi':'Block list','Güçlü':'Strong','İzin verilen siteler':'Allowed sites','ornek.com, site2.com':'example.com, site2.com','ornek.com':'example.com',
 'Listeyi şimdi güncelle':'Update lists now','Zararlı site koruması':'Malicious site protection',
 'Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.':'Blocks known scam, phishing (fake bank / login pages) and malware sites before you connect. Works in browsers and apps while connected.',
-'Ses düzeltmesi (zapret)':'Voice fix (zapret)','Ses düzeltmesi':'Voice fix',
-'Varsayılan olarak kapalı. Discord uygulamasında ses hâlâ bağlanmıyorsa aç; sağlayıcın ses paketlerini engelliyorsa gerekir. Bağlanınca resmi zapret sürümü otomatik indirilir ve yalnızca Discord ses portlarına dokunur.':'Off by default. Turn it on only if voice still doesn\'t connect in the Discord app; needed when your ISP blocks voice packets. The official zapret release is downloaded automatically and touches only Discord voice ports.',
-'Yöntem':'Method','Ses aşma yöntemi':'Voice method','1 · Standart':'1 · Standard','2 · Güçlü':'2 · Strong','3 · Alternatif':'3 · Alternative',
-'Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord\'da ses kanalından çıkıp tekrar gir. Discord\'da Ayarlar > Ses ve Görüntü > "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.':'If voice is stuck on "RTC Connecting", pick the next method and rejoin the voice channel after each choice. Turning off Discord Settings > Voice & Video > "Quality of Service High Packet Priority" also helps.',
-'Yöntemleri otomatik dene':'Try methods automatically','Yeniden indir':'Download again','Şimdi indir':'Download now','İndiriliyor…':'Downloading…',
-'Windows Defender, zapret\'in kullandığı WinDivert sürücüsünü "HackTool" diye işaretleyebilir (yanlış alarm). Düğme yalnızca LocalDNS\\zapret klasörünü istisnaya ekler.':'Windows Defender may flag zapret\'s WinDivert driver as "HackTool" (a false alarm). The button excludes only the LocalDNS\\zapret folder.',
+
+
+'Yöntem':'Method',
+
+
+
 'Site testi':'Site test',"Açılmayan bir siteyi yaz: sağlayıcının DNS'i, sitenin adresi ve LocalDNS'in her yöntemi tek tek denenir, engelin türü bulunur. Sonuç Loglar'a da yazılır; oradan kopyalayıp paylaşabilirsin.":"Type a site that won't open: your ISP's DNS, the site's address and each LocalDNS method are tried one by one to find the kind of block. The result also goes to Logs, where you can copy it.",
 'Site adresi':'Site address','Test et':'Test','Test ediliyor…':'Testing…','Görünüm':'Appearance','Tema':'Theme','Koyu':'Dark','Açık':'On','Sistem':'System','Dil':'Language',
 'Ayarlar dosyası':'Settings file','Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı. Dosya İndirilenler klasörüne kaydedilir.':'Save your settings to a file and move them to another computer or phone. The file goes to your Downloads folder.',
@@ -430,7 +409,7 @@ const EN={'4 · Geniş aralık':'4 · Wide range','Paket yöneticisiyle kuruldu;
 'Başlatınca şunlar açılır':'When started, these open',
 'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.':'Discord and blocked websites are open. Blocked sites are detected automatically and go through the tunnel.',
 ' için Windows yönetici izni istiyor.':' needs Windows administrator permission.','Doğrudan':'Direct','güvenli DNS':'secure DNS','Yöntem ':'Method ',
-'Antivirüs engelledi':'Blocked by antivirus','ayarlardan aç':'turn on in Settings','Kurulu: ':'Installed: ','Henüz kurulmadı.':'Not installed yet.',
+
 'tünel':'tunnel','hata':'errors','LocalDNS motoruna ulaşılamıyor…':"Can't reach the LocalDNS engine…",'Kapatılıyor…':'Closing…',
 "Proxy'yi kullanıyor":'Using the proxy',' bağlantı tünelden geçti':' connections went through the tunnel','Proxy ayarını aldı, henüz site açılmadı':'Got the proxy setting, no site opened yet',
 'Tarayıcı proxy ayarını henüz almadı':"The browser hasn't picked up the proxy yet",'tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN\'i kapalı olmalı':"close the browser completely and reopen it; the browser's VPN must be off",
@@ -447,13 +426,13 @@ const EN={'4 · Geniş aralık':'4 · Wide range','Paket yöneticisiyle kuruldu;
 'LocalDNS birkaç saniye kapanıp yeni sürümle açılır. Bağlıysan kendiliğinden yeniden bağlanır.':'LocalDNS closes for a few seconds and reopens with the new version. If connected, it reconnects by itself.',
 'Kur':'Install','Güncelleme başlatılamadı':"Couldn't start the update",'Güncelleme bilgisi yok. Denetlemek için tıkla.':'No update info. Click to check.',
 'Yeni sürüm':'New version','Yeni sürüm var: ':'New version available: ',' (kullandığın ':' (you have ','). Kurmak için tıkla.':'). Click to install.','En son sürümü kullanıyorsun (':"You're on the latest version (",
-'Yapılamadı':"Couldn't do it",'Test ediliyor… (en fazla 20 saniye)':'Testing… (up to 20 seconds)','LocalDNS motoru cevap vermedi.':"The LocalDNS engine didn't answer.",
+'Test ediliyor… (en fazla 20 saniye)':'Testing… (up to 20 seconds)','LocalDNS motoru cevap vermedi.':"The LocalDNS engine didn't answer.",
 "Sağlayıcının DNS'i":"ISP's DNS",'Güvenli DNS':'Secure DNS','Siteye bağlantı':'Connection to site','Yöntemsiz (doğrudan)':'No method (direct)','bulunamadı':'not found','cevap vermedi':"didn't answer",'adres yok':'no address',
 'Zararlı site listesi indiriliyor…':'Downloading the malicious site list…',' · bu oturumda ':' · this session ',
-'Ses geliyor':'Voice works','Durdur':'Stop','Yöntem %1 deneniyor (%2/%3) · %4 sn':'Trying method %1 (%2/%3) · %4 s',
-"Discord'da bir ses kanalına gir. Ses gelince \"Ses geliyor\"a bas; LocalDNS o yöntemde kalır.":'Join a voice channel in Discord. When you hear voice, press "Voice works"; LocalDNS keeps that method.',
-'zapret hazırlanıyor…':'Preparing zapret…','Bu yöntem kaydedildi.':'This method was saved.','Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.':'No method was confirmed; back to the original method.',
-"zapret başlatılamadı. Ana sayfadaki hata mesajına bak.":"zapret couldn't start. See the error on the home page.",
+
+
+
+
 'Kaydedildi: ':'Saved: ','Klasörde göster':'Show in folder','Ayarlar içe aktarıldı.':'Settings imported.','İçe aktarılamadı':"Couldn't import",
 'Dosya okunamadı.':"The file couldn't be read.",'İstatistik sıfırlansın mı?':'Reset statistics?','Bütün günlerin sayıları ve listeler silinir.':'All daily counts and lists are deleted.','Sıfırla':'Reset',
 'Reklam engellendi':'Ads blocked','Zararlı site engellendi':'Malicious sites blocked','Tünelden açıldı':'Opened via tunnel','Henüz yok.':'Nothing yet.',
@@ -542,14 +521,14 @@ function render(){
   const go=$('go');go.disabled=busy;go.className='go '+cls;
   tx($('gol')).v=T(s.state==='açık'?'Kesmek için dokun':busy?'Bekleyin…':'Bağlanmak için dokun');
   const vr=s.state==='açık';
-  const wb=s.state==='açık',lx=!!s.platform&&s.platform!=='windows'; // Linux / macOS: tarayıcı proxy'si ve zapret yok
-  $('brow').hidden=!wb;$('prow').hidden=!wb||lx;$('zsw').closest('.card').hidden=lx;
+  const wb=s.state==='açık',lx=!!s.platform&&s.platform!=='windows'; // Linux / macOS: tarayıcı proxy'si yok
+  $('brow').hidden=!wb;$('prow').hidden=!wb||lx;
   if(wb)hx($('po')).v=s.browserConns>0?'<span class=ok>'+T("Proxy'yi kullanıyor")+'</span> <small class=dim>· '+s.browserConns+T(' bağlantı tünelden geçti')+'</small>'
     :s.pacFetches>0?'<span class=dim>'+T('Proxy ayarını aldı, henüz site açılmadı')+'</span>'
     :'<span class=wn>'+T('Tarayıcı proxy ayarını henüz almadı')+'</span> <small class=dim>· '+T("tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN'i kapalı olmalı")+'</small>';
   if(wb){const bl=s.webBlocked||[];hx($('bo')).v=bl.length?'<span class=ok>'+bl.length+T(' engelli site tünelden açılıyor')+'</span> <small class=dim>· '+esc(bl.slice(0,4).join(', '))+(bl.length>4?'…':'')+'</small>'
     :'<span class=dim>'+T('Henüz engelli site açılmadı')+'</span>'+(s.browserConns>0?' <small class=dim>· '+T("tarayıcı proxy'de ")+s.browserConns+T(' bağlantı')+'</small>':'');}
-  $('vrow').hidden=!vr;$('zrow').hidden=!vr||lx;$('vrow').classList.toggle('wide',lx);
+  $('vrow').hidden=!vr;
   const on=s.state==='açık';$('urow').hidden=$('qrow').hidden=$('srow').hidden=!on;$('tip').hidden=on;
   if(liveTick(s.in||0,s.out||0,on))paintLive($('spv'),$('spg'));
   if(on){const t=s.runFor||0,h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
@@ -557,16 +536,8 @@ function render(){
   if(vr){
     const v=s.voice||{},vms=v.ms?' · <b class='+(v.ms<80?'ok':v.ms<150?'wn':'bad')+' title="'+T('Ses sunucusuna gidiş-dönüş süresi')+'">'+v.ms+' ms</b>':'';
     hx($('vo')).v='<span class=ok>'+T('Doğrudan')+'</span> <small>· '+T('güvenli DNS')+vms+'</small>';
-    const zm=esc(s.zapretMsg||'');
-    hx($('zp')).v=s.zapretState==='açık'?'<span class=ok>'+T('Açık')+'</span> <small>· '+T('Yöntem ')+s.zapretProfile+'</small>':s.zapretState==='indiriliyor'?'<span class=wn>'+(zm||T('İndiriliyor…'))+'</span>'
-      :s.zapretState==='hata'?'<span class=bad>'+T('Hata')+'</span> · '+(s.zapretAV?T('Antivirüs engelledi'):zm):'<span class=dim>'+T('Kapalı')+(s.zapretOn?'':' ('+T('ayarlardan aç')+')')+'</span>';
   }
-  document.querySelectorAll('.zav').forEach(e=>e.hidden=!s.zapretAV||(e.tagName==='BUTTON'&&e.closest('main')&&!vr));
-  document.querySelectorAll('.seg.prof button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.p===s.zapretProfile));
   renderAd(s.adblock);renderDNS(s);renderExtra(s);
-  $('zsw').setAttribute('aria-checked',!!s.zapretOn);
-  tx($('zver')).v=s.zapretVersion?T('Kurulu: ')+s.zapretVersion+'.':T('Henüz kurulmadı.');
-  $('zupd').disabled=s.zapretState==='indiriliyor';tx($('zupd')).v=s.zapretState==='indiriliyor'?(s.zapretMsg||T('İndiriliyor…')):T(s.zapretVersion?'Yeniden indir':'Şimdi indir');
   renderBlocked(s.blocked||[]);
   hx($('sts')).v=[[s.total,'DNS sorgusu'],[s.tunnels,'tünel'],[s.failures+s.errors,'hata']].map(([a,b])=>'<div><b>'+a+'</b><span>'+T(b)+'</span></div>').join('');
   const lg=$('lg'),bottom=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-4;
@@ -590,7 +561,6 @@ async function tick(){
   try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;if(S.version){if(window.LDV&&LDV!==S.version){location.reload();return}window.LDV=S.version}$('off').className='';render();if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
   catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
-document.querySelectorAll('.seg.prof button').forEach(b=>b.onclick=async()=>{await post('/api/zapret/profile',{profile:+b.dataset.p});tick();});
 $('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:'web'});tick();};
 // Sekmeler: seçili sekmenin arkasındaki vurgu kayarak gider, sayfa da o yönden gelir
 const TABS=['home','set','stat','log'];let curTab='home';
@@ -628,9 +598,6 @@ $('adsw').onclick=()=>saveAd({enabled:!(AD&&AD.on)});
 document.querySelectorAll('.seg.ad button').forEach(b=>b.onclick=()=>saveAd({level:b.dataset.a}));
 $('adf').onsubmit=e=>{e.preventDefault();saveAd({allow:[$('ada').value]});$('ada').blur();};
 $('adu').onclick=async()=>{$('adu').disabled=true;await post('/api/adblock/update');setTimeout(()=>{$('adu').disabled=false;tick();},1500);};
-$('zsw').onclick=async()=>{await post('/api/zapret',{enabled:!(S&&S.zapretOn)});tick();};
-document.querySelectorAll('button.zav').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/zapret/exclude');b.disabled=false;if(r&&r.error)say(T('Yapılamadı'),r.error);tick();});
-$('zupd').onclick=async()=>{$('zupd').disabled=true;await post('/api/zapret/update');tick();};
 $('fix').onclick=async()=>{$('fix').disabled=true;$('fix').textContent=T('Onarılıyor…');await post('/api/repair');$('fix').disabled=false;$('fix').textContent=T("DNS'i onar");tick();};
 $('nquit').onclick=()=>{$('off').className='show';$('offt').textContent=T('Kapatılıyor…');post('/api/quit');};
 let dnsBuilt=false;
@@ -789,27 +756,8 @@ $('spb').onclick=async()=>{$('spb').disabled=true;$('spb').textContent=T('Ölç�
 let THR=null;
 $('thsw').onclick=async()=>{const r=await post('/api/threat',{enabled:!(THR&&THR.on)});if(r){THR=r;renderThreat(r);}};
 function renderThreat(a){if(!a)return;THR=a;$('thsw').setAttribute('aria-checked',!!a.on);hx($('ths')).v=filterText(a,'Zararlı site listesi indiriliyor…');}
-// ---------- Ses yöntemlerini otomatik deneme ----------
-function renderWizard(w,s){
-  const box=$('wiz');
-  if(w.on){
-    box.hidden=false;
-    hx(box).v=(w.step?'<b>'+esc(TF('Yöntem %1 deneniyor (%2/%3) · %4 sn',w.profile,w.step,w.total,w.left))+'</b>':'<b>'+T('zapret hazırlanıyor…')+'</b>')
-      +'<p class=hint style="margin:6px 0 0">'+T("Discord'da bir ses kanalına gir. Ses gelince \"Ses geliyor\"a bas; LocalDNS o yöntemde kalır.")+'</p>'
-      +'<div class=btns><button class="btn pri" id=wzok>'+T('Ses geliyor')+'</button><button class=btn id=wzst>'+T('Durdur')+'</button></div>';
-    $('wzok').onclick=async()=>{await post('/api/zapret/auto/ok');tick();};
-    $('wzst').onclick=async()=>{await post('/api/zapret/auto',{enabled:false});tick();};
-  }else if(w.result){
-    box.hidden=false;
-    hx(box).v=w.result==='ok'?'<span class=ok>'+T('Bu yöntem kaydedildi.')+'</span> ('+T('Yöntem ')+w.profile+')'
-      :w.result==='none'?'<span class=wn>'+T('Hiçbir yöntem onaylanmadı; başlangıçtaki yönteme dönüldü.')+'</span>'
-      :'<span class=bad>'+T('zapret başlatılamadı. Ana sayfadaki hata mesajına bak.')+'</span>';
-  }else box.hidden=true;
-  $('wzb').hidden=w.on;$('wzb').disabled=s.state!=='açık';
-}
-$('wzb').onclick=async()=>{const r=await post('/api/zapret/auto',{enabled:true});if(r&&r.error)say(T('Yapılamadı'),r.error);tick();};
 function renderExtra(s){
-  applyPrefs(s.prefs);renderThreat(s.threat);if(s.wizard)renderWizard(s.wizard,s);
+  applyPrefs(s.prefs);renderThreat(s.threat);
   if(s.speed&&s.speed.length&&$('spd').hidden)renderSpeed(s.speed);
 }
 // ---------- Son engellenenler ve sorun raporu ----------

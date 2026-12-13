@@ -11,19 +11,19 @@ düzeltme yayımlandığında bildirene teşekkür edilir (isterse).
 - **DNS kuralları (NRPT):** Yalnızca seçili adresler için Windows'un kendi DNS kural tablosuna kayıt ekler,
   bağlantı kesilince siler. Komutlar PowerShell'e diske yazılmadan, ortam değişkeniyle verilir; kullanıcı
   klasörlerindeki PowerShell modülleri yüklenmez.
-- **zapret (isteğe bağlı, varsayılan kapalı):** `winws.exe` ve WinDivert sürücüsünü çalıştırır.
+
+LocalDNS sürücü kurmaz, başka bir program indirip çalıştırmaz.
 
 Yönetici olarak çalıştırılan her şey yalnızca yöneticilerin yazabildiği yerlerden gelir:
 
 | Ne | Nerede | Koruma |
 |---|---|---|
 | Sistem araçları (powershell, ipconfig, sc, taskkill) | `C:\Windows\System32` | Tam yol, PATH'e bakılmaz |
-| zapret dosyaları | `C:\ProgramData\LocalDNS\zapret` | Yalnızca SYSTEM/Yöneticiler yazabilir; her başlatmada SHA-256 özetleri denetlenir, tanınmayan .exe/.dll/.sys varsa çalıştırılmaz |
-| DNS yedekleri | `C:\ProgramData\LocalDNS` | Aynı izinler |
-| zapret paketi | Yalnızca `https://github.com/` | GitHub'ın bildirdiği SHA-256 özetiyle karşılaştırılır |
+| DNS yedekleri | `C:\ProgramData\LocalDNS` | Yalnızca SYSTEM/Yöneticiler yazabilir |
+| Güncelleme | Yalnızca `https://github.com/` | Sürümün SHA-256 özetiyle karşılaştırılır |
 
-Windows Defender istisnası (yalnızca kullanıcı isterse) sadece korumalı zapret klasörüne eklenir.
-Eski sürümlerin `%LOCALAPPDATA%\LocalDNS\zapret` klasörü ve istisnası ilk açılışta otomatik kaldırılır.
+Eski sürümlerin kurduğu zapret (ses aşması) artık kullanılmaz: ilk açılışta çalışan `winws.exe` durdurulur,
+klasörü ve Windows Defender istisnası otomatik kaldırılır.
 
 Yerel arayüz yalnızca `127.0.0.1:8053` adresini dinler; `Host` başlığı denetlenir ve ayar değiştiren
 istekler web sitelerinin gönderemeyeceği özel bir başlık ister.
@@ -40,7 +40,8 @@ istekler web sitelerinin gönderemeyeceği özel bir başlık ister.
 
 Please report vulnerabilities privately via **Security › Report a vulnerability** on the repository page,
 not in public issues. On Windows, everything LocalDNS runs elevated comes from admin-only locations
-(System32 by absolute path; zapret in `C:\ProgramData\LocalDNS\zapret` with a protected ACL and SHA-256
-manifest checked before every start). The PowerShell script is passed via the environment, never written to disk,
+(System32 by absolute path; state in `C:\ProgramData\LocalDNS` with a protected ACL). LocalDNS installs
+no drivers and runs no downloaded third-party programs; leftovers of the zapret voice bypass from older versions
+are removed on first start. The PowerShell script is passed via the environment, never written to disk,
 and `PSModulePath` is pinned to `$PSHOME\Modules`. On Android, the app↔engine socket checks peer UIDs on both
 ends, the connect-intent is only honored from a non-exported alias, and the WebView cannot navigate away.

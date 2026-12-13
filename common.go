@@ -85,10 +85,7 @@ func recentLog(n int) []string {
 
 // ---------- Ayarlar (%LOCALAPPDATA%\LocalDNS\config.json) ----------
 type Config struct {
-	Mode   string `json:"mode"` // discord | web (eski sürümlerden kalan diğer değerler yok sayılır)
-	Zapret *bool  `json:"zapret,omitempty"`
-	// Ses aşma yöntemi (1-3); 0 = varsayılan (1)
-	ZapretProfile int `json:"zapretProfile,omitempty"`
+	Mode string `json:"mode"` // discord | web (eski sürümlerden kalan diğer değerler yok sayılır)
 	// Seçili DNS sağlayıcıları (boşsa Cloudflare) ve isteğe bağlı özel DoH adresi
 	DNS       []string `json:"dns,omitempty"`
 	DNSCustom string   `json:"dnsCustom,omitempty"`
@@ -171,21 +168,6 @@ func saveConfig() {
 	b, _ := json.MarshalIndent(cfg, "", "  ")
 	cfgMu.Unlock()
 	_ = os.WriteFile(filepath.Join(dataDir, "config.json"), b, 0o644)
-}
-
-func zapretEnabled() bool {
-	cfgMu.Lock()
-	defer cfgMu.Unlock()
-	return cfg.Zapret != nil && *cfg.Zapret // varsayılan kapalı: yalnızca ses bağlanmıyorsa açılır
-}
-
-func zapretProfile() int {
-	cfgMu.Lock()
-	defer cfgMu.Unlock()
-	if cfg.ZapretProfile < 1 || cfg.ZapretProfile > len(zapretProfiles) {
-		return 1
-	}
-	return cfg.ZapretProfile
 }
 
 // Windows'ta tek mod var: "web" = Discord (ses dahil) + erişim engelli siteler birlikte. Eski sürümlerin

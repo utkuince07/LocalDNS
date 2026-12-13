@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 // Cam yüzeylerin arkasında yavaşça akan renk lekeleri. Cam ancak arkasında
 // bir şey hareket ettiğinde cam gibi görünür.
-const SHINE = '.gl, .scene, .hcard, .card, .inst li, .andr, .qa, .tcard, .mode, .mcard, .ctain, .nav, .btn';
+const SHINE = '.gl, .scene, .hcard, .card, .inst li, .andr, .qa, .tcard, .mode, .ctain, .nav, .btn';
 
 export default function Backdrop() {
   // imleç cam yüzeyin üstündeyken ışık yansımasını imlecin altına taşı

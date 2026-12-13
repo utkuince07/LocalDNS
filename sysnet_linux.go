@@ -48,7 +48,6 @@ var linuxMu sync.Mutex
 
 // platformInit: açılışta bir kez. Yönetici (root) mi döner.
 func platformInit(dry bool) bool {
-	noZapret = true
 	if dry {
 		return true
 	}

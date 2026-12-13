@@ -14,18 +14,9 @@ const isWindows = true
 
 var consoleLog = false
 
-// Çağrılan programların (powershell, taskkill, winws) penceresi görünmesin
+// Çağrılan programların (powershell, taskkill) penceresi görünmesin
 func hideWindow(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
-}
-
-// aboveNormal: winws ses paketlerini oyun işlemciyi doldururken de beklemeden işlesin
-// (ABOVE_NORMAL_PRIORITY_CLASS; yalnızca yakalanan Discord ses portlarının paketleri winws'ten geçer)
-func aboveNormal(cmd *exec.Cmd) {
-	if cmd.SysProcAttr == nil {
-		cmd.SysProcAttr = &syscall.SysProcAttr{}
-	}
-	cmd.SysProcAttr.CreationFlags |= windows.ABOVE_NORMAL_PRIORITY_CLASS
 }
 
 var (

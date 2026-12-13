@@ -148,16 +148,12 @@
 .cic{width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--ac);display:grid;place-items:center;margin-bottom:18px}
 .card p{color:var(--mut);font-size:15px;margin-top:8px}
 
-/* ses */
-.voice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:start}
+/* seçici ve kod kutusu */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:16px 0 12px}
 .seg button{all:unset;cursor:pointer;text-align:center;min-height:42px;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:10px;color:var(--mut);transition:background .2s,color .2s}
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--acbg);color:var(--acink)}
 .seg button:focus-visible{outline:3px solid var(--ac)}
-.mcard{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.mcard>b{width:40px;height:40px;border-radius:11px;background:var(--soft);color:var(--ac);display:grid;place-items:center;font:700 17px var(--disp)}
-.mcard p{color:var(--mut);font-size:14.5px}
 .code{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#041314}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 14px;background:#0a2324;color:var(--mut);font-size:13px}
 .chead button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}
@@ -210,7 +206,7 @@
 /* dar ekranlar */
 @media(max-width:1100px){.links{display:none}.burger{display:grid}.inst,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.how .hcard:last-child{grid-column:1/-1}.dstage .tray{display:none}}
 @media(max-width:860px){
-  .htop,.shead,.demo2,.stest,.voice,.faq{grid-template-columns:minmax(0,1fr)}
+  .htop,.shead,.demo2,.stest,.faq{grid-template-columns:minmax(0,1fr)}
   .modes2{grid-template-columns:minmax(0,1fr)}
   .dstage{justify-content:center}
   .dstage::before{inset:10% 0 -6% 0}

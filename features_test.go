@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 )
 
 // Zararlı site listesi reklam listesinden önce bakılır; ikisi ayrı sayılır ve istatistiğe ayrı işlenir
@@ -153,15 +152,4 @@ func TestLaunchMode(t *testing.T) {
 	if launchMode() != "web" {
 		t.Fatal("son modla bağlanmalı")
 	}
-}
-
-func TestZapretWizardNeedsConnection(t *testing.T) {
-	e := &Engine{State: "kapalı", Mode: "discord"}
-	if err := e.StartZapretWizard(); err == nil {
-		t.Fatal("bağlı değilken başlamamalı")
-	}
-	if w := zapretWizardSnapshot(); w["on"].(bool) {
-		t.Fatal("açık olmamalı")
-	}
-	_ = time.Second
 }
