@@ -41,21 +41,33 @@ var zapretAPI = func() string {
 // zapret paketi yalnızca bu adresten indirilir (testte değiştirilebilir)
 var zapretDLPrefix = "https://github.com/"
 
-// Discord ses sunucuları UDP 50000-65535 (ve 19294-19344) kullanır.
-const zapretPorts = "19294-19344,50000-65535"
+// Discord ses sunucuları UDP 50000-50100 ve 19294-19344 aralığını kullanır. Yalnızca bu aralık yakalanır:
+// WinDivert'in yakaladığı her paket winws'ten geçer, bu yüzden geniş aralık (ör. 50000-65535) oyunların
+// (CS2 vb.) ve diğer uygulamaların UDP paketlerini de geciktirir, yoğun anlarda düşürebilir.
+const zapretPorts = "19294-19344,50000-50100"
+
+// zapretWidePorts: yalnızca 4. yöntem; ses dar aralıkta bağlanmazsa (eski Discord sunucuları)
+const zapretWidePorts = "19294-19344,50000-65535"
 
 // Ses aşma yöntemleri: sağlayıcıya göre biri çalışır; kullanıcı Ayarlar'dan sırayla dener.
+// Sahte paketler yalnızca Discord / STUN paketlerine ya da bir akışın ilk birkaç paketine eklenir (cutoff):
+// her ses paketine 6-11 sahte paket eklemek yükleme hattını doldurur ve oyunlarda ping sıçratır.
 var zapretProfiles = [][]string{
-	{"--filter-l7=discord,stun", "--dpi-desync=fake", "--dpi-desync-repeats=6"},                             // 1 Standart
-	{"--dpi-desync=fake,tamper", "--dpi-desync-any-protocol", "--dpi-desync-repeats=6"},                     // 2 Güçlü
-	{"--dpi-desync=fake", "--dpi-desync-any-protocol", "--dpi-desync-cutoff=n4", "--dpi-desync-repeats=11"}, // 3 Alternatif
+	{"--filter-l7=discord,stun", "--dpi-desync=fake", "--dpi-desync-repeats=6"},                                   // 1 Standart
+	{"--dpi-desync=fake,tamper", "--dpi-desync-any-protocol", "--dpi-desync-cutoff=n4", "--dpi-desync-repeats=6"}, // 2 Güçlü
+	{"--dpi-desync=fake", "--dpi-desync-any-protocol", "--dpi-desync-cutoff=n4", "--dpi-desync-repeats=11"},       // 3 Alternatif
+	{"--filter-l7=discord,stun", "--dpi-desync=fake", "--dpi-desync-repeats=6"},                                   // 4 Geniş aralık
 }
 
 func zapretArgsFor(p int) []string {
 	if p < 1 || p > len(zapretProfiles) {
 		p = 1
 	}
-	return append([]string{"--wf-udp=" + zapretPorts, "--filter-udp=" + zapretPorts}, zapretProfiles[p-1]...)
+	ports := zapretPorts
+	if p == 4 {
+		ports = zapretWidePorts
+	}
+	return append([]string{"--wf-udp=" + ports, "--filter-udp=" + ports}, zapretProfiles[p-1]...)
 }
 
 func zapretHome() string { return filepath.Join(secureDir(), "zapret") }
@@ -602,6 +614,7 @@ func startZapret() {
 	cmd := exec.Command(found, args...)
 	cmd.Dir = filepath.Dir(found)
 	hideWindow(cmd)
+	aboveNormal(cmd)
 	if err := cmd.Start(); err != nil {
 		applog("[!] winws başlatılamadı: %v", err)
 		msg := "Başlatılamadı: " + err.Error()

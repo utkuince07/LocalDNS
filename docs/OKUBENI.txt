@@ -137,10 +137,13 @@ kullanır) kullanır:
     "Ses (UDP) aşması: Açık" yazmalı.
   - Açıldıktan sonra Discord uygulamasını tamamen kapatıp (sağ alttaki simgeden
     "Discord'dan çık") yeniden aç ve ses kanalına gir.
-  - zapret yalnızca Discord ses portlarına (UDP 19294-19344, 50000-65535) dokunur.
+  - zapret yalnızca Discord ses portlarına (UDP 19294-19344, 50000-50100) dokunur;
+    oyunların (CS2 vb.) ve diğer uygulamaların UDP paketleri ona hiç uğramaz.
   - Ses aşması "Açık" olduğu hâlde Discord uygulamasında ses "RTC Bağlanıyor"da
     kalıyorsa Ayarlar > Ses düzeltmesi > "Yöntem"den sıradakini seç
-    (1 Standart, 2 Güçlü, 3 Alternatif). Her seçimden sonra Discord'da ses
+    (1 Standart, 2 Güçlü, 3 Alternatif, 4 Geniş aralık). 4. yöntem
+    50000-65535 aralığını da yakalar; yalnızca diğerleri çalışmazsa seç.
+    Her seçimden sonra Discord'da ses
     kanalından çıkıp tekrar gir. Hangisi sağlayıcında çalışıyorsa onda kalır.
   - Hangisinin çalıştığını bulmak için "Yöntemleri otomatik dene"ye bas ve
     Discord'da bir ses kanalına gir: LocalDNS yöntemleri sırayla (her biri 30 sn)

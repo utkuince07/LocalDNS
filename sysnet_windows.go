@@ -147,10 +147,14 @@ func nrptClear() (int, error) {
 }
 
 // nrptVerify: Windows'a rastgele bir ad sorar; soru bizim DNS sunucumuza ulaşırsa yönlendirme çalışıyor demektir.
-func nrptVerify(domains []string, limit time.Duration) bool {
+func nrptVerify(domains []string, limit time.Duration) bool { return nrptVerifyOpt(domains, limit, true) }
+
+// nrptVerifyOpt: nudge false ise DNS istemcisi hizmetine dokunulmaz ve sistemin DNS önbelleği boşaltılmaz
+// (bağlıyken 20 saniyede bir yapılan denetim: önbellek boşaltma oyunlarda ve uygulamalarda anlık takılmaya yol açar).
+func nrptVerifyOpt(domains []string, limit time.Duration, nudge bool) bool {
 	defer checkName.Store("")
 	start := time.Now()
-	nudged := false
+	nudged := !nudge
 	for time.Since(start) < limit {
 		if !nudged && time.Since(start) > 1200*time.Millisecond {
 			nudged = true // DNS istemcisi kuralı hâlâ görmediyse hizmete haber ver
@@ -416,5 +420,6 @@ func sysRestore() bool {
 
 // Bağlıyken yönlendirme kuralı hâlâ çalışıyor mu (bağlantı denetimi için)
 func init() {
-	routeCheck = func(domains []string) bool { return nrptVerify(domains, 1500*time.Millisecond) }
+	// Sağlık denetimi: önbellek boşaltmadan, sabırlı. Kural gerçekten kaybolduysa iki denetim sonra yeniden kurulur.
+	routeCheck = func(domains []string) bool { return nrptVerifyOpt(domains, 3*time.Second, false) }
 }

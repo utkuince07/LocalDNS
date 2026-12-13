@@ -115,6 +115,7 @@ input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true]::after{transform:translateX(18px);background:#fff}
 .sw:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:0 0 8px}
+.seg.prof{grid-template-columns:1fr 1fr}
 .seg button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;font-size:12.5px;border-radius:7px;color:var(--mut);font-weight:600}
 .seg button:hover{color:var(--fg)}
 .lsel{position:relative;margin:0 0 8px}
@@ -294,6 +295,7 @@ pre{margin:0;flex:1;min-height:200px;overflow:auto;background:var(--card);border
       <button role=radio data-p=1 aria-checked=true>1 · Standart</button>
       <button role=radio data-p=2 aria-checked=false>2 · Güçlü</button>
       <button role=radio data-p=3 aria-checked=false>3 · Alternatif</button>
+      <button role=radio data-p=4 aria-checked=false>4 · Geniş aralık</button>
     </div>
     <p class=hint>Uygulamada ses hâlâ "RTC Bağlanıyor"da kalıyorsa sıradaki yöntemi seç; her seçimden sonra Discord'da ses kanalından çıkıp tekrar gir. Discord'da Ayarlar &gt; Ses ve Görüntü &gt; "Hizmet Kalitesi Yüksek Paket Önceliği"ni kapatmak da yardımcı olur.</p>
     <button class="btn wide" id=wzb>Yöntemleri otomatik dene</button>
@@ -384,7 +386,7 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={'Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
+const EN={'4 · Geniş aralık':'4 · Wide range','Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
 'Ana sayfa':'Home','Ayarlar':'Settings','Yeni sürüm var':'New version available','İstatistik':'Statistics','Loglar':'Logs',

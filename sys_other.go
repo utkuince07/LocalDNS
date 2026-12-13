@@ -17,6 +17,8 @@ var consoleLog = true
 
 func hideWindow(*exec.Cmd) {}
 
+func aboveNormal(*exec.Cmd) {}
+
 // systemDNSServers: sağlayıcının DNS sunucuları. Linux'ta LocalDNS bağlıyken /etc/resolv.conf bizim dosyamızdır:
 // önce yedeği, sonra resolv.conf, sonra systemd-resolved'in gerçek sunucu listesi okunur.
 func systemDNSServers() []string {
