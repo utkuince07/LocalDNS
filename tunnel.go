@@ -48,7 +48,7 @@ func mustSplit(n string) bool {
 			return true
 		}
 	}
-	return webOn.Load() && webBlocked(n)
+	return sniBlocked(n) || (webOn.Load() && webBlocked(n))
 }
 
 var overrideOn atomic.Bool // 443 dinleyicisi açıkken DNS yönlendirmesi yapılır
@@ -66,7 +66,7 @@ func isOverridden(n string) bool {
 			return true
 		}
 	}
-	return webOn.Load() && webBlocked(n)
+	return webOn.Load() && (webBlocked(n) || sniBlocked(n))
 }
 
 // pac: tarayıcının proxy betiği (Web modu). Yerel ağ dışındaki tüm siteler LocalDNS proxy'sinden geçer
@@ -364,12 +364,21 @@ var (
 )
 
 func family(h string) string {
-	p := strings.Split(h, ".")
+	p := strings.Split(strings.TrimSuffix(h, "."), ".")
 	if len(p) <= 2 {
-		return h
+		return strings.Join(p, ".")
 	}
-	return strings.Join(p[len(p)-2:], ".")
+	n := 2
+	if len(p[len(p)-1]) == 2 && secondLevel[p[len(p)-2]] { // ör. site.com.tr, site.co.uk
+		n = 3
+	}
+	return strings.Join(p[len(p)-n:], ".")
 }
+
+// secondLevel: ülke uzantılarının altında kayıt yapılan ortak adlar (com.tr, co.uk, gov.tr...)
+var secondLevel = map[string]bool{"com": true, "co": true, "net": true, "org": true, "gov": true, "edu": true, "ac": true,
+	"gen": true, "bel": true, "k12": true, "av": true, "web": true, "biz": true, "info": true, "tv": true, "pol": true,
+	"tsk": true, "dr": true, "bbs": true, "name": true, "tel": true, "ne": true, "or": true, "go": true, "gob": true}
 
 type voiceInfo struct {
 	OK    *bool  `json:"ok"`
@@ -552,9 +561,14 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 		stagger = 1500 * time.Millisecond // bu sitede çalışan yöntem belli: ona daha çok süre tanı
 	}
 	if !split {
-		// Engelsiz site: bağlantı olduğu gibi açılır (en hızlısı). DPI keserse (sıfırlama) sıradaki yöntem hemen,
-		// sessizce düşürürse kısa süre sonra başlar.
-		order = append([]string{"plain"}, without(order, "plain")...)
+		// DNS'i temiz site: önce TLS kaydı bölünerek açılır (olduğu kadar hızlı; sunucular bunu kabul eder), olmazsa
+		// olduğu gibi. Önce "olduğu gibi" denenmez: DNS'i temiz ama adına (SNI) bakılarak kesilen sitelerde DPI
+		// paketi düşürür ve o adrese bir süre bütün bağlantıları keser; video oynatıcıları bu yüzden açılmaz.
+		first := known
+		if first == "" || first == "plain" {
+			first = "record"
+		}
+		order = append([]string{first, "plain"}, without(without(order, first), "plain")...)
 		stagger = 600 * time.Millisecond
 	}
 	d := &dialer{ips: ips, port: port}
@@ -567,6 +581,10 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 			failed = append(failed, f2...)
 		}
 	}
+	if !split && plainDropped(failed) {
+		// DNS'i temiz ama adına bakılarak kesiliyor: ailenin sonraki bağlantıları baştan bölünsün
+		markSNIBlocked(name)
+	}
 	if a.up == nil {
 		learnMu.Lock()
 		delete(learned, fam)
@@ -578,8 +596,8 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 		client.Close()
 		return
 	}
-	if split || a.mode != "plain" {
-		// engelsiz sitelerin "olduğu gibi" başarıları Discord'un yöntem sırasını bozmasın
+	if split || sniBlocked(name) || (a.mode != "plain" && a.mode != "record") {
+		// engelsiz sitelerin başarıları Discord'un ve engelli sitelerin yöntem sırasını bozmasın
 		learnMu.Lock()
 		learned[fam] = a.mode
 		stratWins[a.mode]++

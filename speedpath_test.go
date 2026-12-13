@@ -59,11 +59,11 @@ func TestOpenTunnelPlainFirstForUnblocked(t *testing.T) {
 		defer mu.Unlock()
 		return first[0]
 	}
-	if m := run("video.kick.test"); m != "plain" {
-		t.Fatalf("engelsiz site önce bölünmeden denenmeli, ilk: %s", m)
+	if m := run("video.kick.test"); m != "record" {
+		t.Fatalf("DNS'i temiz site önce TLS kaydı bölünerek denenmeli (DPI'ı tetiklememek için), ilk: %s", m)
 	}
 	learnMu.Lock()
-	if stratWins["plain"] != 0 || learned["kick.test"] != "" {
+	if stratWins["plain"] != 0 || stratWins["record"] != 0 || learned["kick.test"] != "" {
 		t.Fatalf("engelsiz sitenin başarısı yöntem sırasına yazılmamalı: %v %v", stratWins, learned)
 	}
 	learnMu.Unlock()

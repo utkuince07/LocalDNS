@@ -52,7 +52,8 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   o da olmazsa diğer güvenli DNS sağlayıcılarına geçer; çalışan yolu hatırlar, birkaç dakikada bir DoH'u yeniden dener.
 - **16 dil:** Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
 - **Bölünmüş bağlantı:** HTTPS bağlantısının ilk paketi parçalara ayrılarak gönderilir; böylece filtre hangi siteye
-  bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar.
+  bağlandığını okuyamaz. Her sunucu için işe yarayan yöntemi öğrenir ve hatırlar. DNS'i engelsiz görünüp adına
+  bakılarak kesilen siteler (ör. video sunucuları) de baştan bölünerek açılır.
 - **Ses:** Discord ses sunucuları güvenli DNS ile bulunur ve ses doğrudan gider; ses ve oyun paketlerine hiç
   dokunulmaz, ek bir sürücü ya da program kurulmaz.
 - **Reklam engelleyici (isteğe bağlı):** bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve

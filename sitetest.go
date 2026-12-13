@@ -223,6 +223,7 @@ func siteTest(host string) siteReport {
 			"This computer reaches the site without a block. If the browser doesn't open it, turn off the browser's VPN and \"secure DNS\" and reopen the browser.")
 	case len(works) > 0:
 		r.Kind = "sni"
+		markSNIBlocked(host)
 		r.Verdict = tr("Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: ", "The site is blocked by its name (SNI). LocalDNS can open it with: ") + strings.Join(localNames(works), ", ") +
 			tr(". Bağlıyken tarayıcı bu siteye tünelden bağlanır.", ". While connected the browser reaches it through the tunnel.")
 	default:
