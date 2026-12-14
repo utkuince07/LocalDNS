@@ -36,6 +36,7 @@ final class Engine {
     private OutputStream stdin;
     private volatile String status = "{}";
     private volatile String siteTest = "";
+    private volatile String doctor = "";
     private volatile String fatal = null;
     private volatile boolean stopping = false;
 
@@ -50,6 +51,10 @@ final class Engine {
 
     String siteTest() {
         return siteTest;
+    }
+
+    String doctor() {
+        return doctor;
     }
 
     /** Motora tek satırlık komut gönderir (ör. site testi). */
@@ -269,6 +274,8 @@ final class Engine {
                     reason = fatal;
                 } else if (line.startsWith("{\"sitetest\"")) {
                     siteTest = line;
+                } else if (line.startsWith("{\"doctor\"")) {
+                    doctor = line;
                 } else if (line.startsWith("{")) {
                     status = line;
                     checkAlert(line);

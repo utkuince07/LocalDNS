@@ -294,6 +294,30 @@ details.older[open] summary::before{transform:rotate(45deg)}
 .acc.gld .gl{z-index:2;margin:-4px;padding:2px;box-sizing:content-box;border:2px solid var(--ac);border-radius:50%}
 .acc.gld>button[aria-checked=true]::after{display:none}
 @media (prefers-reduced-motion:reduce){.gl{transition:none}}
+
+/* Discord sorun giderme sihirbazı */
+.docb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;transition:border-color .15s,transform .12s}
+.docb:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}.docb:active{transform:scale(.985)}
+.docb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.docb>span:first-child{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--acd);color:var(--ac)}
+.docb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.docb small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.docb>span:nth-child(2){flex:1;min-width:0}.docb>svg{color:var(--mut)}
+.dlg.doc>div{max-width:360px}
+.dsteps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.dsteps li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font-size:12.5px}
+.dsteps li>i{width:18px;height:18px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--mut);font-style:normal;font-size:11px;font-weight:800}
+.dsteps li b{display:block;font-weight:600;color:var(--fg)}
+.dsteps li small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35}
+.dsteps li.ok>i{background:var(--acd);color:var(--ac)}.dsteps li.ok>i::before{content:"✓"}
+.dsteps li.warn>i{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.dsteps li.warn>i::before{content:"!"}
+.dsteps li.bad>i{background:color-mix(in srgb,var(--err) 18%,transparent);color:var(--err)}.dsteps li.bad>i::before{content:"✕"}
+.dsteps li.info>i::before{content:"i"}
+.dsteps li.wait{opacity:.55}.dsteps li.wait>i::before{content:"·"}
+.dsteps li.run>i{background:conic-gradient(var(--ac) 0 30%,var(--card2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:spin .9s linear infinite}
+.dsum{margin-top:12px!important;padding:10px;border-radius:10px;background:var(--card2);color:var(--fg)!important;font-size:12.5px}
+.dsum.ok{background:var(--acd)}.dsum.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card2))}.dsum.bad{background:color-mix(in srgb,var(--err) 14%,var(--card2))}
+@media (prefers-reduced-motion:reduce){.dsteps li.run>i{animation:none}}
 </style>
 <body>
 <header>
@@ -326,6 +350,7 @@ details.older[open] summary::before{transform:rotate(45deg)}
     </ul>
   </div>
 
+  <button class=docb id=docb><span aria-hidden=true><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><span>Discord açılmıyor mu?<small>Sorun gidericiyi çalıştır</small></span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M9 6l6 6-6 6"/></svg></button>
   <div class=lbl id=stl hidden>Durum</div>
   <div class=tiles id=tiles>
     <div class="tile wide" id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
@@ -459,6 +484,7 @@ details.older[open] summary::before{transform:rotate(45deg)}
 <div id=toast class=toast role=status aria-live=polite hidden><i></i><span id=toastt></span><button id=toastb hidden></button></div>
 <div class=onb id=onb hidden role=dialog aria-modal=true aria-labelledby=onbt><div class=sl id=onbs></div><div class=dots id=onbd></div><div class=acts><button class=btn id=onbn>Geç</button><button class="btn pri" id=onby>İleri</button></div></div>
 
+<div class="dlg doc" id=doc hidden role=dialog aria-modal=true aria-labelledby=doct><div><h4 id=doct>Discord sorun giderme</h4><p>Discord'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.</p><ol class=dsteps id=docl></ol><p class=dsum id=docs hidden></p><div class=acts><button class=btn id=docr disabled>Yeniden dene</button><button class="btn pri" id=docx>Kapat</button></div></div></div>
 <div class="dlg wn" id=wn hidden role=dialog aria-modal=true aria-labelledby=wnt><div><span class=wnb aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg></span><h4 id=wnt></h4><p id=wns>LocalDNS bu sürüme güncellendi. Yenilikler:</p><ul class=notes id=wnl></ul><div class=acts><button class="btn pri" id=wny>Tamam</button></div></div></div>
 <div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
@@ -473,7 +499,7 @@ function ask(title,msg,yes){return new Promise(res=>{
 });}
 const say=(t,m)=>ask(t,m);
 // İngilizce: Türkçe metin -> İngilizce. Arayüzdeki sabit metinler ve kodda T() ile sarılanlar.
-const EN={'Tek dokunuşla bağlan':'Connect with one tap','Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.':'Press the start button: Discord, blocked sites and encrypted DNS open together.','Gizliliğin sende':'Your privacy stays with you','LocalDNS\'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.':'LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.','İstediğin gibi ayarla':'Make it yours','Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar\'da.':'Ad blocker, malicious site protection, DNS server and appearance are in Settings.','Başla':'Get started','İleri':'Next','Geç':'Skip','Vurgu rengi':'Accent color','Turkuaz':'Teal','Mor':'Purple','Mavi':'Blue','Turuncu':'Orange','Pembe':'Pink','Ayarlarda ara':'Search settings','Bağlantı':'Connection','Koruma':'Protection','Uygulama':'App','Sonuç yok.':'No results.','Önceki sürümler (%1)':'Earlier versions (%1)','Kayıt süzgeci':'Log filter','Hepsi':'All','Başarılı':'Success','Uyarılar':'Warnings','Bilgi':'Info','Bu süzgeçte kayıt yok.':'No entries for this filter.','%1 için izin verildi.':'%1 is now allowed.','DNS ve proxy ayarı eski hâline döndürüldü.':'DNS and proxy settings were restored.',
+const EN={'Discord açılmıyor mu?':'Discord not loading?','Sorun gidericiyi çalıştır':'Run the troubleshooter','Discord sorun giderme':'Discord troubleshooter','Discord\'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.':'Checking Discord\'s addresses one by one; this can take about half a minute.','Yeniden dene':'Try again','Kapat':'Close','LocalDNS bağlantısı':'LocalDNS connection','Discord uygulaması LocalDNS\'i kullanıyor mu':'Is the Discord app using LocalDNS','Discord (discord.com)':'Discord (discord.com)','Sohbet bağlantısı (gateway)':'Chat connection (gateway)','Resim ve dosyalar (CDN)':'Images and files (CDN)','Tek dokunuşla bağlan':'Connect with one tap','Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.':'Press the start button: Discord, blocked sites and encrypted DNS open together.','Gizliliğin sende':'Your privacy stays with you','LocalDNS\'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.':'LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.','İstediğin gibi ayarla':'Make it yours','Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar\'da.':'Ad blocker, malicious site protection, DNS server and appearance are in Settings.','Başla':'Get started','İleri':'Next','Geç':'Skip','Vurgu rengi':'Accent color','Turkuaz':'Teal','Mor':'Purple','Mavi':'Blue','Turuncu':'Orange','Pembe':'Pink','Ayarlarda ara':'Search settings','Bağlantı':'Connection','Koruma':'Protection','Uygulama':'App','Sonuç yok.':'No results.','Önceki sürümler (%1)':'Earlier versions (%1)','Kayıt süzgeci':'Log filter','Hepsi':'All','Başarılı':'Success','Uyarılar':'Warnings','Bilgi':'Info','Bu süzgeçte kayıt yok.':'No entries for this filter.','%1 için izin verildi.':'%1 is now allowed.','DNS ve proxy ayarı eski hâline döndürüldü.':'DNS and proxy settings were restored.',
 'Paket yöneticisiyle kuruldu; güncellemek için:':'Installed with a package manager; to update:','Bilgisayar açılınca başlat':'Start when the computer starts','Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.':'Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.','GitHub\'da bildir':'Report on GitHub','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yaz ve "Create"e bas (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp "Create"e dokunun (GitHub hesabı gerekir).':'GitHub opened in your browser. Describe what happened in a few sentences and press "Create" (a GitHub account is needed).','Açılamadı.':'Couldn\'t open.','Tünel hızı':'Tunnel speed','Discord ve tünelden açılan sitelerin anlık indirme / yükleme hızı':'Live download / upload speed of Discord and sites opened through the tunnel','Anlık hız':'Live speed','Yenilikler':'What\'s new','LocalDNS bu sürüme güncellendi. Yenilikler:':'LocalDNS was updated to this version. What\'s new:',
 'Güncelleme denetleniyor…':'Checking for updates…','Güncelleme durumu':'Update status',
 "Çıkış (LocalDNS'i tamamen kapatır ve ayarları geri alır)":'Quit (closes LocalDNS completely and restores settings)','Çıkış':'Quit',
@@ -1048,4 +1074,20 @@ new MutationObserver(ms=>{const s=new Set();ms.forEach(m=>{const g=m.target.clos
   .observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-checked','aria-pressed']});
 new MutationObserver(ms=>{if(document.querySelector(GLIDE+':not(.gld)'))glideAll();ms.forEach(m=>{const g=m.target.closest&&m.target.closest(GLIDE);if(g&&g.classList.contains('gld'))glide(g,true);});}).observe(document.body,{subtree:true,childList:true});
 glideAll();
+
+// Discord sorun giderme sihirbazı: motor adımları sırayla dener, burada her 700 ms'de bir ilerleme çizilir
+const DOCN={conn:'LocalDNS bağlantısı',app:"Discord uygulaması LocalDNS'i kullanıyor mu",site:'Discord (discord.com)',gw:'Sohbet bağlantısı (gateway)',cdn:'Resim ve dosyalar (CDN)',voice:'Ses sunucusu'};
+let docT=0;
+function docPaint(r){
+  if(!r||!r.steps)return;
+  $('docl').innerHTML=r.steps.map(x=>'<li class="'+esc(x.status)+'"><i aria-hidden=true></i><div><b>'+esc(T(DOCN[x.id]||x.name))+'</b>'+(x.text?'<small>'+esc(x.text)+'</small>':'')+'</div></li>').join('');
+  const s=$('docs');s.hidden=!r.done;if(r.done){s.className='dsum '+(r.kind||'');s.textContent=r.summary||'';}
+  $('docr').disabled=!!r.running;
+}
+async function docPoll(){clearTimeout(docT);const r=await post('/api/doctor');docPaint(r);if(r&&r.running&&!$('doc').hidden)docT=setTimeout(docPoll,700);}
+async function docStart(){$('docr').disabled=true;$('docs').hidden=true;await post('/api/doctor/start');docPoll();}
+$('docb').onclick=()=>{const d=$('doc');d.hidden=false;$('docx').focus();docStart();};
+const docClose=()=>{$('doc').hidden=true;clearTimeout(docT);};
+$('docx').onclick=docClose;$('docr').onclick=docStart;
+$('doc').onclick=e=>{if(e.target===$('doc'))docClose();};$('doc').onkeydown=e=>{if(e.key==='Escape')docClose();};
 </script>

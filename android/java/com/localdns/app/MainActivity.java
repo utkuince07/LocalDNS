@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "LD");
         web.loadUrl("file:///android_asset/app.html");
         setContentView(web);
+        web.requestFocus(); // TV kumandasının ok tuşları sayfaya gelsin
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
@@ -202,7 +203,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        moveTaskToBack(true); // bağlantı arka planda sürer
+        // Önce açık pencere / sekme kapanır (TV kumandası ve telefonun geri tuşu); yoksa uygulama arka plana gider,
+        // bağlantı sürer
+        if (web == null) {
+            moveTaskToBack(true);
+            return;
+        }
+        web.evaluateJavascript("window.ldBack&&ldBack()", v -> {
+            if (!"true".equals(v)) moveTaskToBack(true);
+        });
     }
 
     // Ekranda değilken WebView'in zamanlayıcıları durur ve motor az veri üretir (pil)
@@ -602,6 +611,22 @@ public class MainActivity extends Activity {
             String h = host == null ? "" : host.trim();
             if (h.isEmpty() || h.length() > 300 || !h.matches("[A-Za-z0-9.:/?#=&%_@~+-]+")) return L.t("Geçerli bir site adresi yazın (ör. ornek.com).", "Type a valid site address (e.g. example.com).");
             return e.command("test " + h + " " + ispDns()) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
+        }
+
+        // Discord sorun giderme sihirbazı: motor Discord adreslerini sırayla dener (yalnızca bağlıyken)
+        @JavascriptInterface
+        public String doctor() {
+            if (!ok()) return "";
+            Engine e = LocalVpnService.engine;
+            if (e == null || !"on".equals(LocalVpnService.state)) return L.t("Önce bağlanın.", "Connect first.");
+            return e.command("doctor " + ispDns()) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
+        }
+
+        @JavascriptInterface
+        public String doctorResult() {
+            if (!ok()) return "";
+            Engine e = LocalVpnService.engine;
+            return e != null ? e.doctor() : "";
         }
 
         @JavascriptInterface

@@ -286,6 +286,12 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		if p := exportPath(); body.Path != "" && sameDir(body.Path, p) {
 			revealFile(body.Path)
 		}
+	case "/api/doctor/start":
+		js(map[string]bool{"started": startDoctor(eng.snapshot().State == "açık", false, nil)})
+		return
+	case "/api/doctor":
+		js(doctorView())
+		return
 	case "/api/sitetest":
 		h, err := normalizeHost(body.Host)
 		if err != nil {

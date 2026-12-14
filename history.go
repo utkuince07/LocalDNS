@@ -52,7 +52,10 @@ func loadHistory() {
 		_ = json.Unmarshal(b, &hist)
 	}
 	fixHist()
+	loadLearnedOnce.Do(loadLearned)
 }
+
+var loadLearnedOnce sync.Once
 
 func fixHist() {
 	if hist.TopAds == nil {
@@ -149,6 +152,7 @@ func collectHistory() {
 }
 
 func saveHistory() {
+	saveLearned()
 	collectHistory()
 	histMu.Lock()
 	if !histDirty {

@@ -5,7 +5,7 @@ const REL = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '';
 export const APP = {
   // Sürüm adı Pages derlemesinde son GitHub sürümünden alınır
   version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''), os: 'Windows 10 ve 11 (64 bit)',
-  file: REL + 'LocalDNS.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
+  file: REL + 'LocalDNS.zip', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
@@ -121,6 +121,10 @@ export const FEATURES = [
   { icon: 'check', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
   { icon: 'pc', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
   { icon: 'scan', title: 'Modern görünüm', text: 'Ana ekran bağlantı durumuna göre renk alır; vurgu rengini sen seçersin (Android 12+\'da duvar kâğıdından gelir, Windows 11\'de pencere Mica ile yarı saydam). Ayarlarda arama, gruplar ve süzülebilen log zaman çizelgesi. Ek kütüphane yok, bellek kullanımı aynı.' },
+  { icon: 'check', title: 'Discord sorun giderici', text: 'Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord\'un adreslerini, sohbet bağlantısını, resim sunucusunu ve ses sunucusunu sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini sade bir cümleyle söyler.' },
+  { icon: 'bolt', title: 'Yöntemleri hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda saklanır; uygulama yeniden açılınca siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
+  { icon: 'phone', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
+  { icon: 'pc', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
   { icon: 'copy', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
@@ -135,6 +139,7 @@ export const ANDROID_INSTALL = [
   { title: 'İndir', text: 'LocalDNS.apk dosyasını telefona indir ve aç; "bilinmeyen uygulamalar" izni sorulursa ver.' },
   { title: 'Bağlan', text: 'Düğmeye dokun ve Android\'in VPN onayına "Tamam" de. Trafik telefondan dışarı gitmez.' },
   { title: 'Yeniden aç', text: "Discord'u son kullanılanlardan tamamen kapatıp yeniden aç." },
+  { title: 'Android TV', text: 'Aynı APK TV\'de de kurulur (ör. bir dosya yöneticisiyle). LocalDNS TV başlatıcısında görünür; kumandanın yön tuşlarıyla gezilir.' },
   { title: 'Güncelle', text: 'Yeni sürüm çıkınca telefona bildirim gelir, sağ üstteki ışık da turuncu yanar. Dokun, "Bu sürümü kur" de: yeni sürüm uygulamanın içinde inip kurulur, APK indirmen gerekmez.' },
 ];
 
@@ -168,7 +173,7 @@ export const MAC_INSTALL = [
 export const INSTALL_CMD = 'curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh';
 export const BREW_CMD = 'brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns';
 
-export const REQS = ['Windows 10 ya da 11, 64 bit', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
+export const REQS = ['Windows 10 ya da 11, 64 bit (x64 ya da ARM64)', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
 
 export const FAQ = [
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },

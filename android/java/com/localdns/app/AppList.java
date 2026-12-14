@@ -24,7 +24,9 @@ final class AppList {
     static String json(Context c) {
         PackageManager pm = c.getPackageManager();
         Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> all = pm.queryIntentActivities(main, 0);
+        List<ResolveInfo> all = new ArrayList<>(pm.queryIntentActivities(main, 0));
+        // Android TV: uygulamalar TV başlatıcısında (LEANBACK_LAUNCHER) görünür
+        all.addAll(pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.LEANBACK_LAUNCHER"), 0));
         HashSet<String> seen = new HashSet<>();
         List<String[]> rows = new ArrayList<>();
         for (ResolveInfo ri : all) {

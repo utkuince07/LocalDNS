@@ -300,6 +300,21 @@ func command(line string) {
 		}
 		return
 	}
+	if len(f) >= 1 && f[0] == "doctor" {
+		var isp []string
+		if len(f) > 1 {
+			for _, a := range strings.Split(f[1], ",") {
+				if ip := net.ParseIP(a); ip != nil && ip.To4() != nil && !ip.IsLoopback() {
+					isp = append(isp, ip.String())
+				}
+			}
+		}
+		siteISPDNS = func() []string { return isp }
+		if !startDoctor(true, true, func() { emit(map[string]any{"doctor": doctorView()}) }) {
+			emit(map[string]any{"doctor": doctorView()})
+		}
+		return
+	}
 	if len(f) < 2 || f[0] != "test" {
 		return
 	}

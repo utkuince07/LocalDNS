@@ -11,6 +11,10 @@ export default function Install() {
             <li key={s.title}><span className="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
           ))}
         </ol>
+        <div className="dlrow">
+          <a className="btn sm" href={APP.file} download><Icon name="down" size={18} />Windows x64</a>
+          <a className="btn sm ghost" href={APP.fileArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />Windows ARM64</a>
+        </div>
         <div className="andr">
           <h3><Icon name="phone" size={20} />Android</h3>
           <ol>

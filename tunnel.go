@@ -587,7 +587,11 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	}
 	if a.up == nil {
 		learnMu.Lock()
-		delete(learned, fam)
+		if _, ok := learned[fam]; ok {
+			delete(learned, fam)
+			delete(learnedAt, fam)
+			learnDirty = true
+		}
 		learnMu.Unlock()
 		stats.failures.Add(1)
 		why := failSummary(failed)
@@ -599,9 +603,9 @@ func openTunnel(client net.Conn, name string, port int, hello []byte, ips []stri
 	if split || sniBlocked(name) || (a.mode != "plain" && a.mode != "record") {
 		// engelsiz sitelerin başarıları Discord'un ve engelli sitelerin yöntem sırasını bozmasın
 		learnMu.Lock()
-		learned[fam] = a.mode
-		stratWins[a.mode]++
+		noteLearned(fam, a.mode)
 		learnMu.Unlock()
+		touchSNI(name)
 	}
 	stats.tunnels.Add(1)
 	noteTunnel(name)

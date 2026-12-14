@@ -34,8 +34,8 @@
 
 | | Dosya | Gereksinim |
 |---|---|---|
-| **Windows** | [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) | Windows 10 / 11, 64 bit |
-| **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0 ve üstü |
+| **Windows** | [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) · ARM64 (Snapdragon): [`LocalDNS-arm64.zip`](../../releases/latest/download/LocalDNS-arm64.zip) | Windows 10 / 11, 64 bit |
+| **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0 ve üstü (telefon, tablet, Android TV) |
 | **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64 bit, root (`sudo`) |
 | **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, yönetici şifresi (`sudo`) |
 
@@ -94,6 +94,15 @@ otomatik derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
   Sayılar yalnızca senin cihazında tutulur.
 - **Açık tema ve İngilizce**, ayarları bir dosyaya kaydedip başka bir bilgisayara ya da telefona taşıma
   (Windows, Android, Linux ve macOS aynı dosyayı kullanır).
+- **Discord sorun giderici:** ana sayfadaki **Discord açılmıyor mu?** düğmesi bağlantıyı, Discord uygulamasının LocalDNS'i
+  kullanıp kullanmadığını, Discord'un sitesini, sohbet bağlantısını (gateway), resim sunucusunu (CDN) ve ses sunucusunu
+  sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini tek cümleyle söyler.
+- **Yöntemleri hatırlar:** hangi sitede hangi bölme yönteminin çalıştığı ve adına bakılarak engellenen siteler cihazda
+  (`ogrenilen.json`) saklanır; uygulama yeniden açılınca siteler yöntem aramadan açılır. Bir hafta kullanılmayan bilgi
+  unutulur; **Onarım** hepsini sıfırlar. Dosyada yalnızca site aileleri (ör. `discord.com`) ve yöntem adları vardır.
+- **Android TV:** aynı APK TV'de de çalışır; TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu
+  açık pencereyi kapatır.
+- **Windows on ARM:** Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (`LocalDNS-arm64.zip`).
 - **Modern görünüm:** ana ekran bağlantı durumuna göre renk alır (bağlıyken vurgu rengi, bağlanırken turuncu bir
   halka döner); **Vurgu rengi** seçilebilir (Android 12+'da varsayılan olarak duvar kâğıdından gelir, Material You);
   Windows 11'de pencere arkası **Mica** ile yarı saydamdır. Ayarlar **Bağlantı / Koruma / Uygulama** diye gruplanır ve
@@ -331,5 +340,5 @@ is split so SNI-based DPI cannot read it (the working strategy is learned per do
 (voice and game packets are never touched). On Android it uses a local `VpnService` + gVisor netstack and can be limited
 to the Discord app only. Optional extras: ad blocker, malicious site protection, DNS speed test with automatic fastest-server
 selection, start at login on Windows / connect when the app opens (off by default), disconnect alerts with automatic recovery, a local-only
-statistics page, a live speed graph, a "what's new" note after updates, a "selected apps" mode on Android, light theme with a selectable accent color (Material You on Android 12+, Mica window backdrop on Windows 11), grouped and searchable settings, a filterable log timeline, a short first-run intro, a UI in 16 languages and settings export/import.
+statistics page, a Discord troubleshooter, remembered per-site methods across restarts, Android TV support, a native Windows ARM64 build, a live speed graph, a "what's new" note after updates, a "selected apps" mode on Android, light theme with a selectable accent color (Material You on Android 12+, Mica window backdrop on Windows 11), grouped and searchable settings, a filterable log timeline, a short first-run intro, a UI in 16 languages and settings export/import.
 No servers, no accounts, no telemetry. MIT licensed.

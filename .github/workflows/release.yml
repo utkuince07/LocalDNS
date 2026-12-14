@@ -1,10 +1,14 @@
-# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows), LocalDNS.apk (Android) ve
-# LocalDNS-linux-*.tar.gz (Linux), LocalDNS-macos-*.tar.gz (macOS)
+# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows x64), LocalDNS-arm64.zip (Windows on ARM),
+# LocalDNS.apk (Android), LocalDNS-linux-*.tar.gz (Linux), LocalDNS-macos-*.tar.gz (macOS)
 # derlenir ve GitHub Releases'a konur.
 #
 # Gerekli sırlar (Settings > Secrets and variables > Actions):
 #   ANDROID_KEYSTORE_B64   imza anahtarının base64 hâli
 #   ANDROID_KEYSTORE_PASS  anahtarın şifresi
+#
+# İsteğe bağlı: Windows kod imzası (SignPath Foundation, açık kaynak projelere ücretsiz; bkz. packaging/README.md).
+# Sır SIGNPATH_API_TOKEN ve değişkenler (Variables) SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
+# SIGNPATH_POLICY_SLUG eklenirse LocalDNS.exe'ler zip'lenmeden önce imzalanır. Yoksa imzasız yayımlanır.
 name: Sürüm
 
 on:
@@ -16,8 +20,15 @@ permissions:
 
 jobs:
   ui:
-    name: Tauri penceresi
+    name: Tauri penceresi (${{ matrix.arch }})
     runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
     steps:
       - name: Etiket biçimi
         shell: bash
@@ -29,9 +40,12 @@ jobs:
           fi
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop
+          key: ${{ matrix.target }}
       - name: Sürüm numarası
         shell: bash
         run: |
@@ -39,11 +53,11 @@ jobs:
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$V\"/" desktop/tauri.conf.json
       - name: Derle
         working-directory: desktop
-        run: cargo build --release --locked
+        run: cargo build --release --locked --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: localdns-ui
-          path: desktop/target/release/LocalDNS-UI.exe
+          name: localdns-ui-${{ matrix.arch }}
+          path: desktop/target/${{ matrix.target }}/release/LocalDNS-UI.exe
           if-no-files-found: error
 
   release:
@@ -51,6 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}   # isteğe bağlı: winget-pkgs'e otomatik gönderim
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}   # isteğe bağlı: Windows kod imzası
     steps:
       - name: Etiket biçimi
         run: |
@@ -77,15 +92,63 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: localdns-ui
-          path: uiapp
-      - name: Windows (LocalDNS.zip)
+          name: localdns-ui-x64
+          path: ui-x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: localdns-ui-arm64
+          path: ui-arm64
+      - name: Windows (x64 ve ARM64)
         run: |
-          test -s uiapp/LocalDNS-UI.exe
-          APP_VERSION="${GITHUB_REF_NAME#v}" ./build.sh
-          mkdir -p paket
-          cp LocalDNS.exe docs/OKUBENI.txt paket/
-          (cd paket && zip -q ../LocalDNS.zip LocalDNS.exe OKUBENI.txt)
+          # Her mimari kendi Tauri penceresiyle derlenir (build.sh uiapp/LocalDNS-UI.exe'yi gömer)
+          for a in x64 arm64; do
+            test -s "ui-$a/LocalDNS-UI.exe"
+            mkdir -p uiapp "win-$a" && cp "ui-$a/LocalDNS-UI.exe" uiapp/
+            ga=amd64; [ "$a" = arm64 ] && ga=arm64
+            APP_VERSION="${GITHUB_REF_NAME#v}" WIN_ARCH=$ga ./build.sh
+            mv LocalDNS.exe "win-$a/LocalDNS.exe"
+          done
+          file win-*/LocalDNS.exe
+
+      - name: İmzalanacak Windows dosyaları
+        id: unsigned
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: |
+            win-x64/LocalDNS.exe
+            win-arm64/LocalDNS.exe
+          if-no-files-found: error
+      - name: Windows kod imzası (SignPath)
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: İmzalı dosyaları yerine koy
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        run: |
+          for a in x64 arm64; do
+            test -s "signed/win-$a/LocalDNS.exe"
+            cp "signed/win-$a/LocalDNS.exe" "win-$a/LocalDNS.exe"
+          done
+          echo "Windows dosyaları imzalandı."
+
+      - name: Windows paketleri (LocalDNS.zip, LocalDNS-arm64.zip)
+        run: |
+          for a in x64 arm64; do
+            z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
+            rm -rf paket && mkdir paket
+            cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
+            (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
+          done
+          rm -rf paket
 
       - name: Linux (LocalDNS-linux-amd64/arm64.tar.gz)
         run: |
@@ -134,7 +197,7 @@ jobs:
           cat NOTES.md
 
       - name: Sağlama toplamları
-        run: sha256sum LocalDNS.zip LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
+        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
 
       - name: GitHub sürümünü oluştur
         env:
@@ -142,13 +205,13 @@ jobs:
         run: |
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
 
@@ -175,5 +238,5 @@ jobs:
         uses: vedantmgoyal9/winget-releaser@main
         with:
           identifier: utkuince07.LocalDNS
-          installers-regex: '^LocalDNS\.zip$'
+          installers-regex: '^LocalDNS(-arm64)?\.zip$'
           token: ${{ secrets.WINGET_TOKEN }}

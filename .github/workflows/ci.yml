@@ -16,7 +16,7 @@ jobs:
       - name: go vet (Linux)
         run: go vet ./...
       - name: go vet (Windows)
-        run: GOOS=windows GOARCH=amd64 go vet ./...
+        run: GOOS=windows GOARCH=amd64 go vet ./... && GOOS=windows GOARCH=arm64 go vet ./...
       - name: go vet (macOS)
         run: GOOS=darwin GOARCH=arm64 go vet ./...
       - name: go vet (Android)
@@ -26,7 +26,7 @@ jobs:
       - name: Kurulum ve paket betikleri
         run: |
           sh -n install.sh && bash -n packaging/update.sh
-          printf '%s  %s\n' 0a LocalDNS.zip 0b LocalDNS-macos-arm64.tar.gz 0c LocalDNS-macos-amd64.tar.gz 0d LocalDNS-linux-arm64.tar.gz 0e LocalDNS-linux-amd64.tar.gz > "$RUNNER_TEMP/s.txt"
+          printf '%s  %s\n' 0a LocalDNS.zip 0f LocalDNS-arm64.zip 0b LocalDNS-macos-arm64.tar.gz 0c LocalDNS-macos-amd64.tar.gz 0d LocalDNS-linux-arm64.tar.gz 0e LocalDNS-linux-amd64.tar.gz > "$RUNNER_TEMP/s.txt"
           packaging/update.sh 9.9.9 "$RUNNER_TEMP/s.txt" && ruby -c Formula/localdns.rb && git checkout -- Formula packaging
 
   tauri:
@@ -37,12 +37,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          targets: aarch64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop
       - name: clippy
         working-directory: desktop
         run: cargo clippy --release --locked -- -D warnings
+      - name: ARM64 (Windows on ARM) derleme denetimi
+        working-directory: desktop
+        run: cargo check --release --locked --target aarch64-pc-windows-msvc
       - name: Derle
         working-directory: desktop
         run: cargo build --release --locked

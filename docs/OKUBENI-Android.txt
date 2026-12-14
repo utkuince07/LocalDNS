@@ -8,6 +8,9 @@ KURULUM
 3. Play Protect uyarı verirse "Yine de yükle"ye dokunun. Uygulama Play Store'dan
    gelmediği için bu uyarı normaldir.
    Gereksinim: Android 7.0 veya üstü.
+4. Android TV / TV kutusu: aynı APK'yı bir dosya yöneticisiyle kurun. LocalDNS TV
+   başlatıcısında görünür; kumandanın yön tuşlarıyla gezilir, geri tuşu açık
+   pencereyi kapatır.
 
 KULLANIM
 1. LocalDNS'i açın. Mod seçmek yok: bağlanınca Discord (yazı, ses, görüntü),
@@ -135,6 +138,9 @@ NASIL ÇALIŞIR
   geçer.
 
 SORUN OLURSA
+- Discord açılmıyorsa ana sayfadaki "Discord açılmıyor mu?" düğmesine dokunun:
+  sorun giderici Discord'un adreslerini ve ses sunucusunu sırayla dener ve ne
+  yapmanız gerektiğini söyler.
 - Ses bağlanmıyor:
   - Discord'u tamamen kapatıp açın.
   - Ayarlar > Ağ > Özel DNS'i "Kapalı" ya da "Otomatik" yapın.

@@ -92,6 +92,7 @@ Installers:
 - Architecture: x64
   InstallerUrl: $DL/LocalDNS.zip
   InstallerSha256: $(sum LocalDNS.zip | tr a-f A-F)
+$(if [ -n "$(sum LocalDNS-arm64.zip)" ]; then printf -- '- Architecture: arm64\n  InstallerUrl: %s\n  InstallerSha256: %s' "$DL/LocalDNS-arm64.zip" "$(sum LocalDNS-arm64.zip | tr a-f A-F)"; fi)
 ManifestType: installer
 ManifestVersion: $MV
 Y

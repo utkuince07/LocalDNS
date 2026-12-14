@@ -310,6 +310,9 @@ func pkgName(goos, arch string) string {
 	case "darwin":
 		return "LocalDNS-macos-" + arch + ".tar.gz"
 	}
+	if arch == "arm64" { // Windows on ARM (Snapdragon dizüstüler); x64 sürümü öykünmeyle çalışır ama yavaştır
+		return "LocalDNS-arm64.zip"
+	}
 	return "LocalDNS.zip"
 }
 

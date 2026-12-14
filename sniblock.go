@@ -9,11 +9,13 @@ import (
 	"time"
 )
 
-const sniBlockTTL = 12 * time.Hour
+// Bir kez görülen engel birkaç gün hatırlanır (ogrenilen.json); her başarılı bölünmüş bağlantıda süre yenilenir.
+const sniBlockTTL = 3 * 24 * time.Hour
 
 var (
 	sniBlockMu sync.Mutex
 	sniBlockFm = map[string]time.Time{} // alan adı ailesi -> son görülme
+	sniDirty   bool
 )
 
 // markSNIBlocked: bu adın ailesi adına bakılarak engelleniyor
@@ -28,6 +30,7 @@ func markSNIBlocked(name string) {
 		sniBlockFm = map[string]time.Time{}
 	}
 	sniBlockFm[fam] = time.Now()
+	sniDirty = true
 	sniBlockMu.Unlock()
 	if !had {
 		applog("[i] %s adına (SNI) bakılarak engelleniyor: bundan sonra bütün adresleri tünelden açılacak", fam)
@@ -58,6 +61,17 @@ func sniBlockedNames() []string {
 		out = append(out, f)
 	}
 	return out
+}
+
+// touchSNI: bu ailede bölünmüş bağlantı yine başarılı: hatırlama süresi yenilensin (saatte bir yeter)
+func touchSNI(name string) {
+	fam := family(name)
+	sniBlockMu.Lock()
+	if t, ok := sniBlockFm[fam]; ok && time.Since(t) > time.Hour {
+		sniBlockFm[fam] = time.Now()
+		sniDirty = true
+	}
+	sniBlockMu.Unlock()
 }
 
 // plainDropped: "olduğu gibi" deneme sunucuya ulaşıp cevapsız kaldı ya da kesildi mi (DPI işareti)

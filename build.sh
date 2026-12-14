@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # LocalDNS.exe'yi üretir (Windows masaüstü uygulaması). Linux/macOS/WSL/Windows'ta çalışır; Go gerekir.
+# WIN_ARCH=arm64 ./build.sh: Windows on ARM (Snapdragon) için; uiapp/LocalDNS-UI.exe de ARM64 olmalı.
 set -euo pipefail
 cd "$(dirname "$0")"
 command -v go-winres >/dev/null || go install github.com/tc-hib/go-winres@latest
@@ -7,10 +8,11 @@ PATH="$PATH:$(go env GOPATH)/bin"
 VERSION=${APP_VERSION:-dev}   # sürümde etiketten gelir (v2.0.2 -> 2.0.2); uygulama güncellemeyi buna göre denetler
 WINRES_VER=()
 [ "$VERSION" != dev ] && WINRES_VER=(--product-version "$VERSION.0" --file-version "$VERSION.0")
-go-winres make --arch amd64 --in winres/winres.json "${WINRES_VER[@]}"   # simge, yönetici manifesti, sürüm bilgisi -> .syso
+ARCH=${WIN_ARCH:-amd64}
+go-winres make --arch amd64,arm64 --in winres/winres.json "${WINRES_VER[@]}"   # simge, yönetici manifesti, sürüm bilgisi -> .syso
 # Tauri penceresi (desktop/, CI'da Windows'ta derlenir) uiapp/ altındaysa LocalDNS.exe'ye gömülür;
 # yoksa yerleşik WebView2 penceresi kullanılır.
 TAGS=()
 if [ -f uiapp/LocalDNS-UI.exe ]; then TAGS=(-tags tauri); echo "Tauri penceresi gömülüyor: uiapp/LocalDNS-UI.exe"; fi
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build "${TAGS[@]}" -trimpath -ldflags "-H windowsgui -s -w -X main.appVersion=$VERSION" -o LocalDNS.exe .
+GOOS=windows GOARCH=$ARCH CGO_ENABLED=0 go build "${TAGS[@]}" -trimpath -ldflags "-H windowsgui -s -w -X main.appVersion=$VERSION" -o LocalDNS.exe .
 echo "Hazır: $(pwd)/LocalDNS.exe"

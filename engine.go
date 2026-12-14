@@ -208,6 +208,7 @@ func (e *Engine) Repair() {
 	if isWindows {
 		ps("restore", nil) // eski sürümlerden kalmış olabilecek her şey için
 	}
+	forgetLearned() // siteler yöntemleri baştan öğrensin
 	applog("[OK] Onarım tamamlandı.")
 }
 

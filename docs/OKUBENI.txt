@@ -4,6 +4,7 @@ LocalDNS
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
 Ana sayfadaki büyük yuvarlak güç düğmesine bas.
+Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-arm64.zip'i indir; daha hızlı çalışır.
 
 Sistem tepsisi:
   - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
@@ -140,6 +141,18 @@ Güvenlik
 LocalDNS yönetici olarak çalıştığı için çalıştırdığı her şey yalnızca yöneticilerin
 yazabildiği C:\ProgramData\LocalDNS klasöründe durur. Sürücü kurmaz, başka bir
 program indirip çalıştırmaz. Ayar betiği diske yazılmaz.
+
+Discord açılmıyorsa
+-------------------
+Ana sayfadaki "Discord açılmıyor mu?" düğmesine bas. Sorun giderici bağlantıyı, Discord uygulamasının
+LocalDNS'i kullanıp kullanmadığını, Discord'un sitesini, sohbet bağlantısını, resim sunucusunu ve ses
+sunucusunu sırayla dener (yarım dakika kadar sürer) ve ne yapman gerektiğini tek cümleyle söyler.
+
+Öğrenilen yöntemler
+-------------------
+Hangi sitede hangi bölme yönteminin çalıştığı ogrenilen.json dosyasında saklanır; LocalDNS yeniden
+açılınca siteler yöntem aramadan açılır. Bir hafta kullanılmayan bilgi unutulur. "DNS'i onar" bunları
+da sıfırlar.
 
 İnternet gittiyse
 -----------------

@@ -4,7 +4,7 @@
 |---|---|---|
 | Kurulum betiği (`install.sh`) | hazır | Her zaman en son sürümü kurar |
 | Homebrew (`Formula/localdns.rb`) | hazır | Sürüm iş akışı her sürümde formülü yazıp `main`'e işler |
-| winget (`packaging/winget/<sürüm>/`) | ilk gönderim elle | Bildirimler her sürümde yazılır; `WINGET_TOKEN` sırrı varsa iş akışı winget-pkgs'e kendisi gönderir |
+| winget (`packaging/winget/<sürüm>/`, x64 ve ARM64) | ilk gönderim elle | Bildirimler her sürümde yazılır; `WINGET_TOKEN` sırrı varsa iş akışı winget-pkgs'e kendisi gönderir |
 | F-Droid (`packaging/fdroid/`, `fastlane/`) | birleştirme isteği bekler | F-Droid sürüm etiketlerini kendisi izler |
 
 ## Homebrew
@@ -28,3 +28,36 @@ brew install localdns
 2. `packaging/fdroid/com.localdns.app.yml` dosyasını `metadata/com.localdns.app.yml` olarak ekleyin.
 3. Birleştirme isteği açın. Açıklama, simge ve ekran görüntüleri `fastlane/metadata/android/` klasöründen
    okunur. F-Droid derlemesi `STORE=1` ile yapılır: uygulama içi güncelleme kapalıdır, APK'yı F-Droid imzalar.
+
+## Windows kod imzası (SignPath Foundation, ücretsiz)
+
+İmzasız `LocalDNS.exe` indirilince Windows "Windows kişisel bilgisayarınızı korudu" (SmartScreen) uyarısı gösterir ve
+bazı antivirüsler yanlış alarm verir. [SignPath Foundation](https://signpath.org/) MIT gibi açık kaynak lisanslı
+projelere kod imzalama sertifikasını ücretsiz verir; anahtar SignPath'in donanımında (HSM) kalır, kimse indiremez.
+Sürüm iş akışı hazır: aşağıdakiler eklenince `LocalDNS.exe` (x64 ve ARM64) zip'lenmeden önce imzalanır; eklenmezse
+eskisi gibi imzasız yayımlanır.
+
+1. <https://signpath.org/apply> adresinden başvurun (depo adresi, lisans, proje açıklaması). Kabul birkaç gün sürebilir.
+2. Kabul edilince SignPath'te:
+   - **Project** oluşturun (ör. slug: `LocalDNS`), **Trusted Build System** olarak *GitHub.com*'u bağlayın.
+   - **Artifact configuration** olarak şunu kullanın (iş akışı iki exe'yi tek bir GitHub artifact'ında gönderir):
+
+     ```xml
+     <?xml version="1.0" encoding="utf-8"?>
+     <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+       <zip-file>
+         <pe-file path="win-x64/LocalDNS.exe"><authenticode-sign /></pe-file>
+         <pe-file path="win-arm64/LocalDNS.exe"><authenticode-sign /></pe-file>
+       </zip-file>
+     </artifact-configuration>
+     ```
+   - **Signing policy** oluşturun (ör. slug: `release-signing`) ve bir CI kullanıcısı için API anahtarı alın.
+3. GitHub'da depo › Settings › Secrets and variables › Actions:
+   - **Secrets**: `SIGNPATH_API_TOKEN`
+   - **Variables**: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` (ör. `LocalDNS`), `SIGNPATH_POLICY_SLUG` (ör. `release-signing`)
+4. Sonraki sürüm etiketinde imza kendiliğinden yapılır; SignPath'te isteği onaylamanız gerekebilir (politikaya göre).
+   SignPath Foundation, README'ye kısa bir "kod imzalama politikası" bölümü eklenmesini ister; kabul e-postasındaki
+   metni ekleyin.
+
+Uygulama içi güncelleme imzalı dosyada da aynı çalışır: güncelleme GitHub'ın SHA-256 özetiyle doğrulanır ve özet
+imzalı zip'ten hesaplanır.
