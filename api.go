@@ -26,6 +26,10 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	send := func(code int, ctype, body string) {
 		w.Header().Set("content-type", ctype)
 		w.Header().Set("cache-control", "no-store")
+		w.Header().Set("x-content-type-options", "nosniff")
+		w.Header().Set("x-frame-options", "DENY") // başka bir site arayüzü çerçeve içinde açamasın
+		w.Header().Set("content-security-policy", "frame-ancestors 'none'")
+		w.Header().Set("referrer-policy", "no-referrer")
 		w.WriteHeader(code)
 		_, _ = io.WriteString(w, body)
 	}
@@ -35,6 +39,11 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if !hostOK.MatchString(r.Host) {
 		send(403, "text/plain", "yasak")
+		return
+	}
+	// Ayar okuyan ve değiştiren her istek bu oturumun anahtarını ister (bkz. apikey.go)
+	if needsKey(r.URL.Path) && !keyOK(r) {
+		send(401, "text/plain", "anahtar gerekli")
 		return
 	}
 	switch r.URL.Path {
@@ -114,8 +123,8 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		js(map[string]string{"text": reportText()})
 		return
 	}
-	// Durum değiştiren istekler yalnızca arayüzden: özel başlık, başka sitelerin istek atmasını engeller
-	if r.Method != "POST" || r.Header.Get("x-localdns") != "1" {
+	// Durum değiştiren istekler yalnızca POST (anahtar yukarıda denetlendi)
+	if r.Method != "POST" {
 		send(404, "text/plain", "yok")
 		return
 	}
@@ -125,7 +134,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		js(map[string]string{"url": u})
 		return
 	}
-	if r.URL.Path == "/api/settings/import" && r.Method == "POST" && r.Header.Get("x-localdns") == "1" {
+	if r.URL.Path == "/api/settings/import" {
 		b, _ := io.ReadAll(io.LimitReader(r.Body, 64<<10))
 		st, err := parseSettings(b)
 		if err == nil {

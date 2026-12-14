@@ -51,6 +51,8 @@ func main() {
 	tr := setupTray(w) // pencereyi kapatmak = tepsiye gizle; Çıkış tepsi menüsünden
 	defer tr.remove()
 	quitFn = func() { w.Dispatch(tr.quit) }
+	// Oturum anahtarı yalnızca kendi adresimizdeki sayfaya verilir (bkz. apikey.go)
+	w.Init(fmt.Sprintf(`if(location.origin==="http://127.0.0.1:%d")window.__ldKey=%q;`, *uiPort, apiKey))
 	w.Navigate(fmt.Sprintf("http://127.0.0.1:%d/", *uiPort))
 	if startedHidden() { // Windows açılışında: yalnızca tepside
 		pShowWindow.Call(uintptr(w.Window()), swHide)

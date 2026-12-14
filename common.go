@@ -38,10 +38,18 @@ var dataDir string
 func initPaths() {
 	base := os.Getenv("LOCALAPPDATA")
 	if base == "" {
-		base = os.TempDir()
+		// Kullanıcının kendi ayar klasörü; /tmp herkesin yazabildiği ortak bir yer (bağlantı / symlink saldırısı)
+		if d, err := os.UserConfigDir(); err == nil && d != "" {
+			base = d
+		} else {
+			base = os.TempDir()
+		}
 	}
 	dataDir = filepath.Join(base, "LocalDNS")
-	_ = os.MkdirAll(dataDir, 0o755)
+	_ = os.MkdirAll(dataDir, 0o700)
+	// Kayıtlar ve geçmiş ziyaret edilen adları içerir: Linux / macOS'ta yalnızca sahibi (root) okuyabilsin.
+	// Windows'ta %LOCALAPPDATA% zaten kullanıcıya özel; bu çağrı orada bir şey değiştirmez.
+	_ = os.Chmod(dataDir, 0o700)
 	if fi, err := os.Stat(logFile()); err == nil && fi.Size() > 1<<20 {
 		_ = os.Remove(logFile())
 	}

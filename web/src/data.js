@@ -166,7 +166,7 @@ export const TRANSPARENCY = {
 
 export const LINUX_INSTALL = [
   { title: 'Kur', text: 'Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, SHA-256 özetini doğrular ve /usr/local/bin/localdns olarak kurar. İstersen .tar.gz dosyasını aşağıdan elle de indirebilirsin.' },
-  { title: 'Başlat', text: 'sudo localdns çalıştır; arayüz tarayıcıda açılır (açılmazsa 127.0.0.1:8053).' },
+  { title: 'Başlat', text: 'sudo localdns çalıştır; arayüz tarayıcıda açılır. Kapattıysan yeniden açmak için yine sudo localdns.' },
   { title: 'Bağlan', text: 'Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca sistemin DNS ayarı eski haline döner. Ayarlar\'daki "Bilgisayar açılınca başlat" ile her açılışta arka planda başlar.' },
 ];
 

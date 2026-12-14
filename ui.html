@@ -545,7 +545,7 @@ const EN={'Discord açılmıyor mu?':'Discord not loading?','Sorun gidericiyi ç
 'Discord ve engelli siteler açılıyor. Engelli siteler kendiliğinden algılanıp tünelden geçiyor.':'Discord and blocked websites are open. Blocked sites are detected automatically and go through the tunnel.',
 ' için Windows yönetici izni istiyor.':' needs Windows administrator permission.','Doğrudan':'Direct','güvenli DNS':'secure DNS','Yöntem ':'Method ',
 
-'tünel':'tunnel','hata':'errors','LocalDNS motoruna ulaşılamıyor…':"Can't reach the LocalDNS engine…",'Kapatılıyor…':'Closing…',
+'tünel':'tunnel','hata':'errors','LocalDNS motoruna ulaşılamıyor…':"Can't reach the LocalDNS engine…",'Ayarlar içe aktarılsın mı?':'Import these settings?','Bu dosya DNS sunucunu %1 olarak değiştiriyor. Bu sunucu girdiğin bütün site adlarını görür. Dosyayı tanımadığın birinden aldıysan içe aktarma.':'This file changes your DNS server to %1. That server sees the name of every site you visit. If you got this file from someone you don\'t know, don\'t import it.','Bu sekmenin LocalDNS anahtarı yok. Arayüzü LocalDNS penceresinden ya da Terminal\'de "sudo localdns" yazarak aç.':'This tab has no LocalDNS key. Open the interface from the LocalDNS window or by typing "sudo localdns" in Terminal.','Kapatılıyor…':'Closing…',
 "Proxy'yi kullanıyor":'Using the proxy',' bağlantı tünelden geçti':' connections went through the tunnel','Proxy ayarını aldı, henüz site açılmadı':'Got the proxy setting, no site opened yet',
 'Tarayıcı proxy ayarını henüz almadı':"The browser hasn't picked up the proxy yet",'tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının VPN\'i kapalı olmalı':"close the browser completely and reopen it; the browser's VPN must be off",
 ' engelli site tünelden açılıyor':' blocked sites opened through the tunnel','Henüz engelli site açılmadı':'No blocked site opened yet',' bağlantı':' connections','tarayıcı proxy\'de ':'browser proxy: ',
@@ -620,7 +620,12 @@ function translateDOM(root){
 }
 
 let S=null,fails=0;
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
+// Oturum anahtarı: pencereden (window.__ldKey) ya da tarayıcıda adresin #k= kısmından gelir; sekme açık kaldıkça saklanır
+const KEY=(()=>{let k=window.__ldKey||'';const m=/(?:^#|&)k=([0-9a-f]{64})/.exec(location.hash);
+  if(m){k=m[1];history.replaceState(null,'',location.pathname+location.search);}
+  try{if(k)sessionStorage.setItem('ldk',k);else k=sessionStorage.getItem('ldk')||'';}catch(e){}return k;})();
+const get=u=>fetch(u,{cache:'no-store',headers:{'x-localdns':KEY}}).then(r=>{if(r.status===401)noKey();return r.json();});
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'x-localdns':KEY,'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>null);
 
 // hx(e).v=html: içerik değişmediyse DOM'a dokunmaz (her saniyelik yenilemede gereksiz yeniden çizim olmasın)
 function hx(e){return{set v(x){if(e._h!==x){e._h=x;e.innerHTML=x;}}};}
@@ -700,6 +705,8 @@ $('lch').onclick=e=>{const b=e.target.closest('button');if(!b)return;LF=b.datase
   $('lch').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLog(S?S.log||[]:[],true);};
 // ---------- Bildirim: alttan kayan kısa mesaj ----------
 let toastT=0;
+// Anahtarsız açılan sekme (ör. adres elle yazıldı): ayarlar gösterilmez, nasıl açılacağı söylenir
+function noKey(){$('off').className='show';$('offt').textContent=T('Bu sekmenin LocalDNS anahtarı yok. Arayüzü LocalDNS penceresinden ya da Terminal\'de "sudo localdns" yazarak aç.');throw new Error('anahtar');}
 function toast(msg,kind,act,fn){
   const t=$('toast');clearTimeout(toastT);t.className='toast'+(kind?' '+kind:'');t.hidden=false;
   $('toastt').textContent=msg;const b=$('toastb');b.hidden=!act;if(act){b.textContent=act;b.onclick=()=>{fn&&fn();hide();};}
@@ -773,8 +780,8 @@ async function whatsNew(v){
   $('wny').onclick=done;d.onclick=e=>{if(e.target===d)done();};d.onkeydown=e=>{if(e.key==='Escape')done();};
 }
 async function tick(){
-  try{S=await(await fetch('/api/stats',{cache:'no-store'})).json();fails=0;if(S.version){if(window.LDV&&LDV!==S.version){location.reload();return}window.LDV=S.version}$('off').className='';render();if(!window._onb){window._onb=1;onboard(S.prefs);}if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
-  catch(e){if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
+  try{S=await get('/api/stats');fails=0;if(S.version){if(window.LDV&&LDV!==S.version){location.reload();return}window.LDV=S.version}$('off').className='';render();if(!window._onb){window._onb=1;onboard(S.prefs);}if(S.prefs&&S.prefs.whatsNew)whatsNew(S.prefs.whatsNew);}
+  catch(e){if(e&&e.message==='anahtar')return;if(++fails>1){$('off').className='show';$('offt').textContent=T('LocalDNS motoruna ulaşılamıyor…');}}
 }
 $('go').onclick=async()=>{if(!S)return;const run=S.state==='açık';$('go').disabled=true;await post(run?'/api/stop':'/api/start',{mode:'web'});tick();};
 // Sekmeler: seçili sekmenin arkasındaki vurgu kayarak gider, sayfa da o yönden gelir
@@ -997,7 +1004,7 @@ async function copyText(t){
   let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
 }
 $('rpb').onclick=async()=>{
-  const r=await fetch('/api/report',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+  const r=await get('/api/report').catch(()=>null);
   if(!r){toast(T('LocalDNS motoruna ulaşılamıyor…'),'bad');return;}
   if(await copyText(r.text))toast(T('Panoya kopyalandı. Bir mesaja ya da GitHub\'daki sorun kaydına yapıştırabilirsin.'));else toast(T('Kopyalanamadı.'),'bad');
 };
@@ -1013,7 +1020,10 @@ $('exb').onclick=async()=>{const r=await post('/api/settings/export');
 $('imb').onclick=()=>{$('imf').value='';$('imf').click();};
 $('imf').onchange=async()=>{const f=$('imf').files[0];if(!f)return;
   let text='';try{text=await f.text();}catch(e){say(T('İçe aktarılamadı'),T('Dosya okunamadı.'));return;}
-  const r=await fetch('/api/settings/import',{method:'POST',headers:{'x-localdns':'1','content-type':'application/json'},body:text}).then(r=>r.json()).catch(()=>null);
+  // Başkasından gelen bir dosya DNS'i kendi sunucusuna yönlendirebilir: kullanıcı adresi görüp onaylasın
+  let cu='';try{cu=String(JSON.parse(text).dnsCustom||'');}catch(e){}
+  if(cu&&!await ask(T('Ayarlar içe aktarılsın mı?'),TF('Bu dosya DNS sunucunu %1 olarak değiştiriyor. Bu sunucu girdiğin bütün site adlarını görür. Dosyayı tanımadığın birinden aldıysan içe aktarma.',cu),T('İçe aktar')))return;
+  const r=await fetch('/api/settings/import',{method:'POST',headers:{'x-localdns':KEY,'content-type':'application/json'},body:text}).then(r=>r.json()).catch(()=>null);
   if(!r||r.error){say(T('İçe aktarılamadı'),r?r.error:'');return;}
   toast(T('Ayarlar içe aktarıldı.'));dnsBuilt=false;tick();};
 // ---------- İstatistik ----------
@@ -1026,7 +1036,7 @@ function showTip(e,text){if(!tipEl){tipEl=document.createElement('div');tipEl.cl
 function hideTip(){if(tipEl)tipEl.hidden=true;}
 function topList(id,list){$(id).innerHTML=list&&list.length?list.map(([n,c])=>'<li><span>'+esc(n)+'</span><b>'+nf(c)+'</b></li>').join(''):'<li><span class=dim>'+T('Henüz yok.')+'</span></li>';}
 async function loadHist(){
-  const h=await fetch('/api/history',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(!h)return;
+  const h=await get('/api/history').catch(()=>null);if(!h)return;
   const by={};(h.days||[]).forEach(d=>by[d.date]=d);
   const now=new Date(),days=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=ymd(d);days.push({d,k,v:by[k]||{queries:0,ads:0,threats:0,tunnels:0}});}
   const td=days[6].v;

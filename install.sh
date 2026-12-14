@@ -25,8 +25,8 @@ base="https://github.com/$REPO/releases/latest/download"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
 echo "İndiriliyor: $pkg"
-curl -fsSL "$base/$pkg" -o "$tmp/$pkg"
-curl -fsSL "$base/SHA256SUMS.txt" -o "$tmp/SHA256SUMS.txt"
+curl -fsSL --proto =https --tlsv1.2 "$base/$pkg" -o "$tmp/$pkg"
+curl -fsSL --proto =https --tlsv1.2 "$base/SHA256SUMS.txt" -o "$tmp/SHA256SUMS.txt"
 want=$(awk -v f="$pkg" '$2==f {print $1}' "$tmp/SHA256SUMS.txt")
 if command -v sha256sum >/dev/null 2>&1; then
   got=$(sha256sum "$tmp/$pkg" | awk '{print $1}')
@@ -48,4 +48,4 @@ $SUDO install -m 0755 "$tmp/LocalDNS/localdns" "$DEST/localdns"
 echo
 echo "Kuruldu: $DEST/localdns"
 echo "Başlatmak için:  sudo localdns"
-echo "Arayüz:          http://127.0.0.1:8053"
+echo "Arayüz tarayıcıda kendiliğinden açılır (yeniden açmak için yine: sudo localdns)."

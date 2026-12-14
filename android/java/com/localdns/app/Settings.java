@@ -80,6 +80,7 @@ final class Settings {
         SharedPreferences.Editor ed = LocalVpnService.prefs(c).edit();
         String m = o.optString("mode");
         if (!m.isEmpty()) ed.putString("mode", LocalVpnService.cleanMode(m)); // eski "discord" ve Windows modları -> "all"
+        String custom = "";
         JSONArray d = o.optJSONArray("dns");
         if (d != null) {
             StringBuilder sb = new StringBuilder();
@@ -92,6 +93,7 @@ final class Settings {
             if (!cu.startsWith("https://") || cu.length() > 300 || cu.matches(".*\\s.*")) cu = "";
             if (sb.length() == 0 && cu.isEmpty()) sb.append("cloudflare");
             ed.putString("dns", sb.toString()).putString("dnsCustom", cu);
+            custom = cu;
         }
         if (o.has("dnsAuto")) ed.putBoolean("dnsAuto", o.optBoolean("dnsAuto"));
         if (o.has("adBlock")) ed.putBoolean("adOn", o.optBoolean("adBlock"));
@@ -130,6 +132,8 @@ final class Settings {
         }
         ed.apply();
         UpdateCheckJob.schedule(c);
+        // Başkasından gelen dosya DNS'i kendi sunucusuna yönlendirebilir: kullanıcı hangi sunucunun kullanılacağını görsün
+        if (!custom.isEmpty()) return "+" + L.t("Ayarlar içe aktarıldı. DNS sunucusu artık: ", "Settings imported. DNS server is now: ") + custom;
         return "+" + L.t("Ayarlar içe aktarıldı.", "Settings imported.");
     }
 }

@@ -37,7 +37,13 @@ func main() {
 		url := fmt.Sprintf("http://127.0.0.1:%d/", *uiPort)
 		fmt.Println("LocalDNS zaten çalışıyor:", url)
 		if !*noOpenFlag && !startedHidden() {
-			openUI(url) // ör. açılışta servis olarak başladıysa: arayüzü aç
+			// ör. açılışta servis olarak başladıysa: arayüzü aç. Anahtar yalnızca root'a özel dosyada.
+			initPaths()
+			if k := readKeyFile(); k != "" {
+				openUI(url + "#k=" + k)
+			} else {
+				fmt.Println("Arayüzü açmak için: sudo localdns")
+			}
 		}
 		return
 	}
@@ -45,14 +51,15 @@ func main() {
 		fmt.Println(err)
 		os.Exit(1)
 	}
+	writeKeyFile()
 	url := fmt.Sprintf("http://127.0.0.1:%d/", *uiPort)
-	fmt.Println("LocalDNS arayüzü:", url)
+	fmt.Println("LocalDNS arayüzü:", url, "(yeniden açmak için: sudo localdns)")
 	if !admin {
 		fmt.Println("Bağlanmak için root gerekli: sudo ./localdns")
 	}
 	go cleanupOldExe()
 	if !*dryFlag && !*noOpenFlag && !startedHidden() {
-		openUI(url)
+		openUI(uiURLWithKey(url))
 	}
 	if m := launchMode(); m != "" {
 		eng.Start(m)

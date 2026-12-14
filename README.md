@@ -113,7 +113,7 @@ Bütün sürümler: [Releases](../../releases).
 <details><summary><b>Linux ve macOS ayrıntıları</b></summary>
 
 - Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar. Apple Silicon / Intel'i kendisi seçer.
-- Elle kurulum: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Arayüz açılmazsa: `http://127.0.0.1:8053`.
+- Elle kurulum: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Arayüzü kapattıysan yeniden açmak için yine `sudo localdns`.
 - **Linux:** systemd-resolved varsa `/run` altına geçici bir ayar yazılır, yoksa `/etc/resolv.conf` yedeklenip değiştirilir.
 - **macOS:** açık ağ hizmetlerinin (Wi‑Fi, Ethernet) DNS'i 127.0.0.1 yapılır. Tarayıcıyla indirdiysen klasörde bir kez
   `xattr -dr com.apple.quarantine .` de (betik ya da Homebrew ile gerekmez).

@@ -103,6 +103,8 @@ func runTauri() bool {
 	}
 	cmd := exec.Command(path, args...)
 	cmd.Dir = filepath.Dir(path)
+	// Oturum anahtarı komut satırında değil ortam değişkeninde: başka programlar okuyamaz (bkz. apikey.go)
+	cmd.Env = append(os.Environ(), "LOCALDNS_KEY="+apiKey)
 	err = cmd.Start()
 	release()
 	if err != nil {

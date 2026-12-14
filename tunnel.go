@@ -82,6 +82,30 @@ func pac() string {
 }`, *proxyPort)
 }
 
+// proxyTargets: proxy'nin bağlanabileceği adresler. Bu bilgisayarın kendisi (127.x, ::1, 0.0.0.0) ve bağlantı
+// yerel adresler (169.254.x: bulut ve modem yönetim servisleri, fe80::) çıkarılır. Tarayıcı proxy kullanırken
+// hedef IP'yi göremez ve "özel ağ erişimi" korumasını uygulayamaz: adı 127.0.0.1'e çözülen bir site, proxy
+// üzerinden bilgisayardaki yerel servislere (LocalDNS'in kendi portları dahil) istek atabilirdi.
+// allowLoopbackTargets: yalnızca testler (sahte sunucular 127.0.0.1'de çalışır)
+var allowLoopbackTargets = false
+
+func proxyTargets(ips []string) []string {
+	out := ips[:0:0]
+	for _, s := range ips {
+		ip := net.ParseIP(s)
+		if ip != nil && ip.IsLoopback() && allowLoopbackTargets {
+			out = append(out, s)
+			continue
+		}
+		if ip == nil || ip.IsLoopback() || ip.IsUnspecified() || ip.IsLinkLocalUnicast() || ip.IsMulticast() ||
+			ip.IsInterfaceLocalMulticast() || ip.IsLinkLocalMulticast() {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
 // ---------- Düz HTTP (http://) istekleri ----------
 // Tarayıcı http:// sayfaları için proxy'ye "GET http://…" gönderir. Adres güvenli DNS ile çözülür ve istek iletilir.
 var httpFwd = &http.Transport{
@@ -92,7 +116,7 @@ var httpFwd = &http.Transport{
 			return nil, err
 		}
 		port, _ := strconv.Atoi(p)
-		ips := lookupIPs(strings.Trim(h, "[]"))
+		ips := proxyTargets(lookupIPs(strings.Trim(h, "[]")))
 		if len(ips) == 0 {
 			return nil, errors.New("adres çözülemedi")
 		}
@@ -726,6 +750,14 @@ func handleConnect(c net.Conn) {
 	if len(ips) == 0 {
 		ips = lookupIP6(host)
 	}
+	if len(ips) > 0 {
+		if ips = proxyTargets(ips); len(ips) == 0 {
+			logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "REDDEDİLDİ: bu bilgisayarın kendi adresine yönlendiriyor", time.Since(t0).Milliseconds())
+			_, _ = io.WriteString(c, "HTTP/1.1 403 Forbidden\r\n\r\n")
+			c.Close()
+			return
+		}
+	}
 	browserConns.Add(1)
 	if len(ips) == 0 {
 		logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "BAŞARISIZ: ad çözülemedi (güvenli DNS)", time.Since(t0).Milliseconds())
@@ -820,6 +852,7 @@ func handleSNI(c net.Conn) {
 	if len(ips) == 0 {
 		ips = lookupIP6(name)
 	}
+	ips = proxyTargets(ips) // kendine dönen (127.x) adres: döngü ve yerel servislere erişim olmasın
 	if len(ips) == 0 {
 		stats.failures.Add(1)
 		logQuery(name+":443", "TÜNEL", "BAŞARISIZ: ad çözülemedi", time.Since(t0).Milliseconds())

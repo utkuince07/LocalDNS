@@ -6,6 +6,7 @@
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
 
@@ -16,6 +17,12 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEve
 static PORT: AtomicU16 = AtomicU16::new(8053);
 /// Windows açılışında görevden başlatıldı: pencere gösterilmez, yalnızca tepsi simgesi
 static HIDDEN: AtomicBool = AtomicBool::new(false);
+/// Motorun bu oturum için ürettiği API anahtarı (ortam değişkeniyle gelir; komut satırında görünmez)
+static KEY: OnceLock<String> = OnceLock::new();
+
+fn key() -> &'static str {
+    KEY.get().map(String::as_str).unwrap_or("")
+}
 
 /// Motorun yerel API'sine istek. HTTP/1.0: cevap parçalı (chunked) gelmez, bağlantı sonunda biter.
 fn api(method: &str, path: &str, body: &str) -> Option<String> {
@@ -25,8 +32,9 @@ fn api(method: &str, path: &str, body: &str) -> Option<String> {
     s.set_read_timeout(Some(Duration::from_secs(5))).ok()?;
     s.set_write_timeout(Some(Duration::from_secs(5))).ok()?;
     let req = format!(
-        "{method} {path} HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nx-localdns: 1\r\n\
+        "{method} {path} HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nx-localdns: {}\r\n\
          Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        key(),
         body.len()
     );
     s.write_all(req.as_bytes()).ok()?;
@@ -181,6 +189,12 @@ fn watch(
 }
 
 fn main() {
+    // Anahtarı al ve ortamdan sil (bu programın başlatacağı başka süreçlere geçmesin). Yalnızca onaltılık.
+    let k = std::env::var("LOCALDNS_KEY").unwrap_or_default();
+    std::env::remove_var("LOCALDNS_KEY");
+    if k.len() == 64 && k.bytes().all(|c| c.is_ascii_hexdigit()) {
+        let _ = KEY.set(k);
+    }
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         if a == "--hidden" {
@@ -198,9 +212,11 @@ fn main() {
 
     tauri::Builder::default()
         .setup(|app| {
-            let url: Url = format!("http://127.0.0.1:{}/", PORT.load(Ordering::Relaxed)).parse()?;
+            let origin = format!("http://127.0.0.1:{}", PORT.load(Ordering::Relaxed));
+            let url: Url = format!("{origin}/").parse()?;
             let mica = windows11();
-            let mut init = String::new();
+            // Anahtar yalnızca motorun kendi sayfasına verilir
+            let mut init = format!("if(location.origin===\"{origin}\")window.__ldKey=\"{}\";", key());
             if HIDDEN.load(Ordering::Relaxed) {
                 // Tepside başlarsa sayfa gizli olduğunu bilsin (motoru boşuna sorgulamasın)
                 init.push_str("window.__ldHidden=true;");
@@ -216,7 +232,9 @@ fn main() {
                 .maximizable(false)
                 .center()
                 .visible(!HIDDEN.load(Ordering::Relaxed))
-                .initialization_script(init);
+                .initialization_script(init)
+                // Pencere motorun sayfasından başka bir adrese gidemez (dış bağlantıları motor tarayıcıda açar)
+                .on_navigation(move |u| u.scheme() == "http" && u.host_str() == Some("127.0.0.1") && u.port() == Some(PORT.load(Ordering::Relaxed)));
             // Windows 11: Mica arka plan (masaüstü rengi pencereden hafifçe görünür; çizimi sistem yapar, ek bellek yok)
             #[cfg(windows)]
             if mica {

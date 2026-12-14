@@ -30,8 +30,10 @@ GitHub'dadır.)
 KULLANIM
 1. Başlatın (sistemin DNS ayarını değiştirdiği için yönetici şifresi istenir):
      sudo ./localdns
-2. Arayüz tarayıcınızda açılır. Açılmazsa adresi kendiniz açın:
-     http://127.0.0.1:8053
+2. Arayüz tarayıcınızda açılır. Kapattıysanız yine "sudo localdns" yazın:
+   çalışan LocalDNS'in arayüzü yeniden açılır. (Adresi elle yazmak yetmez:
+   arayüz, aynı bilgisayardaki başka programlar ayarları değiştiremesin diye
+   her açılışta değişen bir anahtar ister.)
 3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp (Cmd+Q)
    yeniden açın. Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı.
 4. Kesmek için düğmeye yeniden basın. Programı kapatmak için Terminal'de
@@ -69,8 +71,8 @@ GÜNCELLEME VE AÇILIŞTA BAŞLATMA
   brew upgrade localdns
 - Ayarlar > "Bilgisayar açılınca başlat": LocalDNS'in root'a ait bir kopyası
   launchd (/Library/LaunchDaemons/com.localdns.app.plist) ile
-  sistem açılınca arka planda başlar. Arayüz: http://127.0.0.1:8053
-  (ya da sudo localdns yazınca açılır). Kapatınca servis kaldırılır.
+  sistem açılınca arka planda başlar. Arayüzü açmak için:
+  sudo localdns. Kapatınca servis kaldırılır.
 
 KOLAY KURULUM
   curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh

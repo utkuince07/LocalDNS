@@ -25,8 +25,20 @@ Yönetici olarak çalıştırılan her şey yalnızca yöneticilerin yazabildiğ
 Eski sürümlerin kurduğu zapret (ses aşması) artık kullanılmaz: ilk açılışta çalışan `winws.exe` durdurulur,
 klasörü ve Windows Defender istisnası otomatik kaldırılır.
 
-Yerel arayüz yalnızca `127.0.0.1:8053` adresini dinler; `Host` başlığı denetlenir ve ayar değiştiren
-istekler web sitelerinin gönderemeyeceği özel bir başlık ister.
+## Yerel arayüz ve proxy (Windows, Linux, macOS)
+
+- Arayüz yalnızca `127.0.0.1:8053` adresini dinler; `Host` başlığı denetlenir (DNS rebinding'e karşı).
+- Ayarları okuyan ya da değiştiren her istek, her açılışta rastgele üretilen 256 bitlik bir **oturum anahtarı** ister.
+  Anahtar yalnızca LocalDNS penceresine verilir: Tauri penceresine ortam değişkeniyle (komut satırında görünmez),
+  tarayıcıya adresin `#k=` kısmıyla (sunucuya, kayıtlara ve Referer'a gitmez). Böylece web siteleri ve aynı
+  bilgisayardaki yetkisiz programlar ya da başka kullanıcılar, yönetici olarak çalışan LocalDNS'in DNS sunucusunu
+  değiştiremez, son ziyaret edilen siteleri okuyamaz. Linux / macOS'ta ikinci `sudo localdns` anahtarı yalnızca
+  root'un okuyabildiği dosyadan alır.
+- Arayüz başka bir sitenin çerçevesinde açılamaz (`X-Frame-Options: DENY`); pencere başka bir adrese gidemez.
+- Tarayıcı proxy'si bu bilgisayarın kendi adreslerine (127.x, ::1, 0.0.0.0) ve bağlantı yerel adreslere
+  (169.254.x, fe80::) bağlanmaz: adı 127.0.0.1'e çözülen bir site, proxy üzerinden yerel servislere ulaşamaz.
+- Linux / macOS'ta ayarlar, kayıtlar ve geçmiş yalnızca root'un okuyabildiği klasördedir (0700).
+- Başka birinden gelen bir ayar dosyası özel bir DNS sunucusu içeriyorsa, içe aktarmadan önce adresi gösterilip onay istenir.
 
 ## Android
 
@@ -37,6 +49,11 @@ istekler web sitelerinin gönderemeyeceği özel bir başlık ister.
 - Uygulama yalnızca kullanıcının seçtiği DNS sunucusuyla (varsayılan Cloudflare 1.1.1.1) ve güncelleme denetimi için GitHub ile konuşur; sunucusu, hesabı, istatistiği yoktur. DNS sunucularının sertifikası her bağlantıda sağlayıcının adına göre doğrulanır.
 
 ## English
+
+The local UI/API (127.0.0.1 only, Host-checked) requires a random per-run session key for every request that reads or
+changes state; the key reaches only the LocalDNS window (environment variable for the Tauri window, URL fragment for
+the browser), so neither websites nor other local users/unprivileged processes can drive the elevated engine. The
+browser proxy refuses loopback and link-local targets. On Linux/macOS the data directory is 0700.
 
 Please report vulnerabilities privately via **Security › Report a vulnerability** on the repository page,
 not in public issues. On Windows, everything LocalDNS runs elevated comes from admin-only locations
