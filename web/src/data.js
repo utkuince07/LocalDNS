@@ -31,8 +31,6 @@ export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.use
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
   { id: 'uygulama', label: 'Uygulama' },
-  { id: 'modlar', label: 'Ne açar?' },
-  { id: 'reklam', label: 'Reklam' },
   { id: 'ozellikler', label: 'Özellikler' },
   { id: 'seffaflik', label: 'Şeffaflık' },
   { id: 'kurulum', label: 'Kurulum' },
@@ -104,28 +102,35 @@ export const ADBLOCK = {
 };
 
 // Ayarlardaki diğer özellikler: hepsi isteğe bağlı, açılışta başlatma varsayılan olarak kapalı
+export const FEAT_CATS = [
+  { id: 'baglanti', label: 'Bağlantı' },
+  { id: 'kullanim', label: 'Kullanım' },
+  { id: 'araclar', label: 'Araçlar' },
+  { id: 'platform', label: 'Platformlar' },
+];
+
 export const FEATURES = [
-  { icon: 'power', title: 'Açılışta başlat', text: 'İstersen Windows açılınca tepside başlar, uygulama açılınca bağlanır. Anahtar varsayılan olarak kapalı: kapalıyken LocalDNS\'i sen açarsın.' },
-  { icon: 'bolt', title: 'En hızlı DNS', text: '"Hızı ölç" her DNS sunucusunun cevap süresini gösterir. "Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.' },
-  { icon: 'shield', title: 'Bağlantı uyarıları', text: 'Bağlantı koparsa ve geri gelirse bildirim gösterir. DNS kuralı başka bir program tarafından silinirse ya da telefonda motor durursa kendiliğinden yeniden kurar.' },
-  { icon: 'head', title: 'Ses doğrudan gider', text: 'Discord ses sunucuları güvenli DNS ile bulunur, ses doğrudan bağlanır. Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz; gecikme ana sayfada ms olarak görünür.' },
-  { icon: 'check', title: 'Tek dokunuşla izin', text: 'Loglar\'daki "Son engellenenler" listesi reklam engelleyicinin kestiği adresleri gösterir. Bozulan site için "İzin ver"e basarsın, yeniden bağlanmadan açılır.' },
-  { icon: 'menu', title: 'Sorun raporu', text: 'Tek tuşla sürüm, sistem, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.' },
-  { icon: 'pc', title: 'Kısayol tuşu', text: 'İstersen Ctrl+Alt+D pencereyi açmadan bağlar ya da keser (varsayılan kapalı).' },
-  { icon: 'phone', title: 'Ağa göre bağlan', text: 'Android\'de yalnızca Wi‑Fi\'de ya da yalnızca mobil veride çalışır, öbür ağda duraklar. Bildirim engellenen reklam sayısını gösterir ve oradan tek dokunuşla kesilir.' },
-  { icon: 'scan', title: 'İstatistik', text: 'Son 7 günde engellenen reklam ve zararlı siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca senin cihazında tutulur.' },
-  { icon: 'apps', title: 'Seçtiğim uygulamalar', text: 'Android\'de yalnızca seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS\'ten geçer; bankacılık gibi diğerleri hiç etkilenmez.' },
-  { icon: 'globe', title: 'Açık tema ve 16 dil', text: 'Koyu, açık ya da sistemin temasına uyan görünüm. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Arapça, Çince, Japonca, Hintçe ve diğer çok konuşulan dillerde.' },
-  { icon: 'shield', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer.' },
-  { icon: 'bolt', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
-  { icon: 'check', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
-  { icon: 'pc', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
-  { icon: 'scan', title: 'Modern görünüm', text: 'Ana ekran bağlantı durumuna göre renk alır; vurgu rengini sen seçersin (Android 12+\'da duvar kâğıdından gelir, Windows 11\'de pencere Mica ile yarı saydam). Ayarlarda arama, gruplar ve süzülebilen log zaman çizelgesi. Ek kütüphane yok, bellek kullanımı aynı.' },
-  { icon: 'check', title: 'Discord sorun giderici', text: 'Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord\'un adreslerini, sohbet bağlantısını, resim sunucusunu ve ses sunucusunu sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini sade bir cümleyle söyler.' },
-  { icon: 'bolt', title: 'Yöntemleri hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda saklanır; uygulama yeniden açılınca siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
-  { icon: 'phone', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
-  { icon: 'pc', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
-  { icon: 'copy', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
+  { icon: 'power', cat: 'kullanim', title: 'Açılışta başlat', text: 'İstersen Windows açılınca tepside başlar, uygulama açılınca bağlanır. Anahtar varsayılan olarak kapalı: kapalıyken LocalDNS\'i sen açarsın.' },
+  { icon: 'bolt', cat: 'baglanti', title: 'En hızlı DNS', text: '"Hızı ölç" her DNS sunucusunun cevap süresini gösterir. "Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.' },
+  { icon: 'shield', cat: 'baglanti', title: 'Bağlantı uyarıları', text: 'Bağlantı koparsa ve geri gelirse bildirim gösterir. DNS kuralı başka bir program tarafından silinirse ya da telefonda motor durursa kendiliğinden yeniden kurar.' },
+  { icon: 'head', cat: 'baglanti', title: 'Ses doğrudan gider', text: 'Discord ses sunucuları güvenli DNS ile bulunur, ses doğrudan bağlanır. Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz; gecikme ana sayfada ms olarak görünür.' },
+  { icon: 'check', cat: 'araclar', title: 'Tek dokunuşla izin', text: 'Loglar\'daki "Son engellenenler" listesi reklam engelleyicinin kestiği adresleri gösterir. Bozulan site için "İzin ver"e basarsın, yeniden bağlanmadan açılır.' },
+  { icon: 'menu', cat: 'araclar', title: 'Sorun raporu', text: 'Tek tuşla sürüm, sistem, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.' },
+  { icon: 'pc', cat: 'kullanim', title: 'Kısayol tuşu', text: 'İstersen Ctrl+Alt+D pencereyi açmadan bağlar ya da keser (varsayılan kapalı).' },
+  { icon: 'phone', cat: 'platform', title: 'Ağa göre bağlan', text: 'Android\'de yalnızca Wi‑Fi\'de ya da yalnızca mobil veride çalışır, öbür ağda duraklar. Bildirim engellenen reklam sayısını gösterir ve oradan tek dokunuşla kesilir.' },
+  { icon: 'scan', cat: 'araclar', title: 'İstatistik', text: 'Son 7 günde engellenen reklam ve zararlı siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca senin cihazında tutulur.' },
+  { icon: 'apps', cat: 'platform', title: 'Seçtiğim uygulamalar', text: 'Android\'de yalnızca seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS\'ten geçer; bankacılık gibi diğerleri hiç etkilenmez.' },
+  { icon: 'globe', cat: 'kullanim', title: 'Açık tema ve 16 dil', text: 'Koyu, açık ya da sistemin temasına uyan görünüm. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Arapça, Çince, Japonca, Hintçe ve diğer çok konuşulan dillerde.' },
+  { icon: 'shield', cat: 'baglanti', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer.' },
+  { icon: 'bolt', cat: 'kullanim', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
+  { icon: 'check', cat: 'kullanim', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
+  { icon: 'pc', cat: 'platform', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
+  { icon: 'scan', cat: 'kullanim', title: 'Modern görünüm', text: 'Ana ekran bağlantı durumuna göre renk alır; vurgu rengini sen seçersin (Android 12+\'da duvar kâğıdından gelir, Windows 11\'de pencere Mica ile yarı saydam). Ayarlarda arama, gruplar ve süzülebilen log zaman çizelgesi. Ek kütüphane yok, bellek kullanımı aynı.' },
+  { icon: 'check', cat: 'baglanti', title: 'Discord sorun giderici', text: 'Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord\'un adreslerini, sohbet bağlantısını, resim sunucusunu ve ses sunucusunu sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini sade bir cümleyle söyler.' },
+  { icon: 'bolt', cat: 'baglanti', title: 'Yöntemleri hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda saklanır; uygulama yeniden açılınca siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
+  { icon: 'phone', cat: 'platform', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
+  { icon: 'pc', cat: 'platform', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
+  { icon: 'copy', cat: 'araclar', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
 export const INSTALL = [
@@ -167,7 +172,7 @@ export const LINUX_INSTALL = [
 
 export const MAC_INSTALL = [
   { title: 'Kur', text: 'Terminal\'i aç, aşağıdaki komutu yapıştır (Apple Silicon ve Intel\'i kendisi seçer). Homebrew kullanıyorsan ikinci komut da olur.' },
-  { title: 'Başlat', text: 'sudo localdns — Mac şifreni ister, arayüz tarayıcıda açılır.' },
+  { title: 'Başlat', text: 'sudo localdns — Mac şifreni ister, arayüz tarayıcıda açılır. Dosyayı tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . de (komutla ya da Homebrew ile kurunca gerekmez).' },
   { title: 'Bağlan', text: 'Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca Wi‑Fi/Ethernet DNS ayarı eski haline döner. Ayarlar\'daki "Bilgisayar açılınca başlat" ile her açılışta arka planda başlar.' },
 ];
 export const INSTALL_CMD = 'curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh';

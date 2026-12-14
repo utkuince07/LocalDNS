@@ -61,3 +61,27 @@ eskisi gibi imzasız yayımlanır.
 
 Uygulama içi güncelleme imzalı dosyada da aynı çalışır: güncelleme GitHub'ın SHA-256 özetiyle doğrulanır ve özet
 imzalı zip'ten hesaplanır.
+
+## SignPath olmazsa: diğer imza seçenekleri
+
+| Seçenek | Kimler alabilir | Ücret (yaklaşık) | CI'da otomatik imza |
+|---|---|---|---|
+| **SignPath Foundation** (yukarıda) | Açık kaynak projeler, her ülke | Ücretsiz | Var (iş akışı hazır) |
+| **Certum Open Source Code Signing** | Bireysel açık kaynak geliştiriciler, her ülke (Türkiye dahil) | Mağazada ~69 € (sertifika) ile ~359 € (kart okuyuculu set) arası; bulut (SimplySign) sürümü de var. Güncel fiyatı shop.certum.eu’dan kontrol et | Zor: imza her seferinde telefondaki SimplySign kodunu ister, elle imzalamak gerekir |
+| **Azure Artifact Signing** (eski adı Trusted Signing) | Bireyler yalnızca ABD ve Kanada'dan; şirketler ABD, Kanada, AB, Birleşik Krallık | ~9,99 $/ay | Var |
+| **Ticari OV sertifika** (SSL.com, Sectigo vb.) | Herkes (kimlik doğrulamasıyla) | ~100–250 $/yıl, donanım anahtar ya da bulut imza ücreti ayrı | SSL.com eSigner ile var |
+
+Türkiye'den bireysel başvuruda en uygun sıra: **1) SignPath Foundation** (ücretsiz), olmazsa **2) Certum Open Source**.
+Certum sertifikasında adın "Open Source Developer, <Ad Soyad>" olarak görünür. Hiçbir sertifika SmartScreen uyarısını ilk
+günden tamamen kaldırmaz (2024'ten beri EV sertifikalar da kaldırmıyor): uyarı imzalı dosya indirildikçe kazanılan itibarla
+azalır, ama imzalı dosyada yayıncı adı görünür ve antivirüs yanlış alarmları belirgin biçimde azalır.
+
+Certum ile imzalama (Windows'ta, sürüm başına bir kez, elle):
+
+```powershell
+# SimplySign Desktop açık ve giriş yapılmış olmalı
+signtool sign /n "Open Source Developer" /fd sha256 /tr http://time.certum.pl /td sha256 LocalDNS.exe
+```
+
+Elle imzalanan exe'ler için zip ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
+özeti oradan okur.

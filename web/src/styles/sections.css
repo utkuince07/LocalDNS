@@ -270,3 +270,21 @@
 .tpnote{font-size:14px;color:var(--mut);margin:14px 0 0}
 @media (max-width:760px){.tplist,.tpcols{grid-template-columns:1fr}}
 .andr .code pre{white-space:pre-wrap;word-break:break-all;user-select:all}
+
+/* Kayan göstergeli sekmeler (Özellikler, Kurulum) */
+.ptabs{position:relative;display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;margin-top:28px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.ptabs .pind{position:absolute;left:0;top:0;border-radius:11px;background:var(--acbg);pointer-events:none;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1),height .2s}
+.ptabs button{all:unset;position:relative;z-index:1;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:11px;font-size:15px;font-weight:600;color:var(--mut);transition:color .25s}
+.ptabs button:hover{color:var(--ink)}
+.ptabs button[aria-selected="true"]{color:var(--acink)}
+.ptabs button:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.ptabs small{font-size:12px;font-weight:700;min-width:20px;padding:1px 6px;border-radius:99px;text-align:center;background:color-mix(in srgb,currentColor 14%,transparent)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.fgrid .inst{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:24px}
+.fgrid>*{animation:fin .4s cubic-bezier(.2,.8,.2,1) both}
+.fgrid>.card{animation-delay:var(--d,0ms)}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mt2{margin-top:20px}
+@media(max-width:1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}.ptabs{display:grid;grid-template-columns:1fr 1fr}.ptabs button{justify-content:center;padding:0 8px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.ptabs .pind,.fgrid>*{transition:none;animation:none}}
