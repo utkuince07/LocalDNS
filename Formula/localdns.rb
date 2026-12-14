@@ -5,28 +5,28 @@
 class Localdns < Formula
   desc "Secure DNS, Discord and blocked sites without a VPN server"
   homepage "https://utkuince07.github.io/LocalDNS/"
-  version "2.0.29"
+  version "2.0.30"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.29/LocalDNS-macos-arm64.tar.gz"
-      sha256 "5b42cbeca83a41b13e300f6c00ff48e7fe684a98eac6092f98ceaacb6e076855"
+      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.30/LocalDNS-macos-arm64.tar.gz"
+      sha256 "2d81269a025649c1a0b20a46658385dcb5b5bbb0ca2803f10e407bc42a2be14f"
     end
     on_intel do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.29/LocalDNS-macos-amd64.tar.gz"
-      sha256 "fbf7339629b01871af84bb4da78f37c31c4fea5568e659e19b3b478dd3754a4a"
+      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.30/LocalDNS-macos-amd64.tar.gz"
+      sha256 "c1a1f31ef3f0e2fd5b483925e76de44a1f9e65445b97c8be4b9511333293598c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.29/LocalDNS-linux-arm64.tar.gz"
-      sha256 "2645e4ef629868486760d597fa305a2e7680c3290d3b0b91f361f93df8282672"
+      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.30/LocalDNS-linux-arm64.tar.gz"
+      sha256 "329ade07804a900574211fbdd3d1116b3e181db4ef39a9810372b9147e94d4a0"
     end
     on_intel do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.29/LocalDNS-linux-amd64.tar.gz"
-      sha256 "71ab0d35a6a3cef13e6c2e86f81893a76d825c97d1cf871a65d0d1638dafff4a"
+      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.30/LocalDNS-linux-amd64.tar.gz"
+      sha256 "803b1cc544a261de00b3738f15443dd9bab9b11b3a8b7640404496c37c3c5e15"
     end
   end
 
