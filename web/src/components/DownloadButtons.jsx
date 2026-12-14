@@ -6,7 +6,7 @@ import { APP, myDownload } from '../data.js';
 export default function DownloadButtons({ dark = false }) {
   const d = myDownload();
   const all = [
-    { os: 'windows', href: APP.file, label: 'Windows', icon: 'pc' },
+    { os: 'windows', href: APP.setup, label: 'Windows', icon: 'pc' },
     { os: 'android', href: APP.apk, label: 'Android', icon: 'phone' },
     { os: 'linux', href: d.os === 'linux' ? d.href : APP.linux, label: 'Linux', icon: 'pc' },
     { os: 'mac', href: APP.mac, label: 'macOS', icon: 'pc' },

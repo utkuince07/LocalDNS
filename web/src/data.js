@@ -13,7 +13,7 @@ export const APP = {
   discuss: REPO ? `https://github.com/${REPO}/discussions` : '',
 };
 
-// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta zip.
+// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta kurulum dosyası (LocalDNS-Setup.exe; zip Kurulum bölümünde).
 // Mac'te Apple Silicon (arm64) dosyası; Intel için kurulum bölümünde ayrı bağlantı var. iPhone / iPad için
 // sürüm yok: kurulum bölümüne gider.
 export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
@@ -26,7 +26,7 @@ export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.use
     const arm = /aarch64|arm64|armv8/i.test(ua + ' ' + p);
     return { os: 'linux', href: arm ? APP.linuxArm : APP.linux, label: 'Linux için indir', file: true };
   }
-  return { os: 'windows', href: APP.file, label: 'Windows için indir', file: true };
+  return { os: 'windows', href: APP.setup, label: 'Windows için indir', file: true };
 }
 
 export const NAV = [
