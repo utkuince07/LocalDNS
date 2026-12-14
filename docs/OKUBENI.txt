@@ -101,7 +101,11 @@ bu bilgisayarda (%LOCALAPPDATA%\LocalDNS\istatistik.json) tutulur.
 
 Görünüm ve ayar dosyası
 -----------------------
-Ayarlar > Görünüm: koyu, açık ya da Windows'un temasına uyan "Sistem"; dil listesinde
+Ayarlar > Görünüm: koyu, açık ya da Windows'un temasına uyan "Sistem". "Vurgu rengi" ile düğmelerin ve
+ışıkların rengi seçilir (turkuaz, mavi, mor, pembe, turuncu, yeşil). Windows 11'de pencere arkası Mica ile
+yarı saydamdır. Ayarlar Bağlantı / Koruma / Uygulama diye gruplanır; üstteki arama kutusuna yazınca yalnızca
+eşleşen kartlar kalır. Loglar sekmesinde Tümü / Başarılı / Uyarılar / Bilgi düğmeleri kayıtları süzer.
+İlk açılışta kısa bir tanıtım gösterilir ("Geç" ile atlanır, bir daha çıkmaz). Dil listesinde
 16 dil var: Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
 Dile basınca liste aşağı açılır (kayıtlar Türkçe ya da İngilizce kalır). Ayarlar > "Ayarlar dosyası": "Dışa aktar"
 ayarları İndirilenler klasörüne bir dosya olarak kaydeder, "İçe aktar" geri yükler.

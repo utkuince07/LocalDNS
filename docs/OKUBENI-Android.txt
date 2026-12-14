@@ -84,7 +84,11 @@ adresler ve korunan bağlantılar. Sayılar yalnızca telefonda tutulur, hiçbir
 yere gönderilmez. "İstatistiği sıfırla" ile silebilirsiniz.
 
 GÖRÜNÜM VE AYAR DOSYASI
-Ayarlar > Görünüm: koyu, açık ya da telefonun temasına uyan "Sistem"; dil listesinde
+Ayarlar > Görünüm: koyu, açık ya da telefonun temasına uyan "Sistem". "Vurgu rengi" ile düğmelerin rengi
+seçilir; Android 12 ve sonrasında "Sistem" seçiliyse renk duvar kâğıdından gelir (Material You). Düğmelere
+basınca telefon hafifçe titreşir. Ayarlar Bağlantı / Koruma / Uygulama diye gruplanır, üstteki arama kutusu
+kartları süzer; Loglar'da Tümü / Başarılı / Uyarılar / Bilgi düğmeleri kayıtları süzer. İlk açılışta kısa
+bir tanıtım gösterilir. Dil listesinde
 16 dil var: Türkçe, English, Español, Deutsch, Français, Português, Italiano, Русский, العربية, 中文, 日本語, 한국어, हिन्दी, বাংলা, Bahasa Indonesia, Tiếng Việt.
 Kayıtlar (Loglar) ve bildirimler Türkçe ya da İngilizce kalır.
 Ayarlar > "Ayarlar dosyası": "Dışa aktar" ayarlarınızı bir dosyaya kaydeder,

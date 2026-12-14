@@ -632,6 +632,23 @@ public class MainActivity extends Activity {
             t.start();
         }
 
+        // Material You (Android 12+): duvar kağıdından gelen vurgu rengi. "koyu tema rengi,açık tema rengi" ya da ""
+        @JavascriptInterface
+        public String sysAccent() {
+            if (!ok() || Build.VERSION.SDK_INT < 31) return "";
+            return String.format("#%06x,#%06x", a.getColor(android.R.color.system_accent1_200) & 0xffffff,
+                    a.getColor(android.R.color.system_accent1_600) & 0xffffff);
+        }
+
+        // Dokunsal geri bildirim (kısa titreşim); izin gerektirmez, kullanıcı titreşimi kapattıysa sessizdir
+        @JavascriptInterface
+        public void haptic() {
+            if (!ok()) return;
+            a.runOnUiThread(() -> {
+                if (a.web != null) a.web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+            });
+        }
+
         // F-Droid gibi mağaza derlemeleri: güncellemeyi mağaza yapar, uygulama içi güncelleme yoktur
         @JavascriptInterface
         public boolean store() {

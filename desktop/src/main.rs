@@ -64,6 +64,31 @@ fn webview_memory_low(w: &tauri::WebviewWindow, low: bool) {
 #[cfg(not(windows))]
 fn webview_memory_low(_: &tauri::WebviewWindow, _: bool) {}
 
+/// Windows 11 (derleme 22000 ve sonrası): pencere arka planı Mica olabilir. Windows 10'da pencere opak kalır.
+#[cfg(windows)]
+fn windows11() -> bool {
+    #[repr(C)]
+    struct OsVersion {
+        size: u32,
+        major: u32,
+        minor: u32,
+        build: u32,
+        platform: u32,
+        csd: [u16; 128],
+    }
+    #[link(name = "ntdll")]
+    extern "system" {
+        fn RtlGetVersion(v: *mut OsVersion) -> i32;
+    }
+    let mut v = OsVersion { size: std::mem::size_of::<OsVersion>() as u32, major: 0, minor: 0, build: 0, platform: 0, csd: [0; 128] };
+    // SAFETY: v, RtlGetVersion'ın beklediği OSVERSIONINFOW düzeninde ve boyutu doğru verildi
+    unsafe { RtlGetVersion(&mut v) == 0 && v.major >= 10 && v.build >= 22000 }
+}
+#[cfg(not(windows))]
+fn windows11() -> bool {
+    false
+}
+
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         webview_memory_low(&w, false);
@@ -174,16 +199,31 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let url: Url = format!("http://127.0.0.1:{}/", PORT.load(Ordering::Relaxed)).parse()?;
-            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            let mica = windows11();
+            let mut init = String::new();
+            if HIDDEN.load(Ordering::Relaxed) {
+                // Tepside başlarsa sayfa gizli olduğunu bilsin (motoru boşuna sorgulamasın)
+                init.push_str("window.__ldHidden=true;");
+            }
+            if mica {
+                init.push_str("window.__ldMica=true;");
+            }
+            #[allow(unused_mut)]
+            let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("LocalDNS")
                 .inner_size(380.0, 720.0)
                 .resizable(false)
                 .maximizable(false)
                 .center()
                 .visible(!HIDDEN.load(Ordering::Relaxed))
-                // Tepside başlarsa sayfa gizli olduğunu bilsin (motoru boşuna sorgulamasın)
-                .initialization_script(if HIDDEN.load(Ordering::Relaxed) { "window.__ldHidden=true" } else { "" })
-                .build()?;
+                .initialization_script(init);
+            // Windows 11: Mica arka plan (masaüstü rengi pencereden hafifçe görünür; çizimi sistem yapar, ek bellek yok)
+            #[cfg(windows)]
+            if mica {
+                use tauri::window::{Effect, EffectsBuilder};
+                b = b.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build());
+            }
+            let win = b.build()?;
             if HIDDEN.load(Ordering::Relaxed) {
                 webview_memory_low(&win, true);
             }

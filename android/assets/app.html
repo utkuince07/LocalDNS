@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LocalDNS</title>
 <style>
-:root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#2dd4bf;--acd:#2dd4bf22;--ok:#2dd4bf;--warn:#f5b041;--err:#f26d6d;
+:root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#2dd4bf;--acd:color-mix(in srgb,var(--ac) 14%,transparent);--ok:#2dd4bf;--warn:#f5b041;--err:#f26d6d;
   --sw:#363c46;--knob:#cfd5de;--onac:#0f2f2b;--thumb:#ffffff1f;--pre:#c3cad4;--shadow:#0005;--scrim:#0009;color-scheme:dark}
-:root[data-theme=light]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#dde2e9;--fg:#1b2027;--mut:#5d6672;--ac:#0d9488;--acd:#0d94881f;--ok:#0b8a7a;--warn:#b26a00;--err:#d23f3f;
+:root[data-theme=light]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#dde2e9;--fg:#1b2027;--mut:#5d6672;--ac:#0d9488;--acd:color-mix(in srgb,var(--ac) 12%,transparent);--ok:#0b8a7a;--warn:#b26a00;--err:#d23f3f;
   --sw:#c9d0d9;--knob:#ffffff;--onac:#ffffff;--thumb:#0000002a;--pre:#2b323b;--shadow:#0002;--scrim:#0006;color-scheme:light}
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
 ::-webkit-scrollbar-track{background:transparent}
@@ -14,7 +14,8 @@
 ::-webkit-scrollbar-thumb:active{background-color:var(--ac)}
 ::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none;width:0;height:0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+html{background:var(--bg)}
+html,body{margin:0;height:100%;color:var(--fg);font:15px/1.45 Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
 body{display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 button{font:inherit;color:inherit}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -43,7 +44,7 @@ header{padding:14px 16px 0}
 @keyframes upglow{50%{box-shadow:0 0 0 5px #f59e0b22,0 0 16px 5px #f59e0bcc}}
 @keyframes upblink{50%{opacity:.35}}
 .tabs{position:relative;display:flex;gap:2px;margin-top:14px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.tabs .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:var(--acd);box-shadow:inset 0 0 0 1px #2dd4bf33;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
+.tabs .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:var(--acd);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 20%,transparent);transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1);pointer-events:none}
 .tabs button{all:unset;cursor:pointer;position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--mut);white-space:nowrap;transition:color .25s;-webkit-tap-highlight-color:transparent}
 .tabs button svg{width:20px;height:20px;stroke-width:1.9;transition:transform .3s cubic-bezier(.3,1.25,.4,1)}
 .tabs button:hover{color:var(--fg)}
@@ -67,7 +68,7 @@ header{padding:14px 16px 0}
 .go{all:unset;position:relative;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--ac) 18%,var(--card2)),var(--card2) 70%);border:2px solid color-mix(in srgb,var(--ac) 55%,var(--line));color:var(--ac);box-shadow:0 6px 24px #0003;transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
 .go svg{width:46px;height:46px;stroke-width:2.2}
 .go:active{transform:scale(.97)}
-.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 8px var(--acd),0 10px 36px #2dd4bf40}
+.go.on{background:var(--ac);border-color:var(--ac);color:var(--onac);box-shadow:0 0 0 8px var(--acd),0 10px 36px color-mix(in srgb,var(--ac) 25%,transparent)}
 .go.busy{border-color:var(--warn);color:var(--warn);background:var(--card2);animation:pulse 1.2s ease-in-out infinite}
 .go.err{border-color:var(--err);color:var(--err);background:var(--card2)}
 .go.pz{border-color:var(--warn);color:var(--warn);background:var(--card2)}
@@ -217,6 +218,84 @@ input.in::placeholder{color:var(--mut)}
 .sheet footer .btn{margin:0;flex:1}
 pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 "Roboto Mono",monospace;white-space:pre-wrap;-webkit-user-select:text;user-select:text;color:var(--pre)}
 
+/* ===== Modern görünüm (masaüstüyle ortak) ===== */
+/* ---- Durum ortamı: arka plan bağlantı durumuna göre parlar (yalnızca CSS; ek bellek yok) ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .7s ease;
+  background:radial-gradient(85% 48% at 50% 22%,var(--glow,transparent),transparent 72%)}
+body.st-on{--glow:color-mix(in srgb,var(--ac) 24%,transparent)}
+body.st-busy{--glow:color-mix(in srgb,var(--warn) 20%,transparent)}
+body.st-err{--glow:color-mix(in srgb,var(--err) 18%,transparent)}
+body.st-on::before,body.st-err::before,body.st-pz::before{opacity:1}
+body.st-pz{--glow:color-mix(in srgb,var(--warn) 14%,transparent)}
+body.st-busy::before{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
+.gw.busy::after{content:"";position:absolute;inset:1px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 40%,var(--warn));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4.5px),#000 calc(100% - 3.5px));animation:spin .9s linear infinite}
+.gw.busy::before{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.power{transition:background .5s}
+body.st-on .power{background:radial-gradient(120% 75% at 50% 0%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 72%),var(--card)}
+@media (prefers-reduced-motion:reduce){body.st-busy::before{animation:none;opacity:.7}.gw.busy::after{animation-duration:3s}}
+/* Küçük dokunuşlar */
+.btn,.sw,.seg button,.icon{transition:transform .12s ease,background .15s,border-color .15s,color .15s}
+.btn:active:not([disabled]),.seg button:active{transform:scale(.97)}
+.sw:active::after{width:22px}.sw[aria-checked=true]:active::after{transform:translateX(14px)}
+.tile>span:last-child,.kpi b,.stats b,#spv,#up,#qn{font-variant-numeric:tabular-nums}
+.tiles .tile{animation:tin .35s ease-out both}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+/* Bildirim (alttan kayan) */
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;width:max-content;max-width:min(420px,calc(100% - 32px));box-sizing:border-box;transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  padding:10px 12px 10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);box-shadow:0 10px 30px var(--shadow);font-size:12.5px;animation:tup .25s cubic-bezier(.3,1.3,.5,1)}
+.toast i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ac)}.toast.bad i{background:var(--err)}.toast.wn i{background:var(--warn)}
+.toast span{flex:1;min-width:0;overflow-wrap:anywhere}.toast button{all:unset;cursor:pointer;font-weight:650;color:var(--ac);white-space:nowrap;padding:2px 4px}
+.toast.out{animation:tdown .2s ease-in forwards}
+@keyframes tup{from{opacity:0;transform:translate(-50%,14px)}}@keyframes tdown{to{opacity:0;transform:translate(-50%,10px)}}
+/* Ayarlar: arama ve bölümler */
+.srch{position:relative}.srch svg{position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mut);pointer-events:none}
+.srch input{width:100%;padding-inline-start:34px;background:var(--card)}
+.grp{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:6px 2px -2px}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.card h3 .hi,.hrow .hi{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--acd);color:var(--ac);vertical-align:-8px;margin-inline-end:9px}
+.card h3 .hi svg,.hrow .hi svg{width:15px;height:15px}
+#sqe{text-align:center}
+details.older{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.older summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mut);list-style:none;display:flex;align-items:center;gap:6px}
+details.older summary::-webkit-details-marker{display:none}
+details.older summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);transition:transform .2s;margin:0 4px 0 2px}
+details.older[open] summary::before{transform:rotate(45deg)}
+/* Vurgu rengi */
+.acc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.acc button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #0002;position:relative;transition:transform .15s}
+.acc button:hover{transform:scale(1.08)}
+.acc button[aria-checked=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--c)}
+.acc button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.acc button.sys{background:conic-gradient(#f472b6,#fb923c,#facc15,#4ade80,#60a5fa,#a78bfa,#f472b6)}
+/* Loglar: renkli zaman akışı ve süzgeç */
+.lch{display:flex;gap:6px;flex-wrap:wrap}
+.lch button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);transition:background .15s,color .15s,border-color .15s}
+.lch button[aria-pressed=true]{background:var(--acd);border-color:color-mix(in srgb,var(--ac) 40%,transparent);color:var(--ac)}
+.lch button b{font-weight:700;margin-left:4px;opacity:.75}
+.tl{min-height:220px;max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0;font-size:12px;line-height:1.45;user-select:text;-webkit-user-select:text}
+.le{display:flex;gap:9px;padding:5px 12px;position:relative;font-size:12.5px}
+.le time{flex:none;color:var(--mut);font:11px/1.6 Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.le i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:6px;background:var(--line)}
+.le span{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--pre)}
+.le.ok i{background:var(--ok)}.le.wn i{background:var(--warn)}.le.wn span{color:var(--fg)}.le.in i{background:color-mix(in srgb,var(--mut) 70%,transparent)}
+.le.sec{margin-top:4px;border-top:1px solid var(--line);padding-top:7px}.le.sec span{font-weight:650;color:var(--fg)}
+.le:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.tl .empty{padding:24px 12px;text-align:center;color:var(--mut)}
+/* İlk açılış tanıtımı */
+.onb{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;padding:28px 24px calc(22px + env(safe-area-inset-bottom));background:var(--bg);animation:dfade .2s ease-out}
+.onb::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 45% at 50% 25%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 72%)}
+.onb .sl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.onb .big{width:92px;height:92px;border-radius:28px;display:grid;place-items:center;background:var(--acd);color:var(--ac);box-shadow:0 0 0 10px color-mix(in srgb,var(--ac) 6%,transparent)}
+.onb .big svg{width:42px;height:42px;stroke-width:1.8}
+.onb h2{margin:6px 0 0;font-size:21px;font-weight:700}.onb p{margin:0;color:var(--mut);font-size:13.5px;max-width:300px}
+.onb .sl>*{animation:oin .35s ease-out both}.onb .sl>:nth-child(2){animation-delay:.05s}.onb .sl>:nth-child(3){animation-delay:.1s}
+@keyframes oin{from{opacity:0;transform:translateY(10px)}}
+.onb .dots{display:flex;justify-content:center;gap:6px;margin:0 0 18px}.onb .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}
+.onb .dots i.on{width:20px;background:var(--ac)}
+.onb .acts{display:flex;gap:8px}.onb .acts .btn{flex:1;margin:0}
 </style>
 <body>
 <header>
@@ -257,7 +336,7 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <button class=btn id=hapb hidden>Uygulamaları seç</button>
   </div>
 
-  <div class=lbl>Durum</div>
+  <div class=lbl id=stl hidden>Durum</div>
   <div class=tiles id=tiles hidden>
     <div class=tile><span>Çalışma süresi</span><span id=up>—</span></div>
     <div class=tile><span>DNS sorgusu</span><span id=qn>—</span></div>
@@ -268,7 +347,6 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <div class=tile id=tth hidden><span>Engellenen zararlı site</span><span id=thn>—</span></div>
     <div class="tile wide"><span>Ses sunucusu</span><span id=vo>—</span></div>
   </div>
-  <div class=tip id=tip>Bağlanınca durum bilgileri burada görünür.</div>
 
   <div class=card id=after hidden>
     <h3>Şimdi Discord'u yeniden aç</h3>
@@ -278,8 +356,10 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 </main>
 
 <main class=page id=pset hidden>
+  <div class=srch><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=11 cy=11 r=6.5 /><path d="M20 20l-4.3-4.3"/></svg><input class=in id=sq type=search placeholder="Ayarlarda ara" autocomplete=off autocapitalize=off spellcheck=false aria-label="Ayarlarda ara"></div>
+  <div class=grp>Bağlantı</div>
   <div class=card>
-    <h3>Başlangıç ve uyarılar</h3>
+    <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></span>Başlangıç ve uyarılar</h3>
     <div class=row><span>Uygulama açılınca bağlan<small>LocalDNS'i her açtığınızda kendiliğinden bağlanır. Kapalıyken siz elle bağlanırsınız.</small></span><button class=sw id=acsw role=switch aria-checked=false aria-label="Uygulama açılınca bağlan"></button></div>
     <div class=row style="flex-wrap:wrap"><span>Ağa göre bağlan<small>Bağlandıktan sonra yalnızca seçtiğiniz ağda çalışır; öbür ağa geçince duraklar, geri dönünce kendiliğinden açılır. Wi‑Fi adı okunmaz, konum izni gerekmez.</small></span>
       <div class=seg id=nmd role=radiogroup aria-label="Ağa göre bağlan" style="flex:1 1 100%"><button role=radio data-v=off aria-checked=true>Her ağda</button><button role=radio data-v=wifi aria-checked=false>Yalnızca Wi‑Fi</button><button role=radio data-v=cell aria-checked=false>Yalnızca mobil veri</button></div></div>
@@ -289,16 +369,14 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     
     <button class=btn id=vpnset>Android VPN ayarlarını aç</button>
   </div>
-
   <div class=card>
-    <h3>Seçtiğim uygulamalar</h3>
+    <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1.5 /><rect x=14 y=3 width=7 height=7 rx=1.5 /><rect x=3 y=14 width=7 height=7 rx=1.5 /><path d="M14.5 17.5l2 2 4-4"/></svg></span>Seçtiğim uygulamalar</h3>
     <div class=row><span>Yalnızca seçtiğim uygulamalar<small>Kapalıyken bütün uygulamalar LocalDNS'ten geçer. Açıksa yalnızca seçtikleriniz geçer; reklam engelleyici ve zararlı site koruması da yalnızca onlarda çalışır.</small></span><button class=sw id=onsw role=switch aria-checked=false aria-label="Yalnızca seçtiğim uygulamalar"></button></div>
     <p class=st id=apc></p>
     <button class=btn id=apb>Uygulamaları seç</button>
   </div>
-
   <div class=card>
-    <h3>DNS sunucusu</h3>
+    <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><rect x=3.5 y=4 width=17 height=6.5 rx=2 /><rect x=3.5 y=13.5 width=17 height=6.5 rx=2 /><path d="M7 7.2h.01M7 16.8h.01"/></svg></span>DNS sunucusu</h3>
     <p>Adres sorguları şifreli olarak seçtiğiniz sunuculara aynı anda sorulur, en hızlı cevap kullanılır.</p>
     <div class=row style="margin-top:10px"><span>Otomatik seç<small>Her bağlanışta en hızlı iki sunucu kullanılır.</small></span><button class=sw id=dasw role=switch aria-checked=false aria-label="DNS sunucusunu otomatik seç"></button></div>
     <div class=dnsl id=dnsl role=group aria-label="DNS sunucuları">
@@ -312,9 +390,9 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <button class=btn id=spb>Hızı ölç</button>
     <div class=spd id=spd hidden></div>
   </div>
-
+  <div class=grp>Koruma</div>
   <div class=card id=adc>
-    <div class=adh><h3>Reklam engelleyici</h3><button class=sw id=adsw role=switch aria-checked=false aria-label="Reklam engelleyici"></button></div>
+    <div class=adh><h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><circle cx=12 cy=12 r=8.5 /><path d="M6 6l12 12"/></svg></span>Reklam engelleyici</h3><button class=sw id=adsw role=switch aria-checked=false aria-label="Reklam engelleyici"></button></div>
     <p style="margin-top:6px">Bağlıyken bütün uygulamalarda reklam ve izleme adreslerini keser. YouTube video reklamları ve Instagram akışındaki reklamlar gibi içerikle aynı adresten gelenleri kesemez.</p>
     <div class=dnsl id=adl role=radiogroup aria-label="Engel listesi">
       <button role=radio data-a=normal aria-checked=true>Normal</button>
@@ -323,30 +401,29 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <form class=stf id=adf><input class=in id=ada placeholder="İzin verilen: ornek.com, site2.com" autocomplete=off autocapitalize=off spellcheck=false aria-label="İzin verilen siteler"><button class=btn>Kaydet</button></form>
     <p class=st id=ads></p>
   </div>
-
   <div class=card id=thc>
-    <div class=adh><h3>Zararlı site koruması</h3><button class=sw id=thsw role=switch aria-checked=false aria-label="Zararlı site koruması"></button></div>
+    <div class=adh><h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Zararlı site koruması</h3><button class=sw id=thsw role=switch aria-checked=false aria-label="Zararlı site koruması"></button></div>
     <p style="margin-top:6px">Bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser. Bağlıyken tarayıcıda ve uygulamalarda çalışır.</p>
     <p class=st id=ths></p>
   </div>
-
+  <div class=grp>Uygulama</div>
   <div class=card>
-    <h3>Görünüm</h3>
+    <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6h2.1c2.2 0 3.8-1.6 3.8-3.6 0-4-3.8-7.4-8.5-7.4z"/><circle cx=7.6 cy=11 r=1 /><circle cx=10.4 cy=7.4 r=1 /><circle cx=14.8 cy=7.6 r=1 /></svg></span>Görünüm</h3>
     <div class=row style="margin-top:8px"><span>Tema</span>
       <div class=seg id=thm role=radiogroup aria-label="Tema" style="flex:none;width:200px"><button role=radio data-v=dark aria-checked=true>Koyu</button><button role=radio data-v=light aria-checked=false data-k=thLight>Açık</button><button role=radio data-v=system aria-checked=false>Sistem</button></div></div>
+    <div class=row style="flex-wrap:wrap"><span>Vurgu rengi</span><div class=acc id=acc role=radiogroup aria-label="Vurgu rengi" style="flex:1 1 100%;margin:6px 0 0"></div></div>
     <div class=row style="flex-wrap:wrap"><span>Dil / Language</span>
       <div class=lsel id=lsel style="flex:1 1 100%">
         <button class=lbtn id=lbtn aria-haspopup=listbox aria-expanded=false aria-controls=llist><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=9 /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span id=lcur>Türkçe</span><svg class=chev viewBox="0 0 24 24" aria-hidden=true><path d="M6 9l6 6 6-6"/></svg></button>
         <div class=llist id=llist role=listbox aria-label="Dil / Language" hidden></div>
       </div></div>
   </div>
-
   <div class=card>
-    <h3>Ayarlar dosyası</h3>
+    <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M9.5 14l2.5 2.5 2.5-2.5M12 11v5.5"/></svg></span>Ayarlar dosyası</h3>
     <p>Ayarlarınızı bir dosyaya kaydedip başka bir telefona ya da bilgisayara taşıyın. Windows uygulamasıyla aynı dosya kullanılır.</p>
     <div class=btns><button class=btn id=exb>Dışa aktar</button><button class=btn id=imb>İçe aktar</button></div>
-    <p class=st id=exs hidden></p>
   </div>
+  <p class=st id=sqe hidden style="text-align:center">Sonuç yok.</p>
 </main>
 
 <main class=page id=pstat hidden>
@@ -382,7 +459,6 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
     <p>Sürüm, Android sürümü, ayarların özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğiniz siteler, izin verdiğiniz siteler ve özel DNS adresiniz rapora girmez.</p>
     <button class="btn pri" id=rpi style="margin-top:10px">GitHub'da bildir</button>
     <button class=btn id=rpb style="margin-top:8px">Sorun raporunu kopyala</button>
-    <p class=st id=rps hidden></p>
   </div>
   <div class=stats>
     <div><b id=s1>0</b><span>DNS sorgusu</span></div>
@@ -392,7 +468,10 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
   <div class=lbl>Son bağlantılar</div>
   <div class=list id=recent><div><span class=dim>Henüz kayıt yok.</span></div></div>
   <div class=lbl>Kayıt</div>
-  <pre id=log>Bağlanınca kayıtlar burada görünür.</pre>
+  <div class=lch id=lch role=group aria-label="Kayıt süzgeci">
+    <button data-f=all aria-pressed=true>Hepsi</button><button data-f=ok aria-pressed=false>Başarılı</button><button data-f=wn aria-pressed=false>Uyarılar</button><button data-f=in aria-pressed=false>Bilgi</button>
+  </div>
+  <div class=tl id=log role=log></div>
 </main>
 
 <main class=page id=phelp hidden>
@@ -440,11 +519,14 @@ pre{margin:0;min-height:220px;overflow:auto;background:var(--card);border:1px so
 </div>
 
 <div class="dlg wn" id=wn hidden role=dialog aria-modal=true aria-labelledby=wnt><div><span class=wnb aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg></span><h4 id=wnt></h4><p>LocalDNS bu sürüme güncellendi. Yenilikler:</p><ul class=wnl id=wnl></ul><div class=acts><button class="btn pri" id=wny>Tamam</button></div></div></div>
+<div id=toast class=toast role=status aria-live=polite hidden><i></i><span id=toastt></span><button id=toastb hidden></button></div>
+<div class=onb id=onb hidden role=dialog aria-modal=true aria-labelledby=onbt><div class=sl id=onbs></div><div class=dots id=onbd></div><div class=acts><button class=btn id=onbn>Geç</button><button class="btn pri" id=onby>İleri</button></div></div>
 <div class=dlg id=dlg hidden role=dialog aria-modal=true aria-labelledby=dlgt><div><h4 id=dlgt></h4><p id=dlgm></p><div class=acts><button class=btn id=dlgn>Vazgeç</button><button class="btn pri" id=dlgy>Tamam</button></div></div></div>
 <script>
 const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
+"Tek dokunuşla bağlan":"Connect with one tap","Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.":"Press the start button: Discord, blocked sites and encrypted DNS open together.","Gizliliğin sende":"Your privacy stays with you","LocalDNS'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.":"LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.","İstediğin gibi ayarla":"Make it yours","Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar'da.":"Ad blocker, malicious site protection, DNS server and appearance are in Settings.","Başla":"Get started","İleri":"Next","Geç":"Skip","Vurgu rengi":"Accent color","Turkuaz":"Teal","Mor":"Purple","Mavi":"Blue","Turuncu":"Orange","Pembe":"Pink","Ayarlarda ara":"Search settings","Bağlantı":"Connection","Koruma":"Protection","Uygulama":"App","Sonuç yok.":"No results.","Önceki sürümler (%1)":"Earlier versions (%1)","Kayıt süzgeci":"Log filter","Hepsi":"All","Başarılı":"Success","Uyarılar":"Warnings","Bilgi":"Info","Bu süzgeçte kayıt yok.":"No entries for this filter.","%1 için izin verildi.":"%1 is now allowed.",
 
 "Paket yöneticisiyle kuruldu; güncellemek için:":"Installed with a package manager; to update:",
 "Bilgisayar açılınca başlat":"Start when the computer starts","Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.":"Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.",
@@ -725,7 +807,10 @@ function refresh(){
   const on = st.state === "on";
   if (liveTick(e.in || 0, e.out || 0, on)) paintLive($("#spv"), $("#spg"));
   $("#gw").classList.toggle("on", on); $("#reach").classList.toggle("on", on);
-  $("#tiles").hidden = !on; $("#tip").hidden = on;
+  $("#gw").classList.toggle("busy", st.state === "connecting");
+  const bc = {on: "st-on", connecting: "st-busy", paused: "st-pz", error: "st-err"}[st.state] || "";
+  if (document.body.className !== bc) { if (bc === "st-on" && document.body.className === "st-busy") haptic(); document.body.className = bc; }
+  $("#tiles").hidden = $("#stl").hidden = !on;
   $("#after").hidden = !(on && st.discord && Date.now() - st.since < 120000);
   if (on) {
     tx($("#up")).v = dur(Date.now() - st.since);
@@ -748,8 +833,7 @@ function refresh(){
   if (rec.length) hx($("#recent")).v = rec.slice(0, 15).map(r =>
     `<div><span>${esc(r.name)}</span><span>${esc(T(r.src))}${r.ms ? " · " + r.ms + " ms" : ""}</span></div>`).join("");
   paintBlocked(e.blocked || []);
-  const log = (e.log || []).join("\n");
-  if (log && log !== lastLog) { lastLog = log; const p = $("#log"); const end = p.scrollTop + p.clientHeight >= p.scrollHeight - 20; p.textContent = log; if (end) p.scrollTop = p.scrollHeight }
+  renderLog(e.log || []);
   paintSettings();
 }
 
@@ -757,7 +841,7 @@ function refresh(){
 let curTheme = "", curLang = "";
 function applyPrefs(){
   const th = st.theme || "dark", eff = th === "system" ? (st.night === false ? "light" : "dark") : th;
-  if (eff !== curTheme) { curTheme = eff; document.documentElement.dataset.theme = eff; }
+  if (eff !== curTheme) { curTheme = eff; document.documentElement.dataset.theme = eff; applyAccent(); }
   const lg = LANGS.some(l => l[0] === st.lang) ? st.lang : "tr";
   if (lg !== curLang) { curLang = lg; loadLang(lg).then(() => { if (curLang !== lg) return; LANG = lg; D = LOADED[lg] || {}; translateDOM(); paintLangSel(); lastUp = ""; stLast = ""; if (tab === "stat") loadHist(); refresh(); }); }
   document.querySelectorAll("#thm button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === th));
@@ -883,18 +967,18 @@ function paintThreat(){ hx($("#ths")).v = filterText((st.engine || {}).threat, !
 $("#thsw").onclick = () => { if (has("setThreat")) LD.setThreat(!st.threat); reload(); paintThreat(); sw("#thsw", st.threat); reconnect(); };
 
 // Ayarlar dosyası: Android'in dosya seçicisiyle
-let exTimer = 0;
+let exTimer = 0, exLast = "";
 function paintExport(){
   if (!has("settingsMsg")) return;
   const m = LD.settingsMsg();
-  if (!m || m === "…") { if (!m) $("#exs").hidden = true; return; }
-  $("#exs").hidden = false;
+  if (!m || m === "…" || m === exLast) return;
+  exLast = m;
   const bad = m[0] === "!", imp = m[0] === "+";
-  $("#exs").innerHTML = `<span class="${bad ? "bad" : "ok"}">${esc(T(bad || imp ? m.slice(1) : m))}</span>`;
+  toast(T(bad || imp ? m.slice(1) : m), bad ? "bad" : "");
   if (imp && !exTimer) { exTimer = 1; reload(); reconnect(); } // içe aktarılan ayarlarla yeniden bağlan
 }
-$("#exb").onclick = () => { exTimer = 0; if (has("exportSettings")) LD.exportSettings(); };
-$("#imb").onclick = () => { exTimer = 0; if (has("importSettings")) LD.importSettings(); };
+$("#exb").onclick = () => { exTimer = 0; exLast = ""; if (has("exportSettings")) LD.exportSettings(); };
+$("#imb").onclick = () => { exTimer = 0; exLast = ""; if (has("importSettings")) LD.importSettings(); };
 
 // ---------- Uygulama seçici ----------
 let APPS = null, apSel = new Set(), apThen = false, apOnly = false;
@@ -977,12 +1061,13 @@ function paintUpd(){
     : u.available ? '<b style="color:var(--ok)">' + T("Yeni sürüm var.") + "</b>"
     : T("En son sürümü kullanıyorsunuz.");
   const rs = u.releases || [];
-  $("#upl").innerHTML = rs.filter(r => r.newer).map(r =>
+  const rels = rs.filter(r => r.newer).map(r =>
     '<div class=rel><div class=rh><span><b>' + esc(r.version) + '</b> <span style="color:var(--mut)">' + esc(r.date || "") + "</span></span>"
     + '<span class="tag new">' + T("Yeni") + "</span></div>"
     + (r.notes && r.notes.length ? "<ul>" + r.notes.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : '<p style="color:var(--mut);font-size:13px;margin-top:4px">' + T("Değişiklik notu yok.") + "</p>")
     + (r.newer && r.apk ? '<button class="btn pri" data-v="' + esc(r.version) + '">' + T("Bu sürümü kur") + "</button>" : "")
-    + "</div>").join("");
+    + "</div>");
+  $("#upl").innerHTML = rels.slice(0, 1).join("") + (rels.length > 1 ? "<details class=older><summary>" + TF("Önceki sürümler (%1)", rels.length - 1) + "</summary>" + rels.slice(1).join("") + "</details>" : "");
   $("#upl").querySelectorAll("button[data-v]").forEach(b => b.onclick = () => installUpd(b.dataset.v));
   paintProg();
   $("#uph").hidden = !rs.some(r => r.newer && r.apk);
@@ -1111,7 +1196,7 @@ async function allowHost(h, threat){
   if (!ok || !has("allow")) return;
   const r = LD.allow(h) || "";
   blkLast = ""; reload(); refresh();
-  if (r.startsWith("!")) say(T("İzin verilemedi"), r.slice(1));
+  if (r.startsWith("!")) say(T("İzin verilemedi"), r.slice(1)); else toast(TF("%1 için izin verildi.", h));
 }
 
 // ---------- Sorun raporu ----------
@@ -1168,19 +1253,97 @@ function issueURL(text){
   }
 }
 $("#rpi").onclick = () => {
-  const p = $("#rps"); p.hidden = false;
   const ok = has("openIssue") && LD.openIssue(issueURL(reportText()));
-  p.className = "st " + (ok ? "ok" : "bad");
-  p.textContent = T(ok ? "Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp \"Create\"e dokunun (GitHub hesabı gerekir)." : "Açılamadı.");
+  toast(T(ok ? "Tarayıcıda GitHub açıldı. Ne olduğunu birkaç cümleyle yazıp \"Create\"e dokunun (GitHub hesabı gerekir)." : "Açılamadı."), ok ? "" : "bad");
 };
 $("#rpb").onclick = () => {
   const ok = has("copy") && LD.copy(reportText());
-  const p = $("#rps"); p.hidden = false;
-  p.className = "st " + (ok ? "ok" : "bad");
-  p.textContent = T(ok ? "Panoya kopyalandı. Bir mesaja ya da GitHub'daki sorun kaydına yapıştırabilirsiniz." : "Kopyalanamadı.");
+  toast(T(ok ? "Panoya kopyalandı. Bir mesaja ya da GitHub'daki sorun kaydına yapıştırabilirsiniz." : "Kopyalanamadı."), ok ? "" : "bad");
 };
 
+// ---------- Loglar: renkli zaman akışı ve süzgeç ----------
+let LF = "all", logKey = "";
+function logKind(t){ return /^\[OK\]/.test(t) ? "ok" : /^\[!\]/.test(t) ? "wn" : /^\[i\]/.test(t) ? "in" : /^---/.test(t) ? "sec" : "" }
+function renderLog(lines, force){
+  const k = LF + "\n" + lines.join("\n"); if (!force && k === logKey) return; logKey = k;
+  const lg = $("#log"), bottom = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 20;
+  const cnt = {ok: 0, wn: 0, in: 0}, rows = [];
+  for (const l of lines) {
+    const m = /^(\d\d:\d\d:\d\d)\s+(.*)$/.exec(l) || [0, "", l], t = m[2], c = logKind(t);
+    if (cnt[c] != null) cnt[c]++;
+    if (LF !== "all" && c !== LF) continue;
+    rows.push(`<div class="le ${c}"><time>${esc(m[1])}</time><i></i><span>${esc(t.replace(/^\[(OK|!|i)\]\s*/, "").replace(/^-+\s*|\s*-+$/g, ""))}</span></div>`);
+  }
+  lg.innerHTML = rows.length ? rows.join("") : `<div class=empty>${T(lines.length ? "Bu süzgeçte kayıt yok." : "Bağlanınca kayıtlar burada görünür.")}</div>`;
+  $("#lch").querySelectorAll("button").forEach(b => { const f = b.dataset.f, n = f === "all" ? lines.length : cnt[f];
+    let e = b.querySelector("b"); if (!e) { e = document.createElement("b"); b.appendChild(e); } e.textContent = n; });
+  if (bottom || force) lg.scrollTop = lg.scrollHeight;
+}
+$("#lch").onclick = e => { const b = e.target.closest("button"); if (!b) return; LF = b.dataset.f;
+  $("#lch").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderLog((st.engine || {}).log || [], true); };
+// ---------- Bildirim: alttan kayan kısa mesaj ----------
+let toastT = 0;
+function toast(msg, kind, act, fn){
+  const t = $("#toast"); clearTimeout(toastT); t.className = "toast" + (kind ? " " + kind : ""); t.hidden = false;
+  $("#toastt").textContent = msg; const b = $("#toastb"); b.hidden = !act;
+  const hide = () => { t.classList.add("out"); toastT = setTimeout(() => { t.hidden = true; }, 200); };
+  if (act) { b.textContent = act; b.onclick = () => { fn && fn(); hide(); }; }
+  toastT = setTimeout(hide, act ? 6000 : 3200);
+}
+// Dokunsal geri bildirim: kısa titreşim (kullanıcı telefonda titreşimi kapattıysa sessiz)
+function haptic(){ try { if (has("haptic")) LD.haptic(); } catch (e) {} }
+document.addEventListener("click", e => { if (e.target.closest(".sw,.go,.seg button,.tabs button,.acc button")) haptic(); }, true);
+// ---------- Ayarlarda arama ----------
+const low = x => x.toLocaleLowerCase(LANG === "tr" ? "tr-TR" : undefined);
+$("#sq").oninput = () => {
+  const q = low($("#sq").value.trim()); let any = false, grp = null, gv = false;
+  const fin = () => { if (grp) grp.hidden = !gv; };
+  for (const e of $("#pset").children) {
+    if (e.classList.contains("grp")) { fin(); grp = e; gv = false; continue; }
+    if (!e.classList.contains("card")) continue;
+    const v = !q || low(e.textContent).includes(q); e.hidden = !v; if (v) { gv = true; any = true; }
+  }
+  fin(); $("#sqe").hidden = any;
+};
+// ---------- Vurgu rengi: "Sistem" = Android 12+ duvar kağıdı rengi (Material You) ----------
+const ACC = [["teal", "Turkuaz", "#2dd4bf", "#0d9488"], ["violet", "Mor", "#a78bfa", "#7c3aed"], ["blue", "Mavi", "#60a5fa", "#2563eb"], ["orange", "Turuncu", "#fb923c", "#c2410c"], ["pink", "Pembe", "#f472b6", "#db2777"]];
+function sysAccent(){ try { const v = has("sysAccent") && LD.sysAccent(); if (v && v.includes(",")) return v.split(","); } catch (e) {} return null; }
+let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "teal");
+function applyAccent(){
+  const light = document.documentElement.dataset.theme === "light", sa = accent === "system" && sysAccent();
+  const a = sa ? ["system", "", sa[0], sa[1]] : ACC.find(x => x[0] === accent) || ACC[0], st2 = document.documentElement.style;
+  if (a[0] === "teal") { st2.removeProperty("--ac"); st2.removeProperty("--onac"); }
+  else { st2.setProperty("--ac", light ? a[3] : a[2]); st2.setProperty("--onac", light ? "#ffffff" : "#111418"); }
+  const box = $("#acc");
+  if (!box.childElementCount) box.innerHTML = (sysAccent() ? `<button role=radio class=sys data-c=system aria-label="${esc(T("Sistem"))}"></button>` : "")
+    + ACC.map(x => `<button role=radio data-c="${x[0]}" style="--c:${x[2]}" aria-label="${esc(T(x[1]))}"></button>`).join("");
+  box.querySelectorAll("button").forEach(b => { b.setAttribute("aria-checked", b.dataset.c === accent); if (b.dataset.c !== "system") b.style.setProperty("--c", (ACC.find(x => x[0] === b.dataset.c) || ACC[0])[light ? 3 : 2]); });
+}
+$("#acc").onclick = e => { const b = e.target.closest("button"); if (!b) return; accent = b.dataset.c; localStorage.setItem("ld.accent", accent); applyAccent(); };
+// ---------- İlk açılış tanıtımı ----------
+const ONB = [
+  ['<path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/>', "Tek dokunuşla bağlan", "Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır."],
+  ['<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', "Gizliliğin sende", "LocalDNS'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez."],
+  ['<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx=15 cy=7 r=2.2 /><circle cx=9 cy=17 r=2.2 />', "İstediğin gibi ayarla", "Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar'da."]];
+let onbI = 0;
+function onbPaint(){
+  const x = ONB[onbI];
+  $("#onbs").innerHTML = `<span class=big aria-hidden=true><svg viewBox="0 0 24 24">${x[0]}</svg></span><h2 id=onbt>${esc(T(x[1]))}</h2><p>${esc(T(x[2]))}</p>`;
+  $("#onbd").innerHTML = ONB.map((_, i) => `<i class="${i === onbI ? "on" : ""}"></i>`).join("");
+  $("#onby").textContent = T(onbI === ONB.length - 1 ? "Başla" : "İleri"); $("#onbn").textContent = T("Geç"); $("#onbn").style.visibility = onbI === ONB.length - 1 ? "hidden" : "";
+}
+function onbDone(){ $("#onb").hidden = true; localStorage.setItem("ld.onboarded", "1"); }
+$("#onby").onclick = () => { if (onbI < ONB.length - 1) { onbI++; onbPaint(); haptic(); } else onbDone(); };
+$("#onbn").onclick = onbDone;
+function onboard(){
+  if (localStorage.getItem("ld.onboarded")) return;
+  if (st.whatsNew || st.state === "on") { localStorage.setItem("ld.onboarded", "1"); return; } // güncelleme ya da zaten kullanılıyor
+  onbI = 0; onbPaint(); $("#onb").hidden = false;
+}
+
 refresh();
+applyAccent();
+setTimeout(() => { reload(); onboard(); }, 300);
 setInterval(refresh, 1000);
 moveInd(true); if (document.fonts) document.fonts.ready.then(() => moveInd(true));
 </script>

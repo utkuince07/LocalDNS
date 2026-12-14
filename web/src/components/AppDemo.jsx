@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { APP, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
@@ -22,6 +22,20 @@ const TAB_ICONS = {
 const WEEK = [['Cum', 418], ['Cmt', 515], ['Paz', 602], ['Pzt', 377], ['Sal', 461], ['Çar', 388]];
 const TOP = [['doubleclick.net', 812], ['googlesyndication.com', 604], ['app-measurement.com', 377], ['adservice.google.com', 215]];
 const SPEED = [['Cloudflare', 18], ['Quad9', 27], ['Google', 31], ['AdGuard', 44]];
+// Kart başlığı simgeleri (uygulamadakiyle aynı çizgi stili)
+const HI = {
+  upd: <><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></>,
+  start: <><path d="M12 3v8" /><path d="M6.5 7a7 7 0 1 0 11 0" /></>,
+  dns: <><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="13" width="16" height="7" rx="2" /><path d="M8 7.5h.01M8 16.5h.01" /></>,
+  ad: <><circle cx="12" cy="12" r="8" /><path d="m6.5 6.5 11 11" /></>,
+  thr: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z" /><path d="m9.5 12 2 2 3.5-4" /></>,
+  look: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" /></>,
+  file: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></>,
+  test: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>,
+  fix: <><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" /></>,
+};
+const ACCENTS = [['#2dd4bf', 'Turkuaz'], ['#60a5fa', 'Mavi'], ['#a78bfa', 'Mor'], ['#f472b6', 'Pembe'], ['#fb923c', 'Turuncu'], ['#4ade80', 'Yeşil']];
+const KIND = (t) => (t.startsWith('[OK]') ? 'ok' : t.startsWith('[!]') || t.startsWith('[UYARI]') ? 'wn' : t.startsWith('[HATA]') ? 'er' : 'in');
 const VERDICT = 'Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).';
 
 export default function AppDemo({ demo }) {
@@ -38,12 +52,32 @@ export default function AppDemo({ demo }) {
   const [autoConn, setAutoConn] = useState(false);
   const [notify, setNotify] = useState(true);
   const [hotkey, setHotkey] = useState(false);
-  const [report, setReport] = useState(false);
   const [dnsAuto, setDnsAuto] = useState(false);
   const [speed, setSpeed] = useState(null); // null | 'run' | 'done'
   const [threat, setThreat] = useState(false);
   const [theme, setTheme] = useState('dark');
-  const [exported, setExported] = useState(false);
+  const [accent, setAccent] = useState(ACCENTS[0][0]);
+  const [q, setQ] = useState('');
+  const [chip, setChip] = useState('all');
+  const [toastMsg, setToastMsg] = useState('');
+  const toastT = useRef(0);
+  const toast = (m) => { setToastMsg(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToastMsg(''), 2600); };
+  useEffect(() => () => clearTimeout(toastT.current), []);
+
+  // Ayarlarda arama: kart başlığı ya da metninde geçiyorsa gösterilir
+  const SEARCH = {
+    upd: 'güncelleme sürüm', start: 'başlangıç uyarılar windows açılınca bağlan kısayol', dns: 'dns sunucusu cloudflare google quad9 adguard hız otomatik',
+    ad: 'reklam engelleyici liste', thr: 'zararlı site koruması oltalama virüs', look: 'görünüm tema vurgu rengi koyu açık dil',
+    file: 'ayarlar dosyası dışa içe aktar', test: 'site testi engel', fix: 'onarım dns proxy',
+  };
+  const ql = q.trim().toLocaleLowerCase('tr');
+  const show = (id) => !ql || SEARCH[id].includes(ql);
+  const head = (id, title, extra) => (
+    <div className="scr"><span className="hd"><span className="hi"><svg viewBox="0 0 24 24" aria-hidden="true">{HI[id]}</svg></span><b>{title}</b></span>{extra}</div>
+  );
+  const grp = (label, ids) => ids.some(show) && <div className="grp">{label}</div>;
+  const entries = logs.map((l) => { const [t, ...r] = l.split('  '); const text = r.join('  '); return { t, text: text.replace(/^\[(OK|i|!|UYARI|HATA)\]\s*/, ''), k: KIND(text) }; });
+  const counts = entries.reduce((c, e) => ({ ...c, [e.k]: (c[e.k] || 0) + 1 }), {});
 
   const sw = (label, value, set, logOn, logOff) => (
     <button className={`dsw ${value ? 'on' : ''}`} role="switch" aria-checked={value} aria-label={label}
@@ -74,7 +108,7 @@ export default function AppDemo({ demo }) {
   };
 
   return (
-    <div className={`app ${theme === 'light' ? 'light' : ''}`} role="group" aria-label="LocalDNS canlı demo penceresi">
+    <div className={`app ${theme === 'light' ? 'light' : ''} ${on ? 'st-on' : busy ? 'st-busy' : ''}`} style={{ '--a-ac': accent, '--a-ach': accent }} role="group" aria-label="LocalDNS canlı demo penceresi">
       <div className="tb" aria-hidden="true"><i /><span>LocalDNS</span><b>–</b><b>□</b><b>✕</b></div>
       <div className="ab">
         <div className="ah">
@@ -109,7 +143,7 @@ export default function AppDemo({ demo }) {
                 ))}
               </ul>
             </div>
-            <div className="lb">Durum</div>
+            {on && <div className="lb">Durum</div>}
             {on ? (
               <div className="ti">
                 <>
@@ -126,22 +160,11 @@ export default function AppDemo({ demo }) {
 
         {tab === 'set' && (
           <div className="pane sp" ref={setRef}>
-            <div className={`sc ${flash ? 'fl' : ''}`}>
-              <div className="scr"><b>Güncelleme</b><small className="dim">v{APP.version}</small></div>
-              <p>{upd === 'latest' ? <><span className="okc">En son sürümü kullanıyorsun.</span> Yeni sürüm gelince sağ üstteki ışık turuncu yanar; "Bu sürümü kur" onu indirir, doğrular ve kurar.</> : 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.'}</p>
-              <button className="dbtn" onClick={demo.checkUpdate} disabled={upd === 'checking'}>{upd === 'checking' ? 'Denetleniyor…' : 'Güncellemeleri denetle'}</button>
-            </div>
+            <label className="srch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ayarlarda ara" aria-label="Ayarlarda ara" spellCheck={false} /></label>
 
-            <div className="sc">
-              <b>Başlangıç ve uyarılar</b>
-              <div className="srow"><span>Windows açılınca başlat<small>Kapalıyken LocalDNS'i sen açarsın.</small></span>{sw('Windows açılınca başlat', autoStart, setAutoStart, '[OK] Windows açılınca tepside başlayacak.', '[i] Açılışta başlatma kapatıldı.')}</div>
-              <div className="srow"><span>Açılınca bağlan<small>Son seçilen modla kendiliğinden bağlanır.</small></span>{sw('Açılınca bağlan', autoConn, setAutoConn, '[OK] Açılınca bağlanacak.', '[i] Açılınca bağlanma kapatıldı.')}</div>
-              <div className="srow"><span>Kısayol tuşu: Ctrl+Alt+D<small>Pencereyi açmadan bağlan ya da kes.</small></span>{sw('Kısayol tuşu', hotkey, setHotkey, '[OK] Kısayol tuşu açık: Ctrl+Alt+D bağlar ya da keser.', '[i] Kısayol tuşu kapatıldı.')}</div>
-              <div className="srow"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim.</small></span>{sw('Bağlantı uyarıları', notify, setNotify, '[OK] Bağlantı uyarıları açık.', '[i] Bağlantı uyarıları kapatıldı.')}</div>
-            </div>
-
-            <div className="sc">
-              <b>DNS sunucusu</b>
+            {grp('Bağlantı', ['dns', 'start'])}
+            {show('dns') && <div className="sc">
+              {head('dns', 'DNS sunucusu')}
               <p>Sorgular şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır.</p>
               <div className="srow"><span>Otomatik seç<small>Her bağlanışta en hızlı iki sunucu.</small></span>{sw('DNS sunucusunu otomatik seç', dnsAuto, setDnsAuto, '[OK] DNS sunucusu her bağlanışta otomatik seçilecek.', '[i] DNS otomatik seçimi kapatıldı.')}</div>
               <div className="sg four" role="group" aria-label="DNS sunucuları" style={dnsAuto ? { opacity: 0.45 } : undefined}>
@@ -153,10 +176,19 @@ export default function AppDemo({ demo }) {
               {speed === 'done' && <div className="spd">
                 {SPEED.map(([n, ms]) => <div key={n}><span>{n}</span><i style={{ width: `${Math.round(ms / 44 * 100)}%` }} /><span>{ms} ms</span></div>)}
               </div>}
-            </div>
+            </div>}
 
-            <div className="sc">
-              <div className="scr"><b>Reklam engelleyici</b><button className={`dsw ${ad ? 'on' : ''}`} role="switch" aria-checked={ad} aria-label="Reklam engelleyici" onClick={() => demo.setAd(!ad)} /></div>
+            {show('start') && <div className="sc">
+              {head('start', 'Başlangıç ve uyarılar')}
+              <div className="srow"><span>Windows açılınca başlat<small>Kapalıyken LocalDNS'i sen açarsın.</small></span>{sw('Windows açılınca başlat', autoStart, setAutoStart, '[OK] Windows açılınca tepside başlayacak.', '[i] Açılışta başlatma kapatıldı.')}</div>
+              <div className="srow"><span>Açılınca bağlan<small>Son seçilen modla kendiliğinden bağlanır.</small></span>{sw('Açılınca bağlan', autoConn, setAutoConn, '[OK] Açılınca bağlanacak.', '[i] Açılınca bağlanma kapatıldı.')}</div>
+              <div className="srow"><span>Kısayol tuşu: Ctrl+Alt+D<small>Pencereyi açmadan bağlan ya da kes.</small></span>{sw('Kısayol tuşu', hotkey, setHotkey, '[OK] Kısayol tuşu açık: Ctrl+Alt+D bağlar ya da keser.', '[i] Kısayol tuşu kapatıldı.')}</div>
+              <div className="srow"><span>Bağlantı uyarıları<small>Bağlantı koparsa ve geri gelirse bildirim.</small></span>{sw('Bağlantı uyarıları', notify, setNotify, '[OK] Bağlantı uyarıları açık.', '[i] Bağlantı uyarıları kapatıldı.')}</div>
+            </div>}
+
+            {grp('Koruma', ['ad', 'thr', 'test'])}
+            {show('ad') && <div className="sc">
+              {head('ad', 'Reklam engelleyici', <button className={`dsw ${ad ? 'on' : ''}`} role="switch" aria-checked={ad} aria-label="Reklam engelleyici" onClick={() => demo.setAd(!ad)} />)}
               <p>Bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve uygulamalarda çalışır.</p>
               <div className="sg two" role="radiogroup" aria-label="Engel listesi">
                 {Object.entries(AD_LEVELS).map(([id, [name]]) => (
@@ -164,32 +196,16 @@ export default function AppDemo({ demo }) {
                 ))}
               </div>
               <p>{ad ? <><span className="okc">Açık</span> · {AD_LEVELS[adLevel][1]} adres{on ? ` · ${adCount} reklam engellendi` : ''}</> : 'Kapalı.'}</p>
-            </div>
+            </div>}
 
-            <div className="sc">
-              <div className="scr"><b>Zararlı site koruması</b>{sw('Zararlı site koruması', threat, setThreat, '[OK] Zararlı site koruması açıldı (262.879 adres).', '[i] Zararlı site koruması kapatıldı.')}</div>
+            {show('thr') && <div className="sc">
+              {head('thr', 'Zararlı site koruması', sw('Zararlı site koruması', threat, setThreat, '[OK] Zararlı site koruması açıldı (262.879 adres).', '[i] Zararlı site koruması kapatıldı.'))}
               <p>Dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan sitelere bağlanmadan keser.</p>
               <p>{threat ? <><span className="okc">Açık</span> · 262.879 adres</> : 'Kapalı.'}</p>
-            </div>
+            </div>}
 
-            <div className="sc">
-              <b>Görünüm</b>
-              <div className="srow"><span>Tema</span>
-                <div className="sg two" role="radiogroup" aria-label="Tema" style={{ width: 150 }}>
-                  {[['dark', 'Koyu'], ['light', 'Açık']].map(([id, n]) => <button key={id} role="radio" aria-checked={theme === id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}>{n}</button>)}
-                </div></div>
-              <p>Dil: Türkçe ya da English. "Sistem" seçilirse Windows'un temasına uyar.</p>
-            </div>
-
-            <div className="sc">
-              <b>Ayarlar dosyası</b>
-              <p>Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı.</p>
-              <div className="dfm"><button className="dbtn" style={{ flex: 1 }} onClick={() => { setExported(true); demo.log('[OK] Ayarlar İndirilenler klasörüne kaydedildi.'); }}>Dışa aktar</button><button className="dbtn" style={{ flex: 1 }} onClick={() => demo.log('[i] İçe aktarmak için bir LocalDNS ayar dosyası seç.')}>İçe aktar</button></div>
-              {exported && <p className="okc">Kaydedildi: İndirilenler\LocalDNS-ayarlar.json</p>}
-            </div>
-
-            <div className="sc">
-              <b>Site testi</b>
+            {show('test') && <div className="sc">
+              {head('test', 'Site testi')}
               <p>Açılmayan bir siteyi yaz: engelin türü bulunur.</p>
               <form className="dfm" onSubmit={runTest}>
                 <input value={site} onChange={(e) => { setSite(e.target.value); setTest(null); }} aria-label="Site adresi" spellCheck={false} />
@@ -199,13 +215,41 @@ export default function AppDemo({ demo }) {
                 <p className="okc">{VERDICT}</p>
                 {SITETEST.map(([k, v, c]) => <div className="drow" key={k}><span>{k}</span><b className={c}>{v}</b></div>)}
               </div>}
-            </div>
+            </div>}
 
-            <div className="sc">
-              <b>Onarım</b>
+            {grp('Uygulama', ['upd', 'look', 'file', 'fix'])}
+            {show('upd') && <div className={`sc ${flash ? 'fl' : ''}`}>
+              {head('upd', 'Güncelleme', <small className="dim">v{APP.version}</small>)}
+              <p>{upd === 'latest' ? <><span className="okc">En son sürümü kullanıyorsun.</span> Yeni sürüm gelince sağ üstteki ışık turuncu yanar; "Bu sürümü kur" onu indirir, doğrular ve kurar.</> : 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.'}</p>
+              <button className="dbtn" onClick={demo.checkUpdate} disabled={upd === 'checking'}>{upd === 'checking' ? 'Denetleniyor…' : 'Güncellemeleri denetle'}</button>
+            </div>}
+
+            {show('look') && <div className="sc">
+              {head('look', 'Görünüm')}
+              <div className="srow"><span>Tema</span>
+                <div className="sg two" role="radiogroup" aria-label="Tema" style={{ width: 150 }}>
+                  {[['dark', 'Koyu'], ['light', 'Açık']].map(([id, n]) => <button key={id} role="radio" aria-checked={theme === id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}>{n}</button>)}
+                </div></div>
+              <div className="srow"><span>Vurgu rengi</span>
+                <div className="dacc" role="radiogroup" aria-label="Vurgu rengi">
+                  {ACCENTS.map(([c, n]) => <button key={c} role="radio" aria-checked={accent === c} aria-label={n} title={n} className={accent === c ? 'on' : ''} style={{ '--c': c }} onClick={() => setAccent(c)} />)}
+                </div></div>
+              <p>"Sistem" teması Windows'a uyar. Windows 11'de pencere arkası Mica ile yarı saydam; Android 12+'da vurgu rengi duvar kâğıdından gelir.</p>
+            </div>}
+
+            {show('file') && <div className="sc">
+              {head('file', 'Ayarlar dosyası')}
+              <p>Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona taşı.</p>
+              <div className="dfm"><button className="dbtn" style={{ flex: 1 }} onClick={() => { toast('Kaydedildi: İndirilenler\\LocalDNS-ayarlar.json'); demo.log('[OK] Ayarlar İndirilenler klasörüne kaydedildi.'); }}>Dışa aktar</button><button className="dbtn" style={{ flex: 1 }} onClick={() => demo.log('[i] İçe aktarmak için bir LocalDNS ayar dosyası seç.')}>İçe aktar</button></div>
+            </div>}
+
+            {show('fix') && <div className="sc">
+              {head('fix', 'Onarım')}
               <p>Program çökerse ya da internet gitmişse DNS ve proxy ayarını eski hâline döndürür.</p>
-              <button className="dbtn" onClick={demo.repair}>DNS'i onar</button>
-            </div>
+              <button className="dbtn" onClick={() => { demo.repair(); toast('DNS ve proxy ayarı eski hâline döndürüldü.'); }}>DNS'i onar</button>
+            </div>}
+
+            {!Object.keys(SEARCH).some(show) && <div className="sqe">Sonuç yok.</div>}
           </div>
         )}
 
@@ -240,16 +284,26 @@ export default function AppDemo({ demo }) {
               )) : <div className="tl"><span className="dim">{on ? (ad ? 'Henüz engellenen yok.' : 'Reklam engelleyici kapalı.') : 'Bağlanınca burada görünür.'}</span></div>}</div>
             </div>
             <div className="sc">
-              <div className="scr"><b>Sorun raporu</b><button className="dbtn" onClick={() => setReport(true)}>Kopyala</button></div>
-              <p>{report ? <span className="okc">Panoya kopyalanır (demoda kopyalanmaz). Ziyaret ettiğin siteler rapora girmez.</span> : 'Sürüm, ayar özeti ve son kayıtlar panoya kopyalanır.'}</p>
+              <div className="scr"><b>Sorun raporu</b><button className="dbtn" onClick={() => toast('Sorun raporu panoya kopyalandı (demoda kopyalanmaz).')}>Kopyala</button></div>
+              <p>Sürüm, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler rapora girmez.</p>
             </div>
             <div className="dst">
               {[[queries, 'DNS sorgusu'], [tunnels, 'tünel'], [0, 'hata']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
             </div>
-            <pre className="lg" aria-live="polite">{logs.join('\n')}</pre>
+            <div className="lch" role="group" aria-label="Log süzgeci">
+              {[['all', 'Tümü', entries.length], ['ok', 'Başarılı', counts.ok || 0], ['wn', 'Uyarılar', (counts.wn || 0) + (counts.er || 0)], ['in', 'Bilgi', counts.in || 0]].map(([id, n, c]) => (
+                <button key={id} aria-pressed={chip === id} className={chip === id ? 'on' : ''} onClick={() => setChip(id)}>{n}<em>{c}</em></button>
+              ))}
+            </div>
+            <div className="tlg" role="log" aria-live="polite">
+              {entries.filter((e) => chip === 'all' || e.k === chip || (chip === 'wn' && e.k === 'er')).slice(-30).reverse().map((e, i) => (
+                <div className={`le ${e.k}`} key={entries.length - i}><time>{e.t}</time><i /><span>{e.text}</span></div>
+              ))}
+            </div>
           </div>
         )}
       </div>
+      <div className={`toast ${toastMsg ? 'show' : ''}`} role="status">{toastMsg}</div>
     </div>
   );
 }

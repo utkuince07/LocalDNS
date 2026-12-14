@@ -50,6 +50,13 @@ ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
 Elle düzeltmek isterseniz: Sistem Ayarları > Ağ > (Wi-Fi) > Ayrıntılar > DNS
 bölümünden 127.0.0.1'i silin.
 
+GÖRÜNÜM
+- Ayarlar > Görünüm: koyu, açık ya da sistemin temasına uyan "Sistem"; "Vurgu
+  rengi" ile düğmelerin rengi seçilir. Ayarlar Bağlantı / Koruma / Uygulama diye
+  gruplanır, üstteki arama kutusu kartları süzer. Loglar'da Tümü / Başarılı /
+  Uyarılar / Bilgi düğmeleri kayıtları süzer. İlk açılışta kısa bir tanıtım
+  gösterilir.
+
 GÜNCELLEME VE AÇILIŞTA BAŞLATMA
 - Ayarlar > Güncelleme: yeni sürüm varsa "Bu sürümü kur"a basın; LocalDNS
   indirir, GitHub'ın SHA-256 özetiyle doğrular, kendini değiştirir ve yeni
