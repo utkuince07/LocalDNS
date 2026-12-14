@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { APP, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
@@ -63,6 +63,18 @@ export default function AppDemo({ demo }) {
   const toastT = useRef(0);
   const toast = (m) => { setToastMsg(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToastMsg(''), 2600); };
   useEffect(() => () => clearTimeout(toastT.current), []);
+  // Kayan seçim: tek seçimli gruplarda seçili düğmenin vurgusu, sekmelerdeki gibi kayarak gider
+  const rootRef = useRef(null);
+  useLayoutEffect(() => {
+    rootRef.current?.querySelectorAll('.dgl').forEach((i) => {
+      const b = i.parentNode.querySelector(':scope>button[aria-checked=true],:scope>button[aria-pressed=true]');
+      if (!b) { i.style.opacity = 0; return; }
+      const first = !i.style.width;
+      if (first) i.style.transition = 'none';
+      Object.assign(i.style, { opacity: 1, width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px,${b.offsetTop}px)` });
+      if (first) { void i.offsetWidth; i.style.transition = ''; }
+    });
+  });
 
   // Ayarlarda arama: kart başlığı ya da metninde geçiyorsa gösterilir
   const SEARCH = {
@@ -108,7 +120,7 @@ export default function AppDemo({ demo }) {
   };
 
   return (
-    <div className={`app ${theme === 'light' ? 'light' : ''} ${on ? 'st-on' : busy ? 'st-busy' : ''}`} style={{ '--a-ac': accent, '--a-ach': accent }} role="group" aria-label="LocalDNS canlı demo penceresi">
+    <div className={`app ${theme === 'light' ? 'light' : ''} ${on ? 'st-on' : busy ? 'st-busy' : ''}`} style={{ '--a-ac': accent, '--a-ach': accent }} role="group" aria-label="LocalDNS canlı demo penceresi" ref={rootRef}>
       <div className="tb" aria-hidden="true"><i /><span>LocalDNS</span><b>–</b><b>□</b><b>✕</b></div>
       <div className="ab">
         <div className="ah">
@@ -190,7 +202,7 @@ export default function AppDemo({ demo }) {
             {show('ad') && <div className="sc">
               {head('ad', 'Reklam engelleyici', <button className={`dsw ${ad ? 'on' : ''}`} role="switch" aria-checked={ad} aria-label="Reklam engelleyici" onClick={() => demo.setAd(!ad)} />)}
               <p>Bağlıyken reklam ve izleme adreslerini DNS'te keser; tarayıcıda ve uygulamalarda çalışır.</p>
-              <div className="sg two" role="radiogroup" aria-label="Engel listesi">
+              <div className="sg two gld" role="radiogroup" aria-label="Engel listesi"><i className="dgl" aria-hidden="true" />
                 {Object.entries(AD_LEVELS).map(([id, [name]]) => (
                   <button key={id} role="radio" aria-checked={adLevel === id} className={adLevel === id ? 'on' : ''} onClick={() => demo.setAdLevel(id)}>{name}</button>
                 ))}
@@ -227,11 +239,11 @@ export default function AppDemo({ demo }) {
             {show('look') && <div className="sc">
               {head('look', 'Görünüm')}
               <div className="srow"><span>Tema</span>
-                <div className="sg two" role="radiogroup" aria-label="Tema" style={{ width: 150 }}>
+                <div className="sg two gld" role="radiogroup" aria-label="Tema" style={{ width: 150 }}><i className="dgl" aria-hidden="true" />
                   {[['dark', 'Koyu'], ['light', 'Açık']].map(([id, n]) => <button key={id} role="radio" aria-checked={theme === id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}>{n}</button>)}
                 </div></div>
               <div className="srow"><span>Vurgu rengi</span>
-                <div className="dacc" role="radiogroup" aria-label="Vurgu rengi">
+                <div className="dacc gld" role="radiogroup" aria-label="Vurgu rengi"><i className="dgl" aria-hidden="true" />
                   {ACCENTS.map(([c, n]) => <button key={c} role="radio" aria-checked={accent === c} aria-label={n} title={n} className={accent === c ? 'on' : ''} style={{ '--c': c }} onClick={() => setAccent(c)} />)}
                 </div></div>
               <p>"Sistem" teması Windows'a uyar. Windows 11'de pencere arkası Mica ile yarı saydam; Android 12+'da vurgu rengi duvar kâğıdından gelir.</p>
@@ -290,7 +302,7 @@ export default function AppDemo({ demo }) {
             <div className="dst">
               {[[queries, 'DNS sorgusu'], [tunnels, 'tünel'], [0, 'hata']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
             </div>
-            <div className="lch" role="group" aria-label="Log süzgeci">
+            <div className="lch gld" role="group" aria-label="Log süzgeci"><i className="dgl" aria-hidden="true" />
               {[['all', 'Tümü', entries.length], ['ok', 'Başarılı', counts.ok || 0], ['wn', 'Uyarılar', (counts.wn || 0) + (counts.er || 0)], ['in', 'Bilgi', counts.in || 0]].map(([id, n, c]) => (
                 <button key={id} aria-pressed={chip === id} className={chip === id ? 'on' : ''} onClick={() => setChip(id)}>{n}<em>{c}</em></button>
               ))}

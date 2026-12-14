@@ -280,6 +280,20 @@ details.older[open] summary::before{transform:rotate(45deg)}
 .onb .dots{display:flex;justify-content:center;gap:6px;margin:0 0 18px}.onb .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}
 .onb .dots i.on{width:20px;background:var(--ac)}
 .onb .acts{display:flex;gap:8px}.onb .acts .btn{flex:1}
+
+/* Kayan seçim: tek seçimli düğme gruplarında seçili düğmenin vurgusu, sekmelerdeki gibi kayarak gider */
+.gld{position:relative}
+.gl{position:absolute;left:0;top:0;pointer-events:none;box-sizing:border-box;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1),height .34s cubic-bezier(.3,1.25,.4,1),opacity .2s}
+.seg.gld .gl{z-index:0;background:var(--ac)}
+.seg.gld>button{position:relative;z-index:1;transition:transform .12s ease,color .25s}
+.seg.gld>button[aria-checked=true]{background:transparent}
+.lch.gld .gl,.dnsl.gld .gl{z-index:2;background:var(--acd);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+.lch.gld>button[aria-pressed=true]{background:var(--card);border-color:var(--line)}
+.dnsl.gld .gl{box-shadow:inset 0 0 0 1px var(--ac)}
+.dnsl.gld>button[aria-checked=true]{background:var(--card2);border-color:var(--line)}
+.acc.gld .gl{z-index:2;margin:-4px;padding:2px;box-sizing:content-box;border:2px solid var(--ac);border-radius:50%}
+.acc.gld>button[aria-checked=true]::after{display:none}
+@media (prefers-reduced-motion:reduce){.gl{transition:none}}
 </style>
 <body>
 <header>
@@ -691,7 +705,7 @@ function applyAccent(){
   if(a[0]==='teal'){st.removeProperty('--ac');st.removeProperty('--onac');}
   else{st.setProperty('--ac',light?a[3]:a[2]);st.setProperty('--onac',light?'#ffffff':'#111418');}
   const box=$('acc');
-  if(!box.childElementCount)box.innerHTML=(sysAccent()?'<button role=radio class=sys data-c=system aria-label="'+esc(T('Sistem'))+'" title="'+esc(T('Sistem'))+'"></button>':'')
+  if(!box.querySelector('button'))box.innerHTML=(sysAccent()?'<button role=radio class=sys data-c=system aria-label="'+esc(T('Sistem'))+'" title="'+esc(T('Sistem'))+'"></button>':'')
     +ACC.map(x=>'<button role=radio data-c="'+x[0]+'" style="--c:'+x[2]+'" aria-label="'+esc(T(x[1]))+'" title="'+esc(T(x[1]))+'"></button>').join('');
   box.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.c===accent);if(b.dataset.c!=='system')b.style.setProperty('--c',(ACC.find(x=>x[0]===b.dataset.c)||ACC[0])[light?3:2]);});
 }
@@ -1014,4 +1028,24 @@ function ldVis(v){shown=!!v;if(!hid()){tick();moveInd(true);}}
 document.addEventListener('visibilitychange',()=>{if(!hid()){tick();moveInd(true);}});
 moveInd(true);if(document.fonts)document.fonts.ready.then(()=>moveInd(true));
 upd(false);
+
+// Kayan seçim: tek seçimli gruplarda seçili düğmenin vurgusu sekmelerdeki gibi kayar.
+// Seçim değişince (aria-checked / aria-pressed) ve grup görünür olunca ya da boyutu değişince yerine gider.
+const GLIDE='.seg[role=radiogroup],.dnsl[role=radiogroup],.lch,.acc';
+function glide(g,instant){
+  let i=g.querySelector(':scope>.gl');
+  if(!i){i=document.createElement('i');i.className='gl';i.setAttribute('aria-hidden','true');g.prepend(i);g.classList.add('gld');instant=true;}
+  const b=g.querySelector(':scope>button[aria-checked=true],:scope>button[aria-pressed=true]');
+  if(!b||!b.offsetWidth){i.style.opacity=0;return;}
+  if(instant||i.style.opacity==='0')i.style.transition='none';
+  i.style.opacity=1;i.style.borderRadius=getComputedStyle(b).borderRadius;i.style.width=b.offsetWidth+'px';i.style.height=b.offsetHeight+'px';
+  i.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
+  if(i.style.transition){void i.offsetWidth;i.style.transition='';}
+}
+const glRO=new ResizeObserver(es=>es.forEach(e=>glide(e.target,true)));
+function glideAll(){document.querySelectorAll(GLIDE).forEach(g=>{if(!g.classList.contains('gld'))glRO.observe(g);glide(g,!g.classList.contains('gld'));});}
+new MutationObserver(ms=>{const s=new Set();ms.forEach(m=>{const g=m.target.closest&&m.target.closest(GLIDE);if(g)s.add(g);});s.forEach(g=>glide(g));})
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-checked','aria-pressed']});
+new MutationObserver(ms=>{if(document.querySelector(GLIDE+':not(.gld)'))glideAll();ms.forEach(m=>{const g=m.target.closest&&m.target.closest(GLIDE);if(g&&g.classList.contains('gld'))glide(g,true);});}).observe(document.body,{subtree:true,childList:true});
+glideAll();
 </script>
