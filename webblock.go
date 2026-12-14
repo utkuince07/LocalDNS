@@ -42,6 +42,7 @@ func setISPDNS(list []string) {
 	ispMu.Lock()
 	ispDNS = list
 	ispMu.Unlock()
+	switchNet(netID(list)) // ağ değiştiyse o ağda öğrenilen yöntemlere geç
 }
 
 func getISPDNS() []string {

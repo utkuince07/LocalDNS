@@ -1,0 +1,19 @@
+title: "[Fikir] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: Yeni bir özellik, desteklenmesini istediğin bir oyun / uygulama ya da arayüz önerisi.
+  - type: textarea
+    id: fikir
+    attributes:
+      label: Fikir
+      description: Ne olsun, neden işine yarar?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Hangi platformda?
+      multiple: true
+      options: [Windows, Android, Android TV, Linux, macOS, Web sitesi]

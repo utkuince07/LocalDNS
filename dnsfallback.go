@@ -3,6 +3,9 @@
 //  0. kat: seçili sağlayıcılar, DoH, IPv4 (+ özel adres)
 //  1. kat: aynı sağlayıcılar DoT (853) ile ve IPv6 adresleri üzerinden DoH
 //  2. kat: diğer yerleşik sağlayıcılar (DoH ve DoT, IPv4 ve IPv6) — seçilenlerin hepsi engellendiyse
+//  3. kat (son çare): sağlayıcının kendi DNS'i, şifresiz. Şifreli yolların hiçbiri çalışmıyorsa internet
+//     tamamen gitmesin diye kullanılır; kullanıcı uyarılır, cevaplar önbelleğe alınmaz ve şifreli yol açılınca
+//     (iki dakikada bir denenir) geri dönülür. Engelli siteler bu sırada açılmaz.
 //
 // Çalışan kat hatırlanır (her soruda baştan beklenmez); iki dakikada bir arka planda ilk kat yeniden
 // denenir, açıldıysa geri dönülür. Hiçbir yolda sunucu adı (SNI) açıkta gönderilmez.
@@ -22,7 +25,11 @@ import (
 	"time"
 )
 
-const dnsTiers = 3
+const (
+	dnsTiers = 4 // arayüzdeki yol adları için
+	encTiers = 3 // şifreli katlar (0, 1, 2)
+	ispTier  = 3 // son çare: sağlayıcının DNS'i
+)
 
 var (
 	curTier   atomic.Int32 // en son çalışan kat
@@ -30,7 +37,7 @@ var (
 )
 
 // tierNames: arayüzde ve kayıtlarda görünen yol adı
-var tierNames = [dnsTiers]string{"DoH", "DoT / IPv6", "yedek sunucular"}
+var tierNames = [dnsTiers]string{"DoH", "DoT / IPv6", "yedek sunucular", "sağlayıcının DNS'i (şifresiz)"}
 
 // dotClient: DNS-over-TLS (RFC 7858). Az sayıda açık bağlantı yeniden kullanılır.
 type dotClient struct {
@@ -255,9 +262,10 @@ func raceTier(ups []*upstream, tier int, query []byte, timeout time.Duration) ([
 
 var tierLogMu sync.Mutex
 
-// setTier: çalışan kat değiştiyse kayda bir satır yazılır
+// setTier: çalışan kat değiştiyse kayda bir satır yazılır; son çare katına girilir ya da çıkılırsa uyarı verilir
 func setTier(t int) {
-	if int(curTier.Swap(int32(t))) == t {
+	old := int(curTier.Swap(int32(t)))
+	if old == t {
 		return
 	}
 	tierLogMu.Lock()
@@ -270,6 +278,66 @@ func setTier(t int) {
 	} else {
 		logQuery("DNS", "YOL", "DoH'a ulaşılamadı, yedek yol: "+tierNames[t], 0)
 	}
+	switch {
+	case t == ispTier:
+		go alert(tr("Şifreli DNS'e ulaşılamıyor.", "Encrypted DNS can't be reached."),
+			tr("İnternetin kesilmesin diye geçici olarak sağlayıcının DNS'i kullanılıyor; bu sırada engelli siteler açılmaz. Şifreli DNS açılınca LocalDNS kendiliğinden geri döner.",
+				"To keep your internet working, your provider's DNS is used for now; blocked sites won't open meanwhile. LocalDNS switches back by itself when encrypted DNS is reachable."), true)
+	case old == ispTier:
+		flushCache() // sağlayıcının verdiği (engel sayfası olabilecek) adresler kalmasın
+		go alert(tr("Şifreli DNS geri geldi.", "Encrypted DNS is back."),
+			tr("LocalDNS yeniden şifreli DNS kullanıyor; engelli siteler açılıyor.", "LocalDNS uses encrypted DNS again; blocked sites open."), false)
+	}
+}
+
+// ispExchange: son çare: soruyu olduğu gibi sağlayıcının DNS sunucularına (UDP 53) iletir. Bu bilgisayarın kendi
+// adresleri atlanır (LocalDNS'in kendisine sormamak için).
+var ispExchange = func(query []byte) []byte {
+	for _, s := range getISPDNS() {
+		host := s
+		if h, _, err := net.SplitHostPort(s); err == nil {
+			host = h
+		}
+		if ip := net.ParseIP(host); ip == nil || ip.IsLoopback() || ip.IsUnspecified() {
+			continue
+		}
+		addr := s
+		if _, _, err := net.SplitHostPort(s); err != nil {
+			addr = net.JoinHostPort(s, "53")
+		}
+		c, err := net.DialTimeout("udp", addr, time.Second)
+		if err != nil {
+			continue
+		}
+		_ = c.SetDeadline(time.Now().Add(2 * time.Second))
+		if _, err = c.Write(query); err != nil {
+			c.Close()
+			continue
+		}
+		b := make([]byte, 4096)
+		k, err := c.Read(b)
+		c.Close()
+		if err != nil || k < 12 || b[0] != query[0] || b[1] != query[1] {
+			continue
+		}
+		if rc := b[3] & 0x0f; rc != 0 && rc != 3 { // SERVFAIL / REFUSED: sonraki sunucu
+			continue
+		}
+		return b[:k]
+	}
+	return nil
+}
+
+// tryTier: bir kattan cevap ister. Son çare katının cevabı önbelleğe alınmaz.
+func tryTier(ups []*upstream, t int, query []byte, key string) ([]byte, *upstream) {
+	if t == ispTier {
+		return ispExchange(query), nil
+	}
+	b, u := raceTier(ups, t, query, tierTimeout)
+	if b != nil {
+		cacheStore(key, b)
+	}
+	return b, u
 }
 
 var tierTimeout = 2500 * time.Millisecond
@@ -282,18 +350,20 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 		maybeProbeTier0(ups)
 	}
 	for t := start; t < dnsTiers; t++ {
-		if b, u := raceTier(ups, t, query, tierTimeout); b != nil {
-			u.wins.Add(1)
-			cacheStore(key, b)
+		if b, u := tryTier(ups, t, query, key); b != nil {
+			if u != nil {
+				u.wins.Add(1)
+			}
 			setTier(t)
 			return b, u, nil
 		}
 	}
 	// Daha önce yedek kat çalışıyordu ama artık cevap vermiyorsa üst katlar bir kez daha denenir
 	for t := 0; t < start; t++ {
-		if b, u := raceTier(ups, t, query, tierTimeout); b != nil {
-			u.wins.Add(1)
-			cacheStore(key, b)
+		if b, u := tryTier(ups, t, query, key); b != nil {
+			if u != nil {
+				u.wins.Add(1)
+			}
 			setTier(t)
 			return b, u, nil
 		}
@@ -311,6 +381,16 @@ func maybeProbeTier0(ups []*upstream) {
 	go func() {
 		if b, _ := raceTier(ups, 0, buildQuery("example.com"), 4*time.Second); b != nil {
 			setTier(0)
+			return
+		}
+		// Son çare katındaysak diğer şifreli yollar da denenir: hangisi açıldıysa ona dönülür
+		if int(curTier.Load()) == ispTier {
+			for t := 1; t < encTiers; t++ {
+				if b, _ := raceTier(ups, t, buildQuery("example.com"), 4*time.Second); b != nil {
+					setTier(t)
+					return
+				}
+			}
 		}
 	}()
 }

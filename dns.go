@@ -504,10 +504,18 @@ func resolve(query []byte) []byte {
 		}
 		<-c.done
 		switch {
+		case c.err == nil && c.u == nil && e != nil:
+			// Son çare (sağlayıcının DNS'i): eski ama şifreli yoldan gelmiş kayıt, engel sayfası olabilecek
+			// sağlayıcı cevabından iyidir
+			out, src = fromCache(e, id, true), "stale"
+			stats.stale.Add(1)
 		case c.err == nil:
 			out = append([]byte(nil), c.body...)
 			copy(out[0:2], id)
-			src = c.u.Name
+			src = "sağlayıcı DNS'i"
+			if c.u != nil {
+				src = c.u.Name
+			}
 		case e != nil: // internet yoksa eski kaydı kullan
 			out, src = fromCache(e, id, true), "stale"
 			stats.stale.Add(1)

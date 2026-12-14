@@ -22,7 +22,7 @@
 <table align="center">
   <tr>
     <td align="center" valign="bottom">
-      <img src="docs/screenshots/windows-app-v2.png" width="330" alt="LocalDNS Windows penceresi: bağlı, ses sunucusu gecikmesiyle"><br>
+      <img src="docs/screenshots/windows-demo.gif" width="330" alt="LocalDNS Windows penceresi: güç düğmesine basınca bağlanıyor, durum kutuları görünüyor"><br>
       <b>🖥️ Windows</b>
     </td>
     <td align="center" valign="bottom">
@@ -36,7 +36,7 @@
 
 | | Dosya | Gereksinim |
 |---|---|---|
-| 🖥️ **Windows** | [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) · ARM64 (Snapdragon): [`LocalDNS-arm64.zip`](../../releases/latest/download/LocalDNS-arm64.zip) | Windows 10 / 11, 64 bit |
+| 🖥️ **Windows** | Kurulum: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · kurulumsuz: [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) · ARM64 (Snapdragon): [`Setup`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) · [`zip`](../../releases/latest/download/LocalDNS-arm64.zip) | Windows 10 / 11, 64 bit |
 | 📱 **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0+ (telefon, tablet, Android TV) |
 | 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64 bit, `sudo` |
 | 🍎 **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, `sudo` |
@@ -58,10 +58,13 @@ Bütün sürümler: [Releases](../../releases).
 <details><summary><b>Bütün özellikler</b></summary>
 
 - **Yedek DNS yolları:** DoH engellenirse DNS-over-TLS'e (853), IPv6'ya ve diğer sağlayıcılara geçer; birkaç dakikada bir DoH'u yeniden dener.
+  Şifreli DNS'in hiçbiri cevap vermezse internet kesilmesin diye **son çare** olarak sağlayıcının DNS'ine geçer ve bunu uyarıyla
+  söyler (bu sırada engelli siteler açılmaz); şifreli DNS geri gelince kendiliğinden döner.
 - **Engel algılama:** sağlayıcının DNS'i ile güvenli DNS karşılaştırılır; engelli siteler kendiliğinden tünelden açılır.
   DNS'i temiz görünüp adına (SNI) bakılarak kesilen siteler (ör. video sunucuları) de öğrenilir ve baştan bölünür.
-- **Yöntemleri hatırlar:** çalışan yöntemler ve SNI engelleri cihazda (`ogrenilen.json`) saklanır; yeniden açılınca
-  siteler ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, **Onarım** sıfırlar.
+- **Yöntemleri ağa göre hatırlar:** çalışan yöntemler ve SNI engelleri cihazda (`ogrenilen.json`) saklanır; yeniden açılınca
+  siteler ilk denemede açılır. Her ağ (ev Wi‑Fi'ı, mobil veri, iş yeri) ayrı tutulur: sağlayıcı değişince o ağda öğrenilenler
+  kullanılır. Bir hafta kullanılmayan bilgi unutulur, **Onarım** sıfırlar.
 - **Engelsiz sitelerde tam hız:** engeli olmayan siteler tünele sokulmaz, en yakın sunucuya doğrudan gider.
 - **Site testi:** açılmayan bir sitenin engelinin DNS'te mi, adında mı, IP'de mi olduğunu söyler.
 - **DNS hız ölçümü:** her sunucunun cevap süresi; **Otomatik seç** ile her bağlanışta en hızlı iki sunucu.
@@ -74,7 +77,7 @@ Bütün sürümler: [Releases](../../releases).
 - **Arayüz:** ayarlarda arama ve gruplar, süzülebilen log zaman çizelgesi, anlık hız grafiği, güncelleme sonrası
   yenilikler, ilk açılış tanıtımı. Animasyonlar CSS ile; ek kütüphane yok.
 - **Şeffaflık:** internete çıkılan her yer [sitede](https://utkuince07.github.io/LocalDNS/#seffaflik) tek tek yazılı. Telemetri yok.
-- **Kapatınca her şey geri alınır.** Windows'ta kurulum yok, tek bir `.exe`.
+- **Kapatınca her şey geri alınır.** Windows'ta kurulum isteğe bağlı: zip'teki tek `.exe` olduğu gibi çalışır.
 
 </details>
 
@@ -82,7 +85,7 @@ Bütün sürümler: [Releases](../../releases).
 
 | | Adımlar |
 |---|---|
-| 🖥️ **Windows** | Zip'i ayıkla → `LocalDNS.exe`'yi aç, yönetici iznine **Evet** de → güç düğmesine bas → Discord'u ve tarayıcıyı tamamen kapatıp aç. |
+| 🖥️ **Windows** | `LocalDNS-Setup.exe`'yi aç, yönetici iznine **Evet** de, kurulumu onayla (ya da zip'i ayıklayıp `LocalDNS.exe`'yi aç) → güç düğmesine bas → Discord'u ve tarayıcıyı tamamen kapatıp aç. |
 | 📱 **Android** | APK'yı aç ve kur → düğmeye dokun, **VPN onayına** "Tamam" de → Discord'u son kullanılanlardan kapatıp aç. |
 | 🐧🍎 **Linux / macOS** | `curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh \| sh` → `sudo localdns` → arayüz tarayıcıda açılır. |
 
@@ -90,6 +93,9 @@ Bütün sürümler: [Releases](../../releases).
 
 <details><summary><b>Windows ayrıntıları</b></summary>
 
+- **Kurulum:** `LocalDNS-Setup.exe` programı `Program Files\LocalDNS`'e kopyalar, Başlat menüsüne ekler ve **Ayarlar › Uygulamalar**'a
+  kaydeder; oradan kaldırılır (DNS / proxy ayarları geri alınır, LocalDNS klasörleri silinir). Zip'teki sürümle başladıysan
+  Ayarlar › Başlangıç ve uyarılar › **Bilgisayara kur** aynı işi yapar.
 - Pencereyi kapatınca LocalDNS **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak: tepsi simgesine sağ tık › **Çıkış**.
 - Ayarlar › **Başlangıç ve uyarılar**: **Windows açılınca başlat** (tepside, pencere açmadan) ve **Açılınca bağlan**; ikisi de varsayılan kapalı.
 - **Güncelleme:** sağ üstteki ışık yeni sürüm varsa turuncu, değilse yeşil yanar. Ayarlar › Güncelleme › **Bu sürümü kur**
@@ -192,6 +198,9 @@ Yönetici izni yalnızca Windows'un DNS kurallarını yazmak için kullanılır.
 çalıştırılmaz. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
 </details>
 
+Burada cevabını bulamadığın bir soru ya da bir fikrin varsa [**Discussions**](../../discussions)'a yaz; bir şey bozuksa
+[hata kaydı aç](../../issues/new/choose). Hangi sağlayıcıda neyin işe yaradığını paylaşmak başkalarına da yardımcı olur.
+
 ## Geliştirme
 
 <details><summary><b>Kaynaktan derleme ve klasörler</b></summary>
@@ -245,10 +254,13 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 your own Windows PC (x64 or ARM64), Android phone / TV, Linux machine or Mac. No servers, no accounts, no telemetry. MIT licensed.
 
 - **How:** names are resolved over encrypted DNS (DoH; falls back to DoT, IPv6 and other providers), and the first
-  packet of HTTPS connections is split so SNI-based DPI can't read it. The working method is learned per site and
-  remembered across restarts. Voice and game packets are never touched.
+  packet of HTTPS connections is split so SNI-based DPI can't read it. The working method is learned per site and per
+  network, and remembered across restarts. If no encrypted DNS answers, it falls back to the provider's DNS (with a
+  warning) so the internet keeps working. Voice and game packets are never touched.
 - **Extras:** ad blocker, malicious site protection, a Discord troubleshooter, site test, DNS speed test, statistics
   kept on-device, in-app updates, start at login, disconnect alerts, selected-apps mode and Android TV support on
   Android, accent colors with Mica (Windows 11) and Material You (Android 12+), 16 UI languages, settings export.
-- **Install:** download from [Releases](../../releases/latest), or
+- **Install:** download from [Releases](../../releases/latest) (Windows: `LocalDNS-Setup.exe` installs to Program Files
+  and can be removed from Settings › Apps; the zip runs without installing), or
   `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
+- **Questions and ideas:** [Discussions](../../discussions).

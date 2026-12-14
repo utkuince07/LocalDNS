@@ -51,8 +51,10 @@ function Panel({ os }) {
     <>
       <Steps list={INSTALL} />
       <div className="dlrow mt2">
-        <a className="btn sm" href={APP.file} download><Icon name="down" size={18} />Windows x64</a>
-        <a className="btn sm ghost" href={APP.fileArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />Windows ARM64</a>
+        <a className="btn sm" href={APP.setup} download><Icon name="down" size={18} />Kurulum (x64)</a>
+        <a className="btn sm ghost" href={APP.file} download><Icon name="down" size={18} />Zip, kurulumsuz</a>
+        <a className="btn sm ghost" href={APP.setupArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />ARM64 kurulum</a>
+        <a className="btn sm ghost" href={APP.fileArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />ARM64 zip</a>
       </div>
       <div className="req">{REQS.map((r) => <span key={r}><Icon name="check" size={18} />{r}</span>)}</div>
     </>
@@ -66,7 +68,7 @@ export default function Install() {
     <section className="band alt" id="kurulum">
       <div className="wrap">
         <h2>Bir dakikada hazır</h2>
-        <p className="lead mt">Cihazını seç; kurulum yok, hesap yok.</p>
+        <p className="lead mt">Cihazını seç; hesap yok, Windows’ta kurulum isteğe bağlı.</p>
         <PTabs items={PLATFORMS} value={os} onChange={setOs} label="Platform" idPrefix="ku" />
         <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os} className="fgrid">
           <Panel os={os} />

@@ -5,11 +5,12 @@ const REL = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '';
 export const APP = {
   // Sürüm adı Pages derlemesinde son GitHub sürümünden alınır
   version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''), os: 'Windows 10 ve 11 (64 bit)',
-  file: REL + 'LocalDNS.zip', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
+  file: REL + 'LocalDNS.zip', setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
   issue: REPO ? `https://github.com/${REPO}/issues/new?template=hata.yml` : '',
+  discuss: REPO ? `https://github.com/${REPO}/discussions` : '',
 };
 
 // Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta zip.
@@ -121,22 +122,21 @@ export const FEATURES = [
   { icon: 'scan', cat: 'araclar', title: 'İstatistik', text: 'Son 7 günde engellenen reklam ve zararlı siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca senin cihazında tutulur.' },
   { icon: 'apps', cat: 'platform', title: 'Seçtiğim uygulamalar', text: 'Android\'de yalnızca seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS\'ten geçer; bankacılık gibi diğerleri hiç etkilenmez.' },
   { icon: 'globe', cat: 'kullanim', title: 'Açık tema ve 16 dil', text: 'Koyu, açık ya da sistemin temasına uyan görünüm. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Arapça, Çince, Japonca, Hintçe ve diğer çok konuşulan dillerde.' },
-  { icon: 'shield', cat: 'baglanti', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer.' },
+  { icon: 'shield', cat: 'baglanti', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer. Hiçbiri cevap vermezse internet kesilmesin diye son çare olarak sağlayıcının DNS’ini kullanır ve bunu uyarıyla söyler; şifreli DNS geri gelince kendiliğinden döner.' },
   { icon: 'bolt', cat: 'kullanim', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
   { icon: 'check', cat: 'kullanim', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
   { icon: 'pc', cat: 'platform', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
   { icon: 'scan', cat: 'kullanim', title: 'Modern görünüm', text: 'Ana ekran bağlantı durumuna göre renk alır; vurgu rengini sen seçersin (Android 12+\'da duvar kâğıdından gelir, Windows 11\'de pencere Mica ile yarı saydam). Ayarlarda arama, gruplar ve süzülebilen log zaman çizelgesi. Ek kütüphane yok, bellek kullanımı aynı.' },
   { icon: 'check', cat: 'baglanti', title: 'Discord sorun giderici', text: 'Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord\'un adreslerini, sohbet bağlantısını, resim sunucusunu ve ses sunucusunu sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini sade bir cümleyle söyler.' },
-  { icon: 'bolt', cat: 'baglanti', title: 'Yöntemleri hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda saklanır; uygulama yeniden açılınca siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
+  { icon: 'bolt', cat: 'baglanti', title: 'Yöntemleri ağa göre hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda, her ağ (ev Wi‑Fi’ı, mobil veri, iş yeri) için ayrı saklanır; uygulama yeniden açılınca ya da başka bir sağlayıcıya geçince siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
   { icon: 'phone', cat: 'platform', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
   { icon: 'pc', cat: 'platform', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
   { icon: 'copy', cat: 'araclar', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
 export const INSTALL = [
-  { title: 'İndir', text: 'LocalDNS.zip dosyasını indir.' },
-  { title: 'Çıkar', text: 'Zip\'e sağ tıkla, "Tümünü ayıkla"yı seç.' },
-  { title: 'Aç', text: 'LocalDNS.exe\'ye çift tıkla, yönetici iznine "Evet" de.' },
+  { title: 'İndir', text: 'Kurmak istersen LocalDNS-Setup.exe’yi, kurmadan kullanmak istersen LocalDNS.zip’i indir.' },
+  { title: 'Aç', text: 'Setup’ı aç, yönetici iznine "Evet" de ve kurulumu onayla: Başlat menüsüne eklenir, Ayarlar › Uygulamalar’dan kaldırılır. Zip’te: ayıkla, LocalDNS.exe’ye çift tıkla.' },
   { title: 'Bağlan', text: "Güç düğmesine bas: Discord ve engelli siteler birlikte açılır. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç." },
 ];
 
@@ -152,7 +152,7 @@ export const ANDROID_INSTALL = [
 export const TRANSPARENCY = {
   goes: [
     { icon: 'server', to: 'Seçtiğin güvenli DNS sağlayıcısı', when: 'Bağlıyken, her adres çözümünde', what: 'Çözülecek site adı, şifreli (DoH, gerekirse DoT). Varsayılan Cloudflare; Google, Quad9, AdGuard ya da kendi adresin. Sağlayıcı sorulan adları görür, bu yüzden sunucuyu sen seçersin. Seçtiğin sağlayıcıya ulaşılamazsa diğer güvenli DNS sağlayıcılarına geçilir.' },
-    { icon: 'globe', to: 'İnternet sağlayıcının DNS\'i', when: 'Bağlıyken', what: 'Bir adın engelli olup olmadığını anlamak ve engelsiz sitelerin sana en yakın sunucusunu bulmak için site adı sorulur. Sağlayıcının LocalDNS olmadan da gördüğü bilgidir.' },
+    { icon: 'globe', to: 'İnternet sağlayıcının DNS\'i', when: 'Bağlıyken', what: 'Bir adın engelli olup olmadığını anlamak ve engelsiz sitelerin sana en yakın sunucusunu bulmak için site adı sorulur. Sağlayıcının LocalDNS olmadan da gördüğü bilgidir. Şifreli DNS sunucularının hiçbirine ulaşılamazsa, internet kesilmesin diye bütün adlar geçici olarak buraya sorulur; uygulama bunu uyarıyla söyler.' },
     { icon: 'arrow', to: 'Açtığın siteler ve Discord', when: 'Her bağlantıda', what: 'Bağlantı doğrudan siteye gider. Arada LocalDNS\'in ya da başka birinin sunucusu yoktur.' },
     { icon: 'down', to: 'GitHub: yeni sürüm denetimi', when: 'Uygulama açılınca ve birkaç saatte bir', what: 'Yalnızca "yeni sürüm var mı?" sorusu. Kendiliğinden hiçbir şey indirilmez; F-Droid ve Homebrew sürümlerinde güncellemeyi mağaza yapar.' },
     { icon: 'block', to: 'Reklam ve zararlı site listeleri', when: 'Yalnızca bu anahtarları açtıysan, haftada bir', what: 'Listeler GitHub\'dan (yedeği GitLab) indirilir. Hangi sitelere girdiğin gönderilmez; eşleştirme cihazında yapılır.' },

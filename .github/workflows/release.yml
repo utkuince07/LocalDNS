@@ -144,7 +144,7 @@ jobs:
           done
           echo "Windows dosyaları imzalandı."
 
-      - name: Windows paketleri (LocalDNS.zip, LocalDNS-arm64.zip)
+      - name: Windows paketleri (LocalDNS.zip, LocalDNS-arm64.zip, LocalDNS-Setup.exe)
         run: |
           for a in x64 arm64; do
             z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
@@ -152,6 +152,9 @@ jobs:
             cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
             (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
           done
+          # Kurulum dosyası aynı (imzalı) program: "LocalDNS-Setup" adıyla açılınca kendini Program Files'a kurar
+          cp win-x64/LocalDNS.exe LocalDNS-Setup.exe
+          cp win-arm64/LocalDNS.exe LocalDNS-Setup-arm64.exe
           rm -rf paket
 
       - name: Linux (LocalDNS-linux-amd64/arm64.tar.gz)
@@ -201,7 +204,7 @@ jobs:
           cat NOTES.md
 
       - name: Sağlama toplamları
-        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
+        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
 
       - name: GitHub sürümünü oluştur
         env:
@@ -209,13 +212,13 @@ jobs:
         run: |
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
 

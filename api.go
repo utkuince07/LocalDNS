@@ -314,6 +314,16 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		defer siteTestMu.Unlock()
 		js(siteTest(h))
 		return
+	case "/api/install":
+		if err := installFromApp(); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+	case "/api/uninstall":
+		if err := uninstallFromApp(); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
 	case "/api/quit":
 		js(map[string]bool{"ok": true})
 		go func() { time.Sleep(100 * time.Millisecond); quitFn() }()
@@ -425,7 +435,7 @@ func uiPrefs() map[string]any {
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
 		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
-		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew}
+		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew, "install": installInfo()}
 }
 
 // launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı
@@ -453,6 +463,7 @@ func bootSlow(admin bool) {
 		}
 		removeOldZapret()
 		syncAutostart()
+		syncInstallInfo()
 	}
 	if hasLeftovers() { // önceki çalışma düzgün kapanmamış: kalan kuralları kaldır
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")

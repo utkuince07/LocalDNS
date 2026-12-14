@@ -150,3 +150,39 @@ func TestDoTVerifiesName(t *testing.T) {
 		t.Fatal("yanlış adlı sertifika kabul edildi")
 	}
 }
+
+// Şifreli yolların hepsi düşerse son çare olarak sağlayıcının DNS'i kullanılır; cevap önbelleğe alınmaz.
+func TestISPLastResortTier(t *testing.T) {
+	upsMu.Lock()
+	old := upstreams
+	upstreams = nil // hiçbir şifreli sunucu yok: hepsi "ulaşılamıyor"
+	upsMu.Unlock()
+	oldX := ispExchange
+	defer func() {
+		upsMu.Lock()
+		upstreams = old
+		upsMu.Unlock()
+		ispExchange = oldX
+		curTier.Store(0)
+	}()
+	curTier.Store(0)
+	called := 0
+	ispExchange = func(q []byte) []byte { called++; return append([]byte(nil), q...) }
+	b, u, err := race(buildQuery("isp.example"), "\x00isp")
+	if err != nil || b == nil || u != nil || called != 1 {
+		t.Fatalf("son çare kullanılmadı: err=%v u=%v called=%d", err, u, called)
+	}
+	if curTier.Load() != ispTier {
+		t.Fatalf("kat %d, beklenen %d", curTier.Load(), ispTier)
+	}
+	cacheMu.Lock()
+	_, cached := cache["\x00isp"]
+	cacheMu.Unlock()
+	if cached {
+		t.Fatal("sağlayıcı cevabı önbelleğe alındı")
+	}
+	ispExchange = func([]byte) []byte { return nil }
+	if _, _, err := race(buildQuery("yok.example"), "\x00yok"); err == nil {
+		t.Fatal("hiçbir yol yokken hata dönmeli")
+	}
+}

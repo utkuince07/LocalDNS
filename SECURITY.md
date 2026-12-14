@@ -21,6 +21,15 @@ Yönetici olarak çalıştırılan her şey yalnızca yöneticilerin yazabildiğ
 | Sistem araçları (powershell, ipconfig, sc, taskkill) | `C:\Windows\System32` | Tam yol, PATH'e bakılmaz |
 | DNS yedekleri | `C:\ProgramData\LocalDNS` | Yalnızca SYSTEM/Yöneticiler yazabilir |
 | Güncelleme | Yalnızca `https://github.com/` | Sürümün SHA-256 özetiyle karşılaştırılır |
+| Kurulum (isteğe bağlı) | `C:\Program Files\LocalDNS` | Yalnızca Yöneticiler yazabilir; kaldırma kaydı HKLM'de |
+
+**Kurulum ve kaldırma:** `LocalDNS-Setup.exe` (ya da Ayarlar › Bilgisayara kur) programı Program Files'a kopyalar,
+Başlat menüsü kısayolu ve Ayarlar › Uygulamalar kaydı ekler. Kaldırırken DNS / proxy ayarları geri alınır, açılış görevi,
+kısayol, kayıt, `C:\ProgramData\LocalDNS` ve `%LOCALAPPDATA%\LocalDNS` silinir.
+
+**Son çare DNS:** Şifreli DNS sunucularının (DoH, DoT, IPv6 yolları, diğer sağlayıcılar) hiçbirine ulaşılamazsa internet
+kesilmesin diye adlar geçici olarak sağlayıcının DNS'ine **şifresiz** sorulur; uygulama bunu uyarıyla söyler, bu cevaplar
+önbelleğe yazılmaz ve şifreli DNS geri gelince kendiliğinden ona dönülür.
 
 Eski sürümlerin kurduğu zapret (ses aşması) artık kullanılmaz: ilk açılışta çalışan `winws.exe` durdurulur,
 klasörü ve Windows Defender istisnası otomatik kaldırılır.
@@ -53,7 +62,10 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
 The local UI/API (127.0.0.1 only, Host-checked) requires a random per-run session key for every request that reads or
 changes state; the key reaches only the LocalDNS window (environment variable for the Tauri window, URL fragment for
 the browser), so neither websites nor other local users/unprivileged processes can drive the elevated engine. The
-browser proxy refuses loopback and link-local targets. On Linux/macOS the data directory is 0700.
+browser proxy refuses loopback and link-local targets. On Linux/macOS the data directory is 0700. If every encrypted DNS path fails, queries temporarily go unencrypted to the
+provider's DNS (with a visible warning, not cached) until encrypted DNS is reachable again. The optional Windows
+installer copies the program to `C:\Program Files\LocalDNS` (admin-only) and registers an uninstaller that restores
+DNS/proxy settings and removes all LocalDNS data.
 
 Please report vulnerabilities privately via **Security › Report a vulnerability** on the repository page,
 not in public issues. On Windows, everything LocalDNS runs elevated comes from admin-only locations

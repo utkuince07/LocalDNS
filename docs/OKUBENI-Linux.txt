@@ -45,7 +45,8 @@ ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
 SORUN GİDERİCİ
 - Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord'un adreslerini ve ses
   sunucusunu sırayla dener, ne yapmanız gerektiğini söyler. Çalışan yöntemler
-  ogrenilen.json'da saklanır; yeniden açılınca siteler yöntem aramadan açılır.
+  ogrenilen.json'da saklanır (her ağ için ayrı); yeniden açılınca siteler yöntem
+  aramadan açılır.
 
 GÖRÜNÜM
 - Ayarlar > Görünüm: koyu, açık ya da sistemin temasına uyan "Sistem"; "Vurgu

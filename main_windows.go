@@ -14,6 +14,13 @@ import (
 
 func main() {
 	flag.Parse()
+	if *uninstallFlag { // Ayarlar > Uygulamalar > Kaldır
+		runUninstall()
+		return
+	}
+	if runSetup() { // LocalDNS-Setup.exe ya da -install: kurup kurulu programı açar
+		return
+	}
 	tuneGC()
 	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir

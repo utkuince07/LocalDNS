@@ -75,6 +75,9 @@ açıksa her bağlanışta en hızlı iki sunucu kullanılır.
 DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6
 adreslerine, o da olmazsa diğer sağlayıcılara geçer; sorun raporunda
 "Yedek yol" yazar. Birkaç dakikada bir DoH yeniden denenir.
+Şifreli DNS'in hiçbirine ulaşılamazsa internet kesilmesin diye son çare olarak
+sağlayıcının DNS'i kullanılır ve bir uyarı çıkar; bu sırada engelli siteler
+açılmaz. Şifreli DNS geri gelince LocalDNS kendiliğinden döner.
 
 ZARARLI SİTE KORUMASI
 Ayarlar > "Zararlı site koruması"nı açın. Bilinen dolandırıcılık, oltalama

@@ -6,6 +6,16 @@ LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (taray
 Ana sayfadaki büyük yuvarlak güç düğmesine bas.
 Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-arm64.zip'i indir; daha hızlı çalışır.
 
+Kurulum (isteğe bağlı)
+----------------------
+LocalDNS kurulum gerektirmez; zip'teki LocalDNS.exe olduğu gibi çalışır. İstersen kurabilirsin:
+  - Sürüm sayfasındaki LocalDNS-Setup.exe'yi aç (ya da Ayarlar > Başlangıç ve uyarılar >
+    "Bilgisayara kur"). Program "C:\Program Files\LocalDNS"e kopyalanır, Başlat menüsüne
+    eklenir ve Windows Ayarlar > Uygulamalar listesine girer.
+  - Kaldırmak: Windows Ayarlar > Uygulamalar > LocalDNS > Kaldır (ya da LocalDNS içinden
+    Ayarlar > Başlangıç ve uyarılar > "Kaldır"). DNS / proxy ayarları geri alınır, açılış
+    görevi, kısayol ve LocalDNS klasörleri silinir.
+
 Sistem tepsisi:
   - Pencereyi kapatınca (X) LocalDNS kapanmaz; saatin yanındaki sistem tepsisine
     iner ve bağlantı açık kalır (Discord çalışmaya devam eder).
@@ -93,6 +103,9 @@ Ayarlar > DNS sunucusu > "Hızı ölç" her sunucunun cevap süresini gösterir.
 DoH engellenirse LocalDNS kendiliğinden DNS-over-TLS'e (853 portu) ve IPv6
 adreslerine, o da olmazsa diğer sağlayıcılara geçer; Ayarlar'daki DNS satırında
 "Yedek yol" yazar. Birkaç dakikada bir DoH yeniden denenir.
+Şifreli DNS'in hiçbirine ulaşılamazsa internet kesilmesin diye son çare olarak
+sağlayıcının DNS'i kullanılır ve bir uyarı çıkar; bu sırada engelli siteler
+açılmaz. Şifreli DNS geri gelince LocalDNS kendiliğinden döner.
 
 İstatistik
 ----------
@@ -151,8 +164,9 @@ sunucusunu sırayla dener (yarım dakika kadar sürer) ve ne yapman gerektiğini
 Öğrenilen yöntemler
 -------------------
 Hangi sitede hangi bölme yönteminin çalıştığı ogrenilen.json dosyasında saklanır; LocalDNS yeniden
-açılınca siteler yöntem aramadan açılır. Bir hafta kullanılmayan bilgi unutulur. "DNS'i onar" bunları
-da sıfırlar.
+açılınca siteler yöntem aramadan açılır. Her ağ (ev Wi-Fi'ı, telefondan paylaşılan internet, iş yeri)
+ayrı tutulur: başka bir sağlayıcıya geçince o ağda öğrenilenler kullanılır. Bir hafta kullanılmayan
+bilgi unutulur. "DNS'i onar" bunları da sıfırlar.
 
 İnternet gittiyse
 -----------------

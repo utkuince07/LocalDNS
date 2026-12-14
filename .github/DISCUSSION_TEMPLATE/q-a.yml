@@ -1,0 +1,27 @@
+title: "[Soru] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kurulum ya da kullanımla ilgili soruların için. Bir şey bozuk çalışıyorsa **Issues** daha iyi olur.
+        Önce [README'deki "Sık sorulanlar"](https://github.com/utkuince07/LocalDNS#sık-sorulanlar) bölümüne göz atabilirsin.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows, Android, Android TV, Linux, macOS]
+    validations:
+      required: true
+  - type: input
+    id: isp
+    attributes:
+      label: İnternet sağlayıcın (isteğe bağlı)
+      description: Örn. Türk Telekom, Superonline, Vodafone, mobil veri…
+  - type: textarea
+    id: soru
+    attributes:
+      label: Sorun
+      description: Ne yapmaya çalışıyorsun, ne oluyor?
+    validations:
+      required: true
