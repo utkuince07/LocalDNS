@@ -232,6 +232,27 @@ Android imza anahtarı verilmezse `android/build.sh` kendine ait bir anahtar olu
 
 </details>
 
+## Kod imzalama politikası
+
+> **Durum:** SignPath Foundation'a başvuruldu. Kabul edilene kadar Windows dosyaları imzasız yayımlanır; imzalı ilk sürümle
+> bu not kaldırılır.
+
+Windows sürümleri için ücretsiz kod imzalama [SignPath.io](https://about.signpath.io) tarafından, sertifika
+[SignPath Foundation](https://signpath.org) tarafından sağlanır.
+
+- **İmzalanan dosyalar:** yalnızca bu depodaki koddan GitHub Actions ile derlenen `LocalDNS.exe` (x64, ARM64) ve
+  aynı dosyanın kurulum adıyla kopyası `LocalDNS-Setup.exe`. Elle derlenmiş ya da başka kaynaktan gelen dosya imzalanmaz.
+  Her sürümde `SHA256SUMS.txt` yayımlanır.
+- **Ekip ve görevler:**
+  - Katkıda bulunanlar ve gözden geçirenler (committers, reviewers): [@utkuince07](https://github.com/utkuince07)
+  - Sürüm onaylayanlar (approvers): [@utkuince07](https://github.com/utkuince07)
+  - Dışarıdan gelen her değişiklik birleştirilmeden önce gözden geçirilir; her imza isteği elle onaylanır.
+- **Gizlilik:** Bu program, kullanıcı ya da onu kuran / çalıştıran kişi özellikle istemedikçe başka sistemlere bilgi
+  göndermez. Çalışması için yaptığı bağlantılar: seçilen şifreli DNS sunucusu (adres çözümü), internet sağlayıcısının DNS'i
+  (engel algılama; şifreli DNS'e ulaşılamazsa uyarıyla son çare), açılan siteler ve Discord (doğrudan), GitHub'da yeni sürüm
+  denetimi, yalnızca açılırsa reklam / zararlı site listelerinin indirilmesi. Telemetri, kullanım istatistiği ve çökme raporu
+  yoktur. Tam liste: [Şeffaflık](https://utkuince07.github.io/LocalDNS/#seffaflik).
+
 ## Teşekkürler
 
 [SpoofDPI](https://github.com/xvzc/SpoofDPI) (SNI bölme ve TTL yöntemleri, Apache-2.0) ·
@@ -264,3 +285,23 @@ your own Windows PC (x64 or ARM64), Android phone / TV, Linux machine or Mac. No
   and can be removed from Settings › Apps; the zip runs without installing), or
   `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
 - **Questions and ideas:** [Discussions](../../discussions).
+
+### Code signing policy
+
+> **Status:** applied to SignPath Foundation. Until accepted, Windows binaries are published unsigned; this note will be
+> removed with the first signed release.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **What is signed:** only `LocalDNS.exe` (x64, ARM64) built by GitHub Actions from this repository, and its copy
+  published as `LocalDNS-Setup.exe`. Nothing built locally or taken from elsewhere is signed. `SHA256SUMS.txt` is published
+  with every release.
+- **Team roles:** committers and reviewers: [@utkuince07](https://github.com/utkuince07); approvers:
+  [@utkuince07](https://github.com/utkuince07). External contributions are reviewed before merging; every signing request
+  is approved manually.
+- **Privacy policy:** This program will not transfer any information to other networked systems unless specifically
+  requested by the user or the person installing or operating it. To do its job it connects to: the chosen encrypted DNS
+  server (name resolution), the internet provider's DNS (block detection; last-resort fallback with a warning when no
+  encrypted DNS is reachable), the sites and Discord servers you open (directly), GitHub for update checks, and, only if
+  enabled, ad / malicious-site list downloads. No telemetry, usage statistics or crash reports. Full list:
+  [Transparency](https://utkuince07.github.io/LocalDNS/#seffaflik).

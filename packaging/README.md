@@ -56,8 +56,8 @@ eskisi gibi imzasız yayımlanır.
    - **Secrets**: `SIGNPATH_API_TOKEN`
    - **Variables**: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` (ör. `LocalDNS`), `SIGNPATH_POLICY_SLUG` (ör. `release-signing`)
 4. Sonraki sürüm etiketinde imza kendiliğinden yapılır; SignPath'te isteği onaylamanız gerekebilir (politikaya göre).
-   SignPath Foundation, README'ye kısa bir "kod imzalama politikası" bölümü eklenmesini ister; kabul e-postasındaki
-   metni ekleyin.
+   SignPath Foundation'ın istediği "kod imzalama politikası" README'de hazır ([Kod imzalama politikası](../README.md#kod-imzalama-politikası));
+   kabul edilince oradaki "Durum" notunu kaldırın, kabul e-postası başka bir metin isterse onu ekleyin.
 
 Uygulama içi güncelleme imzalı dosyada da aynı çalışır: güncelleme GitHub'ın SHA-256 özetiyle doğrulanır ve özet
 imzalı zip'ten hesaplanır.
