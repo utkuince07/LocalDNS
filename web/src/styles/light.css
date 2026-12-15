@@ -1,8 +1,6 @@
-/* AÇIK TEMA: sistem açık temadaysa. Uygulamanın kendisini gösteren "ekranlar" (paket sahnesi, uygulama penceresi,
+/* AÇIK TEMA: sitedeki tema düğmesiyle açılır (<html data-theme="light">); varsayılan koyu, sistem temasına bakılmaz. Uygulamanın kendisini gösteren "ekranlar" (paket sahnesi, uygulama penceresi,
    tepsi menüsü, site testi ve reklam engelleyici kartları, komut kutuları) koyu kalır; sayfanın geri kalanı açık. */
-@media (prefers-color-scheme: light){
-  :root{
-    color-scheme:light;
+:root[data-theme=light]{color-scheme:light;
     --bg:#eef7f5;--bg2:#e4f2ef;
     --ink:#0a2826;--mut:#4b6a66;
     --ac:#0b8a7b;--soft:rgba(13,148,136,.12);
@@ -11,65 +9,55 @@
     --gfill:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 55%,rgba(255,255,255,.62));
     --gtint:rgba(255,255,255,.3);
     --gshadow:inset 0 1px 1px rgba(255,255,255,.95),0 0 0 1px rgba(6,48,44,.07),0 24px 60px -30px rgba(6,48,44,.35);
-    --amber:#b7791f;
-  }
-  body{background:#eef7f5}
-  .bgfx{background:radial-gradient(120% 80% at 50% 0%,#d9f3ee,#eef7f5 70%)}
-  .bgfx i{opacity:.55}
-  .grain{opacity:.04}
-  .hero h1{background:linear-gradient(180deg,#0a2826 35%,#0d7f72);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-  /* koyu kalan ekranlar: kendi renkleri */
-  .scene,.app,.tray,.tcard,.adcard,.code{
-    --bg:#061b1c;--ink:#e8faf6;--mut:#94b9b3;--ac:#2dd4bf;--line:rgba(255,255,255,.11);--amber:#f5b041;
+    --amber:#b7791f;}
+[data-theme=light] body{background:#eef7f5}
+[data-theme=light] .bgfx{background:radial-gradient(120% 80% at 50% 0%,#d9f3ee,#eef7f5 70%)}
+[data-theme=light] .bgfx i{opacity:.55}
+[data-theme=light] .grain{opacity:.04}
+[data-theme=light] .hero h1{background:linear-gradient(180deg,#0a2826 35%,#0d7f72);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light] /* koyu kalan ekranlar: kendi renkleri */
+  .scene,[data-theme=light] .app,[data-theme=light] .tray,[data-theme=light] .tcard,[data-theme=light] .adcard,[data-theme=light] .code{--bg:#061b1c;--ink:#e8faf6;--mut:#94b9b3;--ac:#2dd4bf;--line:rgba(255,255,255,.11);--amber:#f5b041;
     --gfill:linear-gradient(160deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));
     --gshadow:inset 0 1px 1px rgba(255,255,255,.22),0 30px 70px -28px rgba(6,48,44,.55);
-    color:var(--ink);
-  }
-  .scene,.tcard,.adcard{--gtint:rgba(6,30,31,.92)}
-  .code{--gtint:rgba(4,20,22,.94)}
-  .hstage .app,.dstage .app{box-shadow:0 40px 90px -24px rgba(6,48,44,.45),0 0 0 1px rgba(6,48,44,.1)}
-  .hstage::before{background:radial-gradient(closest-side,rgba(13,148,136,.22),transparent)}
-
-  /* cam kenarları açık zeminde az görünür: hafif koyu kontur */
+    color:var(--ink);}
+[data-theme=light] .scene,[data-theme=light] .tcard,[data-theme=light] .adcard{--gtint:rgba(6,30,31,.92)}
+[data-theme=light] .code{--gtint:rgba(4,20,22,.94)}
+[data-theme=light] .hstage .app,[data-theme=light] .dstage .app{box-shadow:0 40px 90px -24px rgba(6,48,44,.45),0 0 0 1px rgba(6,48,44,.1)}
+[data-theme=light] .hstage::before{background:radial-gradient(closest-side,rgba(13,148,136,.22),transparent)}
+[data-theme=light] /* cam kenarları açık zeminde az görünür: hafif koyu kontur */
   .nav{--gtint:rgba(255,255,255,.55)}
-  .links a.on{background:rgba(6,48,44,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-  .mmenu a{border-bottom-color:rgba(6,48,44,.08)}
-  .btn.ghost,.btn.dark{color:var(--ink);background:var(--gfill),rgba(255,255,255,.35)}
-  .btn.ghost:hover,.btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -16px rgba(6,48,44,.35)}
-  .btn{box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -3px 8px rgba(3,42,38,.2),0 10px 26px -10px rgba(13,148,136,.6)}
-  .band.tint{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.3));border-block:1px solid rgba(6,48,44,.07)}
-  .lift:hover{box-shadow:var(--gshadow),0 30px 60px -30px rgba(13,148,136,.45)}
-
-  /* nasıl çalışır kartları */
+[data-theme=light] .links a.on{background:rgba(6,48,44,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+[data-theme=light] .mmenu a{border-bottom-color:rgba(6,48,44,.08)}
+[data-theme=light] .btn.ghost,[data-theme=light] .btn.dark{color:var(--ink);background:var(--gfill),rgba(255,255,255,.35)}
+[data-theme=light] .btn.ghost:hover,[data-theme=light] .btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -16px rgba(6,48,44,.35)}
+[data-theme=light] .btn{box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -3px 8px rgba(3,42,38,.2),0 10px 26px -10px rgba(13,148,136,.6)}
+[data-theme=light] .band.tint{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.3));border-block:1px solid rgba(6,48,44,.07)}
+[data-theme=light] .lift:hover{box-shadow:var(--gshadow),0 30px 60px -30px rgba(13,148,136,.45)}
+[data-theme=light] /* nasıl çalışır kartları */
   .dnsv div{border-color:rgba(6,48,44,.08)}
-  .dnsv .bad{background:rgba(255,122,92,.14);color:#9a3214}
-  .dnsv .ok{background:rgba(13,148,136,.12);color:#05544b}
-  .strip span{background:rgba(6,48,44,.06);color:var(--mut)}
-  .strip span.nm{background:rgba(13,148,136,.16);color:#05544b}
-  .strats li{background:rgba(6,48,44,.06);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-  .rt{background:rgba(6,48,44,.08)}
-  .rt i{background:rgba(6,48,44,.25)}
-  .rr.cut b{color:#b03a1d}
-  .rr.win b{color:var(--ac)}
-
-  /* tek düğme kartları */
+[data-theme=light] .dnsv .bad{background:rgba(255,122,92,.14);color:#9a3214}
+[data-theme=light] .dnsv .ok{background:rgba(13,148,136,.12);color:#05544b}
+[data-theme=light] .strip span{background:rgba(6,48,44,.06);color:var(--mut)}
+[data-theme=light] .strip span.nm{background:rgba(13,148,136,.16);color:#05544b}
+[data-theme=light] .strats li{background:rgba(6,48,44,.06);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+[data-theme=light] .rt{background:rgba(6,48,44,.08)}
+[data-theme=light] .rt i{background:rgba(6,48,44,.25)}
+[data-theme=light] .rr.cut b{color:#b03a1d}
+[data-theme=light] .rr.win b{color:var(--ac)}
+[data-theme=light] /* tek düğme kartları */
   .mode.m-discord{background:linear-gradient(160deg,rgba(45,212,191,.45),rgba(45,212,191,.18) 60%,rgba(56,140,248,.12)),rgba(255,255,255,.4)}
-  .m-discord .ml{color:#0b3b37}
-  .m-discord li .ico{color:#0b8a7b}
-  .mic{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgba(6,48,44,.06)}
-  .m-discord .mic{background:rgba(255,255,255,.55)}
-  .cic{background:rgba(13,148,136,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}
-
-  .ssnote{background:rgba(245,176,65,.14);box-shadow:inset 0 0 0 1px rgba(183,121,31,.25)}
-  .qa.open{box-shadow:var(--gshadow),0 0 0 1px rgba(13,148,136,.35)}
-  .note{--gtint:rgba(13,148,136,.1)}
-  .tcard .seg,.tcard .tin span{--gtint:rgba(0,0,0,.28);--gfill:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
-  .tcard .seg button{color:#94b9b3}
-
-  /* son çağrı ve alt bilgi */
+[data-theme=light] .m-discord .ml{color:#0b3b37}
+[data-theme=light] .m-discord li .ico{color:#0b8a7b}
+[data-theme=light] .mic{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgba(6,48,44,.06)}
+[data-theme=light] .m-discord .mic{background:rgba(255,255,255,.55)}
+[data-theme=light] .cic{background:rgba(13,148,136,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}
+[data-theme=light] .ssnote{background:rgba(245,176,65,.14);box-shadow:inset 0 0 0 1px rgba(183,121,31,.25)}
+[data-theme=light] .qa.open{box-shadow:var(--gshadow),0 0 0 1px rgba(13,148,136,.35)}
+[data-theme=light] .note{--gtint:rgba(13,148,136,.1)}
+[data-theme=light] .tcard .seg,[data-theme=light] .tcard .tin span{--gtint:rgba(0,0,0,.28);--gfill:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
+[data-theme=light] .tcard .seg button{color:#94b9b3}
+[data-theme=light] /* son çağrı ve alt bilgi */
   .ctain{background:linear-gradient(120deg,rgba(45,212,191,.42),rgba(56,140,248,.18) 60%,rgba(139,92,246,.14)),rgba(255,255,255,.4)}
-  .cta h2{color:var(--ink)}
-  .cta p{color:#1d4b46}
-  .foot{border-top-color:rgba(6,48,44,.1);background:rgba(255,255,255,.45)}
-}
+[data-theme=light] .cta h2{color:var(--ink)}
+[data-theme=light] .cta p{color:#1d4b46}
+[data-theme=light] .foot{border-top-color:rgba(6,48,44,.1);background:rgba(255,255,255,.45)}

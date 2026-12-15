@@ -6,6 +6,15 @@ export default function Nav() {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const [hid, setHid] = useState(false);
+  const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
+  const toggleTheme = () => {
+    const next = !light;
+    setLight(next);
+    if (next) document.documentElement.dataset.theme = 'light';
+    else delete document.documentElement.dataset.theme;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#eef7f5' : '#061b1c');
+    try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
+  };
   const dl = myDownload();
   const panel = useRef(null);
   const toggleBtn = useRef(null);
@@ -58,6 +67,10 @@ export default function Nav() {
         <div className="links">
           {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
         </div>
+        <button className="themeb" onClick={toggleTheme} aria-pressed={light}
+          aria-label={light ? 'Koyu temaya geç' : 'Açık temaya geç'} title={light ? 'Koyu tema' : 'Açık tema'}>
+          <Icon name={light ? 'moon' : 'sun'} size={20} />
+        </button>
         <a className="btn sm" href={dl.href} download={dl.file || undefined} title={dl.label}><Icon name="down" size={18} />İndir</a>
         <button ref={toggleBtn} className="burger" aria-expanded={open} aria-controls="mmenu"
           aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} onClick={() => setOpen((o) => !o)}>
