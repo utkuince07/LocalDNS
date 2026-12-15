@@ -57,6 +57,7 @@ function Panel({ os }) {
         <a className="btn sm ghost" href={APP.fileArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />ARM64 zip</a>
       </div>
       <div className="req">{REQS.map((r) => <span key={r}><Icon name="check" size={18} />{r}</span>)}</div>
+      <p className="ssnote"><Icon name="info" size={18} /><span>Windows "bilgisayarınızı korudu" derse <b>Ek bilgi › Yine de çalıştır</b>'a bas: dosya henüz imzalı olmadığı için çıkar. <a href="#smartscreen">Ayrıntı</a></span></p>
     </>
   );
 }
@@ -65,7 +66,7 @@ export default function Install() {
   const mine = myDownload().os;
   const [os, setOs] = useState(PLATFORMS.some((p) => p.id === mine) ? mine : 'windows');
   return (
-    <section className="band alt" id="kurulum">
+    <section className="band tint" id="kurulum">
       <div className="wrap">
         <h2>Bir dakikada hazır</h2>
         <p className="lead mt">Cihazını seç; hesap yok, Windows’ta kurulum isteğe bağlı.</p>

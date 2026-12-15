@@ -3,11 +3,9 @@ import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import How from './components/How.jsx';
 import Demo from './components/Demo.jsx';
-import Modes from './components/Modes.jsx';
 import SiteTest from './components/SiteTest.jsx';
 import Adblock from './components/Adblock.jsx';
 import Features from './components/Features.jsx';
-import Safety from './components/Safety.jsx';
 import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
@@ -23,14 +21,12 @@ export default function App() {
       <a className="skip" href="#icerik">İçeriğe geç</a>
       <Nav />
       <main id="icerik">
-        <Hero />
+        <Hero demo={demo} />
         <How />
         <Demo demo={demo} />
-        <Modes />
         <SiteTest />
         <Adblock />
         <Features />
-        <Safety />
         <Transparency />
         <Install />
         <Faq />

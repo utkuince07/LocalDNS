@@ -1,3 +1,4 @@
+import PacketScene from './PacketScene.jsx';
 import { RACE, STRATS } from '../data.js';
 
 const MAX = 240; // zaman ekseni (ms)
@@ -16,12 +17,13 @@ function HelloStrip() {
 
 export default function How() {
   return (
-    <section className="band paper" id="nasil">
+    <section className="band paper tint" id="nasil">
       <div className="wrap">
         <div className="shead">
           <h2>Engel iki yerde, LocalDNS ikisini de aşar</h2>
           <p className="lead">Sağlayıcılar önce DNS'te yanlış adres verir, sonra bağlantının ilk paketindeki site adını (SNI) okuyup keser.</p>
         </div>
+        <PacketScene />
         <div className="how">
           <article className="hcard">
             <h3>1. Doğru adres</h3>

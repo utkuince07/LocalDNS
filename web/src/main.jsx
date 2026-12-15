@@ -13,6 +13,7 @@ import './styles/base.css';
 import './styles/app-window.css';
 import './styles/sections.css';
 import './styles/glass.css';
+import './styles/light.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

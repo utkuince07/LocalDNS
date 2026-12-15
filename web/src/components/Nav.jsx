@@ -5,6 +5,7 @@ import { NAV, myDownload } from '../data.js';
 export default function Nav() {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
+  const [hid, setHid] = useState(false);
   const dl = myDownload();
   const panel = useRef(null);
   const toggleBtn = useRef(null);
@@ -17,6 +18,19 @@ export default function Nav() {
     }, { rootMargin: '-45% 0px -50% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
+  }, []);
+
+  // telefonda aşağı kaydırırken menü çubuğu gizlenir, yukarı kaydırınca geri gelir (CSS yalnızca dar ekranda uygular)
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setHid(y > last && y > 140);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // mobil menü: Escape ile kapanır, odak menü içinde kalır
@@ -38,7 +52,7 @@ export default function Nav() {
   }, [open]);
 
   return (
-    <nav className={`nav ${open ? 'open' : ''}`} aria-label="Ana menü">
+    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''}`} aria-label="Ana menü">
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
         <div className="links">

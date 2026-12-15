@@ -3,7 +3,7 @@ import { SITETEST, VERDICTS } from '../data.js';
 
 export default function SiteTest() {
   return (
-    <section className="band" id="site-testi">
+    <section className="band tint" id="site-testi">
       <div className="wrap stest">
         <div>
           <h2>Açılmayan site için: Site testi</h2>

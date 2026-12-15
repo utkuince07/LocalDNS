@@ -288,3 +288,54 @@
 @media(max-width:1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid3{grid-template-columns:1fr}.ptabs{display:grid;grid-template-columns:1fr 1fr}.ptabs button{justify-content:center;padding:0 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ptabs .pind,.fgrid>*{transition:none;animation:none}}
+
+/* ---- hero: solda başlık ve indirme, sağda denenebilen uygulama penceresi ---- */
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px clamp(40px,5vw,80px);align-items:center}
+.hmain{display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.hero h1{font-size:clamp(40px,5.2vw,68px)}
+.hmain .dlset{width:100%;max-width:560px}
+.trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mut)}
+.trust li{display:inline-flex;align-items:center;gap:6px}
+.trust b{color:var(--ink);font-weight:600}
+.trust .ico{color:var(--ac)}
+.trust a{color:var(--mut)}
+.trust a:hover{color:var(--ink)}
+.ssnote{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--mut);max-width:560px;padding:10px 14px;border-radius:14px;background:rgba(245,176,65,.08);box-shadow:inset 0 0 0 1px rgba(245,176,65,.22)}
+.ssnote .ico{color:var(--amber);margin-top:1px}
+.ssnote b{color:var(--ink);font-weight:600}
+.hstage{margin:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hstage::before{content:"";position:absolute;inset:6% -12% 4%;background:radial-gradient(closest-side,rgba(45,212,191,.26),transparent);pointer-events:none}
+.hstage .app{z-index:1;box-shadow:0 50px 100px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1)}
+.hstage figcaption{font-size:13px;color:var(--mut);z-index:1}
+#nasil .scene{margin:0 0 18px}
+
+/* ---- uygulama: kısa bilgiler ve tepsi menüsü ---- */
+.approw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 56px;align-items:end;margin-top:clamp(24px,3vw,36px)}
+.approw .facts{margin:0}
+.approw .dstage .tray{margin:0}
+
+/* ---- bantlar arasında ayrım: bazı bölümler hafif açık bir zeminde ---- */
+.band.tint{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.018));border-block:1px solid rgba(255,255,255,.06)}
+
+/* ---- şeffaflık: kart yerine tek tablo ---- */
+.tptable{border-radius:24px;overflow:hidden;padding:6px 0}
+.tprow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) minmax(0,2.2fr);gap:8px 24px;padding:14px 22px;border-top:1px solid var(--line);font-size:15px}
+.tprow:first-child{border-top:0}
+.tphead{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding-block:10px}
+.tpto{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.tpto .ico{color:var(--ac);margin-top:3px}
+.tprow .tpwhen{color:var(--ac);font-weight:500;font-size:14px}
+.tpwhat{color:var(--mut)}
+@media(max-width:760px){
+  .tphead{display:none}
+  .tprow{grid-template-columns:minmax(0,1fr);gap:2px;padding:16px 18px}
+}
+
+@media(max-width:1100px){.approw .dstage{display:none}.approw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:960px){
+  .hgrid{grid-template-columns:minmax(0,1fr)}
+  .hstage{justify-self:center}
+}
+/* telefonda menü çubuğu aşağı kaydırırken gizlenir */
+.nav{transition:transform .3s var(--ease)}
+@media(max-width:860px){.nav.hid{transform:translateY(calc(-100% - 16px))}}

@@ -1,29 +1,31 @@
 import Icon from './Icons.jsx';
 import { TRANSPARENCY } from '../data.js';
 
-// LocalDNS neyi görür, nereye bağlanır: uygulamanın internete çıktığı her yer
+// LocalDNS neyi görür, nereye bağlanır: uygulamanın internete çıktığı her yer, tek tabloda
 export default function Transparency() {
   const t = TRANSPARENCY;
   return (
     <section className="band" id="seffaflik">
       <div className="wrap">
-        <h2>Nereye bağlanır, neyi görür?</h2>
-        <p className="lead">
-          Hesap, sunucu, reklam ya da kullanım istatistiği yok. LocalDNS'in internete çıktığı her yer aşağıda;
-          hepsi <a href="https://github.com/utkuince07/LocalDNS">açık kaynak kodunda</a> görülebilir.
-        </p>
-        <ul className="tplist">
+        <div className="shead">
+          <h2>Nereye bağlanır, neyi görür?</h2>
+          <p className="lead">
+            Hesap, sunucu, reklam ya da kullanım istatistiği yok. LocalDNS'in internete çıktığı her yer aşağıda;
+            hepsi <a href="https://github.com/utkuince07/LocalDNS">açık kaynak kodunda</a> görülebilir.
+          </p>
+        </div>
+        <div className="tptable gl" role="table" aria-label="LocalDNS'in bağlandığı yerler">
+          <div className="tprow tphead" role="row">
+            <span role="columnheader">Nereye</span><span role="columnheader">Ne zaman</span><span role="columnheader">Ne gider</span>
+          </div>
           {t.goes.map((g) => (
-            <li className="card" key={g.to}>
-              <div className="cic"><Icon name={g.icon} size={20} /></div>
-              <div>
-                <h3>{g.to}</h3>
-                <p className="tpwhen">{g.when}</p>
-                <p>{g.what}</p>
-              </div>
-            </li>
+            <div className="tprow" role="row" key={g.to}>
+              <span role="cell" className="tpto"><Icon name={g.icon} size={18} />{g.to}</span>
+              <span role="cell" className="tpwhen">{g.when}</span>
+              <span role="cell" className="tpwhat">{g.what}</span>
+            </div>
           ))}
-        </ul>
+        </div>
         <div className="tpcols">
           <div className="card">
             <h3>Hiç gönderilmeyenler</h3>

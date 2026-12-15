@@ -8,7 +8,7 @@ export default function Features() {
   const [cat, setCat] = useState(FEAT_CATS[0].id);
   const tabs = FEAT_CATS.map((c) => ({ ...c, count: FEATURES.filter((f) => f.cat === c.id).length }));
   return (
-    <section className="band" id="ozellikler">
+    <section className="band tint" id="ozellikler">
       <div className="wrap">
         <h2>Başka neler var?</h2>
         <p className="lead mt">Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.</p>

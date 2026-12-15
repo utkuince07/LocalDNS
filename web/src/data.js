@@ -4,7 +4,9 @@ const REPO = import.meta.env.VITE_REPO || '';
 const REL = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '';
 export const APP = {
   // Sürüm adı Pages derlemesinde son GitHub sürümünden alınır
-  version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''), os: 'Windows 10 ve 11 (64 bit)',
+  version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''),
+  // Son sürümün yayın tarihi (Pages derlemesinde verilir); yoksa gösterilmez
+  released: import.meta.env.VITE_DATE || '', os: 'Windows 10 ve 11 (64 bit)',
   file: REL + 'LocalDNS.zip', setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
@@ -83,13 +85,6 @@ export const VERDICTS = [
 ];
 
 
-export const SAFETY = [
-  { icon: 'bolt', title: 'Anında bağlanır', text: "DNS kuralı ve proxy ayarı doğrudan Windows'a yazılır, kuralın çalıştığı her bağlanışta denetlenir. Kesince her şey aynı anda geri alınır." },
-  { icon: 'tray', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Sağ tık menüsünden bağlanıp kesebilirsin.' },
-  { icon: 'undo', title: 'Her şeyi geri alır', text: "Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken eklediği bütün kuralları kaldırır. Program çökerse bir sonraki açılışta kendisi temizler." },
-  { icon: 'shield', title: 'Kendini günceller', text: 'Kurulum sihirbazı yok. Sağ üstteki ışık yeşilse en son sürümdesin, turuncuysa yeni sürüm var: dokununca uygulamanın içinde indirilir, doğrulanır ve kurulur. Windows, Android, Linux ve macOS\'ta.' },
-];
-
 // Reklam engelleyici: uygulamadaki karttaki gibi
 export const ADBLOCK = {
   points: [
@@ -131,6 +126,10 @@ export const FEATURES = [
   { icon: 'bolt', cat: 'baglanti', title: 'Yöntemleri ağa göre hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda, her ağ (ev Wi‑Fi’ı, mobil veri, iş yeri) için ayrı saklanır; uygulama yeniden açılınca ya da başka bir sağlayıcıya geçince siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
   { icon: 'phone', cat: 'platform', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
   { icon: 'pc', cat: 'platform', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
+  { icon: 'undo', cat: 'baglanti', title: 'Her şeyi geri alır', text: "DNS kuralı ve proxy ayarı bağlanınca yazılır, çalıştığı her bağlanışta denetlenir. Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken hepsi kaldırılır; program çökerse bir sonraki açılışta kendisi temizler." },
+  { icon: 'tray', cat: 'kullanim', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Sağ tık menüsünden bağlanıp kesebilirsin.' },
+  { icon: 'down', cat: 'kullanim', title: 'Kendini günceller', text: "Sağ üstteki ışık yeşilse en son sürümdesin, turuncuysa yeni sürüm var: dokununca uygulamanın içinde indirilir, doğrulanır ve kurulur. Windows, Android, Linux ve macOS'ta." },
+  { icon: 'pc', cat: 'platform', title: 'Kurulum isteğe bağlı', text: "LocalDNS-Setup.exe programı Program Files'a kurar, Başlat menüsüne ekler; Ayarlar › Uygulamalar'dan kaldırılınca bütün ayarlar geri alınır. İstersen zip'teki tek dosyayı kurmadan da açabilirsin." },
   { icon: 'copy', cat: 'araclar', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
@@ -181,6 +180,7 @@ export const BREW_CMD = 'brew tap utkuince07/localdns https://github.com/utkuinc
 export const REQS = ['Windows 10 ya da 11, 64 bit (x64 ya da ARM64)', "Microsoft Edge WebView2 (Windows'ta hazır gelir)", 'Yönetici izni'];
 
 export const FAQ = [
+  { id: 'smartscreen', q: 'Windows "bilgisayarınızı korudu" diyor. Virüs mü?', a: 'Hayır. LocalDNS henüz bir kod imzalama sertifikasıyla imzalanmadığı için Windows yeni ve az indirilen dosyalarda bu uyarıyı (SmartScreen) gösterir. "Ek bilgi"ye, sonra "Yine de çalıştır"a bas. Dosyalar GitHub Actions ile bu depodaki açık koddan derlenir; sürüm sayfasındaki SHA256SUMS.txt ile doğrulayabilirsin. Ücretsiz imza için SignPath Foundation\'a başvuruldu; imzalı sürüm çıkınca bu uyarı azalır.' },
   { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },
   { q: 'Linux\'ta çalışıyor mu?', a: 'Evet, 64 bit Linux için (x86_64 ve arm64) sürüm var. Tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca sistemin DNS\'i LocalDNS\'e yönlendirilir (systemd-resolved varsa geçici bir ayar dosyasıyla, yoksa /etc/resolv.conf ile); kesince eski hali geri gelir. Uygulama içi güncelleme ve açılışta başlatma Linux\'ta da var.' },
   { q: 'Mac\'te çalışıyor mu?', a: 'Evet, macOS 11 ve üstü için Apple Silicon (M1 ve sonrası) ve Intel sürümü var. Terminal\'de tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca Wi‑Fi ve Ethernet\'in DNS\'i 127.0.0.1 yapılır, kesince eski değerler geri konur. Terminal\'deki kurulum komutuyla ya da Homebrew ile kurarsan macOS engeli çıkmaz; tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . demen gerekir (uygulama Apple\'a ücretli imzalatılmadı). Uygulama içi güncelleme ve açılışta başlatma Mac\'te de var.' },
