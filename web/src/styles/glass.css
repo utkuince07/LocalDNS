@@ -103,16 +103,8 @@ body{background:#041314}
 .dnsv div{border:1px solid rgba(255,255,255,.08)}
 .dnsv .bad{background:rgba(255,122,92,.13);color:#ffb7a5}
 .dnsv .ok{background:rgba(45,212,191,.13);color:#a9f3e5}
-.strip span{background:rgba(255,255,255,.07);color:var(--mut)}
-.strip span.nm{background:rgba(45,212,191,.18);color:#a9f3e5}
-.strats li{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-.rr span{color:var(--ink)}
-.rt{background:rgba(255,255,255,.08)}
-.rt i{background:rgba(255,255,255,.3)}
-.rr.cut b{color:var(--coral)}
-.rr.win .rt i{background:linear-gradient(90deg,#2dd4bf,#7af0dc);box-shadow:0 0 12px rgba(45,212,191,.6)}
-.rr.win b{color:var(--ac)}
-.rr.stop b,.rax{color:var(--mut)}
+.dnsv .mid{background:rgba(255,255,255,.06);color:var(--ink)}
+.dnsv .mid small{color:var(--mut)}
 
 /* ---- modlar ---- */
 .mode{border-radius:28px}

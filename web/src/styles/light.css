@@ -37,13 +37,8 @@
   .dnsv div{border-color:rgba(6,48,44,.08)}
 [data-theme=light] .dnsv .bad{background:rgba(255,122,92,.14);color:#9a3214}
 [data-theme=light] .dnsv .ok{background:rgba(13,148,136,.12);color:#05544b}
-[data-theme=light] .strip span{background:rgba(6,48,44,.06);color:var(--mut)}
-[data-theme=light] .strip span.nm{background:rgba(13,148,136,.16);color:#05544b}
-[data-theme=light] .strats li{background:rgba(6,48,44,.06);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-[data-theme=light] .rt{background:rgba(6,48,44,.08)}
-[data-theme=light] .rt i{background:rgba(6,48,44,.25)}
-[data-theme=light] .rr.cut b{color:#b03a1d}
-[data-theme=light] .rr.win b{color:var(--ac)}
+[data-theme=light] .dnsv .mid{background:rgba(6,48,44,.06);color:var(--ink)}
+[data-theme=light] .dnsv .mid small{color:var(--mut)}
 [data-theme=light] /* tek düğme kartları */
   .mode.m-discord{background:linear-gradient(160deg,rgba(45,212,191,.45),rgba(45,212,191,.18) 60%,rgba(56,140,248,.12)),rgba(255,255,255,.4)}
 [data-theme=light] .m-discord .ml{color:#0b3b37}

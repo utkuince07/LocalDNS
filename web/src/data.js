@@ -49,15 +49,6 @@ export const MODES = [
     points: ["Adresler sağlayıcının DNS'i yerine güvenli DNS'ten çözülür", 'Engelli siteler kendiliğinden algılanır ve tünelden açılır', 'Tarayıcının LocalDNS\'i kullanıp kullanmadığı ana sayfada görünür', 'IP adresinden engellenen siteleri açamaz'] },
 ];
 
-// Bölme yöntemleri: uygulamadaki adlarıyla
-export const STRATS = [
-  { id: 'record', name: 'TLS kaydı bölme', text: 'ClientHello iki TLS kaydına ayrılır; ad ikisinin arasında kalır.' },
-  { id: 'tcp', name: 'TCP bölme', text: 'Paket adın ortasından iki TCP parçasına bölünür.' },
-  { id: 'disorder', name: 'Sıra bozma', text: 'İlk bayt TTL=1 ile yolda düşer, sonra yeniden gider; filtre parçaları karışık görür.' },
-  { id: 'sni', name: 'SNI bayt bayt', text: 'Adın her harfi ayrı bir TCP parçası olur.' },
-  { id: 'oob', name: 'Acil veri (OOB)', text: 'Fazladan bir bayt "acil veri" olarak eklenir: sunucu onu atar, filtre atmaz ve paketi tanıyamaz.' },
-];
-
 // Kademeli yarış örneği (ms): her satır bir deneme
 export const RACE = [
   { name: 'TLS kaydı bölme', start: 0, end: 52, res: 'kesildi' },

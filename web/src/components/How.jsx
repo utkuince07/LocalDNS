@@ -1,19 +1,5 @@
 import PacketScene from './PacketScene.jsx';
-import { RACE, STRATS } from '../data.js';
-
-const MAX = 240; // zaman ekseni (ms)
-
-// ClientHello'nun baytları: ad kısmı vurgulu, kesim noktası işaretli
-function HelloStrip() {
-  const cells = ['16', '03', '01', '02', '00', '01', '…', 'd', 'i', 's', 'c', 'o', 'r', 'd', '.', 'c', 'o', 'm', '…'];
-  return (
-    <div className="strip" aria-hidden="true">
-      {cells.map((c, i) => (
-        <span key={i} className={`${i >= 7 && i <= 17 ? 'nm' : ''} ${i === 10 ? 'cut' : ''}`}>{c}</span>
-      ))}
-    </div>
-  );
-}
+import { RACE } from '../data.js';
 
 export default function How() {
   return (
@@ -36,21 +22,20 @@ export default function How() {
           <article className="hcard">
             <h3>2. Okunamayan ilk paket</h3>
             <p>Bağlantının ilk paketi adın ortasından bölünür ya da araya filtreyi şaşırtan bir bayt girer. Sunucu paketi eksiksiz alır.</p>
-            <HelloStrip />
-            <ul className="strats">{STRATS.map((s) => <li key={s.id} title={s.text}>{s.name}</li>)}</ul>
+            <div className="dnsv" aria-label="Bölünmüş ilk paket">
+              <div className="mid"><span>1. parça</span><b>16 03 01 … disc</b><small>filtre yarım ad görür</small></div>
+              <div className="ok"><span>2. parça</span><b>ord.com …</b><small>sunucu birleştirir</small></div>
+            </div>
           </article>
           <article className="hcard">
             <h3>3. En hızlı yöntem kazanır</h3>
             <p>Yöntemler kademeli yarışla denenir: kesilen yöntemin yerine hemen sıradaki geçer, ilk cevap alan kazanır ve o site için hatırlanır.</p>
-            <div className="race" aria-label="Örnek yarış">
+            <div className="dnsv sm" aria-label="Örnek yarış">
               {RACE.map((r) => (
-                <div key={r.name} className={`rr ${r.win ? 'win' : r.res === 'kesildi' ? 'cut' : 'stop'}`}>
-                  <span>{r.name}</span>
-                  <div className="rt"><i style={{ left: `${(r.start / MAX) * 100}%`, width: `${((r.end - r.start) / MAX) * 100}%` }} /></div>
-                  <b>{r.res}</b>
+                <div key={r.name} className={r.win ? 'ok' : r.res === 'kesildi' ? 'bad' : 'mid'}>
+                  <span>{r.name}</span><b>{r.win ? 'kazandı' : r.res}<em>{r.end - r.start} ms</em></b>
                 </div>
               ))}
-              <small className="rax">0 ms<span>{MAX} ms</span></small>
             </div>
           </article>
         </div>

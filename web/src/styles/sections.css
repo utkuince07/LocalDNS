@@ -76,23 +76,14 @@
 .dnsv .bad{background:#ffe9e3;color:#8c2a12}
 .dnsv .bad b{text-decoration:line-through;text-decoration-thickness:2px}
 .dnsv .ok{background:#d7f5ee;color:#06463e}
-.strip{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto;padding-top:8px}
-.strip span{font:500 13px/1 var(--mono);padding:8px 5px;min-width:24px;text-align:center;border-radius:6px;background:#eef4f2;color:var(--pmut);position:relative}
-.strip span.nm{background:#d7f5ee;color:#06463e}
-.strip span.cut{margin-right:12px}
-.strip span.cut::after{content:"";position:absolute;right:-9px;top:-5px;bottom:-5px;width:2px;background:var(--coral);border-radius:2px}
-.strats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
-.strats li{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--pink);color:#d7f5ee}
-.race{display:grid;gap:7px;margin-top:auto;padding-top:8px}
-.rr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.6em;gap:10px;align-items:center;font-size:13px}
-.rr span{font-weight:600;color:var(--pink)}
-.rr b{font-weight:600;text-align:right;white-space:nowrap}
-.rt{position:relative;height:12px;border-radius:6px;background:#eef4f2}
-.rt i{position:absolute;top:0;bottom:0;border-radius:6px;background:#c3d4d0}
-.rr.cut .rt i{background:var(--coral)}.rr.cut b{color:#b03a1d}
-.rr.win .rt i{background:#14b8a3}.rr.win b{color:#06463e}
-.rr.stop b{color:var(--pmut)}
-.rax{display:flex;justify-content:space-between;font-size:13px;color:var(--pmut);margin:0 6.6em 0 calc(7.5em + 10px);padding-right:10px}
+.dnsv .mid{background:#eef4f2;color:var(--pink)}
+.dnsv.sm{gap:6px}
+.dnsv.sm div{padding:9px 14px}
+.dnsv.sm b{font:600 13px var(--sans,inherit);grid-row:auto;display:flex;gap:10px;align-items:baseline;white-space:nowrap}
+.dnsv.sm em{font:500 12px var(--mono);font-style:normal;opacity:.7}
+.dnsv.sm .bad b{text-decoration:none}
+.dnsv b{white-space:nowrap}
+.dnsv span{white-space:nowrap}
 
 /* uygulama demosu */
 .demo2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px 64px;align-items:center}
@@ -226,8 +217,6 @@
   .read{max-width:180px;padding:7px 10px}
   .ab{height:500px}
   .facts div{grid-template-columns:minmax(0,1fr);gap:2px}
-  .rr{grid-template-columns:6.4em minmax(0,1fr) 6em;gap:8px}
-  .rax{margin:0 6em 0 calc(6.4em + 8px);padding-right:8px}
 }
 @media(prefers-reduced-motion:reduce){
   .pkt.p1{display:none}
