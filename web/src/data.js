@@ -4,7 +4,7 @@ const REPO = import.meta.env.VITE_REPO || '';
 const REL = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '';
 export const APP = {
   // Sürüm adı Pages derlemesinde son GitHub sürümünden alınır
-  version: (import.meta.env.VITE_VERSION || 'v2.0.16').replace(/^v/, ''),
+  version: (import.meta.env.VITE_VERSION || '').replace(/^v/, ''),
   // Son sürümün yayın tarihi (Pages derlemesinde verilir); yoksa gösterilmez
   released: import.meta.env.VITE_DATE || '', os: 'Windows 10 ve 11 (64 bit)',
   file: REL + 'LocalDNS.zip', setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',

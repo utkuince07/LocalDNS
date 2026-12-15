@@ -231,7 +231,7 @@ export default function AppDemo({ demo }) {
 
             {grp('Uygulama', ['upd', 'look', 'file', 'fix'])}
             {show('upd') && <div className={`sc ${flash ? 'fl' : ''}`}>
-              {head('upd', 'Güncelleme', <small className="dim">v{APP.version}</small>)}
+              {head('upd', 'Güncelleme', <small className="dim">{APP.version ? `v${APP.version}` : ''}</small>)}
               <p>{upd === 'latest' ? <><span className="okc">En son sürümü kullanıyorsun.</span> Yeni sürüm gelince sağ üstteki ışık turuncu yanar; "Bu sürümü kur" onu indirir, doğrular ve kurar.</> : 'Kendiliğinden bir şey indirilmez. Denetle; yeni sürüm varsa burada görünür.'}</p>
               <button className="dbtn" onClick={demo.checkUpdate} disabled={upd === 'checking'}>{upd === 'checking' ? 'Denetleniyor…' : 'Güncellemeleri denetle'}</button>
             </div>}

@@ -21,7 +21,7 @@ export default function Hero({ demo }) {
           <p className="lead">LocalDNS kendi bilgisayarında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Sunucu yok, hesap yok.</p>
           <DownloadButtons />
           <ul className="trust" aria-label="Sürüm ve güven bilgileri">
-            <li><b>v{APP.version}</b>{date && <span> · {date}</span>}</li>
+            {APP.version && <li><b>v{APP.version}</b>{date && <span> · {date}</span>}</li>}
             <li><Icon name="code" size={16} />Açık kaynak (MIT)</li>
             <li><Icon name="block" size={16} />Telemetri yok</li>
             {APP.github && <li><a href={APP.github}>GitHub'da kaynak kodu</a></li>}
