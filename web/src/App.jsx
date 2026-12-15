@@ -3,13 +3,10 @@ import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import How from './components/How.jsx';
 import Demo from './components/Demo.jsx';
-import SiteTest from './components/SiteTest.jsx';
-import Adblock from './components/Adblock.jsx';
 import Features from './components/Features.jsx';
 import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
-import Cta from './components/Cta.jsx';
 import Footer from './components/Footer.jsx';
 import { useAppDemo } from './useAppDemo.js';
 
@@ -24,13 +21,10 @@ export default function App() {
         <Hero demo={demo} />
         <How />
         <Demo demo={demo} />
-        <SiteTest />
-        <Adblock />
         <Features />
         <Transparency />
         <Install />
         <Faq />
-        <Cta />
       </main>
       <Footer />
     </>

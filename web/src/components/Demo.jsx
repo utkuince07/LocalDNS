@@ -3,7 +3,7 @@ import TrayMenu from './TrayMenu.jsx';
 import { MODES } from '../data.js';
 
 const FACTS = [
-  ['Kurulum isteğe bağlı', "LocalDNS-Setup.exe ile kur ya da zip'teki tek dosyayı kurmadan aç."],
+  ['Kolay kurulum', "LocalDNS-Setup.exe Başlat menüsüne ekler, Ayarlar › Uygulamalar'dan kaldırılır."],
   ['Tepside çalışır', 'Pencereyi kapatınca saatin yanına iner, bağlantı açık kalır. Yandaki menüyü dene.'],
   ['Ayarlar', 'DNS sunucusu, reklam engelleyici, zararlı site koruması ve site testi tek sayfada.'],
   ['Kendini günceller', 'Sağ üstteki ışık yeşilse en son sürümdesin; turuncuysa yeni sürüm tek tıkla kurulur.'],

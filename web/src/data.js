@@ -12,10 +12,10 @@ export const APP = {
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
   issue: REPO ? `https://github.com/${REPO}/issues/new?template=hata.yml` : '',
-  discuss: REPO ? `https://github.com/${REPO}/discussions` : '',
+  discuss: REPO ? `https://github.com/${REPO}/issues/new?template=soru.yml` : '',
 };
 
-// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta kurulum dosyası (LocalDNS-Setup.exe; zip Kurulum bölümünde).
+// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta kurulum dosyası (LocalDNS-Setup.exe).
 // Mac'te Apple Silicon (arm64) dosyası; Intel için kurulum bölümünde ayrı bağlantı var. iPhone / iPad için
 // sürüm yok: kurulum bölümüne gider.
 export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
@@ -76,26 +76,6 @@ export const SITETEST = [
   ['Yöntemsiz (doğrudan)', 'bağlantı kesildi', 'bad'],
 ];
 
-export const VERDICTS = [
-  { k: 'ok', t: 'Yalnızca DNS engeli', d: 'LocalDNS açar.' },
-  { k: 'ok', t: 'Ada (SNI) bakan engel', d: 'Çalışan yöntemler listelenir; tünel onları kullanır.' },
-  { k: 'bad', t: 'Hiçbir yöntem işe yaramadı', d: 'Sağlayıcının filtresi bu yöntemleri tanıyor.' },
-  { k: 'bad', t: 'Siteye bağlanılamıyor', d: 'IP engeli. Bunu DNS ya da bölme aşamaz.' },
-];
-
-
-// Reklam engelleyici: uygulamadaki karttaki gibi
-export const ADBLOCK = {
-  points: [
-    { k: 'ok', t: 'Tarayıcıda ve uygulamalarda', d: 'Reklam ve izleme adreslerinin bağlantısı DNS\'te kesilir; reklam hiç yüklenmez. Windows\'ta ve Android\'de.' },
-    { k: 'ok', t: 'Normal ya da Güçlü liste', d: 'Normal ~174 bin adres, siteleri bozma ihtimali çok düşük. Güçlü ~235 bin adres; bazı siteleri de engelleyebilir.' },
-    { k: 'ok', t: 'İzin verilen siteler', d: 'Açılmayan bir siteyi listeye yaz, alt adresleriyle birlikte engellenmez. Discord hiçbir zaman engellenmez.' },
-    { k: 'ok', t: 'Zararlı site koruması', d: 'Ayrı bir anahtar: bilinen dolandırıcılık, oltalama (sahte banka / giriş sayfası) ve virüs dağıtan ~263 bin siteye bağlanmadan keser.' },
-    { k: 'bad', t: 'Kesemedikleri', d: 'YouTube video reklamları ve Instagram akışındaki sponsorlu gönderiler gibi içerikle aynı adresten gelen reklamlar.' },
-  ],
-  rows: [['doubleclick.net', 'engellendi', 'bad'], ['googlesyndication.com', 'engellendi', 'bad'], ['discord.com', 'geçti', 'ok'], ['app-measurement.com', 'engellendi', 'bad']],
-};
-
 // Ayarlardaki diğer özellikler: hepsi isteğe bağlı, açılışta başlatma varsayılan olarak kapalı
 export const FEAT_CATS = [
   { id: 'baglanti', label: 'Bağlantı' },
@@ -105,36 +85,35 @@ export const FEAT_CATS = [
 ];
 
 export const FEATURES = [
+  { icon: 'block', cat: 'araclar', title: 'Reklam ve zararlı site engeli', text: 'İstersen reklam, izleyici ve bilinen dolandırıcılık / oltalama sitelerini bağlanmadan önce DNS\'te keser. Listeler açınca indirilir, haftada bir yenilenir; ikisi ayrı anahtardır.' },
+  { icon: 'scan', cat: 'araclar', title: 'Site testi', text: 'Bir sitenin adresini yaz: sağlayıcının DNS\'iyle şifreli DNS\'i karşılaştırır, her bölme yöntemini dener ve engelin türünü sade bir cümleyle söyler.' },
   { icon: 'power', cat: 'kullanim', title: 'Açılışta başlat', text: 'İstersen Windows açılınca tepside başlar, uygulama açılınca bağlanır. Anahtar varsayılan olarak kapalı: kapalıyken LocalDNS\'i sen açarsın.' },
   { icon: 'bolt', cat: 'baglanti', title: 'En hızlı DNS', text: '"Hızı ölç" her DNS sunucusunun cevap süresini gösterir. "Otomatik seç" açıksa her bağlanışta en hızlı iki sunucu kullanılır.' },
   { icon: 'shield', cat: 'baglanti', title: 'Bağlantı uyarıları', text: 'Bağlantı koparsa ve geri gelirse bildirim gösterir. DNS kuralı başka bir program tarafından silinirse ya da telefonda motor durursa kendiliğinden yeniden kurar.' },
   { icon: 'head', cat: 'baglanti', title: 'Ses doğrudan gider', text: 'Discord ses sunucuları güvenli DNS ile bulunur, ses doğrudan bağlanır. Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz; gecikme ana sayfada ms olarak görünür.' },
   { icon: 'check', cat: 'araclar', title: 'Tek dokunuşla izin', text: 'Loglar\'daki "Son engellenenler" listesi reklam engelleyicinin kestiği adresleri gösterir. Bozulan site için "İzin ver"e basarsın, yeniden bağlanmadan açılır.' },
   { icon: 'menu', cat: 'araclar', title: 'Sorun raporu', text: 'Tek tuşla sürüm, sistem, ayar özeti ve son kayıtlar panoya kopyalanır. Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora girmez.' },
-  { icon: 'pc', cat: 'kullanim', title: 'Kısayol tuşu', text: 'İstersen Ctrl+Alt+D pencereyi açmadan bağlar ya da keser (varsayılan kapalı).' },
   { icon: 'phone', cat: 'platform', title: 'Ağa göre bağlan', text: 'Android\'de yalnızca Wi‑Fi\'de ya da yalnızca mobil veride çalışır, öbür ağda duraklar. Bildirim engellenen reklam sayısını gösterir ve oradan tek dokunuşla kesilir.' },
   { icon: 'scan', cat: 'araclar', title: 'İstatistik', text: 'Son 7 günde engellenen reklam ve zararlı siteler, en çok engellenen adresler ve tünelden açılan siteler. Sayılar yalnızca senin cihazında tutulur.' },
   { icon: 'apps', cat: 'platform', title: 'Seçtiğim uygulamalar', text: 'Android\'de yalnızca seçtiğin uygulamalar (ör. bir tarayıcı ve Discord) LocalDNS\'ten geçer; bankacılık gibi diğerleri hiç etkilenmez.' },
   { icon: 'globe', cat: 'kullanim', title: 'Açık tema ve 16 dil', text: 'Koyu, açık ya da sistemin temasına uyan görünüm. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Arapça, Çince, Japonca, Hintçe ve diğer çok konuşulan dillerde.' },
   { icon: 'shield', cat: 'baglanti', title: 'Yedek DNS yolları', text: 'DoH engellenirse kendiliğinden DNS-over-TLS’e, IPv6’ya ya da başka bir güvenli DNS sağlayıcısına geçer. Hiçbiri cevap vermezse internet kesilmesin diye son çare olarak sağlayıcının DNS’ini kullanır ve bunu uyarıyla söyler; şifreli DNS geri gelince kendiliğinden döner.' },
   { icon: 'bolt', cat: 'kullanim', title: 'Anlık hız', text: 'Bağlıyken ana sayfada Discord\'un ve tünelden açılan sitelerin indirme / yükleme hızı küçük bir grafikle görünür.' },
-  { icon: 'check', cat: 'kullanim', title: 'Yenilikler', text: 'Güncellemeden sonraki ilk açılışta o sürümde nelerin değiştiği küçük bir pencerede bir kez gösterilir.' },
   { icon: 'pc', cat: 'platform', title: 'Linux ve macOS', text: 'Terminal\'de sudo ./localdns ile başlar, arayüz tarayıcıda açılır. Sistemin DNS\'ini yönlendirir, kesince eski haline getirir.' },
-  { icon: 'scan', cat: 'kullanim', title: 'Modern görünüm', text: 'Ana ekran bağlantı durumuna göre renk alır; vurgu rengini sen seçersin (Android 12+\'da duvar kâğıdından gelir, Windows 11\'de pencere Mica ile yarı saydam). Ayarlarda arama, gruplar ve süzülebilen log zaman çizelgesi. Ek kütüphane yok, bellek kullanımı aynı.' },
   { icon: 'check', cat: 'baglanti', title: 'Discord sorun giderici', text: 'Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord\'un adreslerini, sohbet bağlantısını, resim sunucusunu ve ses sunucusunu sırayla dener; sorunun nerede olduğunu ve ne yapman gerektiğini sade bir cümleyle söyler.' },
   { icon: 'bolt', cat: 'baglanti', title: 'Yöntemleri ağa göre hatırlar', text: 'Hangi sitede hangi bölme yönteminin çalıştığı cihazda, her ağ (ev Wi‑Fi’ı, mobil veri, iş yeri) için ayrı saklanır; uygulama yeniden açılınca ya da başka bir sağlayıcıya geçince siteler yöntem aramadan, ilk denemede açılır. Bir hafta kullanılmayan bilgi unutulur, Onarım hepsini sıfırlar.' },
   { icon: 'phone', cat: 'platform', title: 'Android TV', text: 'Aynı APK Android TV ve TV kutularında da çalışır: TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir, geri tuşu açık pencereyi kapatır.' },
-  { icon: 'pc', cat: 'platform', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 sürümü (LocalDNS-arm64.zip): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
-  { icon: 'undo', cat: 'baglanti', title: 'Her şeyi geri alır', text: "DNS kuralı ve proxy ayarı bağlanınca yazılır, çalıştığı her bağlanışta denetlenir. Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken hepsi kaldırılır; program çökerse bir sonraki açılışta kendisi temizler." },
+  { icon: 'pc', cat: 'platform', title: 'Windows on ARM', text: 'Snapdragon işlemcili dizüstüler için ayrı ARM64 kurulumu (LocalDNS-Setup-arm64.exe): öykünme olmadan, daha hızlı ve daha az pille çalışır.' },
+  { icon: 'undo', cat: 'kullanim', title: 'Her şeyi geri alır', text: "DNS kuralı ve proxy ayarı bağlanınca yazılır, çalıştığı her bağlanışta denetlenir. Bağlantıyı kesince, Çıkış'ı seçince ya da Windows kapanırken hepsi kaldırılır; program çökerse bir sonraki açılışta kendisi temizler." },
   { icon: 'tray', cat: 'kullanim', title: 'Sistem tepsisinde', text: 'Pencereyi kapatınca LocalDNS saatin yanındaki tepsiye iner, bağlantı açık kalır. Sağ tık menüsünden bağlanıp kesebilirsin.' },
   { icon: 'down', cat: 'kullanim', title: 'Kendini günceller', text: "Sağ üstteki ışık yeşilse en son sürümdesin, turuncuysa yeni sürüm var: dokununca uygulamanın içinde indirilir, doğrulanır ve kurulur. Windows, Android, Linux ve macOS'ta." },
-  { icon: 'pc', cat: 'platform', title: 'Kurulum isteğe bağlı', text: "LocalDNS-Setup.exe programı Program Files'a kurar, Başlat menüsüne ekler; Ayarlar › Uygulamalar'dan kaldırılınca bütün ayarlar geri alınır. İstersen zip'teki tek dosyayı kurmadan da açabilirsin." },
+  { icon: 'pc', cat: 'platform', title: 'Kurulum isteğe bağlı', text: "LocalDNS-Setup.exe programı Program Files'a kurar, Başlat menüsüne ekler; Ayarlar › Uygulamalar'dan kaldırılınca bütün ayarlar geri alınır." },
   { icon: 'copy', cat: 'araclar', title: 'Ayarları taşı', text: 'Ayarlarını bir dosyaya kaydet, başka bir bilgisayara ya da telefona aktar. Windows, Android, Linux ve macOS aynı dosyayı kullanır.' },
 ];
 
 export const INSTALL = [
-  { title: 'İndir', text: 'Kurmak istersen LocalDNS-Setup.exe’yi, kurmadan kullanmak istersen LocalDNS.zip’i indir.' },
-  { title: 'Aç', text: 'Setup’ı aç, yönetici iznine "Evet" de ve kurulumu onayla: Başlat menüsüne eklenir, Ayarlar › Uygulamalar’dan kaldırılır. Zip’te: ayıkla, LocalDNS.exe’ye çift tıkla.' },
+  { title: 'İndir', text: 'LocalDNS-Setup.exe’yi indir (Snapdragon işlemcili dizüstülerde ARM64 kurulumu).' },
+  { title: 'Aç', text: 'Setup’ı aç, yönetici iznine "Evet" de ve kurulumu onayla: Başlat menüsüne eklenir, Ayarlar › Uygulamalar’dan kaldırılır.' },
   { title: 'Bağlan', text: "Güç düğmesine bas: Discord ve engelli siteler birlikte açılır. Discord'u ya da tarayıcıyı tamamen kapatıp yeniden aç." },
 ];
 
@@ -149,13 +128,13 @@ export const ANDROID_INSTALL = [
 // Şeffaflık: LocalDNS'in internete çıktığı her yer (kaynak kodundan; yeni bir bağlantı eklenirse burası da güncellenir)
 export const TRANSPARENCY = {
   goes: [
-    { icon: 'server', to: 'Seçtiğin güvenli DNS sağlayıcısı', when: 'Bağlıyken, her adres çözümünde', what: 'Çözülecek site adı, şifreli (DoH, gerekirse DoT). Varsayılan Cloudflare; Google, Quad9, AdGuard ya da kendi adresin. Sağlayıcı sorulan adları görür, bu yüzden sunucuyu sen seçersin. Seçtiğin sağlayıcıya ulaşılamazsa diğer güvenli DNS sağlayıcılarına geçilir.' },
-    { icon: 'globe', to: 'İnternet sağlayıcının DNS\'i', when: 'Bağlıyken', what: 'Bir adın engelli olup olmadığını anlamak ve engelsiz sitelerin sana en yakın sunucusunu bulmak için site adı sorulur. Sağlayıcının LocalDNS olmadan da gördüğü bilgidir. Şifreli DNS sunucularının hiçbirine ulaşılamazsa, internet kesilmesin diye bütün adlar geçici olarak buraya sorulur; uygulama bunu uyarıyla söyler.' },
+    { icon: 'server', to: 'Seçtiğin güvenli DNS sağlayıcısı', when: 'Bağlıyken, her adres çözümünde', what: 'Çözülecek site adı, şifreli. Varsayılan Cloudflare; Google, Quad9, AdGuard ya da kendi adresin. Sağlayıcı sorulan adları görür, bu yüzden sunucuyu sen seçersin.' },
+    { icon: 'globe', to: 'İnternet sağlayıcının DNS\'i', when: 'Bağlıyken', what: 'Bir adın engelli olup olmadığını anlamak için site adı sorulur; sağlayıcının LocalDNS olmadan da gördüğü bilgidir. Şifreli DNS\'e hiç ulaşılamazsa geçici olarak buraya sorulur ve uygulama bunu söyler.' },
     { icon: 'arrow', to: 'Açtığın siteler ve Discord', when: 'Her bağlantıda', what: 'Bağlantı doğrudan siteye gider. Arada LocalDNS\'in ya da başka birinin sunucusu yoktur.' },
-    { icon: 'down', to: 'GitHub: yeni sürüm denetimi', when: 'Uygulama açılınca ve birkaç saatte bir', what: 'Yalnızca "yeni sürüm var mı?" sorusu. Kendiliğinden hiçbir şey indirilmez; F-Droid ve Homebrew sürümlerinde güncellemeyi mağaza yapar.' },
-    { icon: 'block', to: 'Reklam ve zararlı site listeleri', when: 'Yalnızca bu anahtarları açtıysan, haftada bir', what: 'Listeler GitHub\'dan (yedeği GitLab) indirilir. Hangi sitelere girdiğin gönderilmez; eşleştirme cihazında yapılır.' },
+    { icon: 'down', to: 'GitHub: yeni sürüm denetimi', when: 'Uygulama açılınca ve birkaç saatte bir', what: 'Yalnızca "yeni sürüm var mı?" sorusu. Sen onaylamadan hiçbir şey indirilmez.' },
+    { icon: 'block', to: 'Reklam ve zararlı site listeleri', when: 'Yalnızca bu anahtarları açtıysan, haftada bir', what: 'Listeler GitHub\'dan indirilir. Girdiğin siteler gönderilmez; eşleştirme cihazında yapılır.' },
     { icon: 'head', to: 'Discord ses sunucusu', when: 'Bağlıyken', what: 'Ana sayfadaki gecikme (ms) için küçük bir ölçüm paketi.' },
-    { icon: 'menu', to: 'GitHub hata kaydı', when: 'Yalnızca "GitHub\'da bildir"e basarsan', what: 'Tarayıcıda dolu bir form açılır; göndermeden önce okur, istediğini silersin.' },
+    { icon: 'menu', to: 'GitHub hata kaydı', when: 'Yalnızca "GitHub\'da bildir"e basarsan', what: 'Dolu bir form açılır; göndermeden önce okur, istediğini silersin.' },
   ],
   never: ['Kullanım istatistiği ya da telemetri', 'Ziyaret ettiğin sitelerin listesi', 'Cihaz ya da reklam kimliği', 'Otomatik çökme raporu', 'Hesap, e-posta, telefon numarası'],
   local: ['Ayarların', 'Son 7 günün sayıları (İstatistik)', 'Hangi sitede hangi bölme yönteminin çalıştığı', 'Kayıtlar (Loglar)'],
@@ -180,18 +159,12 @@ export const REQS = ['Windows 10 ya da 11, 64 bit (x64 ya da ARM64)', "Microsoft
 
 export const FAQ = [
   { id: 'smartscreen', q: 'Windows "bilgisayarınızı korudu" diyor. Virüs mü?', a: 'Hayır. LocalDNS henüz bir kod imzalama sertifikasıyla imzalanmadığı için Windows yeni ve az indirilen dosyalarda bu uyarıyı (SmartScreen) gösterir. "Ek bilgi"ye, sonra "Yine de çalıştır"a bas. Dosyalar GitHub Actions ile bu depodaki açık koddan derlenir; sürüm sayfasındaki SHA256SUMS.txt ile doğrulayabilirsin. Ücretsiz imza için SignPath Foundation\'a başvuruldu; imzalı sürüm çıkınca bu uyarı azalır.' },
-  { q: 'Telefonda da çalışıyor mu?', a: 'Evet, Android sürümü var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },
-  { q: 'Linux\'ta çalışıyor mu?', a: 'Evet, 64 bit Linux için (x86_64 ve arm64) sürüm var. Tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca sistemin DNS\'i LocalDNS\'e yönlendirilir (systemd-resolved varsa geçici bir ayar dosyasıyla, yoksa /etc/resolv.conf ile); kesince eski hali geri gelir. Uygulama içi güncelleme ve açılışta başlatma Linux\'ta da var.' },
-  { q: 'Mac\'te çalışıyor mu?', a: 'Evet, macOS 11 ve üstü için Apple Silicon (M1 ve sonrası) ve Intel sürümü var. Terminal\'de tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır. Bağlanınca Wi‑Fi ve Ethernet\'in DNS\'i 127.0.0.1 yapılır, kesince eski değerler geri konur. Terminal\'deki kurulum komutuyla ya da Homebrew ile kurarsan macOS engeli çıkmaz; tarayıcıyla indirdiysen klasörde bir kez xattr -dr com.apple.quarantine . demen gerekir (uygulama Apple\'a ücretli imzalatılmadı). Uygulama içi güncelleme ve açılışta başlatma Mac\'te de var.' },
+  { q: 'Telefonda, Linux\'ta ya da Mac\'te çalışıyor mu?', a: 'Evet. Linux ve macOS\'ta tek komutla kurup sudo localdns ile başlatırsın, arayüz tarayıcıda açılır; komutlar Kurulum bölümünde. Android sürümü de var (7.0 ve üstü). Telefonda yalnızca kendi içinde çalışan bir yerel VPN açar: Discord ve tarayıcı dahil bütün uygulamalar LocalDNS\'ten geçer; istersen Ayarlar\'dan yalnızca seçtiğin uygulamalarla sınırlayabilirsin. Ses doğrudan gider.' },
   { q: 'Bağlıyken oyunda (CS2 vb.) ping yükseliyor ya da paket kaybı oluyor.', a: 'LocalDNS ses ve oyun paketlerine dokunmaz: yalnızca DNS sorularını ve HTTPS bağlantılarının ilk paketini işler. 2.0.29 ile eski ses düzeltmesi (zapret) tamamen kaldırıldı; kurulu kaldıysa uygulama onu ilk açılışta durdurup siler. Bağlıyken yapılan denetim de Windows\'un DNS önbelleğini boşaltmaz. Sorun sürüyorsa uygulamayı güncelle.' },
   { q: 'Discord uygulamasında ses hâlâ bağlanmıyor.', a: 'Önce Discord\'u tamamen kapatıp (sağ alttaki simgeden "Discord\'dan çık") yeniden aç ve LocalDNS\'in bağlı olduğundan emin ol. Discord\'daki "Hizmet Kalitesi Yüksek Paket Önceliği" seçeneğini kapatmak da yardımcı olur.' },
-  { q: 'Bilgisayarımın DNS ayarı değişiyor mu?', a: "Kalıcı olarak hayır. Bağlıyken bütün adresler LocalDNS'in güvenli DNS'inden çözülür ve tarayıcıya bir proxy betiği verilir. Bağlantıyı kesince hepsi geri alınır." },
   { q: 'Engelli bir site hâlâ açılmıyor.', a: "Tarayıcıyı tamamen kapatıp yeniden aç; tarayıcının kendi VPN'i ve \"DNS-over-HTTPS / güvenli DNS\" ayarı kapalı olsun. Ana sayfadaki Tarayıcı satırı \"Proxy'yi kullanıyor\" demeli. Sonra Ayarlar > Site testi'ne (Android'de Loglar sekmesinde) sitenin adresini yaz: engelin türünü ve hangi yöntemin çalıştığını söyler. \"Siteye bağlanılamıyor\" derse site IP adresinden engellenmiştir; bunu LocalDNS aşamaz." },
   { q: 'Bir hata buldum, nasıl bildiririm?', a: 'Uygulamada Loglar > Sorun raporu > "GitHub\'da bildir"e bas. Tarayıcıda GitHub açılır ve sürüm, sistem, ayarların özeti ve son kayıtlar hazır doldurulmuş olur; ne olduğunu birkaç cümleyle yazıp gönderirsin (GitHub hesabı gerekir). Ziyaret ettiğin siteler rapora girmez. Uygulama açılmıyorsa aşağıdaki "Sorun bildir" bağlantısını kullan.' },
   { q: 'Reklam engelleyici her reklamı keser mi?', a: 'Sitelerin ve uygulamaların çoğundaki reklam ve izleyicileri keser, çünkü onları sunan adreslere bağlanılamaz. YouTube video reklamları ve Instagram/Facebook akışındaki reklamlar içerikle aynı adresten geldiği için kesilemez. Tarayıcıda "güvenli DNS" (Android\'de Ayarlar › Ağ › Özel DNS) açıksa tarayıcı LocalDNS\'i atlar; kapalı olmalı.' },
-  { q: 'Bilgisayar ya da telefon açılınca kendiliğinden başlar mı?', a: 'Yalnızca sen istersen. Ayarlar > Başlangıç ve uyarılar\'da "Windows açılınca başlat" ve "Açılınca bağlan" anahtarları var (Android\'de yalnızca "Uygulama açılınca bağlan"); hepsi varsayılan olarak kapalı. Kapalıyken LocalDNS\'i her zamanki gibi elle açıp bağlanırsın. Android\'in "Her zaman açık VPN" ayarı da desteklenir.' },
-  { q: 'Reklam engelleyici bir siteyi bozdu, ne yapmalıyım?', a: 'Loglar sekmesindeki "Son engellenenler" listesinde o sitenin adresini bul ve "İzin ver"e bas; yeniden bağlanmaya gerek kalmadan açılır. Sorun sürerse "Sorun raporunu kopyala" ile raporu GitHub\'daki sorun kaydına yapıştırabilirsin; rapora ziyaret ettiğin siteler girmez.' },
-  { q: 'Zararlı site koruması neyi engeller?', a: 'Bilinen dolandırıcılık, oltalama (sahte banka ya da giriş sayfası) ve virüs dağıtan siteleri, bağlanmadan önce DNS\'te keser. Liste Hagezi\'nin Threat Intelligence Feeds listesidir (~263 bin adres), açınca indirilir ve haftada bir yenilenir. Reklam engelleyiciden ayrı bir anahtardır.' },
   { q: 'Nasıl güncellerim?', a: 'Uygulamanın sağ üstündeki ışık yeşilse en son sürümü kullanıyorsun, turuncu yanıyorsa yeni sürüm var. Işığa dokunup "Bu sürümü kur" de: sürüm uygulamanın içinde indirilir, sağlama toplamıyla doğrulanır ve kurulur; ayarların korunur. Android ilk seferde bir kez kurulum izni ister. Android\'de yeni sürüm çıkınca uygulama kapalıyken de bildirim gelir; istersen Ayarlar\'dan kapatabilirsin.' },
-  { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için .exe dosyasını silmen yeterli. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
+  { q: 'Nasıl tamamen kapatırım ya da kaldırırım?', a: "Tepsi simgesine sağ tıklayıp Çıkış'ı seç; bütün kurallar geri alınır. Kaldırmak için Ayarlar › Uygulamalar'dan LocalDNS'i kaldır ya da uygulamada Ayarlar'daki \"Kaldır\"a bas. İnternet bozulursa Ayarlar'daki \"DNS'i onar\" düğmesini kullan." },
 ];

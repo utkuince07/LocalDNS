@@ -1,8 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Soru sor / fikir öner (Discussions)
-    url: https://github.com/utkuince07/LocalDNS/discussions
-    about: Kurulum ve kullanım soruları, öneriler ve sağlayıcında neyin işe yaradığı burada konuşulur.
   - name: Güvenlik açığı bildir
     url: https://github.com/utkuince07/LocalDNS/security/advisories/new
     about: Güvenlik sorunlarını herkese açık kayıt yerine gizli olarak bildir (bkz. SECURITY.md).

@@ -1,0 +1,16 @@
+name: Soru sor / fikir öner
+description: Kurulum ya da kullanım sorusu, öneri veya sağlayıcında neyin işe yaradığı
+labels: [soru]
+body:
+  - type: textarea
+    id: soru
+    attributes:
+      label: Sorun ya da fikrin
+      description: Ne yapmak istediğini ve ne olduğunu birkaç cümleyle yaz.
+    validations:
+      required: true
+  - type: input
+    id: sistem
+    attributes:
+      label: Cihaz ve sağlayıcı (isteğe bağlı)
+      placeholder: "ör. Windows 11, Türk Telekom"

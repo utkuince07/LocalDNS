@@ -198,7 +198,7 @@ Yönetici izni yalnızca Windows'un DNS kurallarını yazmak için kullanılır.
 çalıştırılmaz. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
 </details>
 
-Burada cevabını bulamadığın bir soru ya da bir fikrin varsa [**Discussions**](../../discussions)'a yaz; bir şey bozuksa
+Burada cevabını bulamadığın bir soru ya da bir fikrin varsa [**soru kaydı aç**](../../issues/new?template=soru.yml); bir şey bozuksa
 [hata kaydı aç](../../issues/new/choose). Hangi sağlayıcıda neyin işe yaradığını paylaşmak başkalarına da yardımcı olur.
 
 ## Geliştirme
@@ -282,9 +282,9 @@ your own Windows PC (x64 or ARM64), Android phone / TV, Linux machine or Mac. No
   kept on-device, in-app updates, start at login, disconnect alerts, selected-apps mode and Android TV support on
   Android, accent colors with Mica (Windows 11) and Material You (Android 12+), 16 UI languages, settings export.
 - **Install:** download from [Releases](../../releases/latest) (Windows: `LocalDNS-Setup.exe` installs to Program Files
-  and can be removed from Settings › Apps; the zip runs without installing), or
+  and can be removed from Settings › Apps), or
   `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
-- **Questions and ideas:** [Discussions](../../discussions).
+- **Questions and ideas:** [open a question issue](../../issues/new?template=soru.yml).
 
 ### Code signing policy
 
