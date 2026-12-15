@@ -51,6 +51,8 @@
 [data-theme=light] .mic{background:rgba(255,255,255,.6);box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgba(6,48,44,.06)}
 [data-theme=light] .m-discord .mic{background:rgba(255,255,255,.55)}
 [data-theme=light] .cic{background:rgba(13,148,136,.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.8)}
+[data-theme=light] .trust li{background:rgba(0,0,0,.03);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+[data-theme=light] .ssnote kbd{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
 [data-theme=light] .ssnote{background:rgba(245,176,65,.14);box-shadow:inset 0 0 0 1px rgba(183,121,31,.25)}
 [data-theme=light] .qa.open{box-shadow:var(--gshadow),0 0 0 1px rgba(13,148,136,.35)}
 [data-theme=light] .note{--gtint:rgba(13,148,136,.1)}
