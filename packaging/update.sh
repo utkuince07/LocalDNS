@@ -20,7 +20,7 @@ cat > Formula/localdns.rb <<RB
 # Bu dosya her sürümde packaging/update.sh ile yeniden yazılır.
 class Localdns < Formula
   desc "Secure DNS, Discord and blocked sites without a VPN server"
-  homepage "https://utkuince07.github.io/LocalDNS/"
+  homepage "https://localdns.vercel.app/"
   version "$V"
   license "MIT"
 
@@ -105,7 +105,7 @@ Publisher: LocalDNS
 PublisherUrl: https://github.com/$REPO
 PublisherSupportUrl: https://github.com/$REPO/issues
 PackageName: LocalDNS
-PackageUrl: https://utkuince07.github.io/LocalDNS/
+PackageUrl: https://localdns.vercel.app/
 License: MIT
 LicenseUrl: https://github.com/$REPO/blob/main/LICENSE
 ShortDescription: VPN'siz Discord, erişim engelli siteler, güvenli DNS ve reklam engelleme.

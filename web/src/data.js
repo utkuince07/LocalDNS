@@ -1,11 +1,11 @@
 // Sitedeki bütün metinler: yalnızca uygulamanın gerçekten yaptıkları.
-// Pages derlemesinde VITE_REPO=kullanıcı/depo verilir; indirmeler GitHub Releases'tan gelir.
+// Depo adı ve son sürüm derlemede verilir (bkz. vite.config.js); indirmeler GitHub Releases'tan gelir.
 const REPO = import.meta.env.VITE_REPO || '';
 const REL = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '';
 export const APP = {
-  // Sürüm adı Pages derlemesinde son GitHub sürümünden alınır
+  // Sürüm adı derlemede son GitHub sürümünden alınır
   version: (import.meta.env.VITE_VERSION || '').replace(/^v/, ''),
-  // Son sürümün yayın tarihi (Pages derlemesinde verilir); yoksa gösterilmez
+  // Son sürümün yayın tarihi (derlemede verilir); yoksa gösterilmez
   released: import.meta.env.VITE_DATE || '', os: 'Windows 10 ve 11 (64 bit)',
   file: REL + 'LocalDNS.zip', setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: 'Android 7.0 ve üstü',
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
@@ -160,7 +160,7 @@ export const TRANSPARENCY = {
   ],
   never: ['Kullanım istatistiği ya da telemetri', 'Ziyaret ettiğin sitelerin listesi', 'Cihaz ya da reklam kimliği', 'Otomatik çökme raporu', 'Hesap, e-posta, telefon numarası'],
   local: ['Ayarların', 'Son 7 günün sayıları (İstatistik)', 'Hangi sitede hangi bölme yönteminin çalıştığı', 'Kayıtlar (Loglar)'],
-  site: 'Bu site GitHub Pages\'te durur: çerez, analiz aracı ve reklam yok; yazı tipleri de siteyle birlikte gelir.',
+  site: 'Bu site Vercel\'de durur: çerez, analiz aracı ve reklam yok; yazı tipleri de siteyle birlikte gelir.',
 };
 
 export const LINUX_INSTALL = [

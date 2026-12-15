@@ -4,7 +4,7 @@
 # Bu dosya her sürümde packaging/update.sh ile yeniden yazılır.
 class Localdns < Formula
   desc "Secure DNS, Discord and blocked sites without a VPN server"
-  homepage "https://utkuince07.github.io/LocalDNS/"
+  homepage "https://localdns.vercel.app/"
   version "2.0.33"
   license "MIT"
 

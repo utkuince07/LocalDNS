@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><b>⬇ İndir</b></a> ·
-  <a href="https://utkuince07.github.io/LocalDNS/">Web sitesi</a> ·
+  <a href="https://localdns.vercel.app/">Web sitesi</a> ·
   <a href="#özellikler">Özellikler</a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
@@ -76,7 +76,7 @@ Bütün sürümler: [Releases](../../releases).
 - **Ayarları taşı:** ayarlar bir dosyaya kaydedilir; bütün platformlar aynı dosyayı kullanır.
 - **Arayüz:** ayarlarda arama ve gruplar, süzülebilen log zaman çizelgesi, anlık hız grafiği, güncelleme sonrası
   yenilikler, ilk açılış tanıtımı. Animasyonlar CSS ile; ek kütüphane yok.
-- **Şeffaflık:** internete çıkılan her yer [sitede](https://utkuince07.github.io/LocalDNS/#seffaflik) tek tek yazılı. Telemetri yok.
+- **Şeffaflık:** internete çıkılan her yer [sitede](https://localdns.vercel.app/#seffaflik) tek tek yazılı. Telemetri yok.
 - **Kapatınca her şey geri alınır.** Windows'ta kurulum isteğe bağlı: zip'teki tek `.exe` olduğu gibi çalışır.
 
 </details>
@@ -139,8 +139,8 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
 ```
 
 <p align="center">
-  <a href="https://utkuince07.github.io/LocalDNS/"><img src="docs/screenshots/site-cam.png" width="720" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>
-  <sub>Adım adım anlatım: <a href="https://utkuince07.github.io/LocalDNS/">utkuince07.github.io/LocalDNS</a></sub>
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-cam.png" width="720" alt="LocalDNS web sitesi: ilk paketin sağlayıcı filtresinden geçişini gösteren sahne"></a><br>
+  <sub>Adım adım anlatım: <a href="https://localdns.vercel.app/">localdns.vercel.app</a></sub>
 </p>
 
 <details><summary><b>Teknik ayrıntılar</b></summary>
@@ -189,7 +189,7 @@ kapanırken kaldırılır. Program çökerse bir sonraki açılışta kendisi te
 
 Hayır. LocalDNS'in sunucusu yok, hesap istemez, istatistik göndermez. Dış bağlantılar: DNS sorguları için seçtiğin
 DNS sunucusu (varsayılan Cloudflare), yeni sürüm denetimi ve açtıysan reklam / zararlı site listelerinin haftalık
-indirilmesi. Ayrıntılı liste: [Şeffaflık](https://utkuince07.github.io/LocalDNS/#seffaflik).
+indirilmesi. Ayrıntılı liste: [Şeffaflık](https://localdns.vercel.app/#seffaflik).
 </details>
 
 <details><summary><b>Yönetici izni güvenli mi?</b></summary>
@@ -224,7 +224,7 @@ cd web && npm ci && npm run dev   # tanıtım sitesi
 | `desktop/` | Windows penceresi ve sistem tepsisi (Rust + Tauri); `LocalDNS.exe`'nin içine gömülür |
 | `ui.html` | Masaüstü arayüzü (Windows penceresi; Linux / macOS'ta tarayıcıda) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
-| `web/` | Tanıtım sitesi (React + Vite), GitHub Pages'te yayınlanır |
+| `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |
 | `packaging/` | Homebrew, winget, F-Droid ve kod imzası notları |
 | `docs/` | Kullanım notları, ekran görüntüleri |
 
@@ -251,7 +251,7 @@ Windows sürümleri için ücretsiz kod imzalama [SignPath.io](https://about.sig
   göndermez. Çalışması için yaptığı bağlantılar: seçilen şifreli DNS sunucusu (adres çözümü), internet sağlayıcısının DNS'i
   (engel algılama; şifreli DNS'e ulaşılamazsa uyarıyla son çare), açılan siteler ve Discord (doğrudan), GitHub'da yeni sürüm
   denetimi, yalnızca açılırsa reklam / zararlı site listelerinin indirilmesi. Telemetri, kullanım istatistiği ve çökme raporu
-  yoktur. Tam liste: [Şeffaflık](https://utkuince07.github.io/LocalDNS/#seffaflik).
+  yoktur. Tam liste: [Şeffaflık](https://localdns.vercel.app/#seffaflik).
 
 ## Teşekkürler
 
@@ -304,4 +304,4 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
   server (name resolution), the internet provider's DNS (block detection; last-resort fallback with a warning when no
   encrypted DNS is reachable), the sites and Discord servers you open (directly), GitHub for update checks, and, only if
   enabled, ad / malicious-site list downloads. No telemetry, usage statistics or crash reports. Full list:
-  [Transparency](https://utkuince07.github.io/LocalDNS/#seffaflik).
+  [Transparency](https://localdns.vercel.app/#seffaflik).

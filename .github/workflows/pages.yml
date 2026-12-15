@@ -1,15 +1,12 @@
-# web/ klasöründeki siteyi GitHub Pages'te yayınlar. İndirme düğmeleri bu deponun son sürümüne bağlanır.
-# Bir kez: Settings > Pages > Source: "GitHub Actions".
-name: Web sitesi
+# Site artık Vercel'de: https://localdns.vercel.app (main'e her gönderimde Vercel kendisi derler).
+# Eski GitHub Pages adresi (utkuince07.github.io/LocalDNS) eski bağlantılar kırılmasın diye yeni adrese yönlendirir;
+# #bölüm bağlantıları da korunur (#seffaflik, #kurulum…).
+name: Web sitesi (eski adres yönlendirmesi)
 
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
-  workflow_run:            # her sürümden sonra sitedeki sürüm yazısı güncellensin
-    workflows: ["Sürüm"]
-    types: [completed]
-  # "release" olayı kullanılmaz: etiket üzerinde çalışır ve Pages ortamı yalnızca main'den yayına izin verir
+    paths: ['.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,30 +21,35 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - name: Son sürümün adı ve tarihi
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Yönlendirme sayfası
         run: |
-          echo "VITE_VERSION=$(gh api repos/${{ github.repository }}/releases/latest -q .tag_name || true)" >> "$GITHUB_ENV"
-          echo "VITE_DATE=$(gh api repos/${{ github.repository }}/releases/latest -q .published_at || true)" >> "$GITHUB_ENV"
-      - run: npm run build
-        env:
-          VITE_REPO: ${{ github.repository }}
+          mkdir -p out
+          cat > out/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <title>LocalDNS: site taşındı</title>
+          <meta name="robots" content="noindex">
+          <link rel="canonical" href="https://localdns.vercel.app/">
+          <meta property="og:title" content="LocalDNS: Discord'a ve engelli sitelere VPN'siz bağlan">
+          <meta property="og:image" content="https://localdns.vercel.app/og.png">
+          <meta property="og:url" content="https://localdns.vercel.app/">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta http-equiv="refresh" content="0; url=https://localdns.vercel.app/">
+          <script>location.replace('https://localdns.vercel.app/' + location.hash)</script>
+          </head>
+          <body style="font-family:system-ui,sans-serif;background:#061b1c;color:#e8faf6;padding:40px">
+          <p>LocalDNS'in sitesi taşındı: <a style="color:#2dd4bf" href="https://localdns.vercel.app/">localdns.vercel.app</a></p>
+          </body>
+          </html>
+          HTML
+          cp out/index.html out/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web/dist
+          path: out
 
   deploy:
     needs: build

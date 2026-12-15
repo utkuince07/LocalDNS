@@ -2,9 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 
-// Depo ve son sürüm bilgisi: GitHub Pages iş akışı bunları ortam değişkeniyle verir. Verilmezse (Vercel ya da
-// elle derleme) depo adı varsayılandır, son sürümün adı ve tarihi derleme sırasında GitHub'dan bir kez sorulur;
-// ulaşılamazsa sürüm, sürüm iş akışının depoya yazdığı Homebrew tarifinden okunur (tarihsiz).
+// Depo ve son sürüm bilgisi ortam değişkeniyle verilebilir. Verilmezse (Vercel ya da elle derleme) depo adı
+// varsayılandır, son sürümün adı ve tarihi derleme sırasında GitHub'dan bir kez sorulur; ulaşılamazsa sürüm, sürüm iş akışının depoya yazdığı Homebrew tarifinden okunur (tarihsiz).
 const REPO = process.env.VITE_REPO || 'utkuince07/LocalDNS';
 
 async function latestRelease() {
