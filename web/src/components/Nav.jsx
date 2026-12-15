@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import { NAV, myDownload } from '../data.js';
+import { NAV, goInstall, myDownload } from '../data.js';
 
 export default function Nav() {
   const [active, setActive] = useState('');
@@ -71,7 +71,7 @@ export default function Nav() {
           aria-label={light ? 'Koyu temaya geç' : 'Açık temaya geç'} title={light ? 'Koyu tema' : 'Açık tema'}>
           <Icon name={light ? 'moon' : 'sun'} size={20} />
         </button>
-        <a className="btn sm" href={dl.href} download={dl.file || undefined} title={dl.label}><Icon name="down" size={18} />İndir</a>
+        <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title="Kurulum ve indirme"><Icon name="down" size={18} />İndir</a>
         <button ref={toggleBtn} className="burger" aria-expanded={open} aria-controls="mmenu"
           aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} onClick={() => setOpen((o) => !o)}>
           <Icon name={open ? 'close' : 'menu'} size={22} />

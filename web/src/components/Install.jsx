@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icons.jsx';
 import PTabs from './PTabs.jsx';
 import { APP, ANDROID_INSTALL, BREW_CMD, INSTALL, INSTALL_CMD, LINUX_INSTALL, MAC_INSTALL, REQS, myDownload } from '../data.js';
@@ -57,7 +57,13 @@ function Panel({ os }) {
         <a className="btn sm ghost" href={APP.fileArm} download title="Snapdragon işlemcili Windows dizüstüleri"><Icon name="down" size={18} />ARM64 zip</a>
       </div>
       <div className="req">{REQS.map((r) => <span key={r}><Icon name="check" size={18} />{r}</span>)}</div>
-      <p className="ssnote"><Icon name="info" size={18} /><span>Windows "bilgisayarınızı korudu" derse <b>Ek bilgi › Yine de çalıştır</b>'a bas: dosya henüz imzalı olmadığı için çıkar. <a href="#smartscreen">Ayrıntı</a></span></p>
+      <div className="ssnote" role="note">
+        <Icon name="info" size={18} />
+        <div>
+          <b>Windows uyarı verirse</b>
+          <span>"Bilgisayarınızı korudu" ekranında <kbd>Ek bilgi</kbd> › <kbd>Yine de çalıştır</kbd>'a bas. Dosya henüz imzalı olmadığı için çıkar. <a href="#smartscreen">Ayrıntı</a></span>
+        </div>
+      </div>
     </>
   );
 }
@@ -65,6 +71,12 @@ function Panel({ os }) {
 export default function Install() {
   const mine = myDownload().os;
   const [os, setOs] = useState(PLATFORMS.some((p) => p.id === mine) ? mine : 'windows');
+  // Üstteki Linux/macOS düğmeleri ve menüdeki İndir buradaki sekmeyi seçer
+  useEffect(() => {
+    const on = (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); };
+    window.addEventListener('ld:os', on);
+    return () => window.removeEventListener('ld:os', on);
+  }, []);
   return (
     <section className="band tint" id="kurulum">
       <div className="wrap">

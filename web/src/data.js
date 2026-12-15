@@ -31,6 +31,14 @@ export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.use
   return { os: 'windows', href: APP.setup, label: 'Windows için indir', file: true };
 }
 
+// Kurulum bölümüne in ve o sistemin sekmesini aç (Linux/macOS'ta komutlar orada)
+export function goInstall(os) {
+  if (typeof window === 'undefined') return;
+  if (os) window.dispatchEvent(new CustomEvent('ld:os', { detail: os }));
+  document.getElementById('kurulum')?.scrollIntoView();
+  history.replaceState(null, '', '#kurulum');
+}
+
 export const NAV = [
   { id: 'nasil', label: 'Nasıl çalışır' },
   { id: 'uygulama', label: 'Uygulama' },
