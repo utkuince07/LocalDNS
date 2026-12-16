@@ -131,6 +131,7 @@ function Set-LocalPac {
   $on = (([int]$chk[0]) -band 4) -ne 0
   Write-Host "Tarayici icin proxy betigi ayarlandi: $url"
   Write-Host ("Windows proxy durumu: kurulum betigi " + $(if ($on) { 'ACIK' } else { 'KAPALI (ayar tutmadi)' }) + ", bayraklar=" + $chk[0] + ", adres=" + $chk[1])
+  if (-not $on) { throw 'Windows proxy ayarini kabul etmedi' }  # basarili sayilmasin: arayuz durumu dogru gostersin
 }
 
 # Eski surumler yalnizca AutoConfigURL degerini yaziyordu; bize aitse kaldir.

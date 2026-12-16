@@ -16,7 +16,7 @@
   <a href="#kurulum">Kurulum</a> ·
   <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
   <a href="#sık-sorulanlar">SSS</a> ·
-  <a href="#english">English</a>
+  <a href="README.en.md"><b>English</b></a>
 </p>
 
 <table align="center">
@@ -150,6 +150,7 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
   DNS'ine sorulur; sağlayıcı adı bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve yerel
   dinleyiciden bölünerek açılır. Tarayıcıya ayrıca bir proxy betiği (PAC) verilir. DNS kuralı ve proxy ayarı doğrudan
   Windows'a yazılır (PowerShell yok), her bağlanışta kuralın çalıştığı denetlenir.
+  Her değişiklikte CI gerçek bir Windows makinesinde bağlanıp keser ve geride hiçbir ayar kalmadığını denetler.
 - **Engelsiz siteler hızlı kalır:** adresler farklı çıkınca sağlayıcının sunucusunun o site için geçerli bir TLS
   sertifikası sunup sunmadığına bakılır; sunuyorsa site engelli sayılmaz ve yakındaki sunucu kullanılır.
 - **Bölme yöntemleri:** TLS kaydını bölme, TCP'den bölme, sıra bozma (TTL), SNI'yı bayt bayt bölme ve "acil veri"
@@ -215,6 +216,7 @@ Android için ayrıca JDK 17+, `curl`, `unzip`, `zip`.
 android/build.sh          # Android: LocalDNS.apk (ilk seferde Android araçlarını indirir)
 go build -o localdns .    # Linux / macOS: localdns (-dry ile sistem ayarına dokunmaz)
 go test ./...             # motor testleri
+go test -tags e2e -run E2E -v .   # Windows, yönetici: gerçek bağlan / kes denemesi
 cd web && npm ci && npm run dev   # tanıtım sitesi
 ```
 
@@ -272,19 +274,9 @@ bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Ya
 ## English
 
 **LocalDNS** opens Discord (text, voice, video) and blocked websites in Turkey **without a VPN**. It runs entirely on
-your own Windows PC (x64 or ARM64), Android phone / TV, Linux machine or Mac. No servers, no accounts, no telemetry. MIT licensed.
+your own Windows PC, Android phone / TV, Linux machine or Mac. No servers, no accounts, no telemetry. MIT licensed.
 
-- **How:** names are resolved over encrypted DNS (DoH; falls back to DoT, IPv6 and other providers), and the first
-  packet of HTTPS connections is split so SNI-based DPI can't read it. The working method is learned per site and per
-  network, and remembered across restarts. If no encrypted DNS answers, it falls back to the provider's DNS (with a
-  warning) so the internet keeps working. Voice and game packets are never touched.
-- **Extras:** ad blocker, malicious site protection, a Discord troubleshooter, site test, DNS speed test, statistics
-  kept on-device, in-app updates, start at login, disconnect alerts, selected-apps mode and Android TV support on
-  Android, accent colors with Mica (Windows 11) and Material You (Android 12+), 16 UI languages, settings export.
-- **Install:** download from [Releases](../../releases/latest) (Windows: `LocalDNS-Setup.exe` installs to Program Files
-  and can be removed from Settings › Apps), or
-  `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
-- **Questions and ideas:** [open a question issue](../../issues/new?template=soru.yml).
+👉 **Full English documentation with screenshots: [README.en.md](README.en.md)** · Website: [localdns.vercel.app](https://localdns.vercel.app/) (Türkçe / English)
 
 ### Code signing policy
 
