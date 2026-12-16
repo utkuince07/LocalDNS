@@ -119,6 +119,7 @@ func TestE2EConnectDisconnect(t *testing.T) {
 	}
 	if f, u, ok := pacGet(); !ok || f&flagAutoProxyURL == 0 || !isOurPac(u) {
 		t.Errorf("tarayıcı proxy betiği ayarlanmamış: bayrak=%d adres=%q", f, u)
+		pacDiag(t)
 	} else {
 		resp, err := http.Get(u)
 		if err != nil {
@@ -172,6 +173,7 @@ func TestE2ERestoreAfterCrash(t *testing.T) {
 		t.Fatalf("kural yazılamadı: %v", err)
 	}
 	if err := pacOnNative(); err != nil {
+		pacDiag(t)
 		t.Fatalf("proxy ayarı yazılamadı: %v", err)
 	}
 	if ourRules(t) == 0 || !hasLeftovers() {
@@ -181,6 +183,43 @@ func TestE2ERestoreAfterCrash(t *testing.T) {
 		t.Error("sysRestore başarısız")
 	}
 	checkClean(t, pacFlags0, pacURL0)
+}
+
+// pacDiag: proxy ayarının bütün kaynaklarını kayda yazar (Windows ayarı tutmazsa nedenini görmek için)
+func pacDiag(t *testing.T) {
+	t.Helper()
+	for _, fo := range []uint32{optFlagsUI, optFlags} {
+		opts := []inetOpt{{Option: fo}, {Option: optAutoConfigURL}}
+		t.Logf("WinINet seçenek %d: ok=%v bayrak=%d", fo, inetCall(false, opts), uint32(opts[0].Value))
+	}
+	for _, kp := range []struct {
+		root registry.Key
+		path string
+	}{{registry.LOCAL_MACHINE, `SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings`},
+		{registry.CURRENT_USER, `SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings`},
+		{registry.LOCAL_MACHINE, `SOFTWARE\Policies\Microsoft\Internet Explorer\Control Panel`},
+		{registry.CURRENT_USER, inetSettings}} {
+		k, err := registry.OpenKey(kp.root, kp.path, registry.QUERY_VALUE)
+		if err != nil {
+			t.Logf("%s: %v", kp.path, err)
+			continue
+		}
+		names, _ := k.ReadValueNames(0)
+		for _, n := range names {
+			if v, _, err := k.GetIntegerValue(n); err == nil {
+				t.Logf("%s\\%s = %d", kp.path, n, v)
+			} else if v, _, err := k.GetStringValue(n); err == nil {
+				t.Logf("%s\\%s = %q", kp.path, n, v)
+			}
+		}
+		k.Close()
+	}
+	if k, err := registry.OpenKey(registry.CURRENT_USER, inetSettings+`\Connections`, registry.QUERY_VALUE); err == nil {
+		if b, _, err := k.GetBinaryValue("DefaultConnectionSettings"); err == nil && len(b) > 8 {
+			t.Logf("DefaultConnectionSettings bayrak baytı = %d", b[8])
+		}
+		k.Close()
+	}
 }
 
 func checkClean(t *testing.T, pacFlags0 int, pacURL0 string) {
