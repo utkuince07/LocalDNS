@@ -340,3 +340,9 @@
 .themeb:active{transform:scale(.94)}
 [data-theme=light] .themeb{background:rgba(255,255,255,.6)}
 [data-theme=light] .themeb:hover{background:#fff}
+.langb{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 11px;font:600 13px/1 inherit;letter-spacing:.04em}
+.langb .ico{opacity:.8}
+.mmenu .mlang{display:none}
+.navin .narrow{display:none}
+@media(max-width:420px){.navin .wide{display:none}.navin .narrow{display:inline}}
+@media(max-width:620px){.navin .langb{display:none}.mmenu .mlang{display:flex;align-items:center;gap:8px}}

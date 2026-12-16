@@ -9,13 +9,14 @@ import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
 import Footer from './components/Footer.jsx';
 import { useAppDemo } from './useAppDemo.js';
+import { t } from './i18n.js';
 
 export default function App() {
   const demo = useAppDemo(); // canlı demo durumu: pencere ve tepsi menüsü aynı durumu paylaşır
   return (
     <>
       <Backdrop />
-      <a className="skip" href="#icerik">İçeriğe geç</a>
+      <a className="skip" href="#icerik">{t('İçeriğe geç', 'Skip to content')}</a>
       <Nav />
       <main id="icerik">
         <Hero demo={demo} />

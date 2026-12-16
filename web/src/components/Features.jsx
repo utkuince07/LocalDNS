@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icon from './Icons.jsx';
 import PTabs from './PTabs.jsx';
 import { FEATURES, FEAT_CATS } from '../data.js';
+import { t } from '../i18n.js';
 
 // Ayarlardaki diğer özellikler: dört gruba ayrılmış, hepsi isteğe bağlı
 export default function Features() {
@@ -10,9 +11,9 @@ export default function Features() {
   return (
     <section className="band tint" id="ozellikler">
       <div className="wrap">
-        <h2>Başka neler var?</h2>
-        <p className="lead mt">Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.</p>
-        <PTabs items={tabs} value={cat} onChange={setCat} label="Özellik grupları" idPrefix="oz" />
+        <h2>{t('Başka neler var?', 'What else is there?')}</h2>
+        <p className="lead mt">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
+        <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />
         <div className="grid3 fgrid" role="tabpanel" id={`oz-p-${cat}`} aria-labelledby={`oz-t-${cat}`} key={cat}>
           {FEATURES.filter((f) => f.cat === cat).map((f, i) => (
             <article className="card lift" key={f.title} style={{ '--d': `${i * 45}ms` }}>

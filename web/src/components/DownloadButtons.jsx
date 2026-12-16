@@ -1,5 +1,6 @@
 import Icon from './Icons.jsx';
 import { APP, goInstall, myDownload } from '../data.js';
+import { t } from '../i18n.js';
 
 // Dört sistemin indirme düğmeleri: ziyaretçinin cihazına uygun olan tam genişlikte öne çıkar, diğerleri altında.
 // Sayfanın üstünde ve altında aynı bileşen kullanılır; yeni bir sistem eklenince ikisi birden güncellenir.
@@ -21,7 +22,7 @@ export default function DownloadButtons({ dark = false }) {
   const alt = dark ? 'btn big dark' : 'btn big ghost';
   return (
     <div className="dlrow dlset">
-      <Btn b={main} cls="btn big"><Icon name="down" />{main.label} için indir</Btn>
+      <Btn b={main} cls="btn big"><Icon name="down" />{t(`${main.label} için indir`, `Download for ${main.label}`)}</Btn>
       {alts.map((a) => <Btn key={a.os} b={a} cls={alt}><Icon name={a.icon} />{a.label}</Btn>)}
     </div>
   );

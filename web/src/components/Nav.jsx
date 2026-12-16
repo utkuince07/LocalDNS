@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { NAV, goInstall, myDownload } from '../data.js';
+import { LANGS, lang, setLang, t } from '../i18n.js';
 
 export default function Nav() {
   const [active, setActive] = useState('');
@@ -16,6 +17,7 @@ export default function Nav() {
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
   };
   const dl = myDownload();
+  const other = LANGS.find(([id]) => id !== lang);
   const panel = useRef(null);
   const toggleBtn = useRef(null);
 
@@ -61,24 +63,31 @@ export default function Nav() {
   }, [open]);
 
   return (
-    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''}`} aria-label="Ana menü">
+    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
         <div className="links">
           {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
         </div>
         <button className="themeb" onClick={toggleTheme} aria-pressed={light}
-          aria-label={light ? 'Koyu temaya geç' : 'Açık temaya geç'} title={light ? 'Koyu tema' : 'Açık tema'}>
+          aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
           <Icon name={light ? 'moon' : 'sun'} size={20} />
         </button>
-        <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title="Kurulum ve indirme"><Icon name="down" size={18} />İndir</a>
+        <button className="themeb langb" onClick={() => setLang(other[0])} lang={other[0]}
+          aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
+          <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>
+        </button>
+        <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>
         <button ref={toggleBtn} className="burger" aria-expanded={open} aria-controls="mmenu"
-          aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} onClick={() => setOpen((o) => !o)}>
+          aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
           <Icon name={open ? 'close' : 'menu'} size={22} />
         </button>
       </div>
       <div id="mmenu" ref={panel} className="mmenu" hidden={!open}>
         {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
+        <a href="#top" className="mlang" lang={other[0]} onClick={(e) => { e.preventDefault(); setLang(other[0]); }}>
+          <Icon name="globe" size={18} />{other[1]}
+        </a>
       </div>
     </nav>
   );

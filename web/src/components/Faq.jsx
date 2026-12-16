@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icons.jsx';
 import { FAQ } from '../data.js';
+import { t } from '../i18n.js';
 
 export default function Faq() {
   const [open, setOpen] = useState(0);
@@ -18,8 +19,8 @@ export default function Faq() {
     <section className="band" id="sss">
       <div className="wrap faq">
         <div>
-          <h2>Sık sorulan sorular</h2>
-          <p className="lead mt">Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.</p>
+          <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
+          <p className="lead mt">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
         </div>
         <div className="acc">
           {FAQ.map((f, i) => {
