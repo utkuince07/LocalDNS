@@ -378,6 +378,32 @@ public class MainActivity extends Activity {
             ed.apply();
         }
 
+        // Android 13+: hızlı ayar kutucuğunu uygulamanın içinden ekleme isteği (TV'de hızlı ayar yok)
+        @JavascriptInterface
+        public boolean canAddTile() {
+            return ok() && Build.VERSION.SDK_INT >= 33
+                    && !a.getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+        }
+
+        @JavascriptInterface
+        public void addTile() {
+            if (!canAddTile()) return;
+            a.runOnUiThread(() -> {
+                try {
+                    android.app.StatusBarManager sb = a.getSystemService(android.app.StatusBarManager.class);
+                    sb.requestAddTileService(new android.content.ComponentName(a, ToggleTile.class), "LocalDNS",
+                            android.graphics.drawable.Icon.createWithResource(a, R.drawable.ic_stat), a.getMainExecutor(),
+                            r -> {
+                                // 1: zaten ekli, 2: eklendi; 0: kullanıcı eklemedi (sessiz geçilir)
+                                String m = r == 2 ? L.t("Kutucuk hızlı ayarlara eklendi.", "Tile added to quick settings.")
+                                        : r == 1 ? L.t("Kutucuk zaten hızlı ayarlarda.", "The tile is already in quick settings.") : "";
+                                if (!m.isEmpty()) android.widget.Toast.makeText(a, m, android.widget.Toast.LENGTH_SHORT).show();
+                            });
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
         // Android'in VPN ayarları ("Her zaman açık VPN" buradan açılır)
         @JavascriptInterface
         public void openVpnSettings() {

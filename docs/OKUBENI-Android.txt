@@ -29,6 +29,8 @@ KULLANIM
 
 İPUCU: Bildirim panelini aşağı çekin, kalem (düzenle) simgesine dokunun ve
 "LocalDNS" kutucuğunu ekleyin. Böylece tek dokunuşla bağlanıp kesersiniz.
+Android 13 ve üstünde Ayarlar > Başlangıç ve uyarılar > "Hızlı ayarlara kutucuk
+ekle" düğmesi bunu tek dokunuşla yapar.
 
 SEKMELER
 Ana sayfa, Ayarlar, İstatistik, Loglar ve Yardım arasında üstteki

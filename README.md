@@ -70,7 +70,7 @@ Bütün sürümler: [Releases](../../releases).
 - **DNS hız ölçümü:** her sunucunun cevap süresi; **Otomatik seç** ile her bağlanışta en hızlı iki sunucu.
 - **Açılışta başlat / açılınca bağlan** (varsayılan kapalı), **bağlantı uyarıları** ve kendiliğinden yeniden bağlanma.
 - **Windows:** sistem tepsisi, isteğe bağlı **Ctrl+Alt+D** kısayolu, ARM64 sürümü.
-- **Android:** hızlı ayar kutucuğu, ana ekran widget'ı, canlı bildirim, **ağa göre bağlan** (yalnızca Wi‑Fi / mobil veri),
+- **Android:** hızlı ayar kutucuğu (Android 13+'te Ayarlar'dan tek dokunuşla eklenir), ana ekran widget'ı, canlı bildirim, **ağa göre bağlan** (yalnızca Wi‑Fi / mobil veri),
   Her zaman açık VPN, **Seçtiğim uygulamalar**, Özel DNS açıkken de çalışma.
 - **Sorun raporu:** tek tuşla GitHub'da hata kaydı ya da panoya kopyalama; ziyaret ettiğin siteler rapora girmez.
 - **Ayarları taşı:** ayarlar bir dosyaya kaydedilir; bütün platformlar aynı dosyayı kullanır.
