@@ -85,3 +85,25 @@ signtool sign /n "Open Source Developer" /fd sha256 /tr http://time.certum.pl /t
 
 Elle imzalanan exe'ler için zip ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
 özeti oradan okur.
+
+## Microsoft Store (MSIX)
+
+Store paketi Microsoft tarafından imzalanır; kod imzalama sertifikası gerekmez. `.github/workflows/store.yml` her
+sürümden sonra o sürümün Windows dosyalarından `LocalDNS_<sürüm>.msixbundle` üretir (Actions > Microsoft Store paketi >
+son çalışma > Artifacts). Paket tanımı `packaging/msix/AppxManifest.xml`, üretim betiği `packaging/msix/build.ps1`.
+
+Program Store paketinden çalıştığını kendisi anlar (`msix_windows.go`): güncellemeyi Store yapar, uygulamanın kendi
+güncelleyicisi, "Bilgisayara kur" ve açılışta başlatma kapanır.
+
+1. [Partner Center](https://partner.microsoft.com/dashboard)'da geliştirici hesabı aç, "LocalDNS" adını ayır.
+2. Ürün yönetimi > Ürün kimliği sayfasındaki üç değeri depoya değişken (Variables) olarak ekle:
+   `STORE_IDENTITY_NAME`, `STORE_PUBLISHER`, `STORE_PUBLISHER_NAME`. Sonra iş akışını yeniden çalıştır.
+3. Gönderimde paketi yükle. Özel izinler (restricted capabilities) için gerekçe:
+   *LocalDNS bir DNS ve ağ aracıdır. Windows'un DNS kurallarını (NRPT, HKLM) ve tarayıcı proxy ayarını yazmak ve 53.
+   bağlantı noktasını dinlemek için yönetici izni (allowElevation) ve sanallaştırılmamış kayıt defteri
+   (unvirtualizedResources) gerekir; runFullTrust masaüstü uygulaması olduğu içindir. Bağlantı kesilince bütün
+   ayarlar geri alınır.*
+4. Gizlilik politikası adresi: https://localdns.vercel.app/gizlilik.html
+
+Değişkenler eklenmeden üretilen paket deneme kimliğiyle gelir. Store'a yüklenemez ama Geliştirici Modu açık bir
+bilgisayarda `layout-x64` klasöründe `powershell -ExecutionPolicy Bypass -File ..\Dene.ps1` ile denenebilir.

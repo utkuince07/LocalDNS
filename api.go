@@ -229,6 +229,10 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		js(res)
 		return
 	case "/api/autostart":
+		if body.Enabled && !autostartSupported() {
+			js(map[string]string{"error": tr("Bu sürümde açılışta başlatma yok.", "Start at boot isn't available in this version.")})
+			return
+		}
 		if err := setAutostart(body.Enabled); err != nil {
 			js(map[string]string{"error": err.Error()})
 			return

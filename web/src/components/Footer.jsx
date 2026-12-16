@@ -10,6 +10,7 @@ export default function Footer() {
         {APP.github && <a href={APP.github}>GitHub</a>}
         {APP.discuss && <a href={APP.discuss}>Soru sor</a>}
         {APP.issue && <a href={APP.issue}>Sorun bildir</a>}
+        <a href="gizlilik.html">Gizlilik</a>
         <span>Pencere için <a href="https://tauri.app">Tauri</a> kullanır.</span>
       </div>
     </footer>

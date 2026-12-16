@@ -17,6 +17,7 @@ func TestPackageManager(t *testing.T) {
 		"/opt/homebrew/Cellar/localdns/2.0.28/bin/localdns":                                     "brew upgrade localdns",
 		"/home/linuxbrew/.linuxbrew/Cellar/localdns/2.0.28/bin/localdns":                        "brew upgrade localdns",
 		`C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\utkuince07.LocalDNS_x\LocalDNS.exe`: "winget upgrade utkuince07.LocalDNS",
+		`C:\Program Files\WindowsApps\LocalDNS_2.0.34.0_x64__abc\LocalDNS.exe`:                  storeUpdateHint,
 		"/usr/local/bin/localdns":                    "",
 		`C:\Users\a\Downloads\LocalDNS\LocalDNS.exe`: "",
 	} {

@@ -129,7 +129,7 @@ func syncAutostart() {
 	cfgMu.Lock()
 	on := cfg.AutoStart
 	cfgMu.Unlock()
-	if !on {
+	if !on || !autostartSupported() {
 		return
 	}
 	if err := installCopy(); err != nil {
@@ -144,4 +144,5 @@ func syncAutostart() {
 
 func startedHidden() bool { return *autostartFlag }
 
-func autostartSupported() bool { return true }
+// Store paketinde açılışta başlatma yok: Windows paketli programların yönetici izniyle açılışta başlamasına izin vermez
+func autostartSupported() bool { return !storePackaged() }

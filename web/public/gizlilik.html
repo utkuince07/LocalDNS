@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalDNS gizlilik politikası</title>
+<link rel="canonical" href="https://localdns.vercel.app/gizlilik.html">
+<style>
+  :root{color-scheme:dark light}
+  body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:#061b1c;color:#e8faf6}
+  main{max-width:760px;margin:0 auto;padding:48px 22px 64px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+  h2{font-size:19px;margin:34px 0 8px}
+  p,li{color:#b9d6d0}
+  a{color:#2dd4bf}
+  small{color:#8fb1ab}
+  ul{padding-left:20px}
+  li{margin:6px 0}
+  b{color:#e8faf6}
+  @media (prefers-color-scheme:light){body{background:#f4faf8;color:#06201f}p,li{color:#34504c}b{color:#06201f}a{color:#0d9488}small{color:#5b7470}}
+</style>
+</head>
+<body>
+<main>
+  <h1>LocalDNS gizlilik politikası</h1>
+  <small>Son güncelleme: 16 Aralık 2026 · <a href="#en">English below</a></small>
+
+  <p>LocalDNS yalnızca senin cihazında çalışan, açık kaynaklı bir programdır. Hesap, sunucu, reklam ve kullanım
+  istatistiği (telemetri) yoktur. LocalDNS'i geliştirenler senin hakkında hiçbir bilgi toplamaz ve almaz.</p>
+
+  <h2>LocalDNS'in internete çıktığı yerler</h2>
+  <ul>
+    <li><b>Seçtiğin güvenli DNS sağlayıcısı</b> (varsayılan Cloudflare; Google, Quad9, AdGuard ya da kendi adresin):
+      bağlıyken açılan sitelerin adları şifreli olarak sorulur. Sağlayıcı sorulan adları görür; bu yüzden sağlayıcıyı sen seçersin.</li>
+    <li><b>İnternet sağlayıcının DNS'i:</b> bir adın engelli olup olmadığını anlamak için site adı sorulur. Bu, sağlayıcının
+      LocalDNS olmadan da gördüğü bilgidir.</li>
+    <li><b>Açtığın siteler ve Discord:</b> bağlantı doğrudan siteye gider; arada LocalDNS'in ya da başka birinin sunucusu yoktur.</li>
+    <li><b>GitHub:</b> yalnızca "yeni sürüm var mı?" sorusu ve, açtıysan, reklam / zararlı site listelerinin indirilmesi.
+      Ziyaret ettiğin siteler gönderilmez.</li>
+    <li><b>Discord ses sunucusu:</b> ana sayfadaki gecikmeyi (ms) ölçmek için küçük bir ölçüm paketi.</li>
+    <li><b>GitHub hata kaydı:</b> yalnızca "GitHub'da bildir"e basarsan, tarayıcıda dolu bir form açılır; göndermeden önce
+      okuyup istediğini silebilirsin.</li>
+  </ul>
+
+  <h2>Hiç gönderilmeyenler</h2>
+  <ul>
+    <li>Kullanım istatistiği, telemetri ya da otomatik çökme raporu</li>
+    <li>Ziyaret ettiğin sitelerin listesi</li>
+    <li>Cihaz ya da reklam kimliği; hesap, e-posta, telefon numarası</li>
+  </ul>
+
+  <h2>Cihazında kalanlar</h2>
+  <p>Ayarların, son 7 günün sayıları, hangi sitede hangi yöntemin çalıştığı ve kayıtlar yalnızca LocalDNS'in kendi
+  klasöründe durur. Programı kaldırınca ya da klasörü silince hepsi silinir.</p>
+
+  <h2>İletişim</h2>
+  <p>Sorular için: <a href="https://github.com/utkuince07/LocalDNS/issues/new?template=soru.yml">GitHub'da soru aç</a>.
+  Kaynak kodu: <a href="https://github.com/utkuince07/LocalDNS">github.com/utkuince07/LocalDNS</a>.</p>
+
+  <h1 id="en" style="margin-top:56px">LocalDNS privacy policy</h1>
+  <p>LocalDNS is an open-source program that runs only on your device. There are no accounts, servers, ads or usage
+  statistics (telemetry). The developers of LocalDNS do not collect or receive any information about you.</p>
+  <h2>Where LocalDNS connects</h2>
+  <ul>
+    <li><b>The secure DNS provider you choose</b> (Cloudflare by default; Google, Quad9, AdGuard or your own): names of the
+      sites you open are resolved over an encrypted connection. The provider sees those names, which is why you choose it.</li>
+    <li><b>Your internet provider's DNS:</b> asked for a site name to detect whether it is blocked; your provider sees this without LocalDNS too.</li>
+    <li><b>The sites you open and Discord:</b> connections go directly to them, with no LocalDNS or third-party server in between.</li>
+    <li><b>GitHub:</b> only the "is there a new version?" check and, if you turned them on, downloading the ad / malicious-site lists.
+      The sites you visit are never sent.</li>
+    <li><b>Discord voice server:</b> a small probe to show latency (ms) on the home screen.</li>
+    <li><b>GitHub issue:</b> only if you press "Report on GitHub"; a pre-filled form opens in your browser and you can edit it before sending.</li>
+  </ul>
+  <h2>Never sent</h2>
+  <ul><li>Usage statistics, telemetry or automatic crash reports</li><li>The list of sites you visit</li><li>Device or advertising IDs; account, email, phone number</li></ul>
+  <h2>Stored only on your device</h2>
+  <p>Your settings, the last 7 days of counters, which method works for which site, and logs. Uninstalling the app or deleting its folder removes them.</p>
+  <h2>Contact</h2>
+  <p><a href="https://github.com/utkuince07/LocalDNS/issues/new?template=soru.yml">Open a question on GitHub</a>.</p>
+</main>
+</body>
+</html>

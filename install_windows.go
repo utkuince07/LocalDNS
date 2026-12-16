@@ -231,6 +231,9 @@ func runSetup() bool {
 
 // installFromApp: arayüzdeki "Bilgisayara kur": kurar, kurulu programı açar ve bu süreci kapatır
 func installFromApp() error {
+	if storePackaged() {
+		return errors.New(tr("Microsoft Store'dan kuruldu.", "Installed from the Microsoft Store."))
+	}
 	if isInstalled() {
 		return errors.New(tr("LocalDNS zaten kurulu.", "LocalDNS is already installed."))
 	}
@@ -261,7 +264,7 @@ func uninstallFromApp() error {
 }
 
 func installInfo() map[string]any {
-	return map[string]any{"canInstall": true, "installed": isInstalled(), "dir": installDir()}
+	return map[string]any{"canInstall": !storePackaged(), "installed": isInstalled(), "dir": installDir()}
 }
 
 // ---------- Başlat menüsü kısayolu (IShellLinkW, ek kütüphane olmadan) ----------

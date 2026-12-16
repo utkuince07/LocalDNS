@@ -27,6 +27,9 @@ func startUpdate(version string) error {
 	if exe, err := os.Executable(); err == nil && packageManager(exe) != "" {
 		return errors.New(packageManager(exe))
 	}
+	if storePackaged() {
+		return errors.New(storeUpdateHint)
+	}
 	if r.Current {
 		return errors.New("Bu sürümü zaten kullanıyorsunuz")
 	}

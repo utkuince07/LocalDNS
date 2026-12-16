@@ -65,6 +65,8 @@ type updInfo struct {
 
 // packageManager: program bir paket yöneticisinin klasöründeyse onun güncelleme komutu (uygulama kendini
 // değiştirmez; yoksa paket yöneticisi eski sürümü kurulu sanır)
+const storeUpdateHint = "Microsoft Store › Kitaplık"
+
 func packageManager(exe string) string {
 	e := strings.ToLower(strings.ReplaceAll(exe, "\\", "/"))
 	switch {
@@ -72,6 +74,8 @@ func packageManager(exe string) string {
 		return "brew upgrade localdns"
 	case strings.Contains(e, "/microsoft/winget/packages/"):
 		return "winget upgrade utkuince07.LocalDNS"
+	case strings.Contains(e, "/windowsapps/"):
+		return storeUpdateHint // Microsoft Store paketi: güncellemeyi Store yapar
 	}
 	return ""
 }
@@ -241,7 +245,10 @@ func checkUpdate(force bool) updInfo {
 	}
 	u := updInfo{Current: appVersion, Releases: list, Checked: list != nil, Error: errMsg, CanApply: canSelfUpdate}
 	if exe, err := os.Executable(); err == nil && canSelfUpdate {
-		if u.Manager = packageManager(exe); u.Manager != "" {
+		if u.Manager = packageManager(exe); u.Manager == "" && storePackaged() {
+			u.Manager = storeUpdateHint
+		}
+		if u.Manager != "" {
 			u.CanApply = false
 		}
 	}

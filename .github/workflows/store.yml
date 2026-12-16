@@ -1,0 +1,62 @@
+# Microsoft Store paketi (MSIX): her sürümden sonra ya da elle (Actions > Microsoft Store paketi > Run workflow)
+# o sürümün Windows dosyalarından LocalDNS_<sürüm>.msixbundle üretir ve iş akışının çıktısı (artifact) olarak koyar.
+# Store paketi Microsoft tarafından imzalanır; bu yüzden ayrı bir kod imzalama sertifikası gerekmez.
+#
+# Store'a yüklenecek paket için değişkenler (Settings > Secrets and variables > Actions > Variables),
+# Partner Center > Uygulama > Ürün yönetimi > Ürün kimliği sayfasından:
+#   STORE_IDENTITY_NAME   Package/Identity/Name
+#   STORE_PUBLISHER       Package/Identity/Publisher (CN=... ile başlar)
+#   STORE_PUBLISHER_NAME  Package/Properties/PublisherDisplayName
+# Bunlar yoksa paket deneme kimliğiyle üretilir: yalnızca Geliştirici Modu'nda denemek içindir (packaging/msix/Dene.ps1).
+name: Microsoft Store paketi
+
+on:
+  workflow_run:
+    workflows: ['Sürüm']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Sürüm etiketi (ör. v2.0.34); boşsa son sürüm'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sürümün Windows dosyaları
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_IN: ${{ github.event.inputs.tag || github.event.workflow_run.head_branch }}
+        run: |
+          tag="$TAG_IN"
+          [ -n "$tag" ] || tag=$(gh release view --json tagName -q .tagName)
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Geçersiz etiket: $tag"; exit 1; fi
+          mkdir -p win
+          gh release download "$tag" -p LocalDNS-Setup.exe -p LocalDNS-Setup-arm64.exe -p SHA256SUMS.txt -D win
+          (cd win && grep -E ' LocalDNS-Setup(-arm64)?\.exe$' SHA256SUMS.txt | sha256sum -c -)
+          echo "VERSION=${tag#v}" >> "$GITHUB_ENV"
+      - name: MSIX paketleri
+        shell: pwsh
+        env:
+          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          STORE_PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
+        run: |
+          packaging/msix/build.ps1 -Version $env:VERSION -X64 win/LocalDNS-Setup.exe -Arm64 win/LocalDNS-Setup-arm64.exe -Out msix-out
+          Copy-Item packaging/msix/Dene.ps1 msix-out/
+          if (-not $env:STORE_IDENTITY_NAME) { Write-Host '::warning::STORE_IDENTITY_NAME yok: paket deneme kimliğiyle üretildi, Store''a yüklenemez.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocalDNS-store-${{ env.VERSION }}
+          path: |
+            msix-out/*.msixbundle
+            msix-out/layout-*
+            msix-out/Dene.ps1
+          if-no-files-found: error
