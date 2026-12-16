@@ -69,6 +69,22 @@ jobs:
           path: LocalDNS.exe
           retention-days: 7
 
+  e2e:
+    name: Uçtan uca (Windows, bağlan / kes)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Bağlan, denetle, kes, geri alındığını doğrula
+        run: go test -tags e2e -run E2E -count=1 -v -timeout 10m .
+      - name: Kayıt
+        if: always()
+        shell: pwsh
+        run: Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -ErrorAction SilentlyContinue
+
   web:
     name: Web sitesi
     runs-on: ubuntu-latest
