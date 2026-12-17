@@ -28,7 +28,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Sürümün Windows dosyaları
         shell: bash
         env:
@@ -52,7 +52,7 @@ jobs:
           packaging/msix/build.ps1 -Version $env:VERSION -X64 win/LocalDNS-Setup.exe -Arm64 win/LocalDNS-Setup-arm64.exe -Out msix-out
           Copy-Item packaging/msix/Dene.ps1 msix-out/
           if (-not $env:STORE_IDENTITY_NAME) { Write-Host '::warning::STORE_IDENTITY_NAME yok: paket deneme kimliğiyle üretildi, Store''a yüklenemez.' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: LocalDNS-store-${{ env.VERSION }}
           path: |
