@@ -8,6 +8,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -21,6 +22,18 @@ var hostOK = regexp.MustCompile(`^(127\.0\.0\.1|localhost)(:\d+)?$`)
 
 // Pencere kapatma isteği (main_windows.go doldurur)
 var quitFn = func() {}
+
+// quitApp: LocalDNS'i kapatır (pencere / tepsi yoluyla). Pencere hiç açılamadıysa ya da takıldıysa süreç 10 sn
+// sonra ayarları geri alıp kendisi çıkar: güncellemede yeni sürüm eskisinin kapanmasını bekler.
+func quitApp() {
+	quitFn()
+	go func() {
+		time.Sleep(10 * time.Second)
+		applog("[!] Pencere kapanmadı; LocalDNS kendini kapatıyor.")
+		eng.Shutdown()
+		os.Exit(0)
+	}()
+}
 
 func apiHandler(w http.ResponseWriter, r *http.Request) {
 	send := func(code int, ctype, body string) {
@@ -330,7 +343,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	case "/api/quit":
 		js(map[string]bool{"ok": true})
-		go func() { time.Sleep(100 * time.Millisecond); quitFn() }()
+		go func() { time.Sleep(100 * time.Millisecond); quitApp() }()
 		return
 	default:
 		send(404, "text/plain", "yok")

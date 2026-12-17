@@ -189,7 +189,13 @@ func TestGuncellemeUctanUca(t *testing.T) {
 	if r, err := e2ePost(string(k), "/api/update/apply", map[string]string{"version": "1.0.1"}); err != nil || r["error"] != nil {
 		t.Fatalf("ikinci deneme başlamadı: %v %v", err, r)
 	}
-	_ = cmd.Wait() // eski süreç kendini kapatmalı
+	exited := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(exited) }()
+	select { // eski süreç kendini kapatmalı (yeni sürüm onu bekler)
+	case <-exited:
+	case <-time.After(40 * time.Second):
+		t.Fatal("eski sürüm güncellemeden sonra kapanmadı")
+	}
 	var cur any
 	if !until(60*time.Second, func() bool {
 		u, err := e2eUpd(keyFile, false)

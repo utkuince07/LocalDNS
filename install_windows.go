@@ -247,11 +247,7 @@ func installFromApp() error {
 	if err := relaunch(installExe(), args); err != nil {
 		return err
 	}
-	go func() {
-		if quitFn != nil {
-			quitFn()
-		}
-	}()
+	go quitApp()
 	return nil
 }
 

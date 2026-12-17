@@ -109,9 +109,7 @@ func doUpdate(u relInfo) error {
 	applog("[OK] LocalDNS %s kuruldu, yeniden başlatılıyor…", u.Version)
 	setUpdState("yeniden başlatılıyor", "")
 	time.Sleep(700 * time.Millisecond) // arayüz durumu görebilsin
-	if quitFn != nil {
-		quitFn()
-	}
+	quitApp()
 	return nil
 }
 
