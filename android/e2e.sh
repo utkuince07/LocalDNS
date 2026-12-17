@@ -12,7 +12,12 @@ say() { echo "== $*"; }
 bad() { echo "::error::$*"; FAIL=1; }
 sh_() { adb shell "$@" | tr -d '\r'; }
 state() { adb logcat -d -s LocalDNS:I | sed -n 's/.*durum=\([a-z]*\).*/\1/p' | tail -1; }
-vpn_up() { sh_ dumpsys connectivity | grep -q 'Transports: VPN'; }
+vpn_up() { sh_ dumpsys connectivity | grep -qE 'ni\{VPN CONNECTED|Transports: VPN'; }
+click_tile() { # panel açıkken sistem kutucuğu hizmete bağlar; kapalıyken tıklama boşa gidebilir
+  adb shell cmd statusbar expand-settings; sleep 3
+  adb shell cmd statusbar click-tile $TILE; sleep 1
+  adb shell cmd statusbar collapse
+}
 on_state() { [ "$(state)" = "$1" ]; }
 diag() {
   echo "--- teşhis ---"
@@ -26,7 +31,7 @@ wait_until() { # wait_until <saniye> <komut...>
   for _ in $(seq 1 "$n"); do "$@" && return 0; sleep 1; done
   return 1
 }
-resolves() { sh_ ping -c 1 -W 3 "$1" 2>&1 | grep -q "^PING $1 ("; }
+resolves() { reachable "$1"; } # emülatörde ping kullanılamıyor: ad çözülüp 443'e bağlanılabiliyor mu
 reachable() { # TCP 443 bağlantısı (VPN açıkken motorun ağ yığınından geçer)
   sh_ "echo | toybox nc -w 6 $1 443 >/dev/null 2>&1; echo \$?" | tail -1 | grep -q '^0$'
 }
@@ -44,10 +49,9 @@ adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 say "Bağlantı yokken"
 wait_until 60 resolves example.com || bad "emülatörün interneti yok (deneme ortamı)"
 vpn_up && bad "bağlanmadan önce VPN ağı var"
-NC=1; reachable example.com || { NC=0; echo "::warning::emülatörde nc ile bağlantı denenemiyor; TCP denetimi atlanacak"; }
 
 say "Bağlan (kutucuk)"
-sh_ cmd statusbar click-tile $TILE
+click_tile
 if ! wait_until 20 on_state on; then
   echo "::warning::kutucuk 20 saniyede bağlamadı (son durum: '$(state)'); uygulamanın kutucuk yolu doğrudan denenecek"
   diag
@@ -56,27 +60,23 @@ if ! wait_until 20 on_state on; then
   adb shell am start -n $PKG/.ConnectFromTile --ez connect true >/dev/null
 fi
 if wait_until 40 on_state on; then say "durum: on"; else bad "bağlanmadı (son durum: '$(state)')"; diag; fi
-wait_until 10 vpn_up || bad "VPN ağı açılmadı"
+wait_until 10 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -m5 -i vpn; }
 
 say "Bağlıyken"
-for h in discord.com gateway.discord.gg example.com; do
-  if wait_until 15 resolves $h; then echo "çözüldü: $h"; else bad "$h çözülemedi"; fi
-done
-for h in discord.com www.wikipedia.org; do
-  [ $NC = 1 ] || break
-  if wait_until 3 reachable $h; then echo "bağlanıldı: $h:443"; else bad "$h:443 bağlantısı kurulamadı"; fi
+for h in discord.com gateway.discord.gg cdn.discordapp.com www.wikipedia.org; do
+  if wait_until 15 reachable $h; then echo "bağlanıldı: $h:443"; else bad "$h:443 bağlantısı kurulamadı"; fi
 done
 pid=$(sh_ pidof $PKG)
 [ -n "$pid" ] || bad "uygulama süreci yok"
 
 say "Kes (kutucuk)"
-sh_ cmd statusbar click-tile $TILE
+click_tile
 if ! wait_until 20 on_state off; then
   bad "kutucuk 20 saniyede kesmedi (son durum: '$(state)'); uygulama durduruluyor"
   diag
   adb shell am force-stop $PKG
 fi
-wait_until 15 bash -c '! adb shell dumpsys connectivity | grep -q "Transports: VPN"' || bad "kestikten sonra VPN ağı kaldı"
+wait_until 15 bash -c '! adb shell dumpsys connectivity | grep -qE "ni\{VPN CONNECTED|Transports: VPN"' || bad "kestikten sonra VPN ağı kaldı"
 wait_until 15 resolves example.com || bad "kestikten sonra internet çalışmıyor"
 
 say "Çökme denetimi"
