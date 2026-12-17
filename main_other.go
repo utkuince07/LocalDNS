@@ -16,10 +16,16 @@ var (
 	dryFlag     = flag.Bool("dry", false, "sistem ayarlarına dokunma (test)")
 	restoreFlag = flag.Bool("restore", false, "kalan DNS ayarını geri al ve çık")
 	noOpenFlag  = flag.Bool("no-open", false, "arayüzü tarayıcıda açma")
+	noTrayFlag  = flag.Bool("no-tray", false, "tepsi / menü çubuğu simgesini gösterme")
+	trayFlag    = flag.Bool("tray", false, "(iç kullanım) yalnızca tepsi simgesi; motora 127.0.0.1'den bağlanır")
 )
 
 func main() {
 	flag.Parse()
+	if *trayFlag {
+		runTray(*uiPort)
+		return
+	}
 	admin := platformInit(*dryFlag)
 	if *restoreFlag {
 		initPaths()
@@ -64,6 +70,9 @@ func main() {
 	if m := launchMode(); m != "" {
 		eng.Start(m)
 	}
+	if !*noTrayFlag {
+		startTray()
+	}
 	done := make(chan struct{})
 	quitFn = func() { close(done) }
 	sig := make(chan os.Signal, 1)
@@ -72,6 +81,7 @@ func main() {
 	case <-done:
 	case <-sig:
 	}
+	stopTray()
 	eng.Shutdown()
 	execPending() // güncellemeden sonra: yeni sürüm aynı süreçte açılır
 }

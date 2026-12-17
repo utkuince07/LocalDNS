@@ -81,6 +81,7 @@ Portable Windows zips and older versions: [Releases](../../releases).
 - **DNS speed test:** response time of each server; **Pick automatically** uses the two fastest each time you connect.
 - **Start with the computer / connect on launch** (both off by default), **connection alerts** and automatic reconnect.
 - **Windows:** system tray, optional **Ctrl+Alt+D** shortcut, ARM64 build.
+- **Linux / macOS:** tray / menu bar icon (connect / disconnect, open the interface, quit).
 - **Android:** quick settings tile (added in one tap from Settings on Android 13+), home screen widget, live notification,
   **connect by network** (Wi‑Fi only / mobile data only), Always-on VPN, **Selected apps**, works with Private DNS on.
 - **Issue report:** one button opens a GitHub issue or copies the report; the sites you visit are never included.
@@ -132,6 +133,8 @@ Portable Windows zips and older versions: [Releases](../../releases).
 
 - The script downloads the latest release, checks its SHA-256 and installs it as `/usr/local/bin/localdns`. It picks Apple Silicon / Intel by itself.
 - Manual install: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Run `sudo localdns` again to reopen the interface.
+- **Tray / menu bar icon:** shown next to the clock while LocalDNS runs: connect / disconnect, open the interface, quit. On Linux it
+  appears directly in KDE, Cinnamon, XFCE, MATE and Budgie, and in GNOME with the AppIndicator extension. To hide it: `sudo localdns -no-tray`.
 - **Linux:** with systemd-resolved a temporary setting is written under `/run`; otherwise `/etc/resolv.conf` is backed up and changed.
 - **macOS:** the DNS of active network services (Wi‑Fi, Ethernet) is set to 127.0.0.1. If you downloaded with a browser,
   run `xattr -dr com.apple.quarantine .` once in the folder (not needed with the script or Homebrew).

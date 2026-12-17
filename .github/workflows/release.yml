@@ -62,8 +62,38 @@ jobs:
           path: desktop/target/${{ matrix.target }}/release/LocalDNS-UI.exe
           if-no-files-found: error
 
+  macos:
+    # Menü çubuğu simgesi macOS'un kendi kütüphanesini (Cocoa) kullanır: macOS'ta, cgo ile derlenir
+    name: macOS (arm64, amd64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Derle ve paketle
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        run: |
+          # arm64 = Apple Silicon (M1 ve sonrası), amd64 = Intel. Bağlayıcı ikilileri ad-hoc imzalar.
+          V="${GITHUB_REF_NAME#v}"
+          for a in arm64 amd64; do
+            rm -rf LocalDNS && mkdir LocalDNS
+            arch=$a; [ $a = amd64 ] && arch=x86_64
+            CGO_ENABLED=1 GOOS=darwin GOARCH=$a CC="clang -arch $arch" \
+              go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
+            file LocalDNS/localdns
+            cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
+            tar czf "LocalDNS-macos-$a.tar.gz" --uid 0 --gid 0 LocalDNS
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localdns-macos
+          path: LocalDNS-macos-*.tar.gz
+          if-no-files-found: error
+
   release:
-    needs: ui
+    needs: [ui, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,17 +198,11 @@ jobs:
           done
           rm -rf LocalDNS
 
-      - name: macOS (LocalDNS-macos-arm64/amd64.tar.gz)
-        run: |
-          # arm64 = Apple Silicon (M1 ve sonrası), amd64 = Intel. Go, arm64 ikilisini kendisi ad-hoc imzalar.
-          V="${GITHUB_REF_NAME#v}"
-          for a in arm64 amd64; do
-            rm -rf LocalDNS && mkdir LocalDNS
-            GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
-            cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
-            tar czf "LocalDNS-macos-$a.tar.gz" --owner=0 --group=0 LocalDNS
-          done
-          rm -rf LocalDNS
+      - name: macOS (LocalDNS-macos-arm64/amd64.tar.gz, macOS işinden)
+        uses: actions/download-artifact@v4
+        with:
+          name: localdns-macos
+          path: .
 
       - name: Android (LocalDNS.apk)
         env:

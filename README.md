@@ -70,6 +70,7 @@ Bütün sürümler: [Releases](../../releases).
 - **DNS hız ölçümü:** her sunucunun cevap süresi; **Otomatik seç** ile her bağlanışta en hızlı iki sunucu.
 - **Açılışta başlat / açılınca bağlan** (varsayılan kapalı), **bağlantı uyarıları** ve kendiliğinden yeniden bağlanma.
 - **Windows:** sistem tepsisi, isteğe bağlı **Ctrl+Alt+D** kısayolu, ARM64 sürümü.
+- **Linux / macOS:** tepsi / menü çubuğu simgesi (bağlan / kes, arayüzü aç, çıkış).
 - **Android:** hızlı ayar kutucuğu (Android 13+'te Ayarlar'dan tek dokunuşla eklenir), ana ekran widget'ı, canlı bildirim, **ağa göre bağlan** (yalnızca Wi‑Fi / mobil veri),
   Her zaman açık VPN, **Seçtiğim uygulamalar**, Özel DNS açıkken de çalışma.
 - **Sorun raporu:** tek tuşla GitHub'da hata kaydı ya da panoya kopyalama; ziyaret ettiğin siteler rapora girmez.
@@ -120,6 +121,8 @@ Bütün sürümler: [Releases](../../releases).
 
 - Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar. Apple Silicon / Intel'i kendisi seçer.
 - Elle kurulum: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Arayüzü kapattıysan yeniden açmak için yine `sudo localdns`.
+- **Tepsi / menü çubuğu simgesi:** LocalDNS açıkken saatin yanında görünür: bağlan / kes, arayüzü aç, çıkış. Linux'ta KDE, Cinnamon,
+  XFCE, MATE ve Budgie'de doğrudan, GNOME'da AppIndicator eklentisiyle görünür. İstemezsen `sudo localdns -no-tray`.
 - **Linux:** systemd-resolved varsa `/run` altına geçici bir ayar yazılır, yoksa `/etc/resolv.conf` yedeklenip değiştirilir.
 - **macOS:** açık ağ hizmetlerinin (Wi‑Fi, Ethernet) DNS'i 127.0.0.1 yapılır. Tarayıcıyla indirdiysen klasörde bir kez
   `xattr -dr com.apple.quarantine .` de (betik ya da Homebrew ile gerekmez).

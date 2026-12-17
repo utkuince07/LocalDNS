@@ -43,6 +43,9 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
   bilgisayardaki yetkisiz programlar ya da başka kullanıcılar, yönetici olarak çalışan LocalDNS'in DNS sunucusunu
   değiştiremez, son ziyaret edilen siteleri okuyamaz. Linux / macOS'ta ikinci `sudo localdns` anahtarı yalnızca
   root'un okuyabildiği dosyadan alır.
+- Linux / macOS'taki tepsi / menü çubuğu simgesi root olarak değil, `sudo`'yu çağıran kullanıcının yetkisiyle ayrı bir
+  süreç olarak çalışır; motora yalnızca 127.0.0.1 üzerinden bağlanır. Anahtarı motordan standart girdiyle alır
+  (komut satırına, ortam değişkenine ya da dosyaya yazılmaz).
 - Arayüz başka bir sitenin çerçevesinde açılamaz (`X-Frame-Options: DENY`); pencere başka bir adrese gidemez.
 - Tarayıcı proxy'si bu bilgisayarın kendi adreslerine (127.x, ::1, 0.0.0.0) ve bağlantı yerel adreslere
   (169.254.x, fe80::) bağlanmaz: adı 127.0.0.1'e çözülen bir site, proxy üzerinden yerel servislere ulaşamaz.

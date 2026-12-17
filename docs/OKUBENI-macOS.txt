@@ -31,7 +31,9 @@ KULLANIM
 1. Başlatın (sistemin DNS ayarını değiştirdiği için yönetici şifresi istenir):
      sudo ./localdns
 2. Arayüz tarayıcınızda açılır. Kapattıysanız yine "sudo localdns" yazın:
-   çalışan LocalDNS'in arayüzü yeniden açılır. (Adresi elle yazmak yetmez:
+   çalışan LocalDNS'in arayüzü yeniden açılır. LocalDNS açıkken üstteki menü çubuğunda
+   bir simge de görünür: bağlan / kes, arayüzü aç ve çıkış oradan. İstemezseniz
+   "sudo localdns -no-tray" ile başlatın. (Adresi elle yazmak yetmez:
    arayüz, aynı bilgisayardaki başka programlar ayarları değiştiremesin diye
    her açılışta değişen bir anahtar ister.)
 3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp (Cmd+Q)

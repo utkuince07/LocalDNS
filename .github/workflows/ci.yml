@@ -87,6 +87,22 @@ jobs:
         shell: pwsh
         run: Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -ErrorAction SilentlyContinue
 
+  macos:
+    name: macOS (menü çubuğu simgesiyle, cgo)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: go vet ve derleme (arm64, amd64)
+        run: |
+          CGO_ENABLED=1 go vet ./...
+          CGO_ENABLED=1 go build -o /tmp/ld-arm64 . && file /tmp/ld-arm64
+          CGO_ENABLED=1 GOARCH=amd64 CC="clang -arch x86_64" go build -o /tmp/ld-amd64 . && file /tmp/ld-amd64
+      - name: Testler
+        run: CGO_ENABLED=1 go test ./...
+
   vuln:
     name: Güvenlik açığı taraması (govulncheck)
     runs-on: ubuntu-latest
