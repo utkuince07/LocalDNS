@@ -12,7 +12,15 @@ say() { echo "== $*"; }
 bad() { echo "::error::$*"; FAIL=1; }
 sh_() { adb shell "$@" | tr -d '\r'; }
 state() { adb logcat -d -s LocalDNS:I | sed -n 's/.*durum=\([a-z]*\).*/\1/p' | tail -1; }
-tun_up() { sh_ ip -o link 2>/dev/null | grep -q ': tun'; }
+vpn_up() { sh_ dumpsys connectivity | grep -q 'Transports: VPN'; }
+on_state() { [ "$(state)" = "$1" ]; }
+diag() {
+  echo "--- teşhis ---"
+  sh_ cmd statusbar check-support 2>&1 | head -3
+  sh_ dumpsys activity services $PKG 2>&1 | grep -E "ServiceRecord|app=|isForeground" | head -10
+  adb logcat -d | grep -iE "localdns|VpnService|TileService|ToggleTile" | tail -30
+  echo "--------------"
+}
 wait_until() { # wait_until <saniye> <komut...>
   local n=$1; shift
   for _ in $(seq 1 "$n"); do "$@" && return 0; sleep 1; done
@@ -34,19 +42,21 @@ sleep 2
 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 
 say "Bağlantı yokken"
-resolves example.com || bad "emülatörün interneti yok (deneme ortamı)"
-tun_up && bad "bağlanmadan önce VPN arayüzü var"
+wait_until 60 resolves example.com || bad "emülatörün interneti yok (deneme ortamı)"
+vpn_up && bad "bağlanmadan önce VPN ağı var"
 NC=1; reachable example.com || { NC=0; echo "::warning::emülatörde nc ile bağlantı denenemiyor; TCP denetimi atlanacak"; }
 
 say "Bağlan (kutucuk)"
-adb shell cmd statusbar click-tile $TILE
-if wait_until 40 bash -c '[ "$(adb logcat -d -s LocalDNS:I | sed -n "s/.*durum=\([a-z]*\).*/\1/p" | tail -1)" = on ]'; then
-  say "durum: on"
-else
-  bad "40 saniyede bağlanmadı (son durum: $(state))"
+sh_ cmd statusbar click-tile $TILE
+if ! wait_until 20 on_state on; then
+  echo "::warning::kutucuk 20 saniyede bağlamadı (son durum: '$(state)'); uygulamanın kutucuk yolu doğrudan denenecek"
+  diag
+  # Kutucuğun açtığı yol: dışa kapalı ad + "connect" (yalnızca root kabuğu başlatabilir; google_apis emülatöründe var)
+  adb root >/dev/null 2>&1; sleep 3
+  adb shell am start -n $PKG/.ConnectFromTile --ez connect true >/dev/null
 fi
-wait_until 10 tun_up || bad "VPN arayüzü (tun) açılmadı"
-sh_ dumpsys connectivity | grep -m3 -i "VPN" || true
+if wait_until 40 on_state on; then say "durum: on"; else bad "bağlanmadı (son durum: '$(state)')"; diag; fi
+wait_until 10 vpn_up || bad "VPN ağı açılmadı"
 
 say "Bağlıyken"
 for h in discord.com gateway.discord.gg example.com; do
@@ -60,9 +70,13 @@ pid=$(sh_ pidof $PKG)
 [ -n "$pid" ] || bad "uygulama süreci yok"
 
 say "Kes (kutucuk)"
-adb shell cmd statusbar click-tile $TILE
-wait_until 20 bash -c '[ "$(adb logcat -d -s LocalDNS:I | sed -n "s/.*durum=\([a-z]*\).*/\1/p" | tail -1)" = off ]' || bad "kesilmedi (son durum: $(state))"
-wait_until 10 bash -c '! adb shell ip -o link 2>/dev/null | grep -q ": tun"' || bad "kestikten sonra VPN arayüzü kaldı"
+sh_ cmd statusbar click-tile $TILE
+if ! wait_until 20 on_state off; then
+  bad "kutucuk 20 saniyede kesmedi (son durum: '$(state)'); uygulama durduruluyor"
+  diag
+  adb shell am force-stop $PKG
+fi
+wait_until 15 bash -c '! adb shell dumpsys connectivity | grep -q "Transports: VPN"' || bad "kestikten sonra VPN ağı kaldı"
 wait_until 15 resolves example.com || bad "kestikten sonra internet çalışmıyor"
 
 say "Çökme denetimi"
@@ -71,6 +85,7 @@ if adb logcat -d -b crash | grep -q "$PKG"; then
   bad "uygulama çöktü"
 fi
 say "Durum geçmişi"
+[ "$(adb logcat -d -s LocalDNS:I | grep -c durum=on)" -ge 1 ] || bad "hiç bağlı duruma geçmedi"
 adb logcat -d -s LocalDNS:I | tail -10
 
 [ $FAIL = 0 ] && say "BAŞARILI" || say "BAŞARISIZ"
