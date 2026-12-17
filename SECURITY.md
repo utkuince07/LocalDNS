@@ -57,6 +57,14 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
 - Arayüz (WebView) yalnızca uygulamanın kendi sayfasını açar; başka adreslere gidilemez.
 - Uygulama yalnızca kullanıcının seçtiği DNS sunucusuyla (varsayılan Cloudflare 1.1.1.1) ve güncelleme denetimi için GitHub ile konuşur; sunucusu, hesabı, istatistiği yoktur. DNS sunucularının sertifikası her bağlantıda sağlayıcının adına göre doğrulanır.
 
+## Bağımlılıklar ve denetimler
+
+- Her değişiklikte ve haftada bir CI, Go bağımlılıklarını ve Go'nun kendisini `govulncheck` ile bilinen açıklara karşı
+  tarar (Windows, Linux, macOS, Android için ayrı ayrı; yalnızca kodun gerçekten çağırdığı açıklı işlevler hata sayılır).
+  Web sitesi bağımlılıkları `npm audit` ile denetlenir.
+- Dependabot Go, Rust (Tauri penceresi), web sitesi ve GitHub Actions bağımlılıkları için haftalık güncelleme isteği açar;
+  güncellemeler CI'dan (gerçek Windows'ta bağlan / kes denemesi dahil) geçmeden birleştirilmez.
+
 ## English
 
 The local UI/API (127.0.0.1 only, Host-checked) requires a random per-run session key for every request that reads or
@@ -66,6 +74,9 @@ browser proxy refuses loopback and link-local targets. On Linux/macOS the data d
 provider's DNS (with a visible warning, not cached) until encrypted DNS is reachable again. The optional Windows
 installer copies the program to `C:\Program Files\LocalDNS` (admin-only) and registers an uninstaller that restores
 DNS/proxy settings and removes all LocalDNS data.
+
+Dependencies are scanned with `govulncheck` (per OS) and `npm audit` on every change and weekly; Dependabot opens
+weekly update PRs that must pass CI, including a real connect / disconnect test on Windows.
 
 Please report vulnerabilities privately via **Security › Report a vulnerability** on the repository page,
 not in public issues. On Windows, everything LocalDNS runs elevated comes from admin-only locations

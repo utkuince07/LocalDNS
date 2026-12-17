@@ -1,0 +1,24 @@
+# Bağımlılık güncellemeleri: haftada bir, her ekosistem için tek toplu PR (gürültü olmasın).
+# PR'lar CI'dan (uçtan uca Windows denemesi dahil) geçmeden birleştirilmez.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups: { go: { patterns: ["*"] } }
+    open-pull-requests-limit: 3
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule: { interval: weekly, day: monday }
+    groups: { rust: { patterns: ["*"] } }
+    open-pull-requests-limit: 3
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly, day: monday }
+    groups: { web: { patterns: ["*"] } }
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups: { actions: { patterns: ["*"] } }
+    open-pull-requests-limit: 3

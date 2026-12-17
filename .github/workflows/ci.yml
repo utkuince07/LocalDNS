@@ -3,6 +3,8 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # haftada bir: yeni bildirilen açıklar kod değişmeden de görünsün
 
 # Yalnızca okuma: derleme ve testler depoya yazamaz
 permissions:
@@ -84,6 +86,26 @@ jobs:
         if: always()
         shell: pwsh
         run: Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -ErrorAction SilentlyContinue
+
+  vuln:
+    name: Güvenlik açığı taraması (govulncheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      # Yalnızca kodun gerçekten çağırdığı açıklı işlevler hata sayılır
+      - name: Linux / macOS
+        run: govulncheck ./... && GOOS=darwin GOARCH=arm64 govulncheck ./...
+      - name: Windows
+        run: GOOS=windows GOARCH=amd64 govulncheck ./...
+      - name: Android
+        run: GOOS=android GOARCH=arm64 CGO_ENABLED=0 govulncheck ./...
+      - name: Web sitesi (npm audit, yalnızca yüksek ve kritik)
+        working-directory: web
+        run: npm audit --omit=dev --audit-level=high
 
   web:
     name: Web sitesi
