@@ -66,7 +66,7 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
   tarar (Windows, Linux, macOS, Android için ayrı ayrı; yalnızca kodun gerçekten çağırdığı açıklı işlevler hata sayılır).
   Web sitesi bağımlılıkları `npm audit` ile denetlenir.
 - Dependabot Go, Rust (Tauri penceresi), web sitesi ve GitHub Actions bağımlılıkları için haftalık güncelleme isteği açar;
-  güncellemeler CI'dan (gerçek Windows'ta bağlan / kes denemesi dahil) geçmeden birleştirilmez.
+  güncellemeler CI'dan (gerçek Windows'ta ve Android emülatöründe bağlan / kes denemeleri dahil) geçmeden birleştirilmez.
 
 ## English
 

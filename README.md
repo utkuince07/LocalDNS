@@ -153,7 +153,8 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
   DNS'ine sorulur; sağlayıcı adı bulamaz ya da farklı (engel sayfası) adres verirse ad engelli sayılır ve yerel
   dinleyiciden bölünerek açılır. Tarayıcıya ayrıca bir proxy betiği (PAC) verilir. DNS kuralı ve proxy ayarı doğrudan
   Windows'a yazılır (PowerShell yok), her bağlanışta kuralın çalıştığı denetlenir.
-  Her değişiklikte CI gerçek bir Windows makinesinde bağlanıp keser ve geride hiçbir ayar kalmadığını denetler.
+  Her değişiklikte CI gerçek bir Windows makinesinde bağlanıp keser ve geride hiçbir ayar kalmadığını denetler; Android'de
+  de emülatörde hızlı ayar kutucuğuyla bağlanıp Discord'a ve sitelere ulaşıldığını, kesince VPN'in kapandığını denetler.
 - **Engelsiz siteler hızlı kalır:** adresler farklı çıkınca sağlayıcının sunucusunun o site için geçerli bir TLS
   sertifikası sunup sunmadığına bakılır; sunuyorsa site engelli sayılmaz ve yakındaki sunucu kullanılır.
 - **Bölme yöntemleri:** TLS kaydını bölme, TCP'den bölme, sıra bozma (TTL), SNI'yı bayt bayt bölme ve "acil veri"
@@ -221,6 +222,7 @@ android/build.sh          # Android: LocalDNS.apk (ilk seferde Android araçlar�
 go build -o localdns .    # Linux / macOS: localdns (-dry ile sistem ayarına dokunmaz)
 go test ./...             # motor testleri
 go test -tags e2e -run E2E -v .   # Windows, yönetici: gerçek bağlan / kes denemesi
+E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emülatörü (adb): bağlan / kes denemesi
 cd web && npm ci && npm run dev   # tanıtım sitesi
 ```
 

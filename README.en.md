@@ -163,7 +163,8 @@ Discord / browser ──► LocalDNS (on your device)
   provider's DNS; if the provider can't find it or returns a different (block page) address, the name counts as blocked
   and is opened split through the local listener. Browsers also get a proxy script (PAC). The DNS rule and the proxy
   setting are written straight to Windows (no PowerShell), and every connect checks that the rule really works.
-  A CI job connects and disconnects on a real Windows machine on every commit and checks that nothing is left behind.
+  A CI job connects and disconnects on a real Windows machine on every commit and checks that nothing is left behind;
+  on Android, an emulator connects through the quick settings tile, reaches Discord and websites, and checks the VPN closes on disconnect.
 - **Unblocked sites stay fast:** when the addresses differ, LocalDNS checks whether the provider's server presents a valid
   TLS certificate for that site; if it does, the site isn't treated as blocked and the nearby server is used.
 - **Split methods:** TLS record splitting, TCP splitting, out-of-order (TTL), byte-by-byte SNI splitting and "urgent data"
@@ -237,6 +238,7 @@ android/build.sh          # Android: LocalDNS.apk (downloads the Android tools t
 go build -o localdns .    # Linux / macOS: localdns (-dry leaves system settings alone)
 go test ./...             # engine tests
 go test -tags e2e -run E2E -v .   # Windows, as administrator: real connect / disconnect test
+E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emulator (adb): connect / disconnect test
 cd web && npm ci && npm run dev   # website
 ```
 
