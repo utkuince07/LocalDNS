@@ -9,7 +9,15 @@ import android.service.quicksettings.TileService;
 
 /** Bildirim panelindeki hızlı ayar kutucuğu: tek dokunuşla bağlan / kes. */
 public class ToggleTile extends TileService {
+    private static String lastLogged = "";
+
     static void refresh(Context c) {
+        // Durum değişimi sistem kaydına (yalnızca adb ile okunur; site adı içermez). Uçtan uca deneme bunu izler.
+        String s = LocalVpnService.state;
+        if (!s.equals(lastLogged)) {
+            lastLogged = s;
+            android.util.Log.i("LocalDNS", "durum=" + s);
+        }
         StatusWidget.refresh(c);
         try {
             TileService.requestListeningState(c, new ComponentName(c, ToggleTile.class));

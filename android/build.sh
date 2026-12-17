@@ -35,6 +35,11 @@ rm -rf "$OUT" && mkdir -p "$OUT"/{res,classes,apk/lib/arm64-v8a,apk/lib/armeabi-
 # 2) Motor (Go). arm64: GOOS=android; 32-bit ARM: statik linux ikilisi (Android'de çalışır, cgo gerekmez)
 (cd .. && GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$OUT/apk/lib/arm64-v8a/liblocaldns.so" .)
 (cd .. && GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -tags androidlinux -trimpath -ldflags "-s -w" -o "$OUT/apk/lib/armeabi-v7a/liblocaldns.so" .)
+# E2E_X86=1: emülatörde deneme için x86_64 motoru da eklenir (sürümlerde yok)
+if [ "${E2E_X86:-0}" = 1 ]; then
+  mkdir -p "$OUT/apk/lib/x86_64"
+  (cd .. && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -tags androidlinux -trimpath -ldflags "-s -w" -o "$OUT/apk/lib/x86_64/liblocaldns.so" .)
+fi
 
 # 3) Kaynaklar + manifest. Arayüz çevirileri (../i18n/*.json) assets/i18n/<kod>.js olarak eklenir.
 cp -r assets "$OUT/assets" && mkdir -p "$OUT/assets/i18n"
