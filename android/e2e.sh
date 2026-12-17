@@ -9,8 +9,12 @@ TILE=$PKG/.ToggleTile
 FAIL=0
 
 # Her adb komutunun bir süre sınırı var: emülatör çökerse betik "waiting for device" diye sonsuza dek beklemez
-adb() { timeout 120 command adb "$@"; }
-gone() { [ "$(timeout 10 command adb get-state 2>/dev/null)" != device ]; }
+# timeout adb'yi PATH'te kendisi arar ve "~" içeren girdileri açamaz: tam yolu bir kez bul
+ADB=$(type -P adb || true)
+[ -x "$ADB" ] || ADB="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/platform-tools/adb"
+[ -x "$ADB" ] || { echo "::error::adb bulunamadı"; exit 1; }
+adb() { timeout 120 "$ADB" "$@"; }
+gone() { [ "$(timeout 10 "$ADB" get-state 2>/dev/null)" != device ]; }
 say() { echo "== $*"; }
 bad() { echo "::error::$*"; FAIL=1; }
 sh_() { adb shell "$@" | tr -d '\r'; }
