@@ -273,6 +273,7 @@ jobs:
       # Her dosya için GitHub'ın imzaladığı kayıt: bu depodan, bu iş akışında, şu commit'ten derlendi.
       # Doğrulama: gh attestation verify <dosya> --repo utkuince07/LocalDNS
       - name: Derleme kanıtı (build provenance)
+        continue-on-error: true # yalnızca sürümde denenebilir; sorun olursa sürümü durdurmasın
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
@@ -282,6 +283,7 @@ jobs:
             LocalDNS-macos-*
             LocalDNS-sbom.spdx.json
       - name: Bağımlılık listesini dosyalara bağla
+        continue-on-error: true # yalnızca sürümde denenebilir; sorun olursa sürümü durdurmasın
         uses: actions/attest-sbom@v4
         with:
           subject-path: |
