@@ -174,7 +174,8 @@ kapatmak da yardımcı olur. Android'de Ayarlar › Ağ › **Özel DNS** "Kapal
 
 - Tarayıcıyı **tamamen** kapatıp yeniden aç (tepside de açık kalmasın).
 - Tarayıcının kendi VPN'i (ör. Opera VPN) ya da proxy eklentisi açıksa kapat.
-- Tarayıcının **güvenli DNS / DNS-over-HTTPS** ayarını kapat; açıkken tarayıcı LocalDNS'e sormaz.
+- Tarayıcının **güvenli DNS / DNS-over-HTTPS** ayarını kapat; açıkken tarayıcı LocalDNS'e sormaz. LocalDNS bunu Chrome, Edge,
+  Brave, Opera, Vivaldi, Yandex ve Firefox'ta kendisi algılar; ana sayfada hangi tarayıcıda açık olduğunu ve ayar sayfasının adresini gösterir.
 - Ana sayfadaki **Tarayıcı** satırı "Proxy'yi kullanıyor" demeli.
 - **Site testi**'ne adresi yaz: engelin türü söylenir. "Siteye bağlanılamıyor" diyorsa site IP adresinden engellenmiştir;
   bunu DNS ya da bölünmüş bağlantı aşamaz.

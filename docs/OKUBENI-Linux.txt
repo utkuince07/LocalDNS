@@ -25,7 +25,8 @@ KULLANIM
    arayüz, aynı bilgisayardaki başka programlar ayarları değiştiremesin diye
    her açılışta değişen bir anahtar ister.)
 3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp yeniden açın.
-   Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı.
+   Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı
+   (açıksa LocalDNS ana sayfada hangi tarayıcıda açık olduğunu gösterir).
 4. Kesmek için düğmeye yeniden basın. Programı kapatmak için terminalde
    Ctrl+C. Kapanırken DNS ayarı kendiliğinden eski haline döner.
 

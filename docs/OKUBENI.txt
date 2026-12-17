@@ -36,8 +36,9 @@ Mod seçmek gerekmez: bağlanınca Discord ve engelli siteler birlikte açılır
     adresi verirse site engelli sayılır ve bölünmüş bağlantıyla (tünel) açılır.
     Engelsiz sitelere dokunulmaz. Tarayıcı açıksa tamamen kapatıp yeniden aç;
     tarayıcının kendi VPN'i (ör. Opera VPN) ve kendi "DNS-over-HTTPS / güvenli
-    DNS" ayarı kapalı olmalı. Ana sayfadaki "Tarayıcı" satırı "Proxy'yi
-    kullanıyor" demeli.
+    DNS" ayarı kapalı olmalı (açıksa LocalDNS ana sayfada hangi tarayıcıda
+    açık olduğunu ve ayar sayfasının adresini gösterir). Ana sayfadaki
+    "Tarayıcı" satırı "Proxy'yi kullanıyor" demeli.
 Yönetici izni ister. Kesince her şey geri alınır. IP adresinden engellenen siteleri açamaz.
 
 Site açılmıyorsa: Site testi

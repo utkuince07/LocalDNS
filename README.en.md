@@ -184,7 +184,8 @@ in Discord also helps. On Android, Settings › Network › **Private DNS** shou
 
 - Close the browser **completely** and reopen it (it shouldn't stay in the tray).
 - Turn off the browser's own VPN (e.g. Opera VPN) or proxy extensions.
-- Turn off the browser's **secure DNS / DNS-over-HTTPS** setting; while it's on, the browser doesn't ask LocalDNS.
+- Turn off the browser's **secure DNS / DNS-over-HTTPS** setting; while it's on, the browser doesn't ask LocalDNS. LocalDNS
+  detects this in Chrome, Edge, Brave, Opera, Vivaldi, Yandex and Firefox and shows which browser and its settings page on the home screen.
 - The **Browser** row on the home screen should say "Using the proxy".
 - Type the address into **Site test** to see the kind of block. If it says the site can't be reached, the site is
   blocked by IP address; DNS or split connections can't get around that.
