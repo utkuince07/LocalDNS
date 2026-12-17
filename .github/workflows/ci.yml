@@ -72,9 +72,17 @@ jobs:
           retention-days: 7
 
   e2e:
-    name: Uçtan uca (Windows, bağlan / kes)
-    runs-on: windows-latest
-    timeout-minutes: 15
+    name: Uçtan uca (Windows ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: windows-latest
+          - arch: ARM64 # Snapdragon dizüstüler: program öykünmesiz, kendi işlemcisinde çalışır
+            os: windows-11-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -82,6 +90,9 @@ jobs:
           go-version-file: go.mod
       - name: Bağlan, denetle, kes, geri alındığını doğrula
         run: go test -tags e2e -run E2E -count=1 -v -timeout 10m .
+      # Ayrı süreçte: iki deneme de 8053'ü kullanır
+      - name: Uygulama içi güncelleme (1.0.0 → 1.0.1, bozuk dosya reddedilir)
+        run: go test -tags e2e -run Guncelleme -count=1 -v -timeout 10m .
       - name: Kayıt
         if: always()
         shell: pwsh
