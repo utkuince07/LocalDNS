@@ -1,0 +1,6 @@
+# Sürümdeki bağımlılık listesi (SBOM, release.yml): yalnızca programlara giren kod taranır.
+# web/ sitenin kendisidir (programa girmez); android/ dış kütüphane kullanmaz; .github/ CI eylemleridir.
+exclude:
+  - ./web/**
+  - ./android/**
+  - ./.github/**

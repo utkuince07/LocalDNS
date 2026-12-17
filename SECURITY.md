@@ -67,6 +67,17 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
   Web sitesi bağımlılıkları `npm audit` ile denetlenir.
 - Dependabot Go, Rust (Tauri penceresi), web sitesi ve GitHub Actions bağımlılıkları için haftalık güncelleme isteği açar;
   güncellemeler CI'dan (gerçek Windows'ta ve Android emülatöründe bağlan / kes denemeleri dahil) geçmeden birleştirilmez.
+- Uygulama içi güncelleme her değişiklikte gerçek Windows'ta (x64 ve ARM64) uçtan uca denenir: eski sürüm yenisini indirir,
+  bozuk dosyayı reddeder, doğrusunu kurar ve yeni sürümle açılır.
+
+## Sürüm dosyalarını doğrulama
+
+- Her sürümde `SHA256SUMS.txt` yayımlanır; uygulama içi güncelleme de GitHub'ın bildirdiği SHA-256 özetini denetler.
+- Her dosyanın GitHub'ın imzaladığı bir **derleme kanıtı** (build provenance) vardır: dosyanın bu depodan, hangi commit'ten
+  ve hangi iş akışında derlendiğini gösterir. Doğrulamak için:
+  `gh attestation verify LocalDNS-Setup.exe --repo utkuince07/LocalDNS`
+- Programlara giren bütün kütüphanelerin listesi (SBOM, SPDX biçiminde) `LocalDNS-sbom.spdx.json` olarak yayımlanır ve
+  dosyalara aynı yolla bağlanır.
 
 ## English
 
@@ -79,7 +90,11 @@ installer copies the program to `C:\Program Files\LocalDNS` (admin-only) and reg
 DNS/proxy settings and removes all LocalDNS data.
 
 Dependencies are scanned with `govulncheck` (per OS) and `npm audit` on every change and weekly; Dependabot opens
-weekly update PRs that must pass CI, including a real connect / disconnect test on Windows.
+weekly update PRs that must pass CI, including a real connect / disconnect test on Windows. The in-app update is
+tested end to end on real Windows (x64 and ARM64) on every change, including rejection of a corrupted download.
+
+Every release file has a build provenance attestation signed by GitHub (verify with
+`gh attestation verify <file> --repo utkuince07/LocalDNS`) and an SPDX dependency list, `LocalDNS-sbom.spdx.json`.
 
 Please report vulnerabilities privately via **Security › Report a vulnerability** on the repository page,
 not in public issues. On Windows, everything LocalDNS runs elevated comes from admin-only locations

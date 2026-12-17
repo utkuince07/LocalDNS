@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -52,6 +53,9 @@ func platformInit(dry bool) bool {
 		return true
 	}
 	linuxSys = os.Geteuid() == 0
+	if linuxSys {
+		adoptPkexecUser()
+	}
 	if linuxSys && os.Getenv("LOCALAPPDATA") == "" {
 		_ = os.Setenv("LOCALAPPDATA", "/var/lib") // ayarlar ve yedekler: /var/lib/LocalDNS
 	}
@@ -298,3 +302,35 @@ func openUI(url string) {
 }
 
 func platformDNSServers() []string { return nil }
+
+// adoptPkexecUser: menüdeki kısayol LocalDNS'i "pkexec" ile açar. pkexec ortamı siler ve SUDO_USER vermez;
+// arayüzün ve tepsi simgesinin açan kullanıcının masaüstünde açılması için onu PKEXEC_UID'den bulur.
+func adoptPkexecUser() {
+	if os.Getenv("SUDO_USER") != "" {
+		return
+	}
+	uid := os.Getenv("PKEXEC_UID")
+	if uid == "" || uid == "0" {
+		return
+	}
+	u, err := user.LookupId(uid)
+	if err != nil || u.Username == "" {
+		return
+	}
+	_ = os.Setenv("SUDO_USER", u.Username)
+	_ = os.Setenv("SUDO_UID", uid)
+	run := "/run/user/" + uid
+	if os.Getenv("WAYLAND_DISPLAY") == "" {
+		if _, err := os.Stat(run + "/wayland-0"); err == nil {
+			_ = os.Setenv("WAYLAND_DISPLAY", "wayland-0")
+		}
+	}
+	if os.Getenv("XAUTHORITY") == "" {
+		for _, x := range []string{run + "/gdm/Xauthority", filepath.Join(u.HomeDir, ".Xauthority")} {
+			if _, err := os.Stat(x); err == nil {
+				_ = os.Setenv("XAUTHORITY", x)
+				break
+			}
+		}
+	}
+}

@@ -32,8 +32,10 @@ function Panel({ os }) {
       <div className="dlrow mt2">
         <a className="btn sm" href={APP.linux} download><Icon name="down" size={18} />amd64</a>
         <a className="btn sm ghost" href={APP.linuxArm} download><Icon name="down" size={18} />arm64</a>
+        <a className="btn sm ghost" href={APP.deb} download><Icon name="down" size={18} />.deb</a>
+        <a className="btn sm ghost" href={APP.rpm} download><Icon name="down" size={18} />.rpm</a>
       </div>
-      <div className="req"><span><Icon name="check" size={18} />64 bit Linux (x86_64 ya da arm64)</span><span><Icon name="check" size={18} />sudo</span></div>
+      <div className="req"><span><Icon name="check" size={18} />{t('64 bit Linux (x86_64 ya da arm64)', '64-bit Linux (x86_64 or arm64)')}</span><span><Icon name="check" size={18} />sudo</span></div>
     </>
   );
   if (os === 'mac') return (

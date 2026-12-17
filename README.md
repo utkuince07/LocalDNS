@@ -38,11 +38,12 @@
 |---|---|---|
 | 🖥️ **Windows** | Kurulum: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · ARM64 (Snapdragon): [`LocalDNS-Setup-arm64.exe`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) | Windows 10 / 11, 64 bit |
 | 📱 **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0+ (telefon, tablet, Android TV) |
-| 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64 bit, `sudo` |
+| 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) · Ubuntu / Debian: [`.deb`](../../releases/latest/download/LocalDNS-linux-amd64.deb) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.deb)) · Fedora: [`.rpm`](../../releases/latest/download/LocalDNS-linux-amd64.rpm) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.rpm)) | 64 bit, `sudo` |
 | 🍎 **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, `sudo` |
 
 Homebrew ile (macOS, Linux): `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
-Dosyalar bu depodaki koddan GitHub Actions ile derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin.
+Dosyalar bu depodaki koddan GitHub Actions ile derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin. Her dosyanın GitHub'ın imzaladığı
+derleme kanıtı ve bağımlılık listesi (`LocalDNS-sbom.spdx.json`) vardır: `gh attestation verify LocalDNS-Setup.exe --repo utkuince07/LocalDNS`.
 Bütün sürümler: [Releases](../../releases).
 
 ## Özellikler
@@ -120,6 +121,9 @@ Bütün sürümler: [Releases](../../releases).
 
 - Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar. Apple Silicon / Intel'i kendisi seçer.
 - Elle kurulum: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Arayüzü kapattıysan yeniden açmak için yine `sudo localdns`.
+- **Paketle kurulum:** Ubuntu / Debian `sudo apt install ./LocalDNS-linux-amd64.deb`, Fedora `sudo dnf install ./LocalDNS-linux-amd64.rpm`.
+  Program `/usr/bin/localdns` olur ve program menüsüne **LocalDNS** eklenir (şifreni sorar). Paketi kaldırınca DNS ayarı geri alınır,
+  açılış servisi silinir.
 - **Tepsi / menü çubuğu simgesi:** LocalDNS açıkken saatin yanında görünür: bağlan / kes, arayüzü aç, çıkış. Linux'ta KDE, Cinnamon,
   XFCE, MATE ve Budgie'de doğrudan, GNOME'da AppIndicator eklentisiyle görünür. İstemezsen `sudo localdns -no-tray`.
 - **Linux:** systemd-resolved varsa `/run` altına geçici bir ayar yazılır, yoksa `/etc/resolv.conf` yedeklenip değiştirilir.
@@ -232,7 +236,7 @@ cd web && npm ci && npm run dev   # tanıtım sitesi
 | `ui.html` | Masaüstü arayüzü (Windows penceresi; Linux / macOS'ta tarayıcıda) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
 | `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |
-| `packaging/` | Homebrew, winget, F-Droid ve kod imzası notları |
+| `packaging/` | Homebrew, winget, Linux paketleri (.deb, .rpm), F-Droid ve kod imzası notları |
 | `docs/` | Kullanım notları, ekran görüntüleri |
 
 Android imza anahtarı verilmezse `android/build.sh` kendine ait bir anahtar oluşturur (git'e girmez).

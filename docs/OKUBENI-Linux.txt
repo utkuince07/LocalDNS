@@ -17,6 +17,12 @@ KURULUM
      tar xzf LocalDNS-linux-amd64.tar.gz
      cd LocalDNS
 
+Paketle kurmak isterseniz (program menüsüne "LocalDNS" eklenir, açarken şifrenizi sorar):
+     Ubuntu / Debian:  sudo apt install ./LocalDNS-linux-amd64.deb
+     Fedora:           sudo dnf install ./LocalDNS-linux-amd64.rpm
+   Kaldırmak: sudo apt remove localdns  /  sudo dnf remove localdns
+   (DNS ayarı geri alınır, açılış servisi silinir.)
+
 KULLANIM
 1. Başlatın (sistemin DNS ayarını değiştirdiği için root gerekir):
      sudo ./localdns

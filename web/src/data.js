@@ -11,6 +11,7 @@ export const APP = {
   released: import.meta.env.VITE_DATE || '', os: t('Windows 10 ve 11 (64 bit)', "Windows 10 and 11 (64-bit)"),
   setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', apk: REL + 'LocalDNS.apk', apkOs: t('Android 7.0 ve üstü', "Android 7.0 or later"),
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
+  deb: REL + 'LocalDNS-linux-amd64.deb', rpm: REL + 'LocalDNS-linux-amd64.rpm',
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
   issue: REPO ? `https://github.com/${REPO}/issues/new?template=hata.yml` : '',
@@ -144,7 +145,7 @@ export const TRANSPARENCY = {
 };
 
 export const LINUX_INSTALL = [
-  { title: t('Kur', "Install"), text: t('Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, SHA-256 özetini doğrular ve /usr/local/bin/localdns olarak kurar. İstersen .tar.gz dosyasını aşağıdan elle de indirebilirsin.', "Paste the command below into a terminal: it downloads the latest version, checks its SHA-256 and installs it as /usr/local/bin/localdns. You can also download the .tar.gz below by hand.") },
+  { title: t('Kur', "Install"), text: t('Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, SHA-256 özetini doğrular ve /usr/local/bin/localdns olarak kurar. Ubuntu / Debian\'da .deb, Fedora\'da .rpm paketini de kurabilirsin: LocalDNS program menüsüne eklenir, paket yöneticisiyle kaldırılır.', "Paste the command below into a terminal: it downloads the latest version, checks its SHA-256 and installs it as /usr/local/bin/localdns. On Ubuntu / Debian you can install the .deb, on Fedora the .rpm: LocalDNS is added to the app menu and removed with the package manager.") },
   { title: t('Başlat', "Start"), text: t('sudo localdns çalıştır; arayüz tarayıcıda açılır. Kapattıysan yeniden açmak için yine sudo localdns.', "Run sudo localdns; the interface opens in your browser. To reopen it later, run sudo localdns again.") },
   { title: t('Bağlan', "Connect"), text: t('Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca sistemin DNS ayarı eski haline döner. Ayarlar\'daki "Bilgisayar açılınca başlat" ile her açılışta arka planda başlar.', "Press the button. Disconnecting or quitting with Ctrl+C restores the system DNS. \"Start when the computer starts\" in Settings runs it in the background at every boot.") },
 ];

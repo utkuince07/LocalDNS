@@ -98,6 +98,36 @@ jobs:
         shell: pwsh
         run: Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -ErrorAction SilentlyContinue
 
+  linuxpkg:
+    name: Linux paketleri (.deb Ubuntu'da, .rpm Fedora'da kur / kaldır)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Paketle
+        run: |
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
+          mkdir LocalDNS && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=9.9.9" -o LocalDNS/localdns .
+          for p in deb rpm; do VERSION=9.9.9 ARCH=amd64 "$(go env GOPATH)/bin/nfpm" package -f packaging/nfpm.yaml -p $p -t ld.$p; done
+      - name: .deb (Ubuntu)
+        run: |
+          sudo dpkg -i ld.deb
+          test -x /usr/bin/localdns && test -f /usr/share/applications/localdns.desktop
+          desktop-file-validate /usr/share/applications/localdns.desktop || true
+          /usr/bin/localdns -h 2>&1 | head -2
+          sudo dpkg -r localdns
+          test ! -e /usr/bin/localdns
+      - name: .rpm (Fedora)
+        run: |
+          docker run --rm -v "$PWD:/w" fedora:latest sh -euc '
+            dnf install -y -q /w/ld.rpm
+            rpm -V localdns
+            /usr/bin/localdns -h 2>&1 | head -2
+            dnf remove -y -q localdns
+            test ! -e /usr/bin/localdns'
+
   vuln:
     name: Güvenlik açığı taraması (govulncheck)
     runs-on: ubuntu-latest

@@ -50,11 +50,12 @@ third-party server.
 |---|---|---|
 | 🖥️ **Windows** | Installer: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · ARM64 (Snapdragon): [`LocalDNS-Setup-arm64.exe`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) | Windows 10 / 11, 64-bit |
 | 📱 **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0+ (phone, tablet, Android TV) |
-| 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64-bit, `sudo` |
+| 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) · Ubuntu / Debian: [`.deb`](../../releases/latest/download/LocalDNS-linux-amd64.deb) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.deb)) · Fedora: [`.rpm`](../../releases/latest/download/LocalDNS-linux-amd64.rpm) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.rpm)) | 64-bit, `sudo` |
 | 🍎 **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, `sudo` |
 
 Homebrew (macOS, Linux): `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
-Every file is built from this repository by GitHub Actions; check it against `SHA256SUMS.txt` in the release.
+Every file is built from this repository by GitHub Actions; check it against `SHA256SUMS.txt` in the release. Each file also has a
+build provenance attestation signed by GitHub and a dependency list (`LocalDNS-sbom.spdx.json`): `gh attestation verify LocalDNS-Setup.exe --repo utkuince07/LocalDNS`.
 Older versions: [Releases](../../releases).
 
 ## Features
@@ -132,6 +133,9 @@ Older versions: [Releases](../../releases).
 
 - The script downloads the latest release, checks its SHA-256 and installs it as `/usr/local/bin/localdns`. It picks Apple Silicon / Intel by itself.
 - Manual install: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Run `sudo localdns` again to reopen the interface.
+- **Packages:** Ubuntu / Debian `sudo apt install ./LocalDNS-linux-amd64.deb`, Fedora `sudo dnf install ./LocalDNS-linux-amd64.rpm`.
+  The program becomes `/usr/bin/localdns` and **LocalDNS** is added to the app menu (it asks for your password). Removing the package
+  restores the DNS setting and deletes the startup service.
 - **Tray / menu bar icon:** shown next to the clock while LocalDNS runs: connect / disconnect, open the interface, quit. On Linux it
   appears directly in KDE, Cinnamon, XFCE, MATE and Budgie, and in GNOME with the AppIndicator extension. To hide it: `sudo localdns -no-tray`.
 - **Linux:** with systemd-resolved a temporary setting is written under `/run`; otherwise `/etc/resolv.conf` is backed up and changed.
@@ -248,7 +252,7 @@ cd web && npm ci && npm run dev   # website
 | `ui.html` | Desktop interface (Windows window; in the browser on Linux / macOS) |
 | `android/` | Android app (Java, no Gradle) |
 | `web/` | Website (React + Vite), published at [localdns.vercel.app](https://localdns.vercel.app) |
-| `packaging/` | Homebrew, winget, F-Droid, Microsoft Store and code signing notes |
+| `packaging/` | Homebrew, winget, Linux packages (.deb, .rpm), F-Droid, Microsoft Store and code signing notes |
 | `docs/` | User notes (Turkish), screenshots |
 
 Code and comments are in Turkish; UI strings are translated in `i18n/`. Pull requests with new translations are welcome.

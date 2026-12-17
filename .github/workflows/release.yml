@@ -1,5 +1,5 @@
 # v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS-Setup.exe (Windows x64), LocalDNS-Setup-arm64.exe (Windows on ARM),
-# LocalDNS.apk (Android), LocalDNS-linux-*.tar.gz (Linux), LocalDNS-macos-*.tar.gz (macOS)
+# LocalDNS.apk (Android), LocalDNS-linux-*.tar.gz / .deb / .rpm (Linux), LocalDNS-macos-*.tar.gz (macOS)
 # derlenir ve GitHub Releases'a konur.
 #
 # Gerekli sırlar (Settings > Secrets and variables > Actions):
@@ -101,6 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write      # derleme kanıtı (attestation) imzası için
+      attestations: write
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}   # isteğe bağlı: winget-pkgs'e otomatik gönderim
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}   # isteğe bağlı: Windows kod imzası
@@ -195,12 +197,17 @@ jobs:
             rm -rf paket
           fi
 
-      - name: Linux (LocalDNS-linux-amd64/arm64.tar.gz)
+      - name: Linux (LocalDNS-linux-amd64/arm64 .tar.gz, .deb, .rpm)
         run: |
           V="${GITHUB_REF_NAME#v}"
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
           for a in amd64 arm64; do
             rm -rf LocalDNS && mkdir LocalDNS
             GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
+            # .deb / .rpm: /usr/bin/localdns, menü kısayolu, simge (bkz. packaging/nfpm.yaml)
+            for p in deb rpm; do
+              VERSION=$V ARCH=$a "$(go env GOPATH)/bin/nfpm" package -f packaging/nfpm.yaml -p $p -t "LocalDNS-linux-$a.$p"
+            done
             cp docs/OKUBENI-Linux.txt LocalDNS/OKUBENI.txt
             tar czf "LocalDNS-linux-$a.tar.gz" --owner=0 --group=0 LocalDNS
           done
@@ -250,8 +257,39 @@ jobs:
           { echo "## Yenilikler"; echo; git log --no-merges --format='- %s' "$range" | head -40; } > NOTES.md
           cat NOTES.md
 
+      - name: Bağımlılık listesi (SBOM, SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          config: packaging/syft.yaml
+          format: spdx-json
+          output-file: LocalDNS-sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
       - name: Sağlama toplamları
-        run: sha256sum $(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null) LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
+        run: sha256sum $(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null) LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-*.tar.gz LocalDNS-sbom.spdx.json > SHA256SUMS.txt
+
+      # Her dosya için GitHub'ın imzaladığı kayıt: bu depodan, bu iş akışında, şu commit'ten derlendi.
+      # Doğrulama: gh attestation verify <dosya> --repo utkuince07/LocalDNS
+      - name: Derleme kanıtı (build provenance)
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            LocalDNS-Setup*.exe
+            LocalDNS.apk
+            LocalDNS-linux-*
+            LocalDNS-macos-*
+            LocalDNS-sbom.spdx.json
+      - name: Bağımlılık listesini dosyalara bağla
+        uses: actions/attest-sbom@v4
+        with:
+          subject-path: |
+            LocalDNS-Setup*.exe
+            LocalDNS.apk
+            LocalDNS-linux-*
+            LocalDNS-macos-*
+          sbom-path: LocalDNS-sbom.spdx.json
 
       - name: GitHub sürümünü oluştur
         env:
@@ -260,13 +298,13 @@ jobs:
           ZIPS=$(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null || true) # yalnızca köprü sürümünde (2.0.36) var
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
 
