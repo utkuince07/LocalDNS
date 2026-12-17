@@ -91,7 +91,7 @@ func healthStepper(ctx context.Context, domains []string, reroute func() bool) f
 	reachable := func() bool {
 		now := time.Now().UnixNano()
 		okAt, failAt := lastUpOK.Load(), lastUpFail.Load()
-		if fails > 0 || down || (now-failAt < int64(healthFresh) && failAt > okAt) {
+		if fails > 0 || down || (now-failAt < int64(healthFresh) && failAt >= okAt) {
 			return dnsReachable()
 		}
 		// Son sorgu başarılıydı ya da hiç trafik yok: ağa çıkmadan çalışıyor sayılır

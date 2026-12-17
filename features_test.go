@@ -107,6 +107,7 @@ func TestHealthLoop(t *testing.T) {
 		t.Fatalf("boşta uyarı: %+v", got)
 	}
 	// Gerçek bir sorgu başarısız oldu: denetim başlar
+	lastUpOK.Store(time.Now().Add(-time.Minute).UnixNano())
 	lastUpFail.Store(time.Now().UnixNano())
 	for _, r := range []bool{false, false, false, true} {
 		reach <- r
