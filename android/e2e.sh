@@ -8,6 +8,9 @@ PKG=com.localdns.app
 TILE=$PKG/.ToggleTile
 FAIL=0
 
+# Her adb komutunun bir süre sınırı var: emülatör çökerse betik "waiting for device" diye sonsuza dek beklemez
+adb() { timeout 120 command adb "$@"; }
+gone() { [ "$(timeout 10 command adb get-state 2>/dev/null)" != device ]; }
 say() { echo "== $*"; }
 bad() { echo "::error::$*"; FAIL=1; }
 sh_() { adb shell "$@" | tr -d '\r'; }
@@ -28,7 +31,11 @@ diag() {
 }
 wait_until() { # wait_until <saniye> <komut...>
   local n=$1; shift
-  for _ in $(seq 1 "$n"); do "$@" && return 0; sleep 1; done
+  for _ in $(seq 1 "$n"); do
+    "$@" && return 0
+    if gone; then echo "::error::emülatörle bağlantı koptu (emülatör çöktü ya da yeniden başladı)"; exit 1; fi
+    sleep 1
+  done
   return 1
 }
 resolves() { reachable "$1"; } # emülatörde ping kullanılamıyor: ad çözülüp 443'e bağlanılabiliyor mu
