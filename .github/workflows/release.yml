@@ -66,6 +66,8 @@ jobs:
     # Menü çubuğu simgesi macOS'un kendi kütüphanesini (Cocoa) kullanır: macOS'ta, cgo ile derlenir
     name: macOS (arm64, amd64)
     runs-on: macos-latest
+    # GitHub'da macOS makinesi bazen bulunamaz; o zaman sürüm beklemez, aşağıdaki yedek devreye girer
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -94,6 +96,8 @@ jobs:
 
   release:
     needs: [ui, macos]
+    # macOS işi düşse de (makine bulunamadı vb.) sürüm çıkar; Windows paketleri ise şart
+    if: ${{ always() && needs.ui.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -199,10 +203,25 @@ jobs:
           rm -rf LocalDNS
 
       - name: macOS (LocalDNS-macos-arm64/amd64.tar.gz, macOS işinden)
+        id: mac
+        if: needs.macos.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: localdns-macos
           path: .
+
+      - name: macOS yedek (macOS makinesi yoksa, menü çubuğu simgesi olmadan)
+        if: steps.mac.outcome != 'success'
+        run: |
+          echo "::warning::macOS işi tamamlanmadı; macOS paketleri cgo olmadan derlendi (menü çubuğu simgesi yok)."
+          V="${GITHUB_REF_NAME#v}"
+          for a in arm64 amd64; do
+            rm -rf LocalDNS && mkdir LocalDNS
+            GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
+            cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
+            tar czf "LocalDNS-macos-$a.tar.gz" --owner=0 --group=0 LocalDNS
+          done
+          rm -rf LocalDNS
 
       - name: Android (LocalDNS.apk)
         env:

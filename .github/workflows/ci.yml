@@ -90,6 +90,7 @@ jobs:
   macos:
     name: macOS (menü çubuğu simgesiyle, cgo)
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
