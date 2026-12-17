@@ -55,7 +55,7 @@ third-party server.
 
 Homebrew (macOS, Linux): `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
 Every file is built from this repository by GitHub Actions; check it against `SHA256SUMS.txt` in the release.
-Portable Windows zips and older versions: [Releases](../../releases).
+Older versions: [Releases](../../releases).
 
 ## Features
 
@@ -109,8 +109,7 @@ Portable Windows zips and older versions: [Releases](../../releases).
 <details><summary><b>Windows details</b></summary>
 
 - **Installer:** copies the app to `Program Files\LocalDNS`, adds it to the Start menu and to **Settings › Apps**, where
-  it can be removed (DNS / proxy settings are restored and LocalDNS folders are deleted). If you started from the portable
-  zip, Settings › Startup and alerts › **Install on this computer** does the same.
+  it can be removed (DNS / proxy settings are restored and LocalDNS folders are deleted).
 - Closing the window minimizes LocalDNS to the **system tray** and keeps the connection. To quit completely: right-click the tray icon › **Quit**.
 - Settings › **Startup and alerts**: **Start with Windows** (in the tray, no window) and **Connect on launch**; both off by default.
 - **Updates:** the light in the top right turns orange when a new version is out. Settings › Updates › **Install this

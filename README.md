@@ -36,7 +36,7 @@
 
 | | Dosya | Gereksinim |
 |---|---|---|
-| 🖥️ **Windows** | Kurulum: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · kurulumsuz: [`LocalDNS.zip`](../../releases/latest/download/LocalDNS.zip) · ARM64 (Snapdragon): [`Setup`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) · [`zip`](../../releases/latest/download/LocalDNS-arm64.zip) | Windows 10 / 11, 64 bit |
+| 🖥️ **Windows** | Kurulum: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · ARM64 (Snapdragon): [`LocalDNS-Setup-arm64.exe`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) | Windows 10 / 11, 64 bit |
 | 📱 **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0+ (telefon, tablet, Android TV) |
 | 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) | 64 bit, `sudo` |
 | 🍎 **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, `sudo` |
@@ -78,7 +78,7 @@ Bütün sürümler: [Releases](../../releases).
 - **Arayüz:** ayarlarda arama ve gruplar, süzülebilen log zaman çizelgesi, anlık hız grafiği, güncelleme sonrası
   yenilikler, ilk açılış tanıtımı. Animasyonlar CSS ile; ek kütüphane yok.
 - **Şeffaflık:** internete çıkılan her yer [sitede](https://localdns.vercel.app/#seffaflik) tek tek yazılı. Telemetri yok.
-- **Kapatınca her şey geri alınır.** Windows'ta kurulum isteğe bağlı: zip'teki tek `.exe` olduğu gibi çalışır.
+- **Kapatınca her şey geri alınır.**
 
 </details>
 
@@ -86,7 +86,7 @@ Bütün sürümler: [Releases](../../releases).
 
 | | Adımlar |
 |---|---|
-| 🖥️ **Windows** | `LocalDNS-Setup.exe`'yi aç, yönetici iznine **Evet** de, kurulumu onayla (ya da zip'i ayıklayıp `LocalDNS.exe`'yi aç) → güç düğmesine bas → Discord'u ve tarayıcıyı tamamen kapatıp aç. |
+| 🖥️ **Windows** | `LocalDNS-Setup.exe`'yi aç, yönetici iznine **Evet** de, kurulumu onayla → güç düğmesine bas → Discord'u ve tarayıcıyı tamamen kapatıp aç. |
 | 📱 **Android** | APK'yı aç ve kur → düğmeye dokun, **VPN onayına** "Tamam" de → Discord'u son kullanılanlardan kapatıp aç. |
 | 🐧🍎 **Linux / macOS** | `curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh \| sh` → `sudo localdns` → arayüz tarayıcıda açılır. |
 
@@ -95,8 +95,7 @@ Bütün sürümler: [Releases](../../releases).
 <details><summary><b>Windows ayrıntıları</b></summary>
 
 - **Kurulum:** `LocalDNS-Setup.exe` programı `Program Files\LocalDNS`'e kopyalar, Başlat menüsüne ekler ve **Ayarlar › Uygulamalar**'a
-  kaydeder; oradan kaldırılır (DNS / proxy ayarları geri alınır, LocalDNS klasörleri silinir). Zip'teki sürümle başladıysan
-  Ayarlar › Başlangıç ve uyarılar › **Bilgisayara kur** aynı işi yapar.
+  kaydeder; oradan kaldırılır (DNS / proxy ayarları geri alınır, LocalDNS klasörleri silinir).
 - Pencereyi kapatınca LocalDNS **sistem tepsisine** iner, bağlantı sürer. Tamamen kapatmak: tepsi simgesine sağ tık › **Çıkış**.
 - Ayarlar › **Başlangıç ve uyarılar**: **Windows açılınca başlat** (tepside, pencere açmadan) ve **Açılınca bağlan**; ikisi de varsayılan kapalı.
 - **Güncelleme:** sağ üstteki ışık yeni sürüm varsa turuncu, değilse yeşil yanar. Ayarlar › Güncelleme › **Bu sürümü kur**
