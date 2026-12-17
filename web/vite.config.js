@@ -27,17 +27,40 @@ async function latestRelease() {
   }
 }
 
+// Yenilikler sayfası: son sürümlerin notları derleme sırasında alınır (sürüm iş akışı main'e yazınca site yeniden derlenir).
+// Deneme için VITE_RELEASES_FILE ile bir JSON dosyası verilebilir. Alınamazsa sayfa GitHub'a yönlendirir.
+async function releases() {
+  try {
+    if (process.env.VITE_RELEASES_FILE) return JSON.parse(readFileSync(process.env.VITE_RELEASES_FILE, 'utf8'));
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=40`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'localdns-site-build' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) {
+    console.warn(`[site] Sürüm notları alınamadı (${e.message})`);
+    return [];
+  }
+}
+
 export default defineConfig(async () => {
-  const rel = await latestRelease();
+  const [rel, list] = await Promise.all([latestRelease(), releases()]);
+  const notes = list.filter((x) => !x.draft && !x.prerelease)
+    .map((x) => ({ tag: x.tag_name, date: x.published_at, url: x.html_url, body: (x.body || '').slice(0, 6000) }));
   return {
     plugins: [react()],
     // base './' : derlenen dist/ klasörü herhangi bir klasörden ya da sunucudan çalışır
     base: './',
-    build: { assetsInlineLimit: 0 },
+    build: {
+      assetsInlineLimit: 0,
+      rollupOptions: { input: { main: 'index.html', yenilikler: 'yenilikler.html' } },
+    },
     define: {
       'import.meta.env.VITE_REPO': JSON.stringify(REPO),
       'import.meta.env.VITE_VERSION': JSON.stringify(rel.tag),
       'import.meta.env.VITE_DATE': JSON.stringify(rel.date),
+      'import.meta.env.VITE_RELEASES': JSON.stringify(notes),
     },
   };
 });
