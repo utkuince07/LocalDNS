@@ -37,7 +37,11 @@ wait_until() { # wait_until <saniye> <komut...>
   local n=$1; shift
   for _ in $(seq 1 "$n"); do
     "$@" && return 0
-    if gone; then echo "::error::emülatörle bağlantı koptu (emülatör çöktü ya da yeniden başladı)"; exit 1; fi
+    if gone; then
+      echo "::error::emülatörle bağlantı koptu (emülatör çöktü ya da yeniden başladı)"
+      touch emu-crashed # CI bunu görünce bir kez baştan dener
+      exit 1
+    fi
     sleep 1
   done
   return 1

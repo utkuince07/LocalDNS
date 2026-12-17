@@ -38,6 +38,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Emülatörde dene
+        id: e2e
+        continue-on-error: true
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -47,3 +49,24 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash android/e2e.sh LocalDNS.apk
+      # Emülatörün kendisi çöktüyse (GitHub makinesinde grafik tarafı ara sıra düşer) bir kez baştan, başka grafik
+      # kipiyle denenir. Uygulamanın gerçek bir hatası iki denemede de yakalanır; o durumda yeniden denenmez.
+      - name: Emülatörde yeniden dene (emülatör çöktüyse)
+        id: e2e2
+        if: steps.e2e.outcome == 'failure' && hashFiles('emu-crashed') != ''
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -no-snapshot
+          script: rm -f emu-crashed && bash android/e2e.sh LocalDNS.apk
+      - name: Sonuç
+        if: always()
+        run: |
+          if [ "${{ steps.e2e.outcome }}" = success ]; then echo "Başarılı."; exit 0; fi
+          if [ "${{ steps.e2e2.outcome }}" = success ]; then echo "::warning::İlk denemede emülatör çöktü; ikinci deneme başarılı."; exit 0; fi
+          echo "::error::Android uçtan uca deneme başarısız"; exit 1

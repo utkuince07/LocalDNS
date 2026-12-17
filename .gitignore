@@ -16,3 +16,4 @@ web/node_modules/
 *.keystore.pass
 /localdns
 /log.txt
+emu-crashed
