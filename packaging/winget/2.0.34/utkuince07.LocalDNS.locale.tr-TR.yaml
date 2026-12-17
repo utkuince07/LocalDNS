@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: utkuince07.LocalDNS
-PackageVersion: 2.0.33
+PackageVersion: 2.0.34
 PackageLocale: tr-TR
 Publisher: LocalDNS
 PublisherUrl: https://github.com/utkuince07/LocalDNS
 PublisherSupportUrl: https://github.com/utkuince07/LocalDNS/issues
 PackageName: LocalDNS
-PackageUrl: https://utkuince07.github.io/LocalDNS/
+PackageUrl: https://localdns.vercel.app/
 License: MIT
 LicenseUrl: https://github.com/utkuince07/LocalDNS/blob/main/LICENSE
 ShortDescription: VPN'siz Discord, erişim engelli siteler, güvenli DNS ve reklam engelleme.
@@ -20,6 +20,6 @@ Tags:
 - dpi
 - adblock
 - privacy
-ReleaseNotesUrl: https://github.com/utkuince07/LocalDNS/releases/tag/v2.0.33
+ReleaseNotesUrl: https://github.com/utkuince07/LocalDNS/releases/tag/v2.0.34
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
