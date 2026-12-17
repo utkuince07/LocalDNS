@@ -317,10 +317,11 @@ func pkgName(goos, arch string) string {
 	case "darwin":
 		return "LocalDNS-macos-" + arch + ".tar.gz"
 	}
+	// Windows: kurulum dosyası, imzalı programın kendisidir (eski sürümler LocalDNS.zip indiriyordu)
 	if arch == "arm64" { // Windows on ARM (Snapdragon dizüstüler); x64 sürümü öykünmeyle çalışır ama yavaştır
-		return "LocalDNS-arm64.zip"
+		return "LocalDNS-Setup-arm64.exe"
 	}
-	return "LocalDNS.zip"
+	return "LocalDNS-Setup.exe"
 }
 
 // binFromTarGz: Linux / macOS paketinden (LocalDNS/localdns) program dosyası; magic dosyanın başı olmalı

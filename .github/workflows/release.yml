@@ -1,4 +1,4 @@
-# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS.zip (Windows x64), LocalDNS-arm64.zip (Windows on ARM),
+# v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS-Setup.exe (Windows x64), LocalDNS-Setup-arm64.exe (Windows on ARM),
 # LocalDNS.apk (Android), LocalDNS-linux-*.tar.gz (Linux), LocalDNS-macos-*.tar.gz (macOS)
 # derlenir ve GitHub Releases'a konur.
 #
@@ -178,18 +178,22 @@ jobs:
           done
           echo "Windows dosyaları imzalandı."
 
-      - name: Windows paketleri (LocalDNS.zip, LocalDNS-arm64.zip, LocalDNS-Setup.exe)
+      - name: Windows paketleri (LocalDNS-Setup.exe, LocalDNS-Setup-arm64.exe)
         run: |
-          for a in x64 arm64; do
-            z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
-            rm -rf paket && mkdir paket
-            cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
-            (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
-          done
-          # Kurulum dosyası aynı (imzalı) program: "LocalDNS-Setup" adıyla açılınca kendini Program Files'a kurar
+          # Kurulum dosyası imzalı programın kendisi: "LocalDNS-Setup" adıyla açılınca kendini Program Files'a kurar
           cp win-x64/LocalDNS.exe LocalDNS-Setup.exe
           cp win-arm64/LocalDNS.exe LocalDNS-Setup-arm64.exe
-          rm -rf paket
+          # Köprü: 2.0.35 ve öncesi kendini LocalDNS.zip ile günceller. Zipler yalnızca 2.0.36'da çıkar;
+          # sonra o sürümler Güncelleme listesinden 2.0.36'yı kurar, oradan kurulum dosyasıyla güncellenir.
+          if [ "${GITHUB_REF_NAME#v}" = 2.0.36 ]; then
+            for a in x64 arm64; do
+              z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
+              rm -rf paket && mkdir paket
+              cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
+              (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
+            done
+            rm -rf paket
+          fi
 
       - name: Linux (LocalDNS-linux-amd64/arm64.tar.gz)
         run: |
@@ -247,21 +251,22 @@ jobs:
           cat NOTES.md
 
       - name: Sağlama toplamları
-        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
+        run: sha256sum $(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null) LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-macos-*.tar.gz > SHA256SUMS.txt
 
       - name: GitHub sürümünü oluştur
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ZIPS=$(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null || true) # yalnızca köprü sürümünde (2.0.36) var
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
 
@@ -288,5 +293,5 @@ jobs:
         uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
         with:
           identifier: utkuince07.LocalDNS
-          installers-regex: '^LocalDNS(-arm64)?\.zip$'
+          installers-regex: '^LocalDNS-Setup(-arm64)?\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}

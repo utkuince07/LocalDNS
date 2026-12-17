@@ -4,13 +4,11 @@ LocalDNS
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
 Ana sayfadaki büyük yuvarlak güç düğmesine bas.
-Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-arm64.zip'i indir; daha hızlı çalışır.
+Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-Setup-arm64.exe'yi indir; daha hızlı çalışır.
 
-Kurulum (isteğe bağlı)
-----------------------
-LocalDNS kurulum gerektirmez; zip'teki LocalDNS.exe olduğu gibi çalışır. İstersen kurabilirsin:
-  - Sürüm sayfasındaki LocalDNS-Setup.exe'yi aç (ya da Ayarlar > Başlangıç ve uyarılar >
-    "Bilgisayara kur"). Program "C:\Program Files\LocalDNS"e kopyalanır, Başlat menüsüne
+Kurulum
+-------
+  - Sürüm sayfasındaki LocalDNS-Setup.exe'yi aç ve kurulumu onayla. Program "C:\Program Files\LocalDNS"e kopyalanır, Başlat menüsüne
     eklenir ve Windows Ayarlar > Uygulamalar listesine girer.
   - Kaldırmak: Windows Ayarlar > Uygulamalar > LocalDNS > Kaldır (ya da LocalDNS içinden
     Ayarlar > Başlangıç ve uyarılar > "Kaldır"). DNS / proxy ayarları geri alınır, açılış

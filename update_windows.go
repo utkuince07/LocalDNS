@@ -4,7 +4,13 @@ package main
 
 import "os/exec"
 
-func binFromPackage(data []byte) ([]byte, error) { return exeFromZip(data) }
+// binFromPackage: sürümdeki LocalDNS-Setup.exe programın kendisidir; zip (eski paket biçimi) de açılır
+func binFromPackage(data []byte) ([]byte, error) {
+	if len(data) >= 2 && data[0] == 'M' && data[1] == 'Z' {
+		return data, nil
+	}
+	return exeFromZip(data)
+}
 
 func relaunchArgs() []string { return nil }
 

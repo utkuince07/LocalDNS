@@ -34,7 +34,7 @@ brew install localdns
 İmzasız `LocalDNS.exe` indirilince Windows "Windows kişisel bilgisayarınızı korudu" (SmartScreen) uyarısı gösterir ve
 bazı antivirüsler yanlış alarm verir. [SignPath Foundation](https://signpath.org/) MIT gibi açık kaynak lisanslı
 projelere kod imzalama sertifikasını ücretsiz verir; anahtar SignPath'in donanımında (HSM) kalır, kimse indiremez.
-Sürüm iş akışı hazır: aşağıdakiler eklenince `LocalDNS.exe` (x64 ve ARM64) zip'lenmeden önce imzalanır; eklenmezse
+Sürüm iş akışı hazır: aşağıdakiler eklenince `LocalDNS.exe` (x64 ve ARM64) paketlenmeden önce imzalanır; eklenmezse
 eskisi gibi imzasız yayımlanır.
 
 1. <https://signpath.org/apply> adresinden başvurun (depo adresi, lisans, proje açıklaması). Kabul birkaç gün sürebilir.
@@ -60,7 +60,7 @@ eskisi gibi imzasız yayımlanır.
    kabul edilince oradaki "Durum" notunu kaldırın, kabul e-postası başka bir metin isterse onu ekleyin.
 
 Uygulama içi güncelleme imzalı dosyada da aynı çalışır: güncelleme GitHub'ın SHA-256 özetiyle doğrulanır ve özet
-imzalı zip'ten hesaplanır.
+imzalı kurulum dosyasından hesaplanır.
 
 ## SignPath olmazsa: diğer imza seçenekleri
 
@@ -83,7 +83,7 @@ Certum ile imzalama (Windows'ta, sürüm başına bir kez, elle):
 signtool sign /n "Open Source Developer" /fd sha256 /tr http://time.certum.pl /td sha256 LocalDNS.exe
 ```
 
-Elle imzalanan exe'ler için zip ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
+Elle imzalanan exe'ler için `LocalDNS-Setup*.exe` ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
 özeti oradan okur.
 
 ## Microsoft Store (MSIX)

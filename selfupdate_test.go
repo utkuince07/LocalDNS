@@ -26,8 +26,8 @@ func tgz(t *testing.T, name string, data []byte) []byte {
 
 func TestPkgName(t *testing.T) {
 	for _, c := range [][3]string{
-		{"windows", "amd64", "LocalDNS.zip"},
-		{"windows", "arm64", "LocalDNS-arm64.zip"},
+		{"windows", "amd64", "LocalDNS-Setup.exe"},
+		{"windows", "arm64", "LocalDNS-Setup-arm64.exe"},
 		{"linux", "amd64", "LocalDNS-linux-amd64.tar.gz"},
 		{"linux", "arm64", "LocalDNS-linux-arm64.tar.gz"},
 		{"darwin", "arm64", "LocalDNS-macos-arm64.tar.gz"},

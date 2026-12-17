@@ -32,7 +32,7 @@ jobs:
       - name: Kurulum ve paket betikleri
         run: |
           sh -n install.sh && bash -n packaging/update.sh
-          printf '%s  %s\n' 0a LocalDNS.zip 0f LocalDNS-arm64.zip 0b LocalDNS-macos-arm64.tar.gz 0c LocalDNS-macos-amd64.tar.gz 0d LocalDNS-linux-arm64.tar.gz 0e LocalDNS-linux-amd64.tar.gz > "$RUNNER_TEMP/s.txt"
+          printf '%s  %s\n' 0a LocalDNS-Setup.exe 0f LocalDNS-Setup-arm64.exe 0b LocalDNS-macos-arm64.tar.gz 0c LocalDNS-macos-amd64.tar.gz 0d LocalDNS-linux-arm64.tar.gz 0e LocalDNS-linux-amd64.tar.gz > "$RUNNER_TEMP/s.txt"
           packaging/update.sh 9.9.9 "$RUNNER_TEMP/s.txt" && ruby -c Formula/localdns.rb && git checkout -- Formula packaging
 
   tauri:

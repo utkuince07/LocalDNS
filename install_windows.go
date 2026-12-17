@@ -1,6 +1,6 @@
 //go:build windows
 
-// Windows kurulumu (isteğe bağlı). LocalDNS kurulum gerektirmez: zip'teki LocalDNS.exe olduğu gibi çalışır.
+// Windows kurulumu. Program kurulmadan da olduğu gibi çalışır (eski sürümlerin zip paketi gibi).
 // İsteyen "Bilgisayara kur" ile (ya da sürümdeki LocalDNS-Setup.exe ile) programı Program Files'a kurar:
 //   - %ProgramFiles%\LocalDNS\LocalDNS.exe (yalnızca yöneticiler yazabilir; İndirilenler'den daha güvenli)
 //   - Başlat menüsü kısayolu (bütün kullanıcılar)

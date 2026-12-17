@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 REPO=utkuince07/LocalDNS
 DL="https://github.com/$REPO/releases/download/v$V"
 sum() { awk -v f="$1" '$2==f || $2=="*"f {print $1}' "$SUMS"; }
-for f in LocalDNS.zip LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-amd64.tar.gz; do
+for f in LocalDNS-Setup.exe LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-amd64.tar.gz; do
   [ -n "$(sum "$f")" ] || { echo "$SUMS içinde $f yok" >&2; exit 1; }
 done
 
@@ -82,17 +82,16 @@ cat > "$W/$ID.installer.yaml" <<Y
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.installer.$MV.schema.json
 PackageIdentifier: $ID
 PackageVersion: $V
-InstallerType: zip
-NestedInstallerType: portable
-NestedInstallerFiles:
-- RelativeFilePath: LocalDNS.exe
-  PortableCommandAlias: localdns
+# Kurulum dosyası imzalı programın kendisidir; winget onu taşınabilir program olarak "localdns" adıyla kurar
+InstallerType: portable
+Commands:
+- localdns
 MinimumOSVersion: 10.0.17763.0
 Installers:
 - Architecture: x64
-  InstallerUrl: $DL/LocalDNS.zip
-  InstallerSha256: $(sum LocalDNS.zip | tr a-f A-F)
-$(if [ -n "$(sum LocalDNS-arm64.zip)" ]; then printf -- '- Architecture: arm64\n  InstallerUrl: %s\n  InstallerSha256: %s' "$DL/LocalDNS-arm64.zip" "$(sum LocalDNS-arm64.zip | tr a-f A-F)"; fi)
+  InstallerUrl: $DL/LocalDNS-Setup.exe
+  InstallerSha256: $(sum LocalDNS-Setup.exe | tr a-f A-F)
+$(if [ -n "$(sum LocalDNS-Setup-arm64.exe)" ]; then printf -- '- Architecture: arm64\n  InstallerUrl: %s\n  InstallerSha256: %s' "$DL/LocalDNS-Setup-arm64.exe" "$(sum LocalDNS-Setup-arm64.exe | tr a-f A-F)"; fi)
 ManifestType: installer
 ManifestVersion: $MV
 Y

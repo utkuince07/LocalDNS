@@ -9,7 +9,7 @@ export const APP = {
   version: (import.meta.env.VITE_VERSION || '').replace(/^v/, ''),
   // Son sürümün yayın tarihi (derlemede verilir); yoksa gösterilmez
   released: import.meta.env.VITE_DATE || '', os: t('Windows 10 ve 11 (64 bit)', "Windows 10 and 11 (64-bit)"),
-  file: REL + 'LocalDNS.zip', setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', fileArm: REL + 'LocalDNS-arm64.zip', apk: REL + 'LocalDNS.apk', apkOs: t('Android 7.0 ve üstü', "Android 7.0 or later"),
+  setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', apk: REL + 'LocalDNS.apk', apkOs: t('Android 7.0 ve üstü', "Android 7.0 or later"),
   linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
   mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
