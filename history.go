@@ -203,10 +203,10 @@ func historyView() map[string]any {
 		"topAds": top(hist.TopAds), "topThreats": top(hist.TopThreats), "topTunnels": top(hist.TopTunnels)}
 }
 
-// historyLoop: bağlıyken dakikada bir sayaçları toplar ve değiştiyse kaydeder (disk yazımı az olsun;
+// historyLoop: bağlıyken 5 dakikada bir sayaçları toplar ve değiştiyse kaydeder (disk yazımı az olsun;
 // arayüz istatistiği isteyince sayılar ayrıca toplanır, kapanırken de kaydedilir)
 func historyLoop(ctx context.Context) {
-	t := time.NewTicker(time.Minute)
+	t := time.NewTicker(5 * time.Minute)
 	defer t.Stop()
 	for {
 		select {

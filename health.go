@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -56,6 +57,13 @@ var dnsReachable = func() bool {
 	return err == nil
 }
 
+// Gerçek sorguların son başarılı / başarısız anı (UnixNano). Denetim bunlara bakar: trafik varken ayrıca
+// sorgu gönderilmez, trafik yokken hiç sorulmaz (telefon ve dizüstünde radyo boşuna uyanmasın).
+var lastUpOK, lastUpFail atomic.Int64
+
+// healthFresh: bu süre içindeki sonuç denetim yerine geçer
+const healthFresh = 45 * time.Second
+
 // routeCheck: Windows'ta DNS yönlendirmesinin hâlâ çalışıp çalışmadığı (diğer sistemlerde her zaman true)
 var routeCheck = func(domains []string) bool { return true }
 
@@ -77,10 +85,20 @@ func healthLoop(ctx context.Context, domains []string, reroute func() bool) {
 
 // healthStepper: tek denetim adımı. İki denetim üst üste başarısızsa "koptu", sonra ilk başarılı denetimde
 // "geri geldi" der. Yönlendirme iki denetim üst üste çalışmıyorsa yeniden kurulur.
+// DNS'e yalnızca son gerçek sorgu başarısızsa ya da bağlantı kopuk sayılıyorsa ayrıca sorulur.
 func healthStepper(ctx context.Context, domains []string, reroute func() bool) func() {
 	fails, down, routeFails := 0, false, 0
+	reachable := func() bool {
+		now := time.Now().UnixNano()
+		okAt, failAt := lastUpOK.Load(), lastUpFail.Load()
+		if fails > 0 || down || (now-failAt < int64(healthFresh) && failAt > okAt) {
+			return dnsReachable()
+		}
+		// Son sorgu başarılıydı ya da hiç trafik yok: ağa çıkmadan çalışıyor sayılır
+		return true
+	}
 	return func() {
-		if dnsReachable() {
+		if reachable() {
 			fails = 0
 			if down {
 				down = false

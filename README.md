@@ -110,6 +110,8 @@ Bütün sürümler: [Releases](../../releases).
 - Bağlıyken bütün uygulamalar LocalDNS'ten geçer; **Seçtiğim uygulamalar** ile birkaç uygulamaya sınırlayabilirsin (bankacılık gibi diğerleri hiç etkilenmez).
 - Bildirim panelindeki **LocalDNS** kutucuğu ve ana ekran **widget'ı** ile tek dokunuşla aç / kapat.
 - **Her zaman açık VPN** desteklenir; bağlantı koparsa bildirim gelir ve kendiliğinden yeniden bağlanır.
+- **Pil dostu:** ekran kapalıyken bildirim güncellenmez, ölçüm yapılmaz, bağlantı denetimi ağa ayrıca sorgu göndermez;
+  bekleyen bağlantılar radyoyu uyandırmaz. Telefon arka planda boşuna uyanmaz.
 - Telefonun **Özel DNS** ayarı açıkken de çalışır; o durumda reklam engelleyici ve zararlı site koruması devre dışı kalır.
 - **Güncelleme:** yeni sürüm çıkınca bildirim gelir; **Bu sürümü kur** uygulamanın içinde indirip kurar.
 - **Android TV:** APK'yı bir dosya yöneticisiyle kur; TV başlatıcısında görünür, kumandanın yön tuşlarıyla gezilir.

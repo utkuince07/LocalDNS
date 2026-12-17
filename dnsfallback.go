@@ -81,8 +81,7 @@ func (d *dotClient) conn(ctx context.Context) (*tls.Conn, bool, error) {
 		return c, true, nil
 	default:
 	}
-	dl := net.Dialer{Timeout: 3 * time.Second}
-	raw, err := dl.DialContext(ctx, "tcp", d.addr)
+	raw, err := dialNet(ctx, "tcp", d.addr, 3*time.Second)
 	if err != nil {
 		return nil, false, err
 	}
@@ -355,6 +354,7 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 				u.wins.Add(1)
 			}
 			setTier(t)
+			lastUpOK.Store(time.Now().UnixNano())
 			return b, u, nil
 		}
 	}
@@ -365,9 +365,11 @@ func race(query []byte, key string) ([]byte, *upstream, error) {
 				u.wins.Add(1)
 			}
 			setTier(t)
+			lastUpOK.Store(time.Now().UnixNano())
 			return b, u, nil
 		}
 	}
+	lastUpFail.Store(time.Now().UnixNano())
 	return nil, nil, errors.New("seçili DNS sunucularına ulaşılamadı")
 }
 

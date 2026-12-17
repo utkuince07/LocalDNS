@@ -44,7 +44,7 @@ var mstats struct {
 
 // dialUp: motorun kendi (VPN dışı) bağlantıları. Testte değiştirilebilir.
 var dialUp = func(network, addr string) (net.Conn, error) {
-	return net.DialTimeout(network, addr, 5*time.Second)
+	return dialNet(context.Background(), network, addr, 5*time.Second)
 }
 
 // newMobileStack: TUN paketlerinin girip çıktığı kanal uç noktası ile yığını kurar.
@@ -121,7 +121,7 @@ func pumpTun(ctx context.Context, f io.ReadWriter, ep *channel.Endpoint) error {
 		default:
 			continue
 		}
-		pkt := stack.NewPacketBuffer(stack.PacketBufferOptions{Payload: buffer.MakeWithData(append([]byte(nil), buf[:n]...))})
+		pkt := stack.NewPacketBuffer(stack.PacketBufferOptions{Payload: buffer.MakeWithData(buf[:n])})
 		ep.InjectInbound(proto, pkt)
 		pkt.DecRef()
 	}
@@ -391,6 +391,9 @@ func dnsUDPMobile(c *gonet.UDPConn) {
 	}
 }
 
+// udpBufs: UDP aktarma tamponları yeniden kullanılır (her akışta 2×64 KB ayırıp çöp üretmesin)
+var udpBufs = sync.Pool{New: func() any { b := make([]byte, 65535); return &b }}
+
 // relayUDP: ses (ve diğer UDP) trafiği doğrudan, değiştirilmeden gerçek sunucuya gider.
 func relayUDP(c *gonet.UDPConn, addr string) {
 	mstats.udpOpen.Add(1)
@@ -405,7 +408,9 @@ func relayUDP(c *gonet.UDPConn, addr string) {
 	last.Store(time.Now().UnixNano())
 	done := make(chan struct{}, 2)
 	cp := func(dst, src net.Conn, counter *atomic.Int64) {
-		buf := make([]byte, 65535)
+		bp := udpBufs.Get().(*[]byte)
+		defer udpBufs.Put(bp)
+		buf := *bp
 		for {
 			_ = src.SetReadDeadline(time.Now().Add(30 * time.Second))
 			n, err := src.Read(buf)

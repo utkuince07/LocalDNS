@@ -4,8 +4,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
@@ -16,6 +18,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
+import android.os.PowerManager;
 
 /**
  * Telefonda kalan yerel "VPN". Trafik hiçbir sunucuya gitmez: paketler aynı telefondaki LocalDNS motoruna
@@ -56,10 +59,63 @@ public class LocalVpnService extends VpnService {
     private final Runnable tick = this::tickRun;
 
     private void tickRun() {
-        if (!"on".equals(state)) return;
+        if (!"on".equals(state) || !screenOn) return; // ekran kapalıyken bildirimi gören yok: telefon uyanmasın
         String t = liveText();
         if (!t.equals(lastNote)) showNotification(t, true);
         ui.postDelayed(tick, 5000);
+    }
+
+    // Ekran açık mı: kapalıyken bildirim güncellenmez, motor da seyrek uyanır ("screen 0")
+    private volatile boolean screenOn = true;
+    private ScreenWatch screenCb;
+
+    /** Ekran açılıp kapanınca haber verir (adsız sınıf yerine: d8 adsız iç sınıflarda takılıyor). */
+    static final class ScreenWatch extends BroadcastReceiver {
+        private final LocalVpnService s;
+
+        ScreenWatch(LocalVpnService s) {
+            this.s = s;
+        }
+
+        @Override
+        public void onReceive(Context c, Intent i) {
+            s.screenChanged(Intent.ACTION_SCREEN_ON.equals(i.getAction()));
+        }
+    }
+
+    private void watchScreen() {
+        if (screenCb != null) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            screenOn = pm == null || pm.isInteractive();
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
+            f.addAction(Intent.ACTION_SCREEN_OFF);
+            screenCb = new ScreenWatch(this);
+            // Sistem yayını: dışarıya açık olması gerekmez (Android 13+: RECEIVER_NOT_EXPORTED = 4)
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenCb, f, 4);
+            else registerReceiver(screenCb, f);
+        } catch (Exception e) {
+            screenCb = null;
+            screenOn = true;
+        }
+    }
+
+    private void unwatchScreen() {
+        if (screenCb == null) return;
+        try {
+            unregisterReceiver(screenCb);
+        } catch (Exception ignored) {
+        }
+        screenCb = null;
+        screenOn = true;
+    }
+
+    private void screenChanged(boolean on) {
+        screenOn = on;
+        Engine e = engine;
+        if (e != null) e.command(on ? "screen 1" : "screen 0");
+        ui.removeCallbacks(tick);
+        if (on && "on".equals(state)) ui.post(tick); // sayılar ekran açılınca hemen güncellensin
     }
 
     /** Varsayılan ağ değişince haber verir (adsız sınıf yerine: d8 adsız iç sınıflarda takılıyor). */
@@ -163,6 +219,7 @@ public class LocalVpnService extends VpnService {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         L.load(this);
+        watchScreen();
         UpdateCheckJob.schedule(this); // iş kalıcı değil: "her zaman açık VPN" ile açılışta da kurulsun
         if (ACTION_STOP.equals(action)) {
             userStop = true;
@@ -347,6 +404,7 @@ public class LocalVpnService extends VpnService {
                 Engine e = new Engine(this::onEngineExit, this::alert);
                 e.start(this, tun, m);
                 if (!MainActivity.visible) e.command("ui 0"); // uygulama ekranda değilse motor az veri üretsin
+                if (!screenOn) e.command("screen 0");
                 engine = e;
                 since = System.currentTimeMillis();
                 state = "on";
@@ -466,6 +524,7 @@ public class LocalVpnService extends VpnService {
     @Override
     public void onDestroy() {
         ui.removeCallbacks(tick);
+        unwatchScreen();
         unwatchNetwork();
         teardown();
         if ("on".equals(state) || "connecting".equals(state) || "paused".equals(state)) state = "off";

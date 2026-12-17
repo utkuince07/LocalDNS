@@ -3,10 +3,12 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -250,4 +252,14 @@ func hasLeftovers() bool {
 		}
 	}
 	return false
+}
+
+// upKeepAlive: dışarıya açılan TCP bağlantılarının canlı tutma yoklama aralığı (0 = Go'nun varsayılanı, 15 sn;
+// telefonda -1 = kapalı, bekleyen her bağlantı radyoyu uyandırıp pil harcamasın)
+var upKeepAlive time.Duration
+
+// dialNet: motorun dışarıya açtığı bağlantılar (canlı tutma ayarıyla)
+func dialNet(ctx context.Context, network, addr string, timeout time.Duration) (net.Conn, error) {
+	d := net.Dialer{Timeout: timeout, KeepAlive: upKeepAlive}
+	return d.DialContext(ctx, network, addr)
 }

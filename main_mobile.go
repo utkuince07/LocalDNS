@@ -183,21 +183,28 @@ func main() {
 
 	start := time.Now()
 	go func() {
-		t := time.NewTicker(time.Second)
-		defer t.Stop()
-		for tick := 0; ; tick++ {
+		// Durum satırı: uygulama açıkken saniyede bir; arka plandayken 5 saniyede bir kısa durum (bildirim için);
+		// ekran kapalıyken dakikada bir (uyarılar ayrıca hemen gider). Telefon boşuna uyanmasın.
+		tm := time.NewTimer(time.Second)
+		defer tm.Stop()
+		for {
 			select {
 			case <-ctx.Done():
 				return
-			case <-t.C:
+			case <-tm.C:
 			case <-uiKick:
 			}
-			if !uiShown.Load() {
-				// Uygulama ekranda değilken yalnızca bildirim ve uyarılar için kısa durum, 5 saniyede bir
-				if tick%5 == 0 {
-					emit(map[string]any{"slim": true, "dns": stats.total.Load(), "voice": voiceSnapshot(),
-						"adblock": adSnapshot(), "threat": threatSnapshot(), "alert": alertSnapshot()})
-				}
+			wait := time.Second
+			switch {
+			case screenOff.Load():
+				wait = time.Minute
+			case !uiShown.Load():
+				wait = 5 * time.Second
+			}
+			tm.Reset(wait)
+			if wait > time.Second {
+				emit(map[string]any{"slim": true, "dns": stats.total.Load(), "voice": voiceSnapshot(),
+					"adblock": adSnapshot(), "threat": threatSnapshot(), "alert": alertSnapshot()})
 				continue
 			}
 			markUI()
@@ -239,13 +246,29 @@ func main() {
 	applog("[OK] Motor durdu.")
 }
 
-// Uygulama ekranda mı ("ui 1" / "ui 0"); değilse motor az veri üretir
+// Uygulama ekranda mı ("ui 1" / "ui 0"), ekran kapalı mı ("screen 0" / "screen 1"); değilse motor az veri
+// üretir ve seyrek uyanır
 var (
-	uiShown atomic.Bool
-	uiKick  = make(chan struct{}, 1)
+	uiShown   atomic.Bool
+	screenOff atomic.Bool
+	uiKick    = make(chan struct{}, 1)
 )
 
-func init() { uiShown.Store(true) }
+func kickUI() {
+	select {
+	case uiKick <- struct{}{}: // durum hemen gönderilsin
+	default:
+	}
+}
+
+func init() {
+	uiShown.Store(true)
+	// Telefonda bekleyen bağlantılara 15 saniyede bir yoklama gönderilmez (radyo boşuna uyanmasın);
+	// uygulamaların kendi canlı tutma mesajları yeter
+	upKeepAlive = -1
+	// Uyarı (bağlantı koptu / geri geldi) ekran kapalıyken de hemen bildirime gitsin
+	notifyFn = func(string, string, bool) { kickUI() }
+}
 
 // command: uygulamadan gelen tek satırlık komut
 func command(line string) {
@@ -253,10 +276,14 @@ func command(line string) {
 	if len(f) == 2 && f[0] == "ui" {
 		uiShown.Store(f[1] == "1")
 		if f[1] == "1" {
-			select {
-			case uiKick <- struct{}{}: // tam durum hemen gönderilsin
-			default:
-			}
+			kickUI()
+		}
+		return
+	}
+	if len(f) == 2 && f[0] == "screen" {
+		screenOff.Store(f[1] == "0")
+		if f[1] == "1" {
+			kickUI()
 		}
 		return
 	}

@@ -61,8 +61,11 @@ func providerByID(id string) *dnsProvider {
 
 func newTransport(tc *tls.Config) *http.Transport {
 	return &http.Transport{
-		Proxy:               nil, // sistem proxy'si kullanılmaz
-		TLSClientConfig:     tc,
+		Proxy:           nil, // sistem proxy'si kullanılmaz
+		TLSClientConfig: tc,
+		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+			return dialNet(ctx, network, addr, 5*time.Second)
+		},
 		MaxIdleConnsPerHost: 8,
 		IdleConnTimeout:     90 * time.Second,
 		ForceAttemptHTTP2:   true,
@@ -226,10 +229,12 @@ var stats struct {
 
 func logQuery(name, typ, src string, ms int64) {
 	stats.mu.Lock()
-	stats.recent = append([]recentItem{{time.Now().UnixMilli(), name, typ, src, ms}}, stats.recent...)
-	if len(stats.recent) > 40 {
-		stats.recent = stats.recent[:40]
+	// En yeni başta; 40 kayıt yerinde kaydırılır (her sorguda yeni dizi ayrılmaz)
+	if len(stats.recent) < 40 {
+		stats.recent = append(stats.recent, recentItem{})
 	}
+	copy(stats.recent[1:], stats.recent[:len(stats.recent)-1])
+	stats.recent[0] = recentItem{time.Now().UnixMilli(), name, typ, src, ms}
 	if typ == "TÜNEL" {
 		if h, _, err := net.SplitHostPort(name); err == nil {
 			if stats.seenTun == nil || len(stats.seenTun) > 4000 {

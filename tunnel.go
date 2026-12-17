@@ -318,7 +318,7 @@ func (d *dialer) dial() (net.Conn, error) {
 	d.mu.Unlock()
 	var last error
 	for _, ip := range list {
-		c, err := net.DialTimeout("tcp", net.JoinHostPort(ip, strconv.Itoa(d.port)), 4*time.Second)
+		c, err := dialNet(context.Background(), "tcp", net.JoinHostPort(ip, strconv.Itoa(d.port)), 4*time.Second)
 		if err == nil {
 			if tc, ok := c.(*net.TCPConn); ok {
 				_ = tc.SetNoDelay(true)

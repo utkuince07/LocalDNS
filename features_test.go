@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Zararlı site listesi reklam listesinden önce bakılır; ikisi ayrı sayılır ve istatistiğe ayrı işlenir
@@ -96,6 +97,17 @@ func TestHealthLoop(t *testing.T) {
 	defer cancel()
 	// döngüyü hızlandırmak için adımları elle çalıştır
 	step := healthStepper(ctx, nil, func() bool { rerouted++; routeOK = true; return true })
+	// Trafik yok ya da son sorgu başarılı: ağa sorulmaz (reach boş; sorulursa test takılır)
+	lastUpOK.Store(0)
+	lastUpFail.Store(0)
+	step()
+	lastUpOK.Store(time.Now().UnixNano())
+	step()
+	if len(got) != 0 {
+		t.Fatalf("boşta uyarı: %+v", got)
+	}
+	// Gerçek bir sorgu başarısız oldu: denetim başlar
+	lastUpFail.Store(time.Now().UnixNano())
 	for _, r := range []bool{false, false, false, true} {
 		reach <- r
 		step()

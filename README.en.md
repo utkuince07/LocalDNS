@@ -124,6 +124,8 @@ Older versions: [Releases](../../releases).
 - While connected all apps go through LocalDNS; **Selected apps** limits it to a few (others, such as banking apps, aren't touched at all).
 - Turn it on and off with the **LocalDNS** quick settings tile or the home screen **widget**.
 - **Always-on VPN** is supported; if the connection drops you get a notification and it reconnects by itself.
+- **Battery friendly:** with the screen off the notification isn't updated, nothing is measured and the connection
+  check sends no extra queries; idle connections don't wake the radio. The phone isn't woken up for nothing.
 - Works with the phone's **Private DNS** setting on; in that case the ad blocker and malicious site protection are off.
 - **Android TV:** install the APK with a file manager; it shows up in the TV launcher and works with the remote's arrow keys.
 

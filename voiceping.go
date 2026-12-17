@@ -51,13 +51,25 @@ func measureVoice(host string) int64 {
 // uiSeen: arayüzün son açık görüldüğü an (UnixNano). Pencere / uygulama kapalıyken gereksiz ölçüm yapılmaz.
 var uiSeen atomic.Int64
 
-func markUI()        { uiSeen.Store(time.Now().UnixNano()) }
+// uiWake: arayüz yeniden açılınca ölçüm döngüsü beklemeden uyanır
+var uiWake = make(chan struct{}, 1)
+
+func markUI() {
+	if !uiActive() {
+		select {
+		case uiWake <- struct{}{}:
+		default:
+		}
+	}
+	uiSeen.Store(time.Now().UnixNano())
+}
+
 func uiActive() bool { return time.Since(time.Unix(0, uiSeen.Load())) < 15*time.Second }
 
 // voicePingLoop: bağlıyken ses sunucusu bilindiği sürece ölçer (yeni sunucuda hemen, sonra 15 saniyede bir).
 // Arayüz açık değilse ölçmez: sonucu gören yoksa ağ ve pil harcanmasın.
 func voicePingLoop(ctx context.Context) {
-	t := time.NewTicker(5 * time.Second)
+	t := time.NewTimer(5 * time.Second)
 	defer t.Stop()
 	var lastHost string
 	var lastAt time.Time
@@ -74,10 +86,17 @@ func voicePingLoop(ctx context.Context) {
 			}
 			voiceMu.Unlock()
 		}
+		// Arayüz kapalıyken seyrek uyanır (açılınca uiWake ile hemen döner)
+		if uiActive() {
+			t.Reset(5 * time.Second)
+		} else {
+			t.Reset(time.Minute)
+		}
 		select {
 		case <-ctx.Done():
 			return
 		case <-t.C:
+		case <-uiWake:
 		}
 	}
 }

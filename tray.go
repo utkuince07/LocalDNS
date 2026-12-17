@@ -104,7 +104,7 @@ func trayReady(c *trayClient) {
 
 	state, lastIcon, misses := "", "", 0
 	refresh := func() bool {
-		s, err := c.call("GET", "/api/stats", "")
+		s, err := c.call("GET", "/api/stats?tray=1", "")
 		if err != nil {
 			misses++
 			return misses < 5 // motor kapandıysa (ya da yeniden başlarken) birkaç denemeden sonra simge de kapanır
