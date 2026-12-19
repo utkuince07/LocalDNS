@@ -30,7 +30,7 @@ export default function PTabs({ items, value, onChange, label, idPrefix }) {
   };
 
   return (
-    <div className="ptabs" role="tablist" aria-label={label} ref={box} onKeyDown={onKey}>
+    <div className="ptabs glass" role="tablist" aria-label={label} ref={box} onKeyDown={onKey}>
       {ind && <span className="pind" aria-hidden="true" style={{ transform: `translate(${ind.x}px,${ind.y}px)`, width: ind.w, height: ind.h }}><i key={value} /></span>}
       {items.map((t) => (
         <button key={t.id} role="tab" id={`${idPrefix}-t-${t.id}`} aria-controls={`${idPrefix}-p-${t.id}`}

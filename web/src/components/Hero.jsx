@@ -1,37 +1,69 @@
 import AppDemo from './AppDemo.jsx';
-import DownloadButtons from './DownloadButtons.jsx';
 import Icon from './Icons.jsx';
-import { APP, myDownload } from '../data.js';
+import { DNS_LIST } from '../useAppDemo.js';
+import { APP, goInstall, myDownload } from '../data.js';
 import { t } from '../i18n.js';
 
+// Pencerenin çevresindeki durum kartları: demo penceresiyle aynı durumu gösterir (bağlanınca canlanır)
+function Chips({ demo }) {
+  const on = demo.state === 'açık';
+  const dns = DNS_LIST.filter(([k]) => demo.dns.includes(k)).map(([, n]) => n).join(' + ');
+  const chips = [
+    { cls: 'c1', icon: 'head', k: 'Discord', v: on ? (demo.voice ? t('Ses doğrudan bağlı', 'Voice connected directly') : t('Açıldı', 'Open')) : t('Engelli', 'Blocked'), state: on ? 'on' : 'warn' },
+    { cls: 'c2', icon: 'lock', k: 'DNS', v: on ? `${dns} · DoH` : t("Sağlayıcının DNS'i", "Provider's DNS"), state: on ? 'on' : 'off' },
+    { cls: 'c3', icon: 'globe', k: t('Engelli siteler', 'Blocked sites'), v: on ? t(`${demo.tunnels} site tünelden açıldı`, `${demo.tunnels} opened via tunnel`) : t('Açılmıyor', "Won't open"), state: on ? 'on' : 'warn' },
+    { cls: 'c4', icon: 'block', k: t('Reklam engeli', 'Ad blocker'), v: !demo.ad ? t('Kapalı', 'Off') : on ? t(`${demo.adCount} reklam engellendi`, `${demo.adCount} ads blocked`) : t('Bağlanınca çalışır', 'Works once connected'), state: on && demo.ad ? 'on' : 'off' },
+  ];
+  return chips.map((c) => (
+    <div key={c.cls} className={`hchip glass ${c.cls} ${c.state}`} aria-hidden="true">
+      <span className="ci"><Icon name={c.icon} size={19} /></span>
+      <span><small>{c.k}</small><b>{c.v}</b></span>
+    </div>
+  ));
+}
+
 export default function Hero({ demo }) {
-  const win = myDownload().os === 'windows'; // SmartScreen notu yalnızca Windows'tan gelenlere
+  const d = myDownload();
+  const win = d.os === 'windows';
+  const others = [['windows', 'Windows', APP.setup], ['android', 'Android', APP.apk], ['linux', 'Linux'], ['mac', 'macOS']].filter(([os]) => os !== d.os);
   return (
-    <header className="band hero" id="top">
-      <div className="wrap hgrid">
-        <div className="hmain">
-          <h1>{t("Discord'a ve engelli sitelere VPN'siz bağlan.", 'Open Discord and blocked sites without a VPN.')}</h1>
-          <p className="lead">{t("LocalDNS kendi bilgisayarında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Sunucu yok, hesap yok.", "LocalDNS runs on your own computer: it finds addresses over encrypted DNS and sends the first packet of each connection in a form your provider's filter can't read. No servers, no accounts.")}</p>
-          <DownloadButtons />
-          <ul className="trust" aria-label={t('Sürüm ve güven bilgileri', 'Version and trust information')}>
-            {APP.version && <li><a href="yenilikler.html" title={t('Bu sürümde neler var', "What's in this version")}><Icon name="check" size={15} /><b>v{APP.version}</b></a></li>}
-            <li><Icon name="shield" size={15} />{t('MIT lisansı', 'MIT license')}</li>
-            <li><Icon name="block" size={15} />{t('Telemetri yok', 'No telemetry')}</li>
-            {APP.github && <li><a href={APP.github}><Icon name="code" size={15} />{t('Kaynak kodu', 'Source code')}</a></li>}
-          </ul>
-          {win && <div className="ssnote" role="note">
-            <Icon name="info" size={18} />
-            <div>
-              <b>{t('Windows uyarı verirse', 'If Windows shows a warning')}</b>
-              {t(<span>"Bilgisayarınızı korudu" ekranında <kbd>Ek bilgi</kbd> › <kbd>Yine de çalıştır</kbd>'a bas. <a href="#smartscreen">Neden?</a></span>,
-                <span>On the "Windows protected your PC" screen, click <kbd>More info</kbd> › <kbd>Run anyway</kbd>. <a href="#smartscreen">Why?</a></span>)}
-            </div>
-          </div>}
-          <span className="meta">{APP.os} · {APP.apkOs} · Linux · macOS 11+</span>
+    <header className="hero" id="top">
+      <div className="container">
+        {APP.version && (
+          <a className="pill glass" href="yenilikler.html">
+            <b>v{APP.version}</b>{t('Yeni sürüm yayında: neler değişti', "New version is out: what's changed")}<Icon name="arrow" size={15} />
+          </a>
+        )}
+        <h1>{t(<>Discord'a ve engelli sitelere <span className="sheen">VPN'siz</span> bağlan.</>, <>Open Discord and blocked sites <span className="sheen">without a VPN</span>.</>)}</h1>
+        <p className="lead">{t("LocalDNS kendi cihazında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Sunucu yok, hesap yok, ücret yok.",
+          "LocalDNS runs on your own device: it finds addresses over encrypted DNS and sends the first packet of each connection in a form your provider's filter can't read. No servers, no accounts, no cost.")}</p>
+        <div className="cta-row">
+          {d.file
+            ? <a className="btn btn-primary btn-lg" href={d.href} download><Icon name="down" />{d.label}{APP.version && <small>v{APP.version}</small>}</a>
+            : <a className="btn btn-primary btn-lg" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(); }}><Icon name="down" />{t('Kurulum', 'Install')}</a>}
+          <a className="btn btn-glass btn-lg" href="#nasil">{t('Nasıl çalışır', 'How it works')}<Icon name="arrow" size={18} /></a>
         </div>
-        <figure className="hstage">
+        <p className="alt-os">
+          {t('Diğer sistemler: ', 'Also for ')}
+          {others.map(([os, label, href], i) => [
+            i > 0 && <span key={`s${os}`} aria-hidden="true">·</span>,
+            href ? <a key={os} href={href} download>{label}</a> : <a key={os} href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(os); }}>{label}</a>,
+          ])}
+        </p>
+        {win && (
+          <div className="ssnote" role="note">
+            <Icon name="info" size={17} />
+            <span>
+              <b>{t('Windows uyarı verirse: ', 'If Windows warns you: ')}</b>
+              {t(<><kbd>Ek bilgi</kbd> › <kbd>Yine de çalıştır</kbd>. Dosya henüz imzalı olmadığı için çıkar. <a href="#smartscreen">Neden?</a></>,
+                <><kbd>More info</kbd> › <kbd>Run anyway</kbd>. It shows because the file isn't signed yet. <a href="#smartscreen">Why?</a></>)}
+            </span>
+          </div>
+        )}
+        <figure className="stage">
+          <Chips demo={demo} />
           <AppDemo demo={demo} />
-          <figcaption>{t('Dene: bu pencere uygulama gibi çalışır, gerçek bağlantı yapmaz.', 'Try it: this window works like the app but makes no real connection.')}</figcaption>
+          <figcaption className="stage-cap">{t('Dene: bu pencere uygulama gibi çalışır, gerçek bağlantı yapmaz.', 'Try it: this window works like the app but makes no real connection.')}</figcaption>
         </figure>
       </div>
     </header>

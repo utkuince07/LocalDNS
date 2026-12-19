@@ -17,9 +17,8 @@ const canRefract = () => !!navigator.userAgentData?.brands?.some((b) => /Chromiu
 const REFRACT = [
   ['.nav', { blur: 14, edge: 22, scale: 34 }],
   ['.ptabs', { blur: 10, edge: 16, scale: 26 }],
-  ['.hero .btn.ghost, .hero .btn.dark', { blur: 8, edge: 14, scale: 22 }],
-  ['.trust li', { blur: 6, edge: 12, scale: 18 }],
-  ['.themeb', { blur: 6, edge: 12, scale: 18 }],
+  ['.hero .btn-glass, .pill', { blur: 8, edge: 14, scale: 22 }],
+  ['.nav .iconbtn', { blur: 6, edge: 12, scale: 18 }],
 ];
 
 let svgRoot = null;
@@ -151,7 +150,7 @@ function initRefraction() {
 }
 
 // ---------- 2. eğilme ----------
-const TILT = '.card, .hcard, .tcard, .mode, .andr, .inst li';
+const TILT = '.tile, .step, .fitem, .conn, .pcard, .fact';
 
 function initTilt() {
   if (!finePointer() || reduce()) return () => {};
@@ -202,7 +201,7 @@ function initTilt() {
 }
 
 // ---------- 3. belirme ----------
-const REVEAL = '.shead, .hcard, .tcard, .mode, .inst li, .andr, .qa, .ctain, .dstage, .ptabs, .tlist, .code, .note';
+const REVEAL = '.head, .step, .tile, .conn, .pcard, .isteps, .iside, .qa, .finalbox, .scene, .fact, .help';
 
 function initReveal() {
   if (reduce() || !('IntersectionObserver' in window)) return () => {};
@@ -249,7 +248,7 @@ function initReveal() {
 // ---------- 4. jöle ----------
 function initJelly() {
   if (reduce()) return () => {};
-  const SEL = '.btn, .themeb, .ptabs button, .burger, .seg button, .sseg button';
+  const SEL = '.btn, .iconbtn, .ptabs button, .burger, .seg button';
   const onUp = (e) => {
     const el = e.target.closest?.(SEL);
     if (!el) return;

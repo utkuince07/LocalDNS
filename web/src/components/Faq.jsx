@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icons.jsx';
-import { FAQ } from '../data.js';
+import { APP, FAQ } from '../data.js';
 import { t } from '../i18n.js';
 
 export default function Faq() {
@@ -16,17 +16,24 @@ export default function Faq() {
     return () => window.removeEventListener('hashchange', go);
   }, []);
   return (
-    <section className="band" id="sss">
-      <div className="wrap faq">
-        <div>
-          <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
-          <p className="lead mt">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
+    <section className="section" id="sss">
+      <div className="container faq">
+        <div className="side">
+          <div className="head">
+            <span className="eyebrow">{t('SSS', 'FAQ')}</span>
+            <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
+            <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
+          </div>
+          <div className="help">
+            {APP.discuss && <a className="glass" href={APP.discuss}><Icon name="chat" size={19} />{t('Soru sor', 'Ask a question')}<Icon name="arrow" size={16} /></a>}
+            {APP.issue && <a className="glass" href={APP.issue}><Icon name="bug" size={19} />{t('Sorun bildir', 'Report a problem')}<Icon name="arrow" size={16} /></a>}
+          </div>
         </div>
         <div className="acc">
           {FAQ.map((f, i) => {
             const isOpen = open === i;
             return (
-              <div className={`qa ${isOpen ? 'open' : ''}`} key={f.q} id={f.id}>
+              <div className={`qa glass ${isOpen ? 'open' : ''}`} key={f.q} id={f.id}>
                 <h3>
                   <button aria-expanded={isOpen} aria-controls={`faq-${i}`} id={`faqb-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
                     {f.q}<Icon name="plus" size={20} className="pm" />

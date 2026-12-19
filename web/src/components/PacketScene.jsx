@@ -40,12 +40,12 @@ export default function PacketScene() {
   const v = VIEWS[view];
   const on = view !== 'off';
   return (
-    <figure className="scene" aria-label={t('Paketin sağlayıcı filtresinden geçişi', "The packet passing the provider's filter")}>
+    <figure className="scene glass" aria-label={t('Paketin sağlayıcı filtresinden geçişi', "The packet passing the provider's filter")}>
       <div className="sbar">
         <span className="stitle">{t('Bir HTTPS bağlantısının ilk paketi', 'The first packet of an HTTPS connection')}</span>
-        <div className="sseg" role="radiogroup" aria-label={t('Gösterim', 'View')}>
+        <div className="seg" role="radiogroup" aria-label={t('Gösterim', 'View')}>
           {[['off', t('LocalDNS kapalı', 'LocalDNS off')], ['record', t('TLS kaydı bölme', 'TLS record split')], ['oob', t('Acil veri', 'Urgent data')]].map(([id, label]) => (
-            <button key={id} role="radio" aria-checked={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
+            <button key={id} role="radio" aria-checked={view === id} className={`${id === 'off' ? 'bad ' : ''}${view === id ? 'on' : ''}`} onClick={() => setView(id)}>{label}</button>
           ))}
         </div>
       </div>
