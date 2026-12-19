@@ -1,0 +1,81 @@
+/* LIQUID GLASS: hareket katmanı (liquid.js ile birlikte). glass.css durağan camı çizer; burası camı canlandırır. */
+
+/* ---- arka plan: derinlik ve imleci izleyen ışık ---- */
+.bgp{position:absolute;inset:-12vh 0;will-change:transform}
+.bgfx .bm{position:absolute;left:0;top:0;width:38vmax;height:38vmax;border-radius:50%;opacity:0;transition:opacity 1.2s;
+  background:radial-gradient(closest-side,rgba(122,240,220,.30),rgba(56,140,248,.12) 55%,transparent);mix-blend-mode:screen;will-change:transform}
+.bgfx .bm.on{opacity:1}
+[data-theme=light] .bgfx .bm{mix-blend-mode:multiply;background:radial-gradient(closest-side,rgba(45,212,191,.28),rgba(56,140,248,.1) 55%,transparent)}
+
+/* ---- kırılma açıkken (Chromium) cam daha berrak: büküm görünsün ---- */
+.lg-refract .nav{--gtint:rgba(4,20,22,.34)}
+.lg-refract .ptabs{background:var(--gfill),rgba(5,22,24,.22)}
+[data-theme=light].lg-refract .nav{--gtint:rgba(255,255,255,.38)}
+[data-theme=light].lg-refract .ptabs{background:var(--gfill),rgba(255,255,255,.25)}
+.ptabs{position:relative;-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);background:var(--gfill),var(--gtint);border-color:transparent;box-shadow:var(--gshadow)}
+.themeb{-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%)}
+
+/* ---- menü: kayan sıvı hap ---- */
+.links{position:relative}
+.links a{position:relative;z-index:1}
+.links a.on,[data-theme=light] .links a.on{background:transparent;box-shadow:none}
+.lind{position:absolute;top:0;bottom:0;border-radius:10px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(255,255,255,.08),0 8px 18px -10px rgba(0,0,0,.7)}
+.lind.tr{transition:right .3s cubic-bezier(.3,.9,.3,1),left .52s cubic-bezier(.55,.1,.2,1) .05s,opacity .3s}
+.lind.tl{transition:left .3s cubic-bezier(.3,.9,.3,1),right .52s cubic-bezier(.55,.1,.2,1) .05s,opacity .3s}
+.lind.none{transition:opacity .3s}
+.lind.hide{opacity:0}
+[data-theme=light] .lind{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6));box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgba(6,48,44,.07),0 8px 18px -10px rgba(6,48,44,.4)}
+
+/* ---- sekmeler: seçili hap yerine otururken jöle gibi titrer ---- */
+.ptabs .pind{background:none}
+.ptabs .pind i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#7af0dc,#2dd4bf 60%,#22c3ad);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -2px 6px rgba(3,42,38,.22),0 8px 22px -8px rgba(45,212,191,.85);animation:pjelly .6s cubic-bezier(.3,.7,.4,1)}
+.ptabs .pind i::after{content:"";position:absolute;left:10%;right:10%;top:2px;height:42%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent)}
+@keyframes pjelly{0%{transform:scale(1.14,.84)}35%{transform:scale(.95,1.07)}65%{transform:scale(1.03,.98)}100%{transform:none}}
+
+/* ---- düğmeler: basınca sıvı damla gibi esner ---- */
+.jelly{animation:jelly .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes jelly{0%{transform:scale(.93)}30%{transform:scale(1.07,.93)}50%{transform:scale(.97,1.04)}72%{transform:scale(1.02,.99)}100%{transform:scale(1)}}
+
+/* ---- kartlar: imleçle eğilirken ---- */
+.tilting{transition:box-shadow .35s var(--ease)!important;will-change:transform}
+.tilting.lift,.tilting.card,.tilting.hcard,.tilting.mode,.tilting.andr{box-shadow:var(--gshadow),0 40px 80px -30px rgba(45,212,191,.35)}
+[data-theme=light] .tilting.lift,[data-theme=light] .tilting.card,[data-theme=light] .tilting.hcard,[data-theme=light] .tilting.mode,[data-theme=light] .tilting.andr{box-shadow:var(--gshadow),0 30px 60px -30px rgba(13,148,136,.45)}
+
+/* ---- belirme: buğulu camdan netleşir ---- */
+.lq .rv{opacity:0;transform:translate3d(0,36px,0) scale(.955);filter:blur(12px) saturate(.6)}
+.lq .rv.in{opacity:1;transform:none;filter:none;
+  transition:opacity .8s var(--ease) var(--rd,0ms),transform 1.1s cubic-bezier(.16,1,.3,1) var(--rd,0ms),filter .9s var(--ease) var(--rd,0ms)}
+
+/* ---- ilk açılış: başlık ve pencere yükselerek gelir ---- */
+.lq .hmain>*{animation:rise .95s cubic-bezier(.16,1,.3,1) backwards}
+.lq .hmain>:nth-child(2){animation-delay:.07s}
+.lq .hmain>:nth-child(3){animation-delay:.14s}
+.lq .hmain>:nth-child(4){animation-delay:.21s}
+.lq .hmain>:nth-child(n+5){animation-delay:.28s}
+.lq .hstage{animation:floatin 1.3s .2s cubic-bezier(.16,1,.3,1) backwards}
+.lq .nav{animation:navin .9s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(10px)}}
+@keyframes floatin{from{opacity:0;transform:perspective(1200px) rotateX(14deg) translateY(50px) scale(.94);filter:blur(14px)}}
+@keyframes navin{from{opacity:0;transform:translateY(-18px) scale(.97)}}
+
+/* ---- başlıkta ara sıra geçen ışık ---- */
+.hero h1{background:linear-gradient(105deg,transparent 38%,rgba(225,255,250,.95) 49%,transparent 60%) 220% 0/250% 100% no-repeat,linear-gradient(180deg,#ffffff 30%,#a9efe2);
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 8s 1.4s ease-in-out infinite}
+[data-theme=light] .hero h1{background:linear-gradient(105deg,transparent 38%,rgba(45,212,191,.95) 49%,transparent 60%) 220% 0/250% 100% no-repeat,linear-gradient(180deg,#0a2826 35%,#0d7f72);-webkit-background-clip:text;background-clip:text}
+@keyframes sheen{0%,62%{background-position:220% 0,0 0}100%{background-position:-70% 0,0 0}}
+
+/* ---- yanardöner kenar: renkli panolarda kenardaki ışık yavaşça döner ---- */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ctain::before,.mode.m-discord::before{padding:1.5px;
+  background:conic-gradient(from var(--ang),rgba(255,255,255,.75),rgba(122,240,220,.3),rgba(139,92,246,.45),rgba(255,255,255,.06),rgba(56,140,248,.5),rgba(255,180,160,.35),rgba(255,255,255,.75));
+  animation:spinb 10s linear infinite}
+@keyframes spinb{to{--ang:360deg}}
+
+/* hareketi azalt: durağan cam (base.css animasyonları zaten kapatır) */
+@media(prefers-reduced-motion:reduce){
+  .lq .rv{opacity:1;transform:none;filter:none}
+  .bgfx .bm{display:none}
+}

@@ -31,7 +31,7 @@ export default function PTabs({ items, value, onChange, label, idPrefix }) {
 
   return (
     <div className="ptabs" role="tablist" aria-label={label} ref={box} onKeyDown={onKey}>
-      {ind && <span className="pind" aria-hidden="true" style={{ transform: `translate(${ind.x}px,${ind.y}px)`, width: ind.w, height: ind.h }} />}
+      {ind && <span className="pind" aria-hidden="true" style={{ transform: `translate(${ind.x}px,${ind.y}px)`, width: ind.w, height: ind.h }}><i key={value} /></span>}
       {items.map((t) => (
         <button key={t.id} role="tab" id={`${idPrefix}-t-${t.id}`} aria-controls={`${idPrefix}-p-${t.id}`}
           aria-selected={t.id === value} tabIndex={t.id === value ? 0 : -1} onClick={() => onChange(t.id)}>

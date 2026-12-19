@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
 import { NAV, goInstall, myDownload } from '../data.js';
 import { LANGS, lang, setLang, t } from '../i18n.js';
@@ -20,6 +20,22 @@ export default function Nav() {
   const other = LANGS.find(([id]) => id !== lang);
   const panel = useRef(null);
   const toggleBtn = useRef(null);
+  const links = useRef(null);
+  // seçili bölümün arkasında sıvı bir hap: gideceği yöndeki kenarı önden, öbür kenarı geriden gelir (uzayıp toplanır)
+  const [ind, setInd] = useState(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const box = links.current;
+      const a = box?.querySelector('a.on');
+      if (!box || !a) { setInd((o) => (o ? { ...o, hide: true } : o)); return; }
+      const l = a.offsetLeft; const r = box.clientWidth - (a.offsetLeft + a.offsetWidth);
+      setInd((o) => ({ l, r, dir: o && !o.hide ? (l > o.l ? 'tr' : l < o.l ? 'tl' : o.dir) : 'none', hide: false }));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    if (links.current) ro.observe(links.current);
+    return () => ro.disconnect();
+  }, [active]);
 
   // görünen bölümü menüde işaretle
   useEffect(() => {
@@ -66,7 +82,8 @@ export default function Nav() {
     <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
-        <div className="links">
+        <div className="links" ref={links}>
+          {ind && <span className={`lind ${ind.dir} ${ind.hide ? 'hide' : ''}`} aria-hidden="true" style={{ left: ind.l, right: ind.r }} />}
           {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
         </div>
         <button className="themeb" onClick={toggleTheme} aria-pressed={light}

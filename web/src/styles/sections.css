@@ -270,7 +270,7 @@
 .ptabs small{font-size:12px;font-weight:700;min-width:20px;padding:1px 6px;border-radius:99px;text-align:center;background:color-mix(in srgb,currentColor 14%,transparent)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
 .fgrid .inst{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:24px}
-.fgrid>*{animation:fin .4s cubic-bezier(.2,.8,.2,1) both}
+.fgrid>*{animation:fin .4s cubic-bezier(.2,.8,.2,1) backwards}
 .fgrid>.card{animation-delay:var(--d,0ms)}
 @keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .mt2{margin-top:20px}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { initLiquid } from '../liquid.js';
 
 // Cam yüzeylerin arkasında yavaşça akan renk lekeleri. Cam ancak arkasında
 // bir şey hareket ettiğinde cam gibi görünür.
@@ -33,9 +34,13 @@ export default function Backdrop() {
     };
   }, []);
 
+  // kırılma, eğilme, belirme, jöle ve ışık (liquid.js)
+  useEffect(() => initLiquid(), []);
+
   return (
     <div className="bgfx" aria-hidden="true">
-      <i className="b1" /><i className="b2" /><i className="b3" /><i className="b4" />
+      <div className="bgp"><i className="b1" /><i className="b2" /><i className="b3" /><i className="b4" /></div>
+      <i className="bm" />
       <div className="grain" />
     </div>
   );
