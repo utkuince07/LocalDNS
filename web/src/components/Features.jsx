@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import Icon from './Icons.jsx';
-import PTabs from './PTabs.jsx';
 import TrayMenu from './TrayMenu.jsx';
-import { APP, FEATURES, FEAT_CATS, MODES, SITETEST } from '../data.js';
+import { APP, FEATURES, MODES, SITETEST } from '../data.js';
 import { t } from '../i18n.js';
 
 function Tile({ w, label, icon, title, text, children }) {
@@ -46,7 +44,7 @@ function Bento({ demo }) {
           {[0, 1, 3, 5].map((i) => { const [k, v, c] = SITETEST[i]; return <div key={k} className={c}><span>{k}</span><b>{v}</b></div>; })}
         </div>
       </Tile>
-      <Tile w="w2" icon="shield" label={t('Yedek yollar', 'Fallbacks')}
+      <Tile w="w2 mlite" icon="shield" label={t('Yedek yollar', 'Fallbacks')}
         title={t('Şifreli DNS engellenirse kendiliğinden yol değiştirir', 'Switches paths by itself if encrypted DNS is blocked')}>
         <div className="path">
           <div className="on">DNS-over-HTTPS<em>{t('çalışıyor', 'working')}</em></div>
@@ -56,7 +54,7 @@ function Bento({ demo }) {
           <div className="last">{t("Sağlayıcının DNS'i", "Provider's DNS")}<em>{t('son çare, uyarır', 'last resort, warns')}</em></div>
         </div>
       </Tile>
-      <Tile w="w2" icon="tray" label={t('Sistem tepsisi', 'System tray')}
+      <Tile w="w2 mlite" icon="tray" label={t('Sistem tepsisi', 'System tray')}
         title={t('Pencereyi kapat, bağlantı açık kalsın', 'Close the window, stay connected')}>
         <div className="trayvis"><TrayMenu demo={demo} /></div>
       </Tile>
@@ -68,7 +66,7 @@ function Bento({ demo }) {
           <div className="upd-row"><Icon name="check" size={16} /><span>{t('Ses ve oyun paketleri olduğu gibi geçer', 'Voice and game packets pass untouched')}</span></div>
         </div>
       </Tile>
-      <Tile w="w3" icon="down" label={t('Güncelleme', 'Updates')}
+      <Tile w="w3 mlite" icon="down" label={t('Güncelleme', 'Updates')}
         title={t('Kendini günceller, sen onaylarsan', 'Updates itself, when you say so')}
         text={t('Sağ üstteki ışık turuncu yanınca dokun: yeni sürüm uygulamanın içinde indirilir, SHA-256 özetiyle doğrulanır ve kurulur. Ayarların kalır.', 'When the light in the top right turns orange, tap it: the new version downloads inside the app, is verified with its SHA-256 checksum and installed. Your settings stay.')}>
         <div className="upd">
@@ -80,28 +78,19 @@ function Bento({ demo }) {
   );
 }
 
-// Bütün özellikler: dört gruba ayrılmış, hepsi isteğe bağlı
+// Bütün özellikler: kısa etiketler; ayrıntı üzerine gelince (title) görünür
 function AllFeatures() {
-  const [cat, setCat] = useState(FEAT_CATS[0].id);
-  const tabs = FEAT_CATS.map((c) => ({ ...c, count: FEATURES.filter((f) => f.cat === c.id).length }));
+  const seen = new Set();
+  const list = FEATURES.filter((f) => !seen.has(f.title) && seen.add(f.title));
   return (
     <div className="more">
       <div className="more-head">
-        <div>
-          <h3>{t('Ve daha fazlası', 'And a lot more')}</h3>
-          <p>{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
-        </div>
-        <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />
+        <h3>{t('Ve daha fazlası', 'And a lot more')}</h3>
+        <p>{t('Hepsi isteğe bağlı; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional; starting and connecting at boot are off by default.')}</p>
       </div>
-      <div className="flist fgrid" role="tabpanel" id={`oz-p-${cat}`} aria-labelledby={`oz-t-${cat}`} key={cat}>
-        {FEATURES.filter((f) => f.cat === cat).map((f, i) => (
-          <article className="fitem glass" key={f.title} style={{ '--d': `${i * 45}ms` }}>
-            <span className="fi"><Icon name={f.icon} size={19} /></span>
-            <h4>{f.title}</h4>
-            <p>{f.text}</p>
-          </article>
-        ))}
-      </div>
+      <ul className="fpills">
+        {list.map((f) => <li key={f.title} title={f.text}><Icon name={f.icon} size={16} />{f.title}</li>)}
+      </ul>
     </div>
   );
 }

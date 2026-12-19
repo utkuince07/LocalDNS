@@ -7,7 +7,6 @@ import Features from './components/Features.jsx';
 import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
-import Final from './components/Final.jsx';
 import Footer from './components/Footer.jsx';
 import { useAppDemo } from './useAppDemo.js';
 import { t } from './i18n.js';
@@ -27,7 +26,6 @@ export default function App() {
         <Transparency />
         <Install />
         <Faq />
-        <Final />
       </main>
       <Footer />
     </>

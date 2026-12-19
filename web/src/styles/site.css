@@ -536,3 +536,34 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
 .rel>.link{margin-top:14px}
 .allrel{margin-top:26px}
 .chg-main .container{max-width:908px}
+/* kısaltma: özellik etiketleri, iki sütunlu bağlantılar, sıkı mobil */
+.more{margin-top:clamp(36px,4vw,52px);text-align:center}
+.more-head{display:block}
+.more-head p{margin:6px auto 0}
+.fpills{list-style:none;margin:22px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:1000px}
+.fpills li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text-2);background:var(--g-tint);box-shadow:inset 0 0 0 1px var(--border);cursor:default;transition:color .2s,box-shadow .2s}
+.fpills li .ico{color:var(--accent)}
+.fpills li:hover{color:var(--text);box-shadow:inset 0 0 0 1px rgba(45,212,191,.45)}
+@media(min-width:700px){.conns{grid-template-columns:1fr 1fr}}
+.conn{grid-template-columns:minmax(0,1fr);gap:6px;padding:18px 20px}
+.conn .ci{grid-row:auto;width:36px;height:36px;margin-bottom:4px}
+.conn p{font-size:14px}
+.privacy .side{top:96px}
+.final{padding-block:clamp(24px,4vw,48px) clamp(64px,8vw,104px)}
+.finalbox{padding:clamp(36px,5vw,64px) clamp(24px,5vw,64px)}
+.step{padding:24px}
+@media(max-width:640px){
+  .proof-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .fact{padding:14px;gap:10px;align-items:center}
+  .fact .fi{width:34px;height:34px}
+  .fact span{display:none}
+  .fact b{font-size:14.5px}
+  .pcard .note{display:none}
+  .fpills li{font-size:13px;padding:7px 12px}
+}
+@media(max-width:640px){
+  .tile.mlite .vis,.tile.mlite>.trayvis,.tile.mlite>.upd{display:none}
+  .step .mini{display:none}
+  .step{gap:8px}
+}
+@media(min-width:700px){.conn:last-child:nth-child(odd){grid-column:1/-1}}
