@@ -185,17 +185,15 @@ jobs:
           # Kurulum dosyası imzalı programın kendisi: "LocalDNS-Setup" adıyla açılınca kendini Program Files'a kurar
           cp win-x64/LocalDNS.exe LocalDNS-Setup.exe
           cp win-arm64/LocalDNS.exe LocalDNS-Setup-arm64.exe
-          # Köprü: 2.0.35 ve öncesi kendini LocalDNS.zip ile günceller. Zipler yalnızca 2.0.36'da çıkar;
-          # sonra o sürümler Güncelleme listesinden 2.0.36'yı kurar, oradan kurulum dosyasıyla güncellenir.
-          if [ "${GITHUB_REF_NAME#v}" = 2.0.36 ]; then
-            for a in x64 arm64; do
-              z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
-              rm -rf paket && mkdir paket
-              cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
-              (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
-            done
-            rm -rf paket
-          fi
+          # 2.0.35 ve öncesi kendini yalnızca LocalDNS.zip ile güncelleyebilir. Sürüm atlayan kullanıcılar
+          # (ör. 2.0.35 -> en son) takılmasın diye zipler HER sürümde çıkar (README/sitede gösterilmez).
+          for a in x64 arm64; do
+            z=LocalDNS.zip; [ "$a" = arm64 ] && z=LocalDNS-arm64.zip
+            rm -rf paket && mkdir paket
+            cp "win-$a/LocalDNS.exe" docs/OKUBENI.txt paket/
+            (cd paket && zip -q "../$z" LocalDNS.exe OKUBENI.txt)
+          done
+          rm -rf paket
 
       - name: Linux (LocalDNS-linux-amd64/arm64 .tar.gz, .deb, .rpm)
         run: |
@@ -268,7 +266,7 @@ jobs:
           upload-release-assets: false
 
       - name: Sağlama toplamları
-        run: sha256sum $(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null) LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-*.tar.gz LocalDNS-sbom.spdx.json > SHA256SUMS.txt
+        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-*.tar.gz LocalDNS-sbom.spdx.json > SHA256SUMS.txt
 
       # Her dosya için GitHub'ın imzaladığı kayıt: bu depodan, bu iş akışında, şu commit'ten derlendi.
       # Doğrulama: gh attestation verify <dosya> --repo utkuince07/LocalDNS
@@ -278,6 +276,7 @@ jobs:
         with:
           subject-path: |
             LocalDNS-Setup*.exe
+            LocalDNS*.zip
             LocalDNS.apk
             LocalDNS-linux-*
             LocalDNS-macos-*
@@ -297,7 +296,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ZIPS=$(ls LocalDNS.zip LocalDNS-arm64.zip 2>/dev/null || true) # yalnızca köprü sürümünde (2.0.36) var
+          ZIPS="LocalDNS.zip LocalDNS-arm64.zip" # eski sürümlerin (2.0.35 ve öncesi) güncellemesi için
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt --clobber

@@ -83,7 +83,7 @@ Certum ile imzalama (Windows'ta, sürüm başına bir kez, elle):
 signtool sign /n "Open Source Developer" /fd sha256 /tr http://time.certum.pl /td sha256 LocalDNS.exe
 ```
 
-Elle imzalanan exe'ler için `LocalDNS-Setup*.exe` ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
+Elle imzalanan exe'ler için `LocalDNS-Setup*.exe`, `LocalDNS*.zip` ve `SHA256SUMS.txt` yeniden oluşturulup sürüme yüklenmelidir; uygulama içi güncelleme
 özeti oradan okur.
 
 ## Microsoft Store (MSIX)
