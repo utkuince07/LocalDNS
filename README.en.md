@@ -256,6 +256,7 @@ cd web && npm ci && npm run dev   # website
 | `web/` | Website (React + Vite), published at [localdns.vercel.app](https://localdns.vercel.app) |
 | `packaging/` | Homebrew, winget, Linux packages (.deb, .rpm), F-Droid, Microsoft Store and code signing notes |
 | `docs/` | User notes (Turkish), screenshots |
+| `scripts/screenshots/` | Regenerates the README screenshots and the Windows GIF from the app; Actions runs it after every release |
 
 Code and comments are in Turkish; UI strings are translated in `i18n/`. Pull requests with new translations are welcome.
 

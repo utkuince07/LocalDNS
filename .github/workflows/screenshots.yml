@@ -1,0 +1,55 @@
+# README ekran görüntüleri: her sürümden sonra (ya da elle: Actions > Ekran görüntüleri > Run workflow) uygulamanın
+# ve sitenin o anki halinden docs/screenshots altındaki görüntüleri ve Windows GIF'ini yeniden üretir, değiştiyse
+# main'e yazar. Böylece README'deki görüntüler eski renkte / eski arayüzle kalmaz.
+# Motor deneme kipinde (-dry) çalışır: CI makinesinin DNS ayarına dokunulmaz (scripts/screenshots/run.sh).
+name: Ekran görüntüleri
+
+on:
+  workflow_run:
+    workflows: ['Sürüm']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pil >/dev/null
+      - name: Görüntüleri üret
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          tag="$TAG"
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then tag=$(git describe --tags --abbrev=0); fi
+          echo "Sürüm: $tag"
+          bash scripts/screenshots/run.sh "$tag"
+      - name: Değiştiyse main'e yaz
+        run: |
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "Görüntüler aynı"; exit 0; fi
+          git -c user.name="LocalDNS" -c user.email="localdns@users.noreply.github.com" \
+            commit -q -m "Ekran görüntüleri: $(git describe --tags --abbrev=0) arayüzünden yenilendi"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done

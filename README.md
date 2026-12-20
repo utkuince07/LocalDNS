@@ -240,6 +240,7 @@ cd web && npm ci && npm run dev   # tanıtım sitesi
 | `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |
 | `packaging/` | Homebrew, winget, Linux paketleri (.deb, .rpm), F-Droid ve kod imzası notları |
 | `docs/` | Kullanım notları, ekran görüntüleri |
+| `scripts/screenshots/` | README ekran görüntülerini ve Windows GIF'ini uygulamadan yeniden üretir; her sürümden sonra Actions çalıştırır |
 
 Android imza anahtarı verilmezse `android/build.sh` kendine ait bir anahtar oluşturur (git'e girmez).
 
