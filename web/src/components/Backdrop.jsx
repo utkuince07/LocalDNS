@@ -1,26 +1,45 @@
 import { useEffect } from 'react';
 import { initLiquid } from '../liquid.js';
 
-// Cam yüzeylerde imlecin altına kayan yansıma (--mx / --my) ve sıvı cam katmanı
+// Cam yüzeylerin arkasında yavaşça akan ışık: cam ancak arkasında bir şey hareket ettiğinde cam gibi görünür.
+// İmleç bir cam yüzeyin üstündeyken yansıma imlecin altına taşınır (--mx / --my).
 export default function Backdrop() {
   useEffect(() => {
-    let last = null; let raf = 0; let ev = null;
-    const run = () => {
-      raf = 0;
-      const e = ev;
-      const el = e.target.closest?.('.gw, .gchip');
+    if (window.matchMedia('(hover: none)').matches) return undefined;
+    let raf = 0;
+    let last = null;
+    const onMove = (e) => {
+      const el = e.target.closest?.('.glass, .btn, .iconbtn');
       if (!el) { last?.classList.remove('lit-on'); last = null; return; }
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-      if (last && last !== el) last.classList.remove('lit-on');
-      el.classList.add('lit-on');
-      last = el;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        if (last && last !== el) last.classList.remove('lit-on');
+        el.classList.add('lit-on');
+        last = el;
+      });
     };
-    const onMove = (e) => { ev = e; if (!raf) raf = requestAnimationFrame(run); };
+    const onLeave = () => { last?.classList.remove('lit-on'); last = null; };
     document.addEventListener('pointermove', onMove, { passive: true });
-    const stop = initLiquid();
-    return () => { document.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); stop?.(); };
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+    };
   }, []);
-  return null;
+
+  // kırılma, eğilme, belirme, jöle ve ışık (liquid.js)
+  useEffect(() => initLiquid(), []);
+
+  return (
+    <div className="bgfx" aria-hidden="true">
+      <div className="bgp"><i className="b1" /><i className="b2" /><i className="b3" /><i className="b4" /><i className="b5" /></div>
+      <div className="grid" />
+      <i className="bm" />
+      <div className="grain" />
+    </div>
+  );
 }

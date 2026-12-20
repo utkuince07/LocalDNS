@@ -1,10 +1,13 @@
 // LIQUID GLASS: sayfanın canlı katmanı.
 //  1. Kırılma: Chromium'da cam kenarları arkadaki rengi büker (SVG yer değiştirme haritası, kenarda hafif renk ayrışması).
-//  2. Belirme: bölümler kaydırınca yumuşakça gelir.
-//  3. Jöle: düğmeye basınca sıvı damla gibi esner.
-// Hareketi azalt açıksa yalnızca durağan cam kalır.
+//  2. Eğilme: kartlar imleçle hafifçe üç boyutlu döner, yay gibi geri gelir.
+//  3. Belirme: bölümler buğulu camdan netleşerek gelir.
+//  4. Jöle: düğmeye basınca sıvı damla gibi esner.
+//  5. Işık: arka planda imleci gecikmeyle izleyen bir ışık lekesi; kaydırınca lekeler yavaşça kayar (derinlik).
+// Hareketi azalt açıksa yalnızca durağan cam kalır; dokunmatik cihazda imleç efektleri çalışmaz.
 
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 // ---------- 1. kırılma ----------
 // Yalnızca Chromium backdrop-filter içinde url() SVG filtresi çizer; Safari/Firefox'ta düz buzlu cam kalır.
@@ -12,10 +15,12 @@ const canRefract = () => !!navigator.userAgentData?.brands?.some((b) => /Chromiu
   && CSS.supports('backdrop-filter', 'url(#a) blur(1px)');
 
 const REFRACT = [
-  ['.top', { blur: 30, edge: 18, scale: 26 }],
-  ['.gchip', { blur: 16, edge: 14, scale: 30 }],
-  ['.gw', { blur: 16, edge: 14, scale: 30 }],
-  ['.sheet', { blur: 30, edge: 20, scale: 28 }],
+  ['.nav', { blur: 6, edge: 26, scale: 52 }],
+  ['.hchip', { blur: 5, edge: 20, scale: 40 }],
+  ['.ptabs', { blur: 6, edge: 18, scale: 36 }],
+  ['.pill', { blur: 5, edge: 16, scale: 30 }],
+  ['.btn-primary, .btn-glass', { blur: 3, edge: 16, scale: 34 }],
+  ['.iconbtn', { blur: 3, edge: 12, scale: 24 }],
 ];
 
 let svgRoot = null;
@@ -146,8 +151,59 @@ function initRefraction() {
   };
 }
 
-// ---------- 2. belirme ----------
-const REVEAL = '.sec-head, .tile, .dsec>h2, .scene, .steps li, .rowi, .box, .qa, .rel';
+// ---------- 2. eğilme ----------
+const TILT = '.tile, .step, .fitem, .conn, .pcard, .fact';
+
+function initTilt() {
+  if (!finePointer() || reduce()) return () => {};
+  const live = new Map(); // el -> {rx, ry, tx, ty, raf, on}
+  const step = (el) => {
+    const s = live.get(el);
+    s.rx += (s.tx - s.rx) * 0.14;
+    s.ry += (s.ty - s.ry) * 0.14;
+    const lift = s.on ? -4 : 0;
+    s.lift += (lift - s.lift) * 0.14;
+    el.style.transform = `perspective(1000px) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) translateY(${s.lift.toFixed(2)}px)`;
+    const done = !s.on && Math.abs(s.rx) < 0.02 && Math.abs(s.ry) < 0.02 && Math.abs(s.lift) < 0.05;
+    if (done) {
+      el.style.transform = '';
+      el.classList.remove('tilting');
+      live.delete(el);
+      return;
+    }
+    s.raf = requestAnimationFrame(() => step(el));
+  };
+  const onMove = (e) => {
+    const el = e.target.closest?.(TILT);
+    live.forEach((s, other) => { if (other !== el) { s.on = false; s.tx = 0; s.ty = 0; } });
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    const max = r.width > 520 ? 3 : 6; // geniş kartlar daha az döner
+    let s = live.get(el);
+    if (!s) {
+      s = { rx: 0, ry: 0, tx: 0, ty: 0, lift: 0, on: true, raf: 0 };
+      live.set(el, s);
+      el.classList.add('tilting');
+      s.raf = requestAnimationFrame(() => step(el));
+    }
+    s.on = true;
+    s.tx = -py * max;
+    s.ty = px * max;
+  };
+  const onLeave = () => live.forEach((s) => { s.on = false; s.tx = 0; s.ty = 0; });
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onLeave);
+  return () => {
+    document.removeEventListener('pointermove', onMove);
+    document.documentElement.removeEventListener('pointerleave', onLeave);
+    live.forEach((s, el) => { cancelAnimationFrame(s.raf); el.style.transform = ''; });
+  };
+}
+
+// ---------- 3. belirme ----------
+const REVEAL = '.head, .step, .tile, .conn, .pcard, .isteps, .iside, .qa, .finalbox, .scene, .fact, .help';
 
 function initReveal() {
   if (reduce() || !('IntersectionObserver' in window)) return () => {};
@@ -191,10 +247,10 @@ function initReveal() {
   };
 }
 
-// ---------- 3. jöle ----------
+// ---------- 4. jöle ----------
 function initJelly() {
   if (reduce()) return () => {};
-  const SEL = '.btn, .pbtn, .fchip, .seg button, .power';
+  const SEL = '.btn, .iconbtn, .ptabs button, .burger, .seg button';
   const onUp = (e) => {
     const el = e.target.closest?.(SEL);
     if (!el) return;
@@ -211,7 +267,42 @@ function initJelly() {
   };
 }
 
+// ---------- 5. ışık ve derinlik ----------
+function initLight() {
+  if (reduce()) return () => {};
+  const bg = document.querySelector('.bgfx');
+  const blob = bg?.querySelector('.bm');
+  const par = bg?.querySelector('.bgp');
+  if (!bg) return () => {};
+  let tx = innerWidth * 0.7; let ty = innerHeight * 0.3; let x = tx; let y = ty;
+  let sy = scrollY; let csy = sy;
+  let raf = 0; let running = false;
+  const fine = finePointer();
+  const loop = () => {
+    x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+    csy += (sy - csy) * 0.08;
+    if (blob && fine) blob.style.transform = `translate3d(${(x).toFixed(1)}px,${(y).toFixed(1)}px,0) translate(-50%,-50%)`;
+    if (par) par.style.transform = `translate3d(0,${(-csy * 0.06).toFixed(1)}px,0)`;
+    if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(sy - csy) < 0.3) { running = false; return; }
+    raf = requestAnimationFrame(loop);
+  };
+  const kick = () => { if (!running && !document.hidden) { running = true; raf = requestAnimationFrame(loop); } };
+  const onMove = (e) => { tx = e.clientX; ty = e.clientY; kick(); };
+  const onScroll = () => { sy = scrollY; kick(); };
+  if (fine) {
+    blob?.classList.add('on');
+    document.addEventListener('pointermove', onMove, { passive: true });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  kick();
+  return () => {
+    cancelAnimationFrame(raf);
+    document.removeEventListener('pointermove', onMove);
+    window.removeEventListener('scroll', onScroll);
+  };
+}
+
 export function initLiquid() {
-  const stops = [initRefraction(), initReveal(), initJelly()];
+  const stops = [initRefraction(), initTilt(), initReveal(), initJelly(), initLight()];
   return () => stops.forEach((s) => s());
 }

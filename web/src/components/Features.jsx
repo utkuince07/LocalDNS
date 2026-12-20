@@ -1,142 +1,111 @@
-import { useState } from 'react';
 import Icon from './Icons.jsx';
 import TrayMenu from './TrayMenu.jsx';
-import { APP, FEATURES, FEAT_CATS, SITETEST } from '../data.js';
+import { APP, FEATURES, MODES, SITETEST } from '../data.js';
 import { t } from '../i18n.js';
 
-// Galeri kartı: renkli zemin üstünde cam bir bileşen, altında başlık
-function Tile({ wp, size = '', title, meta, desc, children }) {
+function Tile({ w, label, icon, title, text, children }) {
   return (
-    <figure className="tile">
-      <div className={`art ${wp} ${size}`}>{children}</div>
-      <figcaption>
-        <div className="cap"><b>{title}</b><span>{meta}</span></div>
-        {desc && <p className="desc">{desc}</p>}
-      </figcaption>
-    </figure>
+    <article className={`tile glass ${w}`}>
+      <span className="tlab"><Icon name={icon} size={15} />{label}</span>
+      <h3>{title}</h3>
+      {text && <p>{text}</p>}
+      <div className="vis">{children}</div>
+    </article>
   );
 }
 
-const Row = ({ k, v, cls = '', icon, n, dk }) => (
-  <div className={`wrow gw ${dk ? 'dk' : ''} ${cls}`}>
-    {n != null && <span className="n">{n}</span>}
-    {icon && <Icon name={icon} size={15} />}
-    <span className="k">{k}</span>{v && <span className="v">{v}</span>}
-  </div>
-);
+function Bento({ demo }) {
+  return (
+    <div className="bento">
+      <Tile w="w4" icon="power" label={t('Tek düğme', 'One button')}
+        title={t('Discord da, engelli siteler de: tek dokunuşla', 'Discord and blocked sites, with one tap')}
+        text={t("Mod seçmek yok: bağlanınca ikisi birlikte açılır, Windows'ta da telefonda da. Kesince her şey geri alınır.", 'No modes to pick: connect and both open together, on Windows and on your phone. Disconnect and everything is undone.')}>
+        <div className="two">
+          {MODES.map((m) => (
+            <div className="mcard" key={m.id}>
+              <div className="mh"><i><Icon name={m.icon} size={18} /></i>{m.name}</div>
+              <ul>{m.points.map((p) => { const no = /^(IP|Can't)/.test(p); return <li key={p} className={no ? 'no' : ''}><Icon name={no ? 'block' : 'check'} size={15} />{p}</li>; })}</ul>
+            </div>
+          ))}
+        </div>
+      </Tile>
+      <Tile w="w2" icon="block" label={t('Reklam engeli', 'Ad blocker')}
+        title={t('Reklam ve zararlı siteler, bağlanmadan kesilir', 'Ads and malicious sites, stopped before they load')}>
+        <div className="blist" aria-label={t('Örnek engellenenler', 'Example blocked list')}>
+          {[['ads.doubleclick.net', 4], ['app-measurement.com', 2], ['googlesyndication.com', 1]].map(([h, n]) => (
+            <div key={h}><Icon name="block" size={15} /><span>{h}</span><em>×{n}</em></div>
+          ))}
+          <div className="tot"><span>{t('Normal liste', 'Normal list')}</span><b>{t('~174 bin adres', '~174k addresses')}</b></div>
+        </div>
+      </Tile>
+      <Tile w="w2" icon="scan" label={t('Site testi', 'Site test')}
+        title={t('Engelin türünü sade bir cümleyle söyler', 'Tells you the kind of block in plain words')}>
+        <div className="trows" aria-label={t('Örnek site testi', 'Example site test')}>
+          {[0, 1, 3, 5].map((i) => { const [k, v, c] = SITETEST[i]; return <div key={k} className={c}><span>{k}</span><b>{v}</b></div>; })}
+        </div>
+      </Tile>
+      <Tile w="w2 mlite" icon="shield" label={t('Yedek yollar', 'Fallbacks')}
+        title={t('Şifreli DNS engellenirse kendiliğinden yol değiştirir', 'Switches paths by itself if encrypted DNS is blocked')}>
+        <div className="path">
+          <div className="on">DNS-over-HTTPS<em>{t('çalışıyor', 'working')}</em></div>
+          <div>DNS-over-TLS</div>
+          <div>IPv6</div>
+          <div>{t('Başka güvenli DNS', 'Another secure DNS')}</div>
+          <div className="last">{t("Sağlayıcının DNS'i", "Provider's DNS")}<em>{t('son çare, uyarır', 'last resort, warns')}</em></div>
+        </div>
+      </Tile>
+      <Tile w="w2 mlite" icon="tray" label={t('Sistem tepsisi', 'System tray')}
+        title={t('Pencereyi kapat, bağlantı açık kalsın', 'Close the window, stay connected')}>
+        <div className="trayvis"><TrayMenu demo={demo} /></div>
+      </Tile>
+      <Tile w="w3" icon="head" label={t('Ses', 'Voice')}
+        title={t('Ses doğrudan gider, oyuna dokunulmaz', "Voice goes direct, games aren't touched")}
+        text={t('Discord ses sunucuları güvenli DNS ile bulunur, ses doğrudan bağlanır. Sürücü kurulmaz; gecikme ana sayfada görünür.', 'Discord voice servers are found over secure DNS and voice connects directly. No driver is installed; latency shows on the home screen.')}>
+        <div className="upd">
+          <div className="upd-row"><span className="dot g" /><b>rotterdam1234.discord.media</b><small>38 ms</small></div>
+          <div className="upd-row"><Icon name="check" size={16} /><span>{t('Ses ve oyun paketleri olduğu gibi geçer', 'Voice and game packets pass untouched')}</span></div>
+        </div>
+      </Tile>
+      <Tile w="w3 mlite" icon="down" label={t('Güncelleme', 'Updates')}
+        title={t('Kendini günceller, sen onaylarsan', 'Updates itself, when you say so')}
+        text={t('Sağ üstteki ışık turuncu yanınca dokun: yeni sürüm uygulamanın içinde indirilir, SHA-256 özetiyle doğrulanır ve kurulur. Ayarların kalır.', 'When the light in the top right turns orange, tap it: the new version downloads inside the app, is verified with its SHA-256 checksum and installed. Your settings stay.')}>
+        <div className="upd">
+          <div className="upd-row"><span className="dot o" /><b>{t('Yeni sürüm var', 'New version available')}</b><small>{APP.version ? `v${APP.version}` : ''}</small></div>
+          <div className="upd-row"><span className="dot g" /><b>{t('En son sürümdesin', "You're up to date")}</b><small>{t('doğrulandı', 'verified')}</small></div>
+        </div>
+      </Tile>
+    </div>
+  );
+}
 
-function tiles(demo) {
-  const on = demo.state === 'açık';
-  const busy = demo.state === 'başlıyor' || demo.state === 'duruyor';
-  return [
-    { id: 'tek', cat: 'kullanim', node: (
-      <Tile key="tek" wp="wp3" size="tall" title={t('Tek düğme', 'One button')} meta="Windows · Android"
-        desc={t('Mod seçmek yok: bağlanınca Discord ve engelli siteler birlikte açılır, kesince her şey geri alınır.', 'No modes to pick: connect and Discord and blocked sites open together; disconnect and everything is undone.')}>
-        <div className="pwrap">
-          <button className={`power gw ${on ? 'on' : ''}`} onClick={demo.toggle} disabled={busy} aria-pressed={on}
-            aria-label={on ? t('Demo: bağlantıyı kes', 'Demo: disconnect') : t('Demo: bağlan', 'Demo: connect')}>
-            <Icon name="power" size={44} strokeWidth={2.2} />
-          </button>
-          <div><b>{on ? t('Bağlı', 'Connected') : busy ? t('Bekle…', 'Wait…') : t('Kapalı', 'Off')}</b>
-            <small>{on ? t('Discord ve engelli siteler açık', 'Discord and blocked sites open') : t('Dokun, bağlansın', 'Tap to connect')}</small></div>
-        </div>
-      </Tile>) },
-    { id: 'reklam', cat: 'araclar', node: (
-      <Tile key="reklam" wp="wp2" title={t('Reklam ve zararlı site engeli', 'Ad and malicious-site blocking')} meta={t('İsteğe bağlı', 'Optional')}
-        desc={t('Reklam, izleyici ve bilinen dolandırıcılık siteleri bağlanmadan önce durur.', 'Ads, trackers and known scam sites are stopped before they connect.')}>
-        <div className="wcol">
-          <Row icon="block" k="ads.doubleclick.net" v="×4" />
-          <Row icon="block" k="app-measurement.com" v="×2" />
-          <Row icon="block" k="googlesyndication.com" v="×1" />
-          <Row k={t('Normal liste', 'Normal list')} v={t('~174 bin adres', '~174k addresses')} cls="ok" />
-        </div>
-      </Tile>) },
-    { id: 'test', cat: 'araclar', node: (
-      <Tile key="test" wp="wp6" size="mid" title={t('Site testi', 'Site test')} meta={t('Ayarlar', 'Settings')}
-        desc={t('Engelin türünü ve hangi yöntemin çalıştığını düz bir dille söyler.', 'Tells you the kind of block and which method works, in plain words.')}>
-        <div className="wcol">
-          {[0, 1, 3, 5].map((i) => { const [k, v, c] = SITETEST[i]; return <Row key={k} k={k} v={v} cls={c} />; })}
-        </div>
-      </Tile>) },
-    { id: 'yedek', cat: 'baglanti', node: (
-      <Tile key="yedek" wp="wp4" size="mid" title={t('Yedek DNS yolları', 'Fallback DNS paths')} meta={t('Kendiliğinden', 'Automatic')}
-        desc={t('DoH engellenirse DNS-over-TLS, IPv6 ya da başka bir sağlayıcıya geçer.', 'If DoH is blocked it moves to DNS-over-TLS, IPv6 or another provider.')}>
-        <div className="wcol">
-          <Row n={1} k="DNS-over-HTTPS" v={t('çalışıyor', 'working')} cls="ok" />
-          <Row n={2} k="DNS-over-TLS" cls="dim" />
-          <Row n={3} k="IPv6" cls="dim" />
-          <Row n={4} k={t('Başka güvenli DNS', 'Another secure DNS')} cls="dim" />
-          <Row n={5} k={t("Sağlayıcının DNS'i", "Provider's DNS")} v={t('son çare', 'last resort')} cls="dim" />
-        </div>
-      </Tile>) },
-    { id: 'ses', cat: 'baglanti', node: (
-      <Tile key="ses" wp="wp5" title={t('Ses doğrudan gider', 'Voice goes direct')} meta="Discord"
-        desc={t('Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz.', 'Voice and game traffic is never touched, and no driver is installed.')}>
-        <div className="wcol">
-          <div className="wrow gw"><span className="dotg" /><span className="k">rotterdam1234.discord.media</span><span className="v">38 ms</span></div>
-          <Row icon="check" k={t('Ses ve oyun paketleri olduğu gibi geçer', 'Voice and game packets pass untouched')} />
-        </div>
-      </Tile>) },
-    { id: 'tepsi', cat: 'kullanim', node: (
-      <Tile key="tepsi" wp="wp8" size="mid" title={t('Sistem tepsisinde', 'In the system tray')} meta="Windows"
-        desc={t('Pencereyi kapatınca tepsiye iner, bağlantı açık kalır.', 'Close the window and it moves to the tray; the connection stays up.')}>
-        <TrayMenu demo={demo} />
-      </Tile>) },
-    { id: 'guncel', cat: 'kullanim', node: (
-      <Tile key="guncel" wp="wp7" title={t('Kendini günceller', 'Updates itself')} meta={APP.version ? `v${APP.version}` : ''}
-        desc={t('Yeni sürüm uygulamanın içinde iner, SHA-256 ile doğrulanır; ayarların kalır.', 'New versions download inside the app and are verified with SHA-256; your settings stay.')}>
-        <div className="wcol">
-          <div className="notif gw"><span className="ap"><Icon name="node" size={18} strokeWidth={2.4} /></span>
-            <span><b>LocalDNS</b><span>{t('Yeni sürüm hazır. Dokun, indirilsin ve kurulsun.', 'A new version is ready. Tap to download and install.')}</span></span></div>
-          <div className="wrow gw"><span className="doto" /><span className="k">{t('İndiriliyor', 'Downloading')}</span><span className="v">SHA-256 ✓</span></div>
-        </div>
-      </Tile>) },
-    { id: 'android', cat: 'platform', node: (
-      <Tile key="android" wp="wp9" title="Android" meta={t('7.0 ve üstü · TV', '7.0 or later · TV')}
-        desc={t('Telefonda yerel bir VPN açar; trafik cihazdan dışarı gitmez. İstersen yalnızca seçtiğin uygulamalar.', 'Opens a local VPN on the phone; traffic never leaves the device. Optionally only the apps you choose.')}>
-        <div className="wcol">
-          <div className="notif gw dk"><span className="ap"><Icon name="node" size={18} strokeWidth={2.4} /></span>
-            <span><b>{t('LocalDNS · Bağlı', 'LocalDNS · Connected')}</b><span>{t('Discord ve engelli siteler açık', 'Discord and blocked sites open')}</span></span></div>
-          <Row dk icon="phone" k={t('Hızlı ayar kutucuğu', 'Quick settings tile')} v={t('açık', 'on')} cls="ok" />
-        </div>
-      </Tile>) },
-    { id: 'unix', cat: 'platform', node: (
-      <Tile key="unix" wp="wp3" title="Linux · macOS" meta={t('Tek komut', 'One command')}
-        desc={t('Arayüz tarayıcıda açılır; kesince sistemin DNS ayarı eski haline döner.', 'The interface opens in your browser; disconnecting restores the system DNS.')}>
-        <div className="term gw dk" aria-label={t('Terminal örneği', 'Terminal example')}>
-          <div><i>$</i> sudo localdns</div>
-          <div className="d">{t('arayüz: http://127.0.0.1 açıldı', 'interface: opened http://127.0.0.1')}</div>
-          <div className="d">{t('bağlandı · DoH: Cloudflare', 'connected · DoH: Cloudflare')}</div>
-        </div>
-      </Tile>) },
-  ];
+// Bütün özellikler: kısa etiketler; ayrıntı üzerine gelince (title) görünür
+function AllFeatures() {
+  const seen = new Set();
+  const list = FEATURES.filter((f) => !seen.has(f.title) && seen.add(f.title));
+  return (
+    <div className="more">
+      <div className="more-head">
+        <h3>{t('Ve daha fazlası', 'And a lot more')}</h3>
+        <p>{t('Hepsi isteğe bağlı; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional; starting and connecting at boot are off by default.')}</p>
+      </div>
+      <ul className="fpills">
+        {list.map((f) => <li key={f.title} title={f.text}><Icon name={f.icon} size={16} />{f.title}</li>)}
+      </ul>
+    </div>
+  );
 }
 
 export default function Features({ demo }) {
-  const [cat, setCat] = useState('all');
-  const all = tiles(demo);
-  const cats = [{ id: 'all', label: t('Tümü', 'All') }, ...FEAT_CATS].map((c) => ({ ...c, n: c.id === 'all' ? all.length : all.filter((x) => x.cat === c.id).length })).filter((c) => c.n);
-  const shown = all.filter((x) => cat === 'all' || x.cat === cat);
-  const seen = new Set();
-  const rest = FEATURES.filter((f) => !seen.has(f.title) && seen.add(f.title));
   return (
-    <section className="wrap sec" id="ozellikler">
-      <div className="sec-head">
-        <div>
-          <span className="label">{t('Özellikler', 'Features')}</span>
+    <section className="section" id="ozellikler">
+      <div className="container">
+        <div className="head center">
+          <span className="eyebrow">{t('Özellikler', 'Features')}</span>
           <h2>{t('Bağlan ve unut.', 'Connect and forget about it.')}</h2>
-          <p>{t('Ayar gerekmez; istersen her şeyi değiştirebilirsin. Kartlardaki örnekler uygulamadaki ekranlardır.', 'No setup needed; change anything you like. The cards show what you see in the app.')}</p>
+          <p className="lead">{t('Discord, engelli siteler, reklam engeli ve yedek DNS yolları tek uygulamada. Ayar gerekmez; istersen her şeyi değiştirebilirsin.', 'Discord, blocked sites, ad blocking and fallback DNS paths in one app. No setup needed; change anything you like.')}</p>
         </div>
-        <div className="filters" role="toolbar" aria-label={t('Kategori', 'Category')}>
-          {cats.map((c) => (
-            <button key={c.id} className={`fchip ${cat === c.id ? 'on' : ''}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}<small>{c.n}</small></button>
-          ))}
-        </div>
-      </div>
-      <div className="gallery" key={cat}>{shown.map((x) => x.node)}</div>
-      <div className="more">
-        <h3>{t('Ve daha fazlası', 'And a lot more')} <span className="fine">· {t('hepsi isteğe bağlı', 'all optional')}</span></h3>
-        <ul className="tags">{rest.map((f) => <li key={f.title} title={f.text}><Icon name={f.icon} size={14} />{f.title}</li>)}</ul>
+        <Bento demo={demo} />
+        <AllFeatures />
       </div>
     </section>
   );
