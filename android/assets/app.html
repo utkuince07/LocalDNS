@@ -279,6 +279,19 @@ details.older[open] summary::before{transform:rotate(45deg)}
 .acc button[aria-checked=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--c)}
 .acc button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 .acc button.sys{background:conic-gradient(#f472b6,#fb923c,#facc15,#4ade80,#60a5fa,#a78bfa,#f472b6)}
+.acc button.cus{background:conic-gradient(from 90deg,#f43f5e,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#f43f5e)}
+.acc button.cus.has{background:radial-gradient(circle,var(--c) 0 47%,transparent 51%),conic-gradient(from 90deg,#f43f5e,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#f43f5e)}
+.cpk{flex:1 1 100%;display:grid;gap:14px;margin:12px 0 4px;padding:12px;background:var(--card2);border:1px solid var(--line);border-radius:14px}
+.cpk[hidden]{display:none}
+.cpk .sv{position:relative;height:150px;border-radius:10px;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--h,220),100%,50%));box-shadow:inset 0 0 0 1px #0003}
+.cpk .sv:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.cpk .sv i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 1px #0007,0 1px 4px #0006;pointer-events:none}
+.cpk .hue{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;border-radius:9px;background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00);box-shadow:inset 0 0 0 1px #0003}
+.cpk .hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:transparent;border:3px solid #fff;box-shadow:0 0 0 1px #0007,0 1px 4px #0006}
+.cpr{display:flex;align-items:center;gap:10px}
+.cpd{width:32px;height:32px;border-radius:9px;flex:none;box-shadow:inset 0 0 0 1px #0003}
+.cpk .hex{all:unset;flex:1;min-width:0;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line);font:14px ui-monospace,"Roboto Mono",monospace;color:var(--fg);-webkit-user-select:text;user-select:text}
+.cpk .hex:focus{border-color:var(--ac)}
 /* Loglar: renkli zaman akışı ve süzgeç */
 .lch{display:flex;gap:6px;flex-wrap:wrap}
 .lch button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);transition:background .15s,color .15s,border-color .15s}
@@ -580,7 +593,7 @@ const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
 "Discord açılmıyor mu?":"Discord not loading?","Sorun gidericiyi çalıştır":"Run the troubleshooter","Discord sorun giderme":"Discord troubleshooter","Discord'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.":"Checking Discord's addresses one by one; this can take about half a minute.","Yeniden dene":"Try again","Kapat":"Close","LocalDNS bağlantısı":"LocalDNS connection","Discord uygulaması LocalDNS'i kullanıyor mu":"Is the Discord app using LocalDNS","Discord (discord.com)":"Discord (discord.com)","Sohbet bağlantısı (gateway)":"Chat connection (gateway)","Resim ve dosyalar (CDN)":"Images and files (CDN)","Bu sürümde sorun giderici yok.":"This version has no troubleshooter.",
-"Tek dokunuşla bağlan":"Connect with one tap","Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.":"Press the start button: Discord, blocked sites and encrypted DNS open together.","Gizliliğin sende":"Your privacy stays with you","LocalDNS'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.":"LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.","İstediğin gibi ayarla":"Make it yours","Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar'da.":"Ad blocker, malicious site protection, DNS server and appearance are in Settings.","Başla":"Get started","İleri":"Next","Geç":"Skip","Vurgu rengi":"Accent color","Turkuaz":"Teal","Mor":"Purple","Mavi":"Blue","Turuncu":"Orange","Pembe":"Pink","Ayarlarda ara":"Search settings","Bağlantı":"Connection","Koruma":"Protection","Uygulama":"App","Sonuç yok.":"No results.","Önceki sürümler (%1)":"Earlier versions (%1)","Kayıt süzgeci":"Log filter","Hepsi":"All","Başarılı":"Success","Uyarılar":"Warnings","Bilgi":"Info","Bu süzgeçte kayıt yok.":"No entries for this filter.","%1 için izin verildi.":"%1 is now allowed.",
+"Tek dokunuşla bağlan":"Connect with one tap","Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.":"Press the start button: Discord, blocked sites and encrypted DNS open together.","Gizliliğin sende":"Your privacy stays with you","LocalDNS'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.":"LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.","İstediğin gibi ayarla":"Make it yours","Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar'da.":"Ad blocker, malicious site protection, DNS server and appearance are in Settings.","Başla":"Get started","İleri":"Next","Geç":"Skip","Vurgu rengi":"Accent color","Özel renk":"Custom color","Renk tonu":"Hue","Doygunluk ve parlaklık":"Saturation and brightness","Renk kodu":"Color code","Turkuaz":"Teal","Mor":"Purple","Mavi":"Blue","Turuncu":"Orange","Pembe":"Pink","Ayarlarda ara":"Search settings","Bağlantı":"Connection","Koruma":"Protection","Uygulama":"App","Sonuç yok.":"No results.","Önceki sürümler (%1)":"Earlier versions (%1)","Kayıt süzgeci":"Log filter","Hepsi":"All","Başarılı":"Success","Uyarılar":"Warnings","Bilgi":"Info","Bu süzgeçte kayıt yok.":"No entries for this filter.","%1 için izin verildi.":"%1 is now allowed.",
 
 "Paket yöneticisiyle kuruldu; güncellemek için:":"Installed with a package manager; to update:",
 "Bilgisayar açılınca başlat":"Start when the computer starts","Sistem açılınca arka planda başlar; arayüz tarayıcıda http://127.0.0.1:8053 adresinde.":"Starts in the background at boot; the interface is in your browser at http://127.0.0.1:8053.",
@@ -1365,20 +1378,70 @@ $("#sq").oninput = () => {
   fin(); $("#sqe").hidden = any;
 };
 // ---------- Vurgu rengi: "Sistem" = Android 12+ duvar kağıdı rengi (Material You) ----------
+// ---------- Renk paleti: hazır renklerin yanında serbest renk seçimi ----------
+// Doygunluk/parlaklık alanı + renk tonu çubuğu + renk kodu. Kütüphane yok; dokunmatik ve klavyeyle de çalışır.
+const HEX6=/^#[0-9a-f]{6}$/i;
+function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
+function rgbHex(r,g,b){return'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');}
+function hsvHex(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1));};return rgbHex(f(5)*255,f(3)*255,f(1)*255);}
+function hexHsv(x){let[r,g,b]=hexRgb(x);r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;
+  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;}return[h,mx?d/mx:0,mx];}
+function hexHsl(x){let[r,g,b]=hexRgb(x);r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+  const s=d?d/(1-Math.abs(2*l-1)):0;return[hexHsv(x)[0],s,l];}
+function hslHex(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1));};return rgbHex(f(0)*255,f(8)*255,f(4)*255);}
+function lum(x){return hexRgb(x).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
+// Seçilen rengin temaya uygun hâli: koyu temada okunacak kadar açık, açık temada okunacak kadar koyu
+function accTone(x,light){const[h,s,l]=hexHsl(x);return hslHex(h,s,light?Math.min(Math.max(l,.28),.48):Math.min(Math.max(l,.56),.8));}
+function onAcc(x){return lum(x)>.2?'#111418':'#ffffff';}
+const CUSB='<button role=radio class=cus data-c=custom aria-label="%L" title="%L"></button>';
+// box: renk düğmeleri; cur(): seçili özel renk ya da null; last: son özel rengin saklandığı anahtar; set(hex, bitti)
+function makePicker(box,cur,last,set){
+  const p=document.createElement('div');p.className='cpk';p.hidden=true;
+  p.innerHTML='<div class=sv tabindex=0 role=slider aria-label="'+esc(T('Doygunluk ve parlaklık'))+'"><i></i></div>'
+    +'<input class=hue type=range min=0 max=359 step=1 aria-label="'+esc(T('Renk tonu'))+'">'
+    +'<div class=cpr><span class=cpd></span><input class=hex maxlength=7 spellcheck=false autocomplete=off aria-label="'+esc(T('Renk kodu'))+'"></div>';
+  box.after(p);
+  const sv=p.querySelector('.sv'),th=sv.firstChild,hue=p.querySelector('.hue'),hx=p.querySelector('.hex'),dot=p.querySelector('.cpd');
+  let H=220,S=.7,V=1;
+  const paint=keepHex=>{const c=hsvHex(H,S,V);sv.style.setProperty('--h',H);th.style.left=S*100+'%';th.style.top=(1-V)*100+'%';
+    hue.value=Math.round(H);dot.style.background=c;if(!keepHex)hx.value=c;sv.setAttribute('aria-valuetext',c);return c;};
+  const load=c=>{[H,S,V]=hexHsv(c);if(!S)H=hue.value|0||H;paint();};
+  let tm=0;const emit=(c,done)=>{set(c,false);clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(last,c);}catch(e){}set(c,true);},done?0:350);};
+  const at=e=>{const r=sv.getBoundingClientRect();S=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));V=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));emit(paint());};
+  sv.onpointerdown=e=>{sv.setPointerCapture(e.pointerId);at(e);sv.onpointermove=at;};
+  sv.onpointerup=sv.onpointercancel=()=>{sv.onpointermove=null;};
+  sv.onkeydown=e=>{const d={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key];if(!d)return;e.preventDefault();
+    S=Math.max(0,Math.min(1,S+d[0]));V=Math.max(0,Math.min(1,V+d[1]));emit(paint());};
+  hue.oninput=()=>{H=+hue.value;emit(paint());};
+  hx.oninput=()=>{let v=hx.value.trim();if(!v.startsWith('#'))v='#'+v;if(HEX6.test(v)){v=v.toLowerCase();[H,S,V]=hexHsv(v);paint(true);emit(v,true);}};
+  hx.onblur=()=>paint();
+  return{open(c){load(c);p.hidden=false;},close(){p.hidden=true;},get shown(){return!p.hidden;},
+    start(){let c=cur();try{c=c||localStorage.getItem(last);}catch(e){}return HEX6.test(c||'')?c:null;}};
+}
 const ACC = [["blue", "Mavi", "#4d94ff", "#2563eb"], ["teal", "Turkuaz", "#2dd4bf", "#0d9488"], ["violet", "Mor", "#a78bfa", "#7c3aed"], ["orange", "Turuncu", "#fb923c", "#c2410c"], ["pink", "Pembe", "#f472b6", "#db2777"]];
 function sysAccent(){ try { const v = has("sysAccent") && LD.sysAccent(); if (v && v.includes(",")) return v.split(","); } catch (e) {} return null; }
-let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "blue");
+let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "blue"), accPk = null;
+// Özel renk ('#rrggbb', paletten): temaya göre okunur bir tona çekilir
 function applyAccent(){
-  const light = document.documentElement.dataset.theme === "light", sa = accent === "system" && sysAccent();
-  const a = sa ? ["system", "", sa[0], sa[1]] : ACC.find(x => x[0] === accent) || ACC[0], st2 = document.documentElement.style;
+  const light = document.documentElement.dataset.theme === "light", sa = accent === "system" && sysAccent(), cus = HEX6.test(accent);
+  const a = sa ? ["system", "", sa[0], sa[1]] : cus ? ["custom", "", accTone(accent, false), accTone(accent, true)] : ACC.find(x => x[0] === accent) || ACC[0], st2 = document.documentElement.style;
   if (a[0] === "blue") { st2.removeProperty("--ac"); st2.removeProperty("--onac"); } // mavi: CSS'teki varsayılan renkler
-  else { st2.setProperty("--ac", light ? a[3] : a[2]); st2.setProperty("--onac", light ? "#ffffff" : "#111418"); }
+  else { const c = light ? a[3] : a[2]; st2.setProperty("--ac", c); st2.setProperty("--onac", cus ? onAcc(c) : light ? "#ffffff" : "#111418"); }
   const box = $("#acc");
   if (!box.querySelector('button')) box.innerHTML = (sysAccent() ? `<button role=radio class=sys data-c=system aria-label="${esc(T("Sistem"))}"></button>` : "")
-    + ACC.map(x => `<button role=radio data-c="${x[0]}" style="--c:${x[2]}" aria-label="${esc(T(x[1]))}"></button>`).join("");
-  box.querySelectorAll("button").forEach(b => { b.setAttribute("aria-checked", b.dataset.c === accent); if (b.dataset.c !== "system") b.style.setProperty("--c", (ACC.find(x => x[0] === b.dataset.c) || ACC[0])[light ? 3 : 2]); });
+    + ACC.map(x => `<button role=radio data-c="${x[0]}" style="--c:${x[2]}" aria-label="${esc(T(x[1]))}"></button>`).join("") + CUSB.replace(/%L/g, esc(T("Özel renk")));
+  if (!accPk) accPk = makePicker(box, () => HEX6.test(accent) ? accent : null, "ld.accent.c", (c, done) => { accent = c; if (done) localStorage.setItem("ld.accent", c); applyAccent(); });
+  const sel = cus ? "custom" : accent;
+  box.querySelectorAll("button").forEach(b => { const k = b.dataset.c; b.setAttribute("aria-checked", k === sel);
+    if (k === "custom") { const v = accPk.start(); b.classList.toggle("has", !!v); if (v) b.style.setProperty("--c", accTone(v, light)); }
+    else if (k !== "system") b.style.setProperty("--c", (ACC.find(x => x[0] === k) || ACC[0])[light ? 3 : 2]); });
 }
-$("#acc").onclick = e => { const b = e.target.closest("button"); if (!b) return; accent = b.dataset.c; localStorage.setItem("ld.accent", accent); applyAccent(); };
+$("#acc").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.c === "custom") {
+    if (accPk.shown) { accPk.close(); return; }
+    const sa = sysAccent(), c = accPk.start() || (accent === "system" && sa ? sa[0] : (ACC.find(x => x[0] === accent) || ACC[0])[2]); accPk.open(c);
+    if (accent !== c) { accent = c; localStorage.setItem("ld.accent", c); applyAccent(); } return; }
+  accPk.close(); accent = b.dataset.c; localStorage.setItem("ld.accent", accent); applyAccent(); };
 // ---------- İlk açılış tanıtımı ----------
 const ONB = [
   ['<path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/>', "Tek dokunuşla bağlan", "Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır."],

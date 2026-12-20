@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -59,7 +60,20 @@ func validIconColor(c string) bool {
 	case "blue", "teal", "violet", "orange", "pink":
 		return true
 	}
-	return false
+	return isHexColor(c)
+}
+
+// isHexColor: paletten seçilen özel renk, "#rrggbb"
+func isHexColor(c string) bool {
+	if len(c) != 7 || c[0] != '#' {
+		return false
+	}
+	for _, r := range c[1:] {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f' || r >= 'A' && r <= 'F') {
+			return false
+		}
+	}
+	return true
 }
 
 // normIconColor: mavi asıl simgedir, ayar dosyasına yazılmaz
@@ -67,12 +81,12 @@ func normIconColor(c string) string {
 	if c == "blue" {
 		return ""
 	}
-	return c
+	return strings.ToLower(c)
 }
 
 func iconColorOr(c string) string {
 	if validIconColor(c) {
-		return c
+		return strings.ToLower(c)
 	}
 	return "blue"
 }

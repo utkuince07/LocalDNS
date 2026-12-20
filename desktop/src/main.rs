@@ -133,15 +133,30 @@ fn quit(app: &AppHandle) {
 
 
 /// Görev çubuğu ve tepsi simgesinin rengi (Ayarlar › Görünüm). Asıl simge mavi-çivit bir geçiş; seçilen renge
-/// tonu kaydırılarak boyanır. Beyaz çizim ve saydamlık olduğu gibi kalır. (ton kayması derece, parlaklık çarpanı)
-fn icon_shift(name: &str) -> Option<(f32, f32)> {
+/// tonu kaydırılarak boyanır. Beyaz çizim ve saydamlık olduğu gibi kalır.
+/// Renk adına göre (ton kayması derece, parlaklık çarpanı, doygunluk çarpanı).
+/// "#rrggbb" ise asıl simgenin mavisinden (ton ~225°, doygunluk ~.97, parlaklık ~.65) o renge götüren değerler.
+fn icon_shift(name: &str) -> Option<(f32, f32, f32)> {
     match name {
-        "teal" => Some((-46.0, 0.78)),
-        "violet" => Some((40.0, 1.0)),
-        "orange" => Some((160.0, 0.97)),
-        "pink" => Some((105.0, 0.98)),
-        _ => None, // mavi: asıl simge
+        "teal" => Some((-46.0, 0.78, 1.0)),
+        "violet" => Some((40.0, 1.0, 1.0)),
+        "orange" => Some((160.0, 0.97, 1.0)),
+        "pink" => Some((105.0, 0.98, 1.0)),
+        _ => {
+            let (r, g, b) = parse_hex(name)?;
+            let (h, s, l) = rgb_to_hsl(r, g, b);
+            Some((h * 360.0 - 225.0, (l / 0.65).clamp(0.35, 1.1), (s / 0.97).clamp(0.0, 1.03)))
+        }
     }
+}
+
+fn parse_hex(c: &str) -> Option<(f32, f32, f32)> {
+    let h = c.strip_prefix('#')?;
+    if h.len() != 6 || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let v = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok().map(|x| x as f32 / 255.0);
+    Some((v(0)?, v(2)?, v(4)?))
 }
 
 fn rgb_to_hsl(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
@@ -185,7 +200,7 @@ fn hsl_to_rgb(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
 
 /// Asıl simgenin seçilen renkte kopyası (mavi için asıl simge)
 fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
-    let Some((shift, lf)) = icon_shift(name) else {
+    let Some((shift, lf, sf)) = icon_shift(name) else {
         return base.clone();
     };
     let mut px = base.rgba().to_vec();
@@ -198,7 +213,7 @@ fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
         if s < 0.08 {
             continue; // beyaz çizim ve gri gölge
         }
-        let (r, g, b) = hsl_to_rgb(h + shift / 360.0, s, (l * lf).min(1.0));
+        let (r, g, b) = hsl_to_rgb(h + shift / 360.0, (s * sf).min(1.0), (l * lf).min(1.0));
         c[0] = (r * 255.0).round() as u8;
         c[1] = (g * 255.0).round() as u8;
         c[2] = (b * 255.0).round() as u8;
