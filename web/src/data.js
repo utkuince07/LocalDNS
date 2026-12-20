@@ -43,8 +43,8 @@ export function goInstall(os) {
 }
 
 export const NAV = [
-  { id: 'nasil', label: t('Nasıl çalışır', "How it works") },
   { id: 'ozellikler', label: t('Özellikler', "Features") },
+  { id: 'nasil', label: t('Nasıl çalışır', "How it works") },
   { id: 'seffaflik', label: t('Gizlilik', "Privacy") },
   { id: 'kurulum', label: t('Kurulum', "Install") },
   { id: 'sss', label: t('SSS', "FAQ") },

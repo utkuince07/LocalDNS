@@ -5,15 +5,14 @@ import { t } from '../i18n.js';
 export default function Footer({ base = '' }) {
   return (
     <footer className="foot">
-      <div className="container">
+      <div className="wrap">
         <div className="foot-grid">
-          <div className="foot-brand">
-            <a className="brand" href={`${base}#top`}><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
+          <div>
+            <a className="brand" href={`${base}#top`}><span className="orb"><Icon name="node" size={15} strokeWidth={2.4} /></span>LocalDNS</a>
             <p>{t("Discord'a ve engelli sitelere VPN'siz bağlanmak için ücretsiz, açık kaynak uygulama.", 'A free, open source app to open Discord and blocked sites without a VPN.')}</p>
-            {APP.version && <a className="ver" href="yenilikler.html">v{APP.version}</a>}
           </div>
           <div>
-            <h4>{t('Ürün', 'Product')}</h4>
+            <h4>{t('Site', 'Site')}</h4>
             <ul>{NAV.map((n) => <li key={n.id}><a href={`${base}#${n.id}`}>{n.label}</a></li>)}</ul>
           </div>
           <div>
@@ -36,7 +35,7 @@ export default function Footer({ base = '' }) {
         </div>
         <div className="foot-bot">
           <span>{t('MIT lisansı · Çerez, analiz aracı ve reklam yok', 'MIT license · No cookies, analytics or ads')}</span>
-          <span>{t('Pencere için ', 'Window by ')}<a href="https://tauri.app">Tauri</a>{t(' kullanır.', '.')}</span>
+          <span>{APP.version && `v${APP.version} · `}{t('Pencere için ', 'Window by ')}<a href="https://tauri.app">Tauri</a>{t(' kullanır', '')}</span>
         </div>
       </div>
     </footer>
