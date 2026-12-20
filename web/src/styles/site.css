@@ -781,9 +781,9 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
   .sbtn .sk{display:inline-flex;align-items:center;gap:10px;font:500 13.5px var(--sans);color:var(--text-3)}
   .sbtn kbd{font:600 11px var(--mono);padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--border-2)}
 }
-.srch{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(14vh,120px) 16px 16px;
+.sdlg{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(14vh,120px) 16px 16px;
   background:rgba(2,6,7,.42);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);animation:srchbg .3s var(--ease)}
-[data-theme=light] .srch{background:rgba(220,235,232,.4)}
+[data-theme=light] .sdlg{background:rgba(220,235,232,.4)}
 @keyframes srchbg{from{opacity:0}}
 .srch-box{width:min(640px,100%);max-height:min(70vh,620px);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
   --g-tint:rgba(8,14,16,.72);animation:srchin .5s var(--spring)}
@@ -821,7 +821,7 @@ html.srch-on{overflow:hidden}
 .found{animation:found 2s var(--ease)}
 @keyframes found{0%,30%{box-shadow:0 0 0 2px var(--accent),0 0 40px -4px rgba(77,148,255,.7)}100%{box-shadow:0 0 0 2px transparent}}
 @media(max-width:640px){
-  .srch{padding:10px 10px 0;align-items:stretch}
+  .sdlg{padding:10px 10px 0;align-items:stretch}
   .srch-box{max-height:none;height:calc(100% - 10px);border-radius:26px 26px 0 0;animation-name:srchup}
   @keyframes srchup{from{opacity:0;transform:translateY(30px)}}
   .srch-field{height:52px}
@@ -830,7 +830,7 @@ html.srch-on{overflow:hidden}
   .srch-x .ico{display:block}
 }
 @media(max-width:420px){.nav-act .btn .dlt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nav-act .btn{width:38px;padding:0;gap:0}}
-@media(prefers-reduced-motion:reduce){.srch,.srch-box,.found{animation:none}}
+@media(prefers-reduced-motion:reduce){.sdlg,.srch-box,.found{animation:none}}
 
 /* ---------- düğme hareketi ----------
    Basma, ışık yayılması ve geri esneme liquid.js'te (yalnızca scale, translate, opacity: ekran kartında akar).

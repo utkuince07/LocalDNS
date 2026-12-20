@@ -177,7 +177,7 @@ export default function Search({ home = true, open, onClose }) {
   let lastG = '';
   // menü dönüşümlü ve camlı olduğu için pencere gövdeye taşınır (yoksa menünün içine sıkışır)
   return createPortal(
-    <div className="srch" role="dialog" aria-modal="true" aria-label={t('Sitede ara', 'Search the site')} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="sdlg" role="dialog" aria-modal="true" aria-label={t('Sitede ara', 'Search the site')} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="srch-box glass">
         <div className="srch-field">
           <Icon name="search" size={20} />
