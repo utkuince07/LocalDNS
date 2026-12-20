@@ -293,4 +293,4 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 ## Disclaimer
 
 LocalDNS is an open-source tool written for personal access to blocked services. Making sure your use complies with the
-laws where you live is your responsibility. The software is provided "as is"; see [LICENSE](LICENSE).
+laws where you live is your responsibility. The software is provided "as is"; see [LICENSE](LICENSE). The Inter typeface in the interface is distributed under the SIL Open Font License 1.1; see [third_party/inter/OFL.txt](third_party/inter/OFL.txt).

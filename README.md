@@ -278,7 +278,7 @@ Windows sürümleri için ücretsiz kod imzalama [SignPath.io](https://about.sig
 ## Sorumluluk
 
 LocalDNS, erişimi engellenen hizmetlere kişisel olarak ulaşmak için yazılmış açık kaynaklı bir araçtır. Kullanımın
-bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Yazılım "olduğu gibi" sunulur; bkz. [LICENSE](LICENSE).
+bulunduğun yerin yasalarına uygunluğu kullanıcının sorumluluğundadır. Yazılım "olduğu gibi" sunulur; bkz. [LICENSE](LICENSE). Arayüzdeki Inter yazı tipi SIL Open Font License 1.1 ile dağıtılır; bkz. [third_party/inter/OFL.txt](third_party/inter/OFL.txt).
 
 ---
 
