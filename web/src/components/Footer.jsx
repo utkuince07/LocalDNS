@@ -38,6 +38,7 @@ export default function Footer({ base = '' }) {
           <span>{t('MIT lisansı · Çerez, analiz aracı ve reklam yok', 'MIT license · No cookies, analytics or ads')}</span>
           <span>{t('Pencere için ', 'Window by ')}<a href="https://tauri.app">Tauri</a>{t(' kullanır.', '.')}</span>
         </div>
+        <div className="foot-mark" aria-hidden="true">LocalDNS</div>
       </div>
     </footer>
   );

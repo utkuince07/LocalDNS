@@ -11,6 +11,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/500.css';
 import './styles/site.css';
 import './styles/app-window.css';
+import './styles/redesign.css';
 
 // Sayfa dili: başlık, açıklama ve ekran okuyucular için
 document.documentElement.lang = lang;

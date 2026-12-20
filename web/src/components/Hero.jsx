@@ -3,6 +3,38 @@ import Icon from './Icons.jsx';
 import { DNS_LIST } from '../useAppDemo.js';
 import { APP, goInstall, myDownload } from '../data.js';
 import { t } from '../i18n.js';
+import { useEffect, useRef, useState } from 'react';
+
+// Açılıştaki kayan satır: engelli adresin şifreli DNS ile açıldığını gösterir (örnek adresler)
+const TICK = ['discord.com', 'gateway.discord.gg', 'cdn.discordapp.com', 'media.discordapp.net', 'discord.gg'];
+function Ticker() {
+  const [i, setI] = useState(0);
+  const ref = useRef(null);
+  // yalnızca ekranda görünürken ve sekme açıkken döner: boşta hiçbir şey çizilmez
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let id = 0;
+    let seen = true;
+    const run = () => {
+      const want = seen && !document.hidden;
+      if (want && !id) id = setInterval(() => setI((n) => (n + 1) % TICK.length), 2400);
+      else if (!want && id) { clearInterval(id); id = 0; }
+    };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); });
+    if (ref.current) io.observe(ref.current);
+    document.addEventListener('visibilitychange', run);
+    run();
+    return () => { clearInterval(id); io.disconnect(); document.removeEventListener('visibilitychange', run); };
+  }, []);
+  return (
+    <div className="ticker" aria-hidden="true" ref={ref}>
+      <span className="tk-d" key={i}>{TICK[i]}</span>
+      <span className="tk-x"><Icon name="close" size={14} />{t('sağlayıcı DNS', 'provider DNS')}</span>
+      <span className="tk-a">→</span>
+      <span className="tk-o"><Icon name="check" size={14} />{t('LocalDNS ile açık', 'open with LocalDNS')}</span>
+    </div>
+  );
+}
 
 // Pencerenin çevresindeki durum kartları: demo penceresiyle aynı durumu gösterir (bağlanınca canlanır)
 function Chips({ demo }) {
@@ -28,7 +60,8 @@ export default function Hero({ demo }) {
   const others = [['windows', 'Windows', APP.setup], ['android', 'Android', APP.apk], ['linux', 'Linux'], ['mac', 'macOS']].filter(([os]) => os !== d.os);
   return (
     <header className="hero" id="top">
-      <div className="container">
+      <div className="container hero-grid">
+        <div className="hero-copy">
         {APP.version && (
           <a className="pill glass" href="yenilikler.html">
             <b>v{APP.version}</b>{t('Yeni sürüm yayında: neler değişti', "New version is out: what's changed")}<Icon name="arrow" size={15} />
@@ -60,6 +93,8 @@ export default function Hero({ demo }) {
             </span>
           </div>
         )}
+        <Ticker />
+        </div>
         <figure className="stage">
           <Chips demo={demo} />
           <AppDemo demo={demo} />

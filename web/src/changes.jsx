@@ -12,6 +12,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import './styles/site.css';
+import './styles/redesign.css';
 
 // Kullanıcıyı ilgilendirmeyen satırlar (paket, CI, site, belge) gösterilmez
 const SKIP = /^(Paketler|CI|E2E|README|MSIX|Site|Web sitesi|Belgeler|Kod imza|Sürüm:|Testler|Merge)\b/i;
