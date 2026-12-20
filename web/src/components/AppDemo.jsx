@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
+import { useLiquidIndicator } from '../liquidTab.js';
 import { APP, SITETEST } from '../data.js';
 import { formatUptime, DNS_LIST, AD_LEVELS } from '../useAppDemo.js';
 import { locale, t } from '../i18n.js';
@@ -67,6 +68,9 @@ export default function AppDemo({ demo }) {
   useEffect(() => () => clearTimeout(toastT.current), []);
   // Kayan seçim: tek seçimli gruplarda seçili düğmenin vurgusu, sekmelerdeki gibi kayarak gider
   const rootRef = useRef(null);
+  const tabsBox = useRef(null);
+  const tabsInd = useRef(null);
+  useLiquidIndicator(tabsBox, tabsInd, 'button.on', tab, { axisX: true });
   useLayoutEffect(() => {
     rootRef.current?.querySelectorAll('.dgl').forEach((i) => {
       const b = i.parentNode.querySelector(':scope>button[aria-checked=true],:scope>button[aria-pressed=true]');
@@ -130,8 +134,8 @@ export default function AppDemo({ demo }) {
           <button className="upl" onClick={openUpdate} title={t('En son sürümü kullanıyorsun (yeşil). Yeni sürüm gelince turuncu yanar.', "You're up to date (green). It turns orange when a new version is out.")} aria-label={t('Güncelleme durumu: en son sürüm', 'Update status: latest version')}><i /></button>
           <em><Icon name="power" size={16} /></em>
         </div>
-        <div className="tabs" role="tablist" aria-label={t('Demo sekmeleri', 'Demo tabs')} style={{ '--i': TABS.findIndex(([id]) => id === tab) }}>
-          <i className="ind" aria-hidden="true" />
+        <div className="tabs" role="tablist" aria-label={t('Demo sekmeleri', 'Demo tabs')} ref={tabsBox}>
+          <i className="ind" aria-hidden="true" ref={tabsInd} />
           {TABS.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => demo.setTab(id)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{TAB_ICONS[id]}</svg>{label}

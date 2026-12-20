@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLiquidIndicator } from '../liquidTab.js';
 import Icon from './Icons.jsx';
 import { t } from '../i18n.js';
 
@@ -37,13 +38,17 @@ function Packet({ view, i }) {
 
 export default function PacketScene() {
   const [view, setView] = useState('oob');
+  const segBox = useRef(null);
+  const segInd = useRef(null);
+  useLiquidIndicator(segBox, segInd, 'button.on', view);
   const v = VIEWS[view];
   const on = view !== 'off';
   return (
     <figure className="scene glass" aria-label={t('Paketin sağlayıcı filtresinden geçişi', "The packet passing the provider's filter")}>
       <div className="sbar">
         <span className="stitle">{t('Bir HTTPS bağlantısının ilk paketi', 'The first packet of an HTTPS connection')}</span>
-        <div className="seg" role="radiogroup" aria-label={t('Gösterim', 'View')}>
+        <div className="seg" role="radiogroup" aria-label={t('Gösterim', 'View')} ref={segBox}>
+          <span className={`sind ${view === 'off' ? 'bad' : ''}`} ref={segInd} aria-hidden="true"><i /><b /></span>
           {[['off', t('LocalDNS kapalı', 'LocalDNS off')], ['record', t('TLS kaydı bölme', 'TLS record split')], ['oob', t('Acil veri', 'Urgent data')]].map(([id, label]) => (
             <button key={id} role="radio" aria-checked={view === id} className={`${id === 'off' ? 'bad ' : ''}${view === id ? 'on' : ''}`} onClick={() => setView(id)}>{label}</button>
           ))}

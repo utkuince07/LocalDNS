@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLiquidIndicator } from '../liquidTab.js';
 import Icon from './Icons.jsx';
 import Search from './Search.jsx';
 import { APP, NAV, goInstall, myDownload } from '../data.js';
@@ -75,22 +76,9 @@ export default function Nav({ home = true }) {
     return () => { io.disconnect(); window.removeEventListener('scroll', top); };
   }, [home]);
 
-  // seçili bölümün arkasında sıvı bir hap: gideceği yöndeki kenarı önden, öbür kenarı geriden gelir
-  const [ind, setInd] = useState(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const box = links.current;
-      const a = box?.querySelector('a.on');
-      if (!box || !a) { setInd((o) => (o ? { ...o, hide: true } : o)); return; }
-      const l = a.offsetLeft;
-      const r = box.clientWidth - (a.offsetLeft + a.offsetWidth);
-      setInd((o) => ({ l, r, dir: o && !o.hide ? (l > o.l ? 'tr' : l < o.l ? 'tl' : o.dir) : 'none', hide: false }));
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    if (links.current) ro.observe(links.current);
-    return () => ro.disconnect();
-  }, [active]);
+  // seçili bölümün arkasında cam bir damla: bölüm değişince yeni bağlantıya akar (liquidTab.js)
+  const lind = useRef(null);
+  useLiquidIndicator(links, lind, 'a.on', active, { axisX: true, pad: 4 });
 
   // telefonda aşağı kaydırırken menü gizlenir, yukarı kaydırınca geri gelir
   useEffect(() => {
@@ -135,7 +123,7 @@ export default function Nav({ home = true }) {
       <div className="nav-in">
         <a className="brand" href={`${base}#top`}><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span><span className="bname">LocalDNS</span></a>
         <div className="links" ref={links}>
-          {ind && <span className={`lind ${ind.dir} ${ind.hide ? 'hide' : ''}`} aria-hidden="true" style={{ left: ind.l, right: ind.r }} />}
+          <span className="lind" ref={lind} aria-hidden="true" />
           {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
           {!home && <a href="yenilikler.html" className="on">{t('Yenilikler', "What's new")}</a>}
         </div>
