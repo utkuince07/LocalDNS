@@ -7,9 +7,13 @@
 <meta name="claude:search" content="Tanıtım ve indirme sitesi: LocalDNS adlı Windows ve Android uygulamasını anlatan etkileşimli bir ürün sayfası. Liquid glass tasarım: arkada yavaşça akan mavi, çivit ve mor ışık lekeleri, önde buzlu yarı saydam cam kartlar ve yüzen cam menü, büyük başlıklar; ilk paketin sağlayıcı filtresinden geçişini gösteren hareketli sahne, nasıl çalıştığını anlatan kartlar, tıklanabilir uygulama demosu, site testi örneği, açılıp kapatılabilen reklam engelleyici kartı, ses yöntemi seçici, kurulum adımları ve sık sorulan sorular var.">
 <meta name="description" content="LocalDNS: Discord'u ve erişim engelli siteleri VPN'siz açan, reklamları engelleyen ve kendini güncelleyen Windows, Android, Linux ve macOS uygulaması. Sunucu yok, hesap yok.">
 <meta name="theme-color" content="#05070d">
-<script>/* dil: seçilmediyse tarayıcının dili */try{var l=localStorage.getItem('ld.lang')||((navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');document.documentElement.lang=l}catch(e){}</script>
+<script>/* dil: seçilmediyse tarayıcının dili */try{var q=(location.search.match(/[?&]lang=(tr|en)\b/)||[])[1];var l=q||localStorage.getItem('ld.lang')||((navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');document.documentElement.lang=l}catch(e){}</script>
 <script>/* tema: varsayılan koyu; açık tema yalnızca sitedeki düğmeyle seçilir (ilk boyamadan önce uygulanır) */try{if(localStorage.getItem('ld.theme')==='light'){document.documentElement.dataset.theme='light';document.querySelector('meta[name=theme-color]').content='#f4f6fb'}}catch(e){}</script>
 <link rel="canonical" href="https://localdns.vercel.app/">
+<link rel="alternate" hreflang="tr" href="https://localdns.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://localdns.vercel.app/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://localdns.vercel.app/">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LocalDNS">
 <meta property="og:locale" content="tr_TR">
@@ -24,7 +28,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235aa9ff'/%3E%3Cstop offset='1' stop-color='%235b4cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12.5' r='2.2'/%3E%3Ccircle cx='6' cy='7' r='1.5'/%3E%3Ccircle cx='18' cy='7' r='1.5'/%3E%3Ccircle cx='12' cy='19' r='1.5'/%3E%3Cpath d='M7.3 8.2l3 2.7M16.7 8.2l-3 2.7M12 14.7v2.8'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-<div id="root"><noscript>LocalDNS: Discord'u ve erişim engelli siteleri açan küçük bir Windows uygulaması. Bu sayfa için JavaScript gerekir.</noscript></div>
+<div id="root"><noscript>
+<h1>LocalDNS: Discord'a ve engelli sitelere VPN'siz bağlan</h1>
+<p>LocalDNS kendi cihazında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin
+okuyamayacağı biçimde gönderir. Discord (ses dahil) ve erişim engelli siteler açılır; reklam engelleyici ve zararlı site
+koruması isteğe bağlıdır. Sunucu yok, hesap yok, telemetri yok; ücretsiz ve açık kaynak (MIT).</p>
+<p>İndir: <a href="https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS-Setup.exe">Windows</a> ·
+<a href="https://github.com/utkuince07/LocalDNS/releases/latest/download/LocalDNS.apk">Android</a> ·
+<a href="https://github.com/utkuince07/LocalDNS/releases/latest">Linux ve macOS</a> ·
+<a href="https://github.com/utkuince07/LocalDNS">Kaynak kod</a> · <a href="/yenilikler.html">Yenilikler</a> · <a href="/gizlilik.html">Gizlilik</a></p>
+<p lang="en">LocalDNS opens Discord and blocked sites without a VPN, on Windows, Android, Linux and macOS. <a href="/?lang=en">English</a></p>
+<p>Bu sayfanın etkileşimli bölümleri için JavaScript gerekir.</p>
+</noscript></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
