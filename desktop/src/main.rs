@@ -189,7 +189,8 @@ fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
         return base.clone();
     };
     let mut px = base.rgba().to_vec();
-    for c in px.chunks_exact_mut(4) {
+    let (pixels, _) = px.as_chunks_mut::<4>();
+    for c in pixels {
         if c[3] == 0 {
             continue;
         }
