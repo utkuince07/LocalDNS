@@ -830,3 +830,39 @@ html.srch-on{overflow:hidden}
 }
 @media(max-width:420px){.nav-act .btn .dlt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nav-act .btn{width:38px;padding:0;gap:0}}
 @media(prefers-reduced-motion:reduce){.srch,.srch-box,.found{animation:none}}
+
+/* ---------- düğme hareketi ----------
+   Basma, ışık yayılması ve geri esneme liquid.js'te (yalnızca scale, translate, opacity: ekran kartında akar).
+   Burada: dokunma ayarları, eski transform kuralları sıfırlanır, fareye özel hover ve telefonda takılı kalan hover düzeltilir. */
+.btn,.iconbtn,.copy,.ptabs button,.seg button,.srch-x{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.iconbtn,.copy,.ptabs button,.seg button,.srch-x{overflow:hidden;isolation:isolate}
+.srch-x{position:relative}
+.btn:hover,.btn:active,.btn-primary:hover,.btn-glass:hover,.iconbtn:active,.copy:active{transform:none}
+.btn,.iconbtn,.copy{transition:translate .5s var(--spring),color .2s;will-change:auto}
+/* basınca parmağın altında yayılan ışık */
+.lq-bloom{position:absolute;z-index:0;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.15);
+  background:radial-gradient(closest-side,rgba(255,255,255,.5),rgba(255,255,255,.16) 55%,transparent)}
+.btn>.lq-bloom{position:absolute;z-index:0}
+[data-theme=light] :is(.btn-glass,.iconbtn,.copy,.ptabs button,.seg button:not(.on),.srch-x)>.lq-bloom{background:radial-gradient(closest-side,rgba(13,148,136,.22),rgba(13,148,136,.07) 55%,transparent)}
+.ptabs button>*:not(.lq-bloom),.seg button>*:not(.lq-bloom),.iconbtn>*:not(.lq-bloom){position:relative;z-index:1}
+/* fareyle: hafif yükselme, ışık ve gölge yumuşak geçer */
+@media(hover:hover) and (pointer:fine){
+  .btn,.iconbtn,.copy{transition:translate .5s var(--spring),box-shadow .35s var(--ease),background .35s var(--ease),color .2s}
+  .btn:hover{translate:0 -1px}
+  .btn-lg{transition:box-shadow .35s var(--ease),background .35s var(--ease),color .2s} /* büyük düğmenin konumunu mıknatıs yönetir */
+}
+/* dokunmatikte hover yok: dokunduktan sonra parlak kalmasın */
+@media(hover:none){
+  .btn-primary:hover{background:radial-gradient(90px circle at var(--mx,50%) var(--my,-20%),var(--lq-glint),transparent 70%),var(--lq-tint);box-shadow:var(--spec),var(--lq-shadow)}
+  .btn-glass:hover{box-shadow:var(--spec),var(--lq-shadow-clear)}
+  .iconbtn:hover{background:var(--lq-clear);color:var(--text-2)}
+  .copy:not(.done):hover{background:rgba(255,255,255,.08);color:#9fb9b4}
+  .ptabs button:hover,.seg button:hover{color:var(--text-2)}
+  .ptabs button[aria-selected="true"]:hover,.seg button.on:hover{color:var(--lq-ink)}
+  .srch-x:hover{background:none}
+  .fpills li:hover{color:var(--text-2);box-shadow:var(--spec),inset 0 0 0 1px var(--border)}
+}
+/* klavye odağı: düğmenin şeklini izleyen, yumuşak açılan halka */
+.btn:focus-visible,.iconbtn:focus-visible,.copy:focus-visible,.ptabs button:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;animation:ring .35s var(--ease)}
+@keyframes ring{from{outline-offset:8px;outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.btn,.iconbtn,.copy{transition:color .2s}.btn:hover{translate:none}:focus-visible{animation:none}}

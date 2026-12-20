@@ -2,7 +2,7 @@
 //  1. Kırılma: Chromium'da cam kenarları arkadaki rengi büker (SVG yer değiştirme haritası, kenarda hafif renk ayrışması).
 //  2. Eğilme: kartlar imleçle hafifçe üç boyutlu döner, yay gibi geri gelir.
 //  3. Belirme: bölümler buğulu camdan netleşerek gelir.
-//  4. Jöle: düğmeye basınca sıvı damla gibi esner.
+//  4. Basma: düğme basınca içe göçer, ışık yayılır, bırakınca sıvı gibi esner (telefonda kaydırmayla karışmaz).
 //  5. Işık: arka planda imleci gecikmeyle izleyen bir ışık lekesi; kaydırınca lekeler yavaşça kayar (derinlik).
 //     Camların kenar parıltısı ışığın geldiği yöne döner: masaüstünde imleç, Android'de telefonun eğimi.
 //  6. Mercek: imleç camın üstüne gelince kenar kırılması yumuşakça büyür.
@@ -292,23 +292,144 @@ function initReveal() {
   };
 }
 
-// ---------- 4. jöle ----------
-function initJelly() {
-  if (reduce()) return () => {};
-  const SEL = '.btn, .iconbtn, .ptabs button, .burger, .seg button';
-  const onUp = (e) => {
-    const el = e.target.closest?.(SEL);
-    if (!el) return;
-    el.classList.remove('jelly');
-    void el.offsetWidth; // animasyonu baştan başlat
-    el.classList.add('jelly');
+// ---------- 4. basma ----------
+// Bütün düğmeler için tek motor. Yalnızca transform ve opacity değişir (ekran kartında çalışır, sayfa yeniden çizilmez).
+//  - Basınca: düğme genişliğine göre içe göçer (geniş düğme az, küçük düğme çok), parmağın/imlecin altında ışık yayılır.
+//  - Bırakınca: sıvı damla gibi hafifçe taşıp yerine oturur.
+//  - Dokunmatikte basma 70 ms gecikmeli başlar: sayfayı kaydırırken düğmeler yanlışlıkla basılı görünmez.
+//    Kaydırma başlarsa (pointercancel) ya da parmak düğmeden kayarsa basma sessizce geri alınır.
+//  - Klavye: Boşluk basılı tutunca basılı kalır, Enter kısa bir basma oynatır.
+//  - Masaüstünde büyük düğmeler imleci hafifçe izler (mıknatıs).
+const PRESS = '.btn, .iconbtn, .copy, .ptabs button, .seg button, .srch-x';
+
+function initPress() {
+  const still = reduce();
+  let cur = null; // { el, t, started, cancelled }
+  const scaleOf = (el) => { const w = el.offsetWidth || 40; return Math.max(0.88, Math.min(0.97, 1 - 9 / w)); };
+
+  const bloom = (el, x, y) => {
+    const r = el.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const b = document.createElement('span');
+    b.className = 'lq-bloom';
+    b.setAttribute('aria-hidden', 'true');
+    b.style.cssText = `left:${(x ?? r.left + r.width / 2) - r.left}px;top:${(y ?? r.top + r.height / 2) - r.top}px;width:${size}px;height:${size}px`;
+    el.appendChild(b);
+    const a = b.animate(
+      still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.15)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }],
+      { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' },
+    );
+    return { b, a };
   };
-  const onEnd = (e) => { if (e.animationName === 'jelly') e.target.classList.remove('jelly'); };
+  const fadeBloom = (fx) => {
+    if (!fx) return;
+    const { b } = fx;
+    const o = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+    o.onfinish = () => b.remove();
+    setTimeout(() => b.remove(), 900); // ne olursa olsun temizle
+  };
+
+  const down = (el, x, y) => {
+    el.__fx && fadeBloom(el.__fx);
+    el.__fx = bloom(el, x, y);
+    if (still) return;
+    el.__rel?.cancel();
+    el.__dn?.cancel();
+    el.__dn = el.animate([{ scale: getComputedStyle(el).scale === 'none' ? '1' : getComputedStyle(el).scale }, { scale: String(scaleOf(el)) }],
+      { duration: 140, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+  };
+  const up = (el, ok) => {
+    fadeBloom(el.__fx); el.__fx = null;
+    if (still) return;
+    const from = getComputedStyle(el).scale;
+    const s = from === 'none' ? 1 : parseFloat(from);
+    el.__dn?.cancel(); el.__dn = null;
+    el.__rel?.cancel();
+    // tıklandıysa sıvı taşma, iptal edildiyse sessizce geri dönüş
+    const k = ok ? [s, 1 + (1 - s) * 0.45, 1 - (1 - s) * 0.18, 1 + (1 - s) * 0.06, 1] : [s, 1];
+    el.__rel = el.animate(k.map((v) => ({ scale: String(v) })), { duration: ok ? 560 : 260, easing: ok ? 'cubic-bezier(.25,.6,.35,1)' : 'ease-out' });
+    el.__rel.onfinish = () => { el.__rel = null; };
+  };
+
+  const onDown = (e) => {
+    if (e.button !== 0) return;
+    const el = e.target.closest?.(PRESS);
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    release(false);
+    const c = { el, x: e.clientX, y: e.clientY, started: false, id: e.pointerId };
+    cur = c;
+    if (e.pointerType === 'touch') c.t = setTimeout(() => { if (cur === c) { c.started = true; down(el, c.x, c.y); } }, 70);
+    else { c.started = true; down(el, c.x, c.y); }
+  };
+  const release = (ok) => {
+    const c = cur; cur = null;
+    if (!c) return;
+    clearTimeout(c.t);
+    if (c.started) up(c.el, ok);
+    else if (ok) { down(c.el, c.x, c.y); requestAnimationFrame(() => up(c.el, true)); } // 70 ms'den kısa dokunuş: yine de tam bir basma oynat
+  };
+  const onUp = (e) => { if (cur && e.pointerId === cur.id) release(cur.el.contains(e.target)); };
+  const onCancel = (e) => { if (cur && e.pointerId === cur.id) release(false); };
+  const onMove = (e) => {
+    if (!cur || e.pointerId !== cur.id) return;
+    // dokunmatikte 10 px'ten fazla kayma kaydırma demektir; imleç düğmeden çıkarsa da basma bırakılır
+    if (e.pointerType === 'touch' && !cur.started && Math.hypot(e.clientX - cur.x, e.clientY - cur.y) > 10) { clearTimeout(cur.t); cur = null; return; }
+    const r = cur.el.getBoundingClientRect();
+    if (e.clientX < r.left - 12 || e.clientX > r.right + 12 || e.clientY < r.top - 12 || e.clientY > r.bottom + 12) release(false);
+  };
+  let keyEl = null;
+  const onKeyDown = (e) => {
+    if (e.repeat) return;
+    const el = e.target.closest?.(PRESS);
+    if (!el || e.target !== el) return;
+    if (e.key === ' ' && el.tagName === 'BUTTON') { keyEl = el; down(el); } else if (e.key === 'Enter') { down(el); setTimeout(() => up(el, true), 90); }
+  };
+  const onKeyUp = (e) => { if (e.key === ' ' && keyEl) { up(keyEl, true); keyEl = null; } };
+  const onBlur = () => { release(false); if (keyEl) { up(keyEl, false); keyEl = null; } };
+
+  // mıknatıs: büyük düğmeler imleci birkaç piksel izler
+  const mag = new Map();
+  const magTick = (el) => {
+    const m = mag.get(el);
+    m.x += (m.tx - m.x) * 0.18; m.y += (m.ty - m.y) * 0.18;
+    el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+    if (!m.on && Math.abs(m.x) + Math.abs(m.y) < 0.05) { el.style.translate = ''; mag.delete(el); return; }
+    m.raf = requestAnimationFrame(() => magTick(el));
+  };
+  const onHover = (e) => {
+    const el = e.target.closest?.('.btn-lg');
+    mag.forEach((m, o) => { if (o !== el) { m.on = false; m.tx = 0; m.ty = 0; } });
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    let m = mag.get(el);
+    if (!m) { m = { x: 0, y: 0, tx: 0, ty: 0, on: true }; mag.set(el, m); m.raf = requestAnimationFrame(() => magTick(el)); }
+    m.on = true;
+    m.tx = Math.max(-5, Math.min(5, (e.clientX - (r.left + r.width / 2)) * 0.12));
+    m.ty = Math.max(-4, Math.min(3, (e.clientY - (r.top + r.height / 2)) * 0.25)) - 1;
+  };
+  const magnet = finePointer() && !still;
+
+  document.addEventListener('pointerdown', onDown, { passive: true });
   document.addEventListener('pointerup', onUp, { passive: true });
-  document.addEventListener('animationend', onEnd);
+  document.addEventListener('pointercancel', onCancel, { passive: true });
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  document.addEventListener('visibilitychange', onBlur);
+  if (magnet) document.addEventListener('pointermove', onHover, { passive: true });
   return () => {
+    document.removeEventListener('pointerdown', onDown);
     document.removeEventListener('pointerup', onUp);
-    document.removeEventListener('animationend', onEnd);
+    document.removeEventListener('pointercancel', onCancel);
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onBlur);
+    document.removeEventListener('visibilitychange', onBlur);
+    if (magnet) document.removeEventListener('pointermove', onHover);
+    mag.forEach((m, el) => { cancelAnimationFrame(m.raf); el.style.translate = ''; });
+    document.querySelectorAll('.lq-bloom').forEach((b) => b.remove());
   };
 }
 
@@ -395,6 +516,6 @@ function initPlay() {
 }
 
 export function initLiquid() {
-  const stops = [initRefraction(), initTilt(), initReveal(), initJelly(), initLight(), initPlay()];
+  const stops = [initRefraction(), initTilt(), initReveal(), initPress(), initLight(), initPlay()];
   return () => stops.forEach((s) => s());
 }
