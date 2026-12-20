@@ -1371,7 +1371,7 @@ let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "blu
 function applyAccent(){
   const light = document.documentElement.dataset.theme === "light", sa = accent === "system" && sysAccent();
   const a = sa ? ["system", "", sa[0], sa[1]] : ACC.find(x => x[0] === accent) || ACC[0], st2 = document.documentElement.style;
-  if (a[0] === "teal") { st2.removeProperty("--ac"); st2.removeProperty("--onac"); }
+  if (a[0] === "blue") { st2.removeProperty("--ac"); st2.removeProperty("--onac"); } // mavi: CSS'teki varsayılan renkler
   else { st2.setProperty("--ac", light ? a[3] : a[2]); st2.setProperty("--onac", light ? "#ffffff" : "#111418"); }
   const box = $("#acc");
   if (!box.querySelector('button')) box.innerHTML = (sysAccent() ? `<button role=radio class=sys data-c=system aria-label="${esc(T("Sistem"))}"></button>` : "")

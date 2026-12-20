@@ -756,7 +756,7 @@ function sysAccent(){try{const v=window.LD&&LD.sysAccent&&LD.sysAccent();if(v&&v
 function applyAccent(){
   const light=document.documentElement.dataset.theme==='light',sa=accent==='system'&&sysAccent();
   const a=sa?['system','',sa[0],sa[1]]:ACC.find(x=>x[0]===accent)||ACC[0],st=document.documentElement.style;
-  if(a[0]==='teal'){st.removeProperty('--ac');st.removeProperty('--onac');}
+  if(a[0]==='blue'){st.removeProperty('--ac');st.removeProperty('--onac');} // mavi: CSS'teki varsayılan renkler (açık/koyu temaya göre)
   else{st.setProperty('--ac',light?a[3]:a[2]);st.setProperty('--onac',light?'#ffffff':'#111418');}
   const box=$('acc');
   if(!box.querySelector('button'))box.innerHTML=(sysAccent()?'<button role=radio class=sys data-c=system aria-label="'+esc(T('Sistem'))+'" title="'+esc(T('Sistem'))+'"></button>':'')
