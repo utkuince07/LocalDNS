@@ -476,7 +476,7 @@ public class LocalVpnService extends VpnService {
                 nb = new Notification.Builder(this);
             }
             nb.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
-                    .setColor(bad ? 0xFFF26D6D : 0xFF2DD4BF).setAutoCancel(true).setContentIntent(openAppIntent());
+                    .setColor(bad ? 0xFFF26D6D : 0xFF4D94FF).setAutoCancel(true).setContentIntent(openAppIntent());
             nm.notify(ALERT_ID, nb.build());
         } catch (Exception ignored) {
         }
@@ -554,7 +554,7 @@ public class LocalVpnService extends VpnService {
         nb.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("LocalDNS")
                 .setContentText(text)
-                .setColor(0xFF2DD4BF)
+                .setColor(0xFF4D94FF)
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setContentIntent(openAppIntent());

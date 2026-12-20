@@ -37,7 +37,7 @@ const HI = {
   test: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>,
   fix: <><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z" /></>,
 };
-const ACCENTS = [['#2dd4bf', t("Turkuaz", "Teal")], ['#60a5fa', t("Mavi", "Blue")], ['#a78bfa', t("Mor", "Purple")], ['#f472b6', t("Pembe", "Pink")], ['#fb923c', t("Turuncu", "Orange")], ['#4ade80', t("Yeşil", "Green")]];
+const ACCENTS = [['#4d94ff', t("Mavi", "Blue")], ['#2dd4bf', t("Turkuaz", "Teal")], ['#a78bfa', t("Mor", "Purple")], ['#f472b6', t("Pembe", "Pink")], ['#fb923c', t("Turuncu", "Orange")]];
 const KIND = (t) => (t.startsWith('[OK]') ? 'ok' : t.startsWith('[!]') || t.startsWith('[UYARI]') ? 'wn' : t.startsWith('[HATA]') ? 'er' : 'in');
 const VERDICT = t("Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: acil veri (ilk bayt), acil veri (ad içinde).", "The site is blocked by its name (SNI). LocalDNS can open it with: urgent data (first byte), urgent data (inside name).");
 

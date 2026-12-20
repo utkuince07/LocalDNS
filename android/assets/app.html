@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LocalDNS</title>
 <style>
-:root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#2dd4bf;--acd:color-mix(in srgb,var(--ac) 14%,transparent);--ok:var(--ac);--warn:#f5b041;--err:#f26d6d;
-  --sw:#363c46;--knob:#cfd5de;--onac:#0f2f2b;--thumb:#ffffff1f;--pre:#c3cad4;--shadow:#0005;--scrim:#0009;color-scheme:dark}
-:root[data-theme=light]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#dde2e9;--fg:#1b2027;--mut:#5d6672;--ac:#0d9488;--acd:color-mix(in srgb,var(--ac) 12%,transparent);--ok:var(--ac);--warn:#b26a00;--err:#d23f3f;
+:root{--bg:#14171c;--card:#1d2127;--card2:#23282f;--line:#2a2f37;--fg:#e6e9ee;--mut:#8b939f;--ac:#4d94ff;--acd:color-mix(in srgb,var(--ac) 14%,transparent);--ok:var(--ac);--warn:#f5b041;--err:#f26d6d;
+  --sw:#363c46;--knob:#cfd5de;--onac:#061a3d;--thumb:#ffffff1f;--pre:#c3cad4;--shadow:#0005;--scrim:#0009;color-scheme:dark}
+:root[data-theme=light]{--bg:#f3f5f8;--card:#ffffff;--card2:#eef1f5;--line:#dde2e9;--fg:#1b2027;--mut:#5d6672;--ac:#2563eb;--acd:color-mix(in srgb,var(--ac) 12%,transparent);--ok:var(--ac);--warn:#b26a00;--err:#d23f3f;
   --sw:#c9d0d9;--knob:#ffffff;--onac:#ffffff;--thumb:#0000002a;--pre:#2b323b;--shadow:#0002;--scrim:#0006;color-scheme:light}
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
 ::-webkit-scrollbar-track{background:transparent}
@@ -1356,9 +1356,9 @@ $("#sq").oninput = () => {
   fin(); $("#sqe").hidden = any;
 };
 // ---------- Vurgu rengi: "Sistem" = Android 12+ duvar kağıdı rengi (Material You) ----------
-const ACC = [["teal", "Turkuaz", "#2dd4bf", "#0d9488"], ["violet", "Mor", "#a78bfa", "#7c3aed"], ["blue", "Mavi", "#60a5fa", "#2563eb"], ["orange", "Turuncu", "#fb923c", "#c2410c"], ["pink", "Pembe", "#f472b6", "#db2777"]];
+const ACC = [["blue", "Mavi", "#4d94ff", "#2563eb"], ["teal", "Turkuaz", "#2dd4bf", "#0d9488"], ["violet", "Mor", "#a78bfa", "#7c3aed"], ["orange", "Turuncu", "#fb923c", "#c2410c"], ["pink", "Pembe", "#f472b6", "#db2777"]];
 function sysAccent(){ try { const v = has("sysAccent") && LD.sysAccent(); if (v && v.includes(",")) return v.split(","); } catch (e) {} return null; }
-let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "teal");
+let accent = localStorage.getItem("ld.accent") || (sysAccent() ? "system" : "blue");
 function applyAccent(){
   const light = document.documentElement.dataset.theme === "light", sa = accent === "system" && sysAccent();
   const a = sa ? ["system", "", sa[0], sa[1]] : ACC.find(x => x[0] === accent) || ACC[0], st2 = document.documentElement.style;

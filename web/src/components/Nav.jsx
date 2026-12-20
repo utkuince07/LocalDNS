@@ -19,7 +19,7 @@ export function useTheme() {
     const apply = () => {
       if (next) document.documentElement.dataset.theme = 'light';
       else delete document.documentElement.dataset.theme;
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f3f8f7' : '#05090a');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f4f6fb' : '#05070d');
     };
     setLight(next);
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }

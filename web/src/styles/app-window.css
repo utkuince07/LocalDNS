@@ -1,8 +1,8 @@
 /* Canlı demo penceresi: uygulamanın kendi görünümü (koyu; Ayarlar > Görünüm'den açık), sitenin temasından bağımsız */
 .app{--a-bg:#14171c;--a-card:#1d2127;--a-card2:#23282f;--a-line:#2a2f37;--a-line2:#3a414c;--a-fg:#e6e9ee;--a-mut:#8b939f;--a-sw:#363c46;--a-tb:#202328;
-  --a-pre:#c3cad4;--a-hover:#2a3038;--a-ac:#2dd4bf;--a-ach:#5eead4;--a-onac:#0f2f2b;--a-knob:#cfd5de;--a-err:#f87171;--a-warn:#f5b041;--a-tbfg:#cfd5de}
+  --a-pre:#c3cad4;--a-hover:#2a3038;--a-ac:#4d94ff;--a-ach:#93c5fd;--a-onac:#0f2f2b;--a-knob:#cfd5de;--a-err:#f87171;--a-warn:#f5b041;--a-tbfg:#cfd5de}
 .app.light{--a-bg:#f3f5f8;--a-card:#ffffff;--a-card2:#eef1f5;--a-line:#dde2e9;--a-line2:#c9d0d9;--a-fg:#1b2027;--a-mut:#5d6672;--a-sw:#c9d0d9;--a-tb:#e7eaef;
-  --a-pre:#2b323b;--a-hover:#e3e7ed;--a-ac:#0d9488;--a-ach:#0f766e;--a-onac:#ffffff;--a-knob:#ffffff;--a-err:#d23f3f;--a-warn:#b26a00;--a-tbfg:#3a414c}
+  --a-pre:#2b323b;--a-hover:#e3e7ed;--a-ac:#2563eb;--a-ach:#1d4ed8;--a-onac:#ffffff;--a-knob:#ffffff;--a-err:#d23f3f;--a-warn:#b26a00;--a-tbfg:#3a414c}
 .app{position:relative;width:390px;max-width:100%;background:var(--a-bg);color:var(--a-fg);border:1px solid var(--a-line);border-radius:14px;box-shadow:0 40px 90px #0007,0 0 0 1px #ffffff08 inset;font:13px/1.4 "Segoe UI",Inter,sans-serif;overflow:hidden}
 :where(.app) button{all:unset;cursor:pointer;box-sizing:border-box}
 :where(.app) button:focus-visible{outline:2px solid var(--a-ac);outline-offset:2px}
@@ -80,12 +80,12 @@
 .menu button{all:unset;cursor:pointer;padding:8px 12px;border-radius:5px}
 .menu button:hover:not([disabled]),.menu button:focus-visible{background:#3a3f47}
 .menu button.d{font-weight:600}
-.menu button .ck{display:inline-block;width:16px;color:var(--a-ac,#2dd4bf)}
+.menu button .ck{display:inline-block;width:16px;color:var(--a-ac,#4d94ff)}
 .menu button[disabled]{color:#6f7680;cursor:default}
 .menu hr{border:0;border-top:1px solid #444a53;margin:4px 6px}
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;background:#1b1e23;border:1px solid #2c3037;border-radius:8px;padding:8px 12px;color:#cfd5de;font-size:12px}
 .bar i{width:18px;height:18px;border-radius:5px;background:#4b525c;transition:background .3s,box-shadow .3s}
-.bar i.on{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf88}
+.bar i.on{background:#4d94ff;box-shadow:0 0 10px #4d94ff88}
 
 /* Güncelleme ışığı (yeşil: en son sürüm) ve ayar anahtarı */
 .ah .upl{margin-left:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--a-card);border:1px solid var(--a-line)}
