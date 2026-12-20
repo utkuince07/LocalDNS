@@ -118,6 +118,8 @@ type Config struct {
 	// Görünüm: tema (dark | light | system) ve dil (tr | en)
 	Theme string `json:"theme,omitempty"`
 	Lang  string `json:"lang,omitempty"`
+	// Windows: görev çubuğu ve tepsi simgesinin rengi ("" = mavi, asıl simge)
+	IconColor string `json:"iconColor,omitempty"`
 	// Yenilikler penceresi gösterilmiş son sürüm
 	SeenVersion string `json:"seenVersion,omitempty"`
 }

@@ -165,6 +165,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Theme   string   `json:"theme"`
 		Lang    string   `json:"lang"`
+		Icon    string   `json:"iconColor"`
 		Path    string   `json:"path"`
 		Mode    string   `json:"mode"`
 		Enabled bool     `json:"enabled"`
@@ -289,6 +290,9 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		if validLang(body.Lang) {
 			cfg.Lang = body.Lang
+		}
+		if validIconColor(body.Icon) {
+			cfg.IconColor = normIconColor(body.Icon)
 		}
 		cfgMu.Unlock()
 		saveConfig()
@@ -454,7 +458,8 @@ func uiPrefs() map[string]any {
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
 		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
-		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew, "install": installInfo()}
+		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew, "install": installInfo(),
+		"iconColor": iconColorOr(cfg.IconColor)}
 }
 
 // launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı

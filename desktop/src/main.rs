@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
 
+use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
@@ -130,6 +131,80 @@ fn quit(app: &AppHandle) {
     });
 }
 
+
+/// Görev çubuğu ve tepsi simgesinin rengi (Ayarlar › Görünüm). Asıl simge mavi-çivit bir geçiş; seçilen renge
+/// tonu kaydırılarak boyanır. Beyaz çizim ve saydamlık olduğu gibi kalır. (ton kayması derece, parlaklık çarpanı)
+fn icon_shift(name: &str) -> Option<(f32, f32)> {
+    match name {
+        "teal" => Some((-46.0, 0.78)),
+        "violet" => Some((40.0, 1.0)),
+        "orange" => Some((160.0, 0.97)),
+        "pink" => Some((105.0, 0.98)),
+        _ => None, // mavi: asıl simge
+    }
+}
+
+fn rgb_to_hsl(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
+    let (mx, mn) = (r.max(g).max(b), r.min(g).min(b));
+    let l = (mx + mn) / 2.0;
+    if mx - mn < 1e-6 {
+        return (0.0, 0.0, l);
+    }
+    let d = mx - mn;
+    let s = if l > 0.5 { d / (2.0 - mx - mn) } else { d / (mx + mn) };
+    let h = if mx == r {
+        (g - b) / d + if g < b { 6.0 } else { 0.0 }
+    } else if mx == g {
+        (b - r) / d + 2.0
+    } else {
+        (r - g) / d + 4.0
+    };
+    (h / 6.0, s, l)
+}
+
+fn hsl_to_rgb(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
+    if s <= 0.0 {
+        return (l, l, l);
+    }
+    let q = if l < 0.5 { l * (1.0 + s) } else { l + s - l * s };
+    let p = 2.0 * l - q;
+    let f = |mut t: f32| {
+        t = t.rem_euclid(1.0);
+        if t < 1.0 / 6.0 {
+            p + (q - p) * 6.0 * t
+        } else if t < 0.5 {
+            q
+        } else if t < 2.0 / 3.0 {
+            p + (q - p) * (2.0 / 3.0 - t) * 6.0
+        } else {
+            p
+        }
+    };
+    (f(h + 1.0 / 3.0), f(h), f(h - 1.0 / 3.0))
+}
+
+/// Asıl simgenin seçilen renkte kopyası (mavi için asıl simge)
+fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
+    let Some((shift, lf)) = icon_shift(name) else {
+        return base.clone();
+    };
+    let mut px = base.rgba().to_vec();
+    for c in px.chunks_exact_mut(4) {
+        if c[3] == 0 {
+            continue;
+        }
+        let (h, s, l) = rgb_to_hsl(c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0);
+        if s < 0.08 {
+            continue; // beyaz çizim ve gri gölge
+        }
+        let (r, g, b) = hsl_to_rgb(h + shift / 360.0, s, (l * lf).min(1.0));
+        c[0] = (r * 255.0).round() as u8;
+        c[1] = (g * 255.0).round() as u8;
+        c[2] = (b * 255.0).round() as u8;
+    }
+    Image::new_owned(px, base.width(), base.height())
+}
+
 /// Motorun durumunu izler: tepsi menüsünü ve ipucunu günceller, "öne gel" isteğinde pencereyi gösterir,
 /// motor kapanınca programı kapatır.
 fn watch(
@@ -138,7 +213,9 @@ fn watch(
     toggle: MenuItem<tauri::Wry>,
     quit_item: MenuItem<tauri::Wry>,
     tray: TrayIcon<tauri::Wry>,
+    base_icon: Option<Image<'static>>,
 ) {
+    let mut last_icon = String::from("blue");
     let mut fails = 0;
     let mut last_en = false;
     let mut last_show: Option<u64> = None;
@@ -178,6 +255,18 @@ fn watch(
             let _ = toggle.set_enabled(now.2);
             let _ = tray.set_tooltip(Some(&now.1));
             last = now;
+        }
+        // Simge rengi değiştiyse görev çubuğundaki (pencere) ve tepsideki simgeyi yeniden boya
+        let icon = s["prefs"]["iconColor"].as_str().unwrap_or("blue").to_string();
+        if icon != last_icon {
+            if let Some(base) = &base_icon {
+                let img = tinted_icon(base, &icon);
+                let _ = tray.set_icon(Some(img.clone()));
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.set_icon(img);
+                }
+            }
+            last_icon = icon;
         }
         let req = s["showReq"].as_u64().unwrap_or(0);
         if last_show.is_some_and(|l| l != req) {
@@ -289,7 +378,8 @@ fn main() {
 
             let handle = app.handle().clone();
             let (o, q) = (open.clone(), quit_item.clone());
-            thread::spawn(move || watch(handle, o, toggle, q, tray));
+            let base_icon = app.default_window_icon().map(|i| i.clone().to_owned());
+            thread::spawn(move || watch(handle, o, toggle, q, tray, base_icon));
             Ok(())
         })
         .run(tauri::generate_context!())

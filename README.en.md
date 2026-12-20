@@ -87,7 +87,7 @@ Older versions: [Releases](../../releases).
   **connect by network** (Wi‑Fi only / mobile data only), Always-on VPN, **Selected apps**, works with Private DNS on.
 - **Issue report:** one button opens a GitHub issue or copies the report; the sites you visit are never included.
 - **Move your settings:** export to a file; every platform reads the same file.
-- **Interface:** dark / light theme, accent colors, Mica on Windows 11, Material You on Android 12+, searchable settings,
+- **Interface:** dark / light theme, accent colors, taskbar icon color (Windows), Mica on Windows 11, Material You on Android 12+, searchable settings,
   filterable log timeline, live speed graph, what's-new screen after updates. Animations are plain CSS; no extra libraries.
 - **Transparency:** every place the app connects to is listed [on the website](https://localdns.vercel.app/#seffaflik). No telemetry.
 - **Everything is undone when you disconnect.**

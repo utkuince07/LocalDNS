@@ -27,7 +27,8 @@ type settingsFile struct {
 	Hotkey      *bool    `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D
 	Theme       string   `json:"theme,omitempty"`
 	Lang        string   `json:"lang,omitempty"`
-	Apps        []string `json:"apps,omitempty"` // Android: seçili uygulamalar
+	IconColor   string   `json:"iconColor,omitempty"` // Windows: görev çubuğu simgesinin rengi
+	Apps        []string `json:"apps,omitempty"`      // Android: seçili uygulamalar
 }
 
 func bp(b bool) *bool { return &b }
@@ -39,7 +40,7 @@ func exportSettings() settingsFile {
 		DNSAuto: bp(cfg.DNSAuto), AdBlock: bp(cfg.AdBlock), AdLevel: cfg.AdLevel, AdAllow: cfg.AdAllow,
 		Threat:    bp(cfg.Threat),
 		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify), Hotkey: bp(cfg.Hotkey),
-		Theme: cfg.Theme, Lang: cfg.Lang}
+		Theme: cfg.Theme, Lang: cfg.Lang, IconColor: cfg.IconColor}
 }
 
 func parseSettings(b []byte) (settingsFile, error) {
@@ -51,6 +52,30 @@ func parseSettings(b []byte) (settingsFile, error) {
 }
 
 func validTheme(t string) bool { return t == "dark" || t == "light" || t == "system" }
+
+// Görev çubuğu simgesi renkleri (arayüzdeki vurgu renkleriyle aynı adlar)
+func validIconColor(c string) bool {
+	switch c {
+	case "blue", "teal", "violet", "orange", "pink":
+		return true
+	}
+	return false
+}
+
+// normIconColor: mavi asıl simgedir, ayar dosyasına yazılmaz
+func normIconColor(c string) string {
+	if c == "blue" {
+		return ""
+	}
+	return c
+}
+
+func iconColorOr(c string) string {
+	if validIconColor(c) {
+		return c
+	}
+	return "blue"
+}
 func validLang(l string) bool {
 	for _, c := range uiLangs {
 		if c == l {
@@ -101,6 +126,9 @@ func (e *Engine) importSettings(s settingsFile) error {
 	}
 	if validLang(s.Lang) {
 		cfg.Lang = s.Lang
+	}
+	if validIconColor(s.IconColor) {
+		cfg.IconColor = normIconColor(s.IconColor)
 	}
 	ad, lvl, allow := cfg.AdBlock, cfg.AdLevel, cfg.AdAllow
 	thr := cfg.Threat
