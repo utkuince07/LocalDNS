@@ -576,7 +576,7 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
   --lq-tint-h:linear-gradient(180deg,rgba(130,246,228,.74),rgba(24,196,178,.52));
   --lq-ink:#f2fffc;
   --lq-clear:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
-  --lq-rim:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.12) 32%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.45) 100%);
+  --lq-rim:linear-gradient(var(--la,135deg),rgba(255,255,255,.85),rgba(255,255,255,.12) 32%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.45) 100%);
   --lq-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 22px -14px rgba(190,255,245,.7),0 12px 32px -12px rgba(45,212,191,.75),0 2px 6px -2px rgba(0,0,0,.4);
   --lq-shadow-clear:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 20px -14px rgba(255,255,255,.35),0 10px 28px -14px rgba(0,0,0,.7);
   --lq-glint:rgba(255,255,255,.42);
@@ -586,7 +586,7 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
   --lq-tint-h:linear-gradient(180deg,rgba(24,196,178,.94),rgba(13,148,136,.88));
   --lq-ink:#fff;
   --lq-clear:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.45));
-  --lq-rim:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.3) 35%,rgba(6,48,44,.08) 60%,rgba(255,255,255,.8));
+  --lq-rim:linear-gradient(var(--la,135deg),rgba(255,255,255,1),rgba(255,255,255,.3) 35%,rgba(6,48,44,.08) 60%,rgba(255,255,255,.8));
   --lq-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -12px 22px -14px rgba(200,255,248,.6),0 12px 28px -12px rgba(13,148,136,.6),0 2px 6px -2px rgba(6,48,44,.2);
   --lq-shadow-clear:inset 0 1px 0 #fff,inset 0 -10px 20px -14px rgba(6,48,44,.12),0 10px 26px -14px rgba(6,48,44,.3),0 0 0 1px rgba(6,48,44,.06);
   --lq-glint:rgba(255,255,255,.6);
@@ -636,13 +636,13 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
   --g-tint:rgba(8,16,18,.4);
   --g-blur:blur(14px) saturate(210%);
   --g-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.5),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.22),inset 0 0 26px rgba(255,255,255,.045),0 1px 2px rgba(0,0,0,.35),0 34px 80px -32px rgba(0,0,0,.8);
-  --g-edge:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.14) 20%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.12) 82%,rgba(255,255,255,.55));
-  --spec:inset 2px 2px 1px -1px rgba(255,255,255,.75),inset -2px -2px 1px -1px rgba(255,255,255,.35);
+  --g-edge:linear-gradient(var(--la,135deg),rgba(255,255,255,.75),rgba(255,255,255,.14) 20%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 62%,rgba(255,255,255,.12) 82%,rgba(255,255,255,.55));
+  --spec:inset calc(var(--lx,.7)*2.8px) calc(var(--ly,.7)*2.8px) 1px -1px rgba(255,255,255,.75),inset calc(var(--lx,.7)*-2.8px) calc(var(--ly,.7)*-2.8px) 1px -1px rgba(255,255,255,.35);
 }
 [data-theme=light]{
   --g-tint:rgba(255,255,255,.28);
   --g-shadow:inset 1.5px 1.5px 0 -.5px #fff,inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.8),0 0 0 1px rgba(6,48,44,.06),0 26px 60px -30px rgba(6,48,44,.4);
-  --spec:inset 2px 2px 1px -1px #fff,inset -2px -2px 1px -1px rgba(255,255,255,.85);
+  --spec:inset calc(var(--lx,.7)*2.8px) calc(var(--ly,.7)*2.8px) 1px -1px #fff,inset calc(var(--lx,.7)*-2.8px) calc(var(--ly,.7)*-2.8px) 1px -1px rgba(255,255,255,.85);
 }
 .glass::before{padding:1.25px}
 
@@ -683,7 +683,7 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
 .hchip.on .ci{box-shadow:var(--spec),0 8px 20px -8px rgba(45,212,191,.8)}
 
 /* özellik kartları: her kartın görseli renkli bir duvar kağıdı, üstündeki satırlar cam */
-.tile .vis{position:relative;isolation:isolate;margin-top:auto;padding:16px;border-radius:22px;overflow:hidden;background:var(--wp);
+.tile .vis{position:relative;isolation:isolate;margin-top:auto;padding:16px;border-radius:22px;overflow:hidden;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .tile .vis::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;mix-blend-mode:overlay;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -716,3 +716,58 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
 @media(max-width:640px){.nav-in{padding:0 6px 0 10px;gap:4px}.nav .brand{gap:8px}.nav-act{gap:4px}}
 @media(max-width:420px){.nav .brand{font-size:16px}.nav .logo{width:28px;height:28px}.nav-act .btn{padding:0 12px;margin-left:2px}.nav-act .iconbtn{min-width:36px;height:36px;padding:0 8px}}
 @media(max-width:374px){.nav .bname{display:none}}
+
+/* ---------- canlı katman v3: hareket ---------- */
+/* duvar kağıdı yavaşça akar (yalnızca ekrandayken), kartın üstüne gelince hafifçe yaklaşır */
+.tile .vis::before{content:"";position:absolute;inset:-22%;z-index:-2;background:var(--wp);transition:scale .8s var(--spring);
+  animation:wpdrift 22s ease-in-out infinite alternate;animation-play-state:paused}
+.tile .vis.play::before{animation-play-state:running}
+.tile:hover .vis::before{scale:1.08}
+@keyframes wpdrift{0%{transform:translate3d(-6%,-4%,0) rotate(-4deg)}50%{transform:translate3d(5%,3%,0) rotate(3deg)}100%{transform:translate3d(-2%,6%,0) rotate(-2deg) scale(1.06)}}
+.stage::before{animation-play-state:paused}
+.stage.play::before{animation-play-state:running}
+/* duvar kağıdındaki cam satırlar sırayla süzülür */
+.tile .vis.play .upd-row,.tile .vis.play .blist div,.tile .vis.play .trows div,.tile .vis.play .path div{animation:float 6s ease-in-out infinite}
+.tile .vis.play :is(.upd-row,.blist div,.trows div,.path div):nth-child(2){animation-delay:-1.5s}
+.tile .vis.play :is(.upd-row,.blist div,.trows div,.path div):nth-child(3){animation-delay:-3s}
+.tile .vis.play :is(.upd-row,.blist div,.trows div,.path div):nth-child(4){animation-delay:-4.5s}
+@keyframes float{50%{transform:translate3d(0,-3px,0)}}
+
+/* menüde kaydırma ilerlemesi: alt kenarda ince sıvı bir çizgi */
+.nprog{position:absolute;left:28px;right:28px;bottom:0;height:2px;border-radius:2px;z-index:3;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  background:linear-gradient(90deg,var(--accent),var(--blue),var(--violet));box-shadow:0 0 12px rgba(45,212,191,.6)}
+@supports (animation-timeline:scroll()){
+  .nprog{opacity:1;animation:nprog linear both;animation-timeline:scroll(root)}
+  @keyframes nprog{to{transform:scaleX(1)}}
+}
+.nav:has(.mpanel) .nprog{display:none}
+
+/* tema değişimi: düğmeden yayılan daire */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+
+/* camın kenar parıltısı ışık yönüne döndükçe yumuşak geçsin diye ışık halkasının kendisi hareket etmez; yalnızca açı değişir */
+
+/* ---------- telefon: akıcılık ve pil ----------
+   Büyük bulanık katmanlar ve ekran boyu karışım katmanları telefonda pahalı: sadeleşir.
+   Belirme bulanıklığı kalkar, arka plan ışıkları daha yavaş akar, hale durağan olur. */
+@media (max-width:640px),(hover:none){
+  .bgfx .grain,.tile .vis::after{display:none}
+  .bgfx .b1,.bgfx .b2{animation-duration:60s}
+  .bgfx .b3,.bgfx .b4,.bgfx .b5{animation:none}
+  .stage::before{filter:none;animation:none;opacity:1;border-radius:0;background:radial-gradient(closest-side,rgba(45,212,191,.3),rgba(72,120,255,.14) 55%,transparent)}
+  .lq .rv{filter:none;transform:translate3d(0,28px,0)}
+  .lq .rv.in{transition:opacity .7s var(--ease) var(--rd,0ms),transform .9s var(--spring) var(--rd,0ms)}
+  .glass{--g-blur:blur(12px) saturate(180%)}
+  .tile .vis::before{animation-duration:30s}
+  .tile .vis.play :is(.upd-row,.blist div,.trows div,.path div){animation:none}
+  /* dokununca cam hafifçe içe basılır */
+  .tile,.step,.conn,.qa,.fpills li{transition:transform .35s var(--spring)}
+  .tile:active,.step:active,.conn:active{transform:scale(.985)}
+  .fpills li:active{transform:scale(.95)}
+  .nprog{left:20px;right:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tile .vis::before,.stage::before,.tile .vis :is(.upd-row,.blist div,.trows div,.path div){animation:none!important}
+  .nprog{display:none}
+}

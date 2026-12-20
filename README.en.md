@@ -157,8 +157,8 @@ Discord / browser ──► LocalDNS (on your device)
 ```
 
 <p align="center">
-  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-cam.png" width="720" alt="LocalDNS website: a scene showing the first packet passing the provider's filter"></a><br>
-  <sub>Step-by-step animation: <a href="https://localdns.vercel.app/">localdns.vercel.app</a> (Türkçe / English)</sub>
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-en.png" width="760" alt="LocalDNS website: dark liquid glass design, glass cards over colorful wallpapers; phone view on the right"></a><br>
+  <sub>Website: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Live app demo, step-by-step packet animation and downloads. Phone friendly, Türkçe / English, light and dark theme.</sub>
 </p>
 
 <details><summary><b>Technical details</b></summary>

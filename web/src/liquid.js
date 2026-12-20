@@ -4,6 +4,9 @@
 //  3. Belirme: bölümler buğulu camdan netleşerek gelir.
 //  4. Jöle: düğmeye basınca sıvı damla gibi esner.
 //  5. Işık: arka planda imleci gecikmeyle izleyen bir ışık lekesi; kaydırınca lekeler yavaşça kayar (derinlik).
+//     Camların kenar parıltısı ışığın geldiği yöne döner: masaüstünde imleç, Android'de telefonun eğimi.
+//  6. Mercek: imleç camın üstüne gelince kenar kırılması yumuşakça büyür.
+//  7. Görünürlük: duvar kağıdı ve hale animasyonları yalnızca ekrandayken oynar (pil dostu).
 // Hareketi azalt açıksa yalnızca durağan cam kalır; dokunmatik cihazda imleç efektleri çalışmaz.
 
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,12 +17,17 @@ const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)'
 const canRefract = () => !!navigator.userAgentData?.brands?.some((b) => /Chromium/i.test(b.brand))
   && CSS.supports('backdrop-filter', 'url(#a) blur(1px)');
 
+// Telefonda yalnızca menü ve ana düğme kırılır: her kırılan cam kaydırırken yeniden çizilir, pil ve akıcılık için az tutulur.
+const MOBILE_REFRACT = new Set(['.nav', '.btn-primary']);
+const isMobile = () => !finePointer() || window.innerWidth < 700;
+
 const REFRACT = [
   ['.nav', { blur: 6, edge: 26, scale: 52 }],
   ['.hchip', { blur: 5, edge: 20, scale: 40 }],
   ['.ptabs', { blur: 6, edge: 18, scale: 36 }],
   ['.pill', { blur: 5, edge: 16, scale: 30 }],
-  ['.btn-primary, .btn-glass', { blur: 3, edge: 16, scale: 34 }],
+  ['.btn-primary', { blur: 3, edge: 16, scale: 34 }],
+  ['.btn-glass', { blur: 3, edge: 16, scale: 34 }],
   ['.iconbtn', { blur: 3, edge: 12, scale: 24 }],
 ];
 
@@ -94,6 +102,7 @@ function makeFilter(w, h, r, opt) {
   f.setAttribute('primitiveUnits', 'userSpaceOnUse');
   f.setAttribute('color-interpolation-filters', 'sRGB');
   const S = opt.scale;
+  f.dataset.s = S;
   f.innerHTML = `
     <feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
     <feDisplacementMap in="SourceGraphic" in2="map" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
@@ -108,10 +117,16 @@ function makeFilter(w, h, r, opt) {
   return f;
 }
 
+function setLens(filter, k) {
+  const S = +filter.dataset.s;
+  filter.querySelectorAll('feDisplacementMap').forEach((m, i) => m.setAttribute('scale', (S * (1 + i * 0.08) * k).toFixed(1)));
+}
+
 function initRefraction() {
   if (!canRefract()) return () => {};
   document.documentElement.classList.add('lg-refract');
   const state = new Map(); // el -> {filter, key}
+  const list = isMobile() ? REFRACT.filter(([sel]) => MOBILE_REFRACT.has(sel)) : REFRACT;
   const apply = (el, opt) => {
     const w = Math.round(el.offsetWidth); const h = Math.round(el.offsetHeight);
     if (w < 8 || h < 8) return;
@@ -122,6 +137,7 @@ function initRefraction() {
     old?.filter.remove();
     const filter = makeFilter(w, h, r, opt);
     state.set(el, { filter, key });
+    if (el.__lens && el.__lens !== 1) setLens(filter, el.__lens);
     const bf = `blur(${opt.blur}px) saturate(190%) url(#${filter.id})`;
     el.style.backdropFilter = bf;
     el.style.webkitBackdropFilter = bf;
@@ -130,7 +146,7 @@ function initRefraction() {
     entries.forEach((e) => { const o = e.target.__lgopt; if (o) apply(e.target, o); });
   });
   const scan = () => {
-    REFRACT.forEach(([sel, opt]) => {
+    list.forEach(([sel, opt]) => {
       document.querySelectorAll(sel).forEach((el) => {
         if (el.__lgopt) return;
         el.__lgopt = opt;
@@ -140,6 +156,33 @@ function initRefraction() {
     });
   };
   scan();
+  // mercek: üstüne gelince kırılma %40 büyür, ayrılınca yay gibi geri döner
+  const tweens = new Map();
+  const lens = (el, to) => {
+    cancelAnimationFrame(tweens.get(el));
+    const from = el.__lens || 1; const t0 = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - t0) / 420);
+      const e = 1 - (1 - t) ** 3;
+      el.__lens = from + (to - from) * e;
+      const st = state.get(el); if (st) setLens(st.filter, el.__lens);
+      if (t < 1) tweens.set(el, requestAnimationFrame(tick));
+    };
+    tweens.set(el, requestAnimationFrame(tick));
+  };
+  const glassOf = (n) => { while (n && n.nodeType === 1 && !n.__lgopt) n = n.parentElement; return n?.nodeType === 1 ? n : null; };
+  const over = (e) => {
+    const el = glassOf(e.target);
+    if (!el || el.contains(e.relatedTarget)) return;
+    lens(el, el.matches('.nav') ? 1.18 : 1.45);
+  };
+  const out = (e) => {
+    const el = glassOf(e.target);
+    if (!el || el.contains(e.relatedTarget)) return;
+    lens(el, 1);
+  };
+  const hover = finePointer() && !reduce();
+  if (hover) { document.addEventListener('pointerover', over, { passive: true }); document.addEventListener('pointerout', out, { passive: true }); }
   let pend = 0;
   const mo = new MutationObserver(() => { // sekme değişince yeni düğmeler gelebilir; kare başına bir tarama
     if (!pend) pend = requestAnimationFrame(() => { pend = 0; scan(); });
@@ -147,6 +190,8 @@ function initRefraction() {
   mo.observe(document.getElementById('root'), { childList: true, subtree: true });
   return () => {
     ro.disconnect(); mo.disconnect(); cancelAnimationFrame(pend);
+    tweens.forEach((r) => cancelAnimationFrame(r));
+    if (hover) { document.removeEventListener('pointerover', over); document.removeEventListener('pointerout', out); }
     state.forEach((s, el) => { s.filter.remove(); el.__lgopt = null; el.style.backdropFilter = ''; el.style.webkitBackdropFilter = ''; });
   };
 }
@@ -276,33 +321,80 @@ function initLight() {
   if (!bg) return () => {};
   let tx = innerWidth * 0.7; let ty = innerHeight * 0.3; let x = tx; let y = ty;
   let sy = scrollY; let csy = sy;
+  // ışık yönü: (lx, ly) birim vektör; varsayılan sol üstten
+  const root = document.documentElement.style;
+  let lgx = 0.7; let lgy = 0.7; let lx = lgx; let ly = lgy; let lastA = '';
+  const setDir = (vx, vy) => {
+    vx += 0.55; vy += 0.55; // hep biraz sol üstten gelsin
+    const n = Math.hypot(vx, vy) || 1;
+    lgx = vx / n; lgy = vy / n;
+  };
   let raf = 0; let running = false;
   const fine = finePointer();
   const loop = () => {
     x += (tx - x) * 0.06; y += (ty - y) * 0.06;
     csy += (sy - csy) * 0.08;
+    lx += (lgx - lx) * 0.1; ly += (lgy - ly) * 0.1;
     if (blob && fine) blob.style.transform = `translate3d(${(x).toFixed(1)}px,${(y).toFixed(1)}px,0) translate(-50%,-50%)`;
     if (par) par.style.transform = `translate3d(0,${(-csy * 0.06).toFixed(1)}px,0)`;
-    if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(sy - csy) < 0.3) { running = false; return; }
+    const a = `${lx.toFixed(2)},${ly.toFixed(2)}`;
+    if (a !== lastA) { // değişmedikçe stil yeniden hesaplanmaz
+      lastA = a;
+      root.setProperty('--lx', lx.toFixed(2));
+      root.setProperty('--ly', ly.toFixed(2));
+      root.setProperty('--la', `${Math.round(Math.atan2(lx, -ly) * 180 / Math.PI)}deg`);
+    }
+    if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(sy - csy) + Math.abs(lgx - lx) + Math.abs(lgy - ly) < 0.3) { running = false; return; }
     raf = requestAnimationFrame(loop);
   };
   const kick = () => { if (!running && !document.hidden) { running = true; raf = requestAnimationFrame(loop); } };
-  const onMove = (e) => { tx = e.clientX; ty = e.clientY; kick(); };
+  const onMove = (e) => {
+    tx = e.clientX; ty = e.clientY;
+    setDir((innerWidth / 2 - e.clientX) / innerWidth * 2.4, (innerHeight / 2 - e.clientY) / innerHeight * 2.4);
+    kick();
+  };
   const onScroll = () => { sy = scrollY; kick(); };
+  // Android: telefon eğildikçe parıltı kayar (iOS izin istediği için orada kapalı)
+  let lastO = 0;
+  const onTilt = (e) => {
+    if (e.gamma == null) return;
+    const now = performance.now();
+    if (now - lastO < 50) return;
+    lastO = now;
+    setDir(Math.max(-1, Math.min(1, -e.gamma / 35)), Math.max(-1, Math.min(1, -(e.beta - 50) / 35)));
+    kick();
+  };
+  const tilt = !fine && 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function';
   if (fine) {
     blob?.classList.add('on');
     document.addEventListener('pointermove', onMove, { passive: true });
   }
+  if (tilt) window.addEventListener('deviceorientation', onTilt, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   kick();
   return () => {
     cancelAnimationFrame(raf);
     document.removeEventListener('pointermove', onMove);
+    window.removeEventListener('deviceorientation', onTilt);
     window.removeEventListener('scroll', onScroll);
   };
 }
 
+// ---------- 7. görünürlük ----------
+// Duvar kağıtları ve hale yalnızca ekrandayken oynar; ekran dışındakiler durur.
+function initPlay() {
+  if (reduce() || !('IntersectionObserver' in window)) return () => {};
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle('play', e.isIntersecting));
+  }, { rootMargin: '80px 0px' });
+  const scan = () => document.querySelectorAll('.tile .vis, .stage').forEach((el) => { if (!el.__play) { el.__play = true; io.observe(el); } });
+  scan();
+  const mo = new MutationObserver(scan);
+  mo.observe(document.getElementById('root'), { childList: true, subtree: true });
+  return () => { io.disconnect(); mo.disconnect(); document.querySelectorAll('.play').forEach((el) => { el.classList.remove('play'); el.__play = false; }); };
+}
+
 export function initLiquid() {
-  const stops = [initRefraction(), initTilt(), initReveal(), initJelly(), initLight()];
+  const stops = [initRefraction(), initTilt(), initReveal(), initJelly(), initLight(), initPlay()];
   return () => stops.forEach((s) => s());
 }

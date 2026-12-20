@@ -11,13 +11,29 @@ export const GitHubMark = ({ size = 18 }) => (
 
 export function useTheme() {
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
-  const toggle = () => {
+  // Tema değişimi düğmeden yayılan bir daire gibi açılır (View Transitions destekleyen tarayıcılarda).
+  const toggle = (e) => {
     const next = !light;
+    const apply = () => {
+      if (next) document.documentElement.dataset.theme = 'light';
+      else delete document.documentElement.dataset.theme;
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f3f8f7' : '#05090a');
+    };
     setLight(next);
-    if (next) document.documentElement.dataset.theme = 'light';
-    else delete document.documentElement.dataset.theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f3f8f7' : '#05090a');
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || still) { apply(); return; }
+    let x = innerWidth - 60; let y = 40;
+    const r = e?.currentTarget?.getBoundingClientRect?.();
+    if (r) { x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
   };
   return [light, toggle];
 }
@@ -104,6 +120,7 @@ export default function Nav({ home = true }) {
 
   return (
     <nav className={`nav glass ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+      <span className="nprog" aria-hidden="true" />
       <div className="nav-in">
         <a className="brand" href={`${base}#top`}><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span><span className="bname">LocalDNS</span></a>
         <div className="links" ref={links}>
