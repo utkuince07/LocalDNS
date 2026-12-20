@@ -866,3 +866,18 @@ html.srch-on{overflow:hidden}
 .btn:focus-visible,.iconbtn:focus-visible,.copy:focus-visible,.ptabs button:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;animation:ring .35s var(--ease)}
 @keyframes ring{from{outline-offset:8px;outline-color:transparent}}
 @media(prefers-reduced-motion:reduce){.btn,.iconbtn,.copy{transition:color .2s}.btn:hover{translate:none}:focus-visible{animation:none}}
+
+/* ---------- sekme damlası ----------
+   Konum ve şekil PTabs.jsx'te WAAPI ile (transform); CSS geçişi kapalı ki ikisi çakışmasın.
+   i: renkli cam (seçili hâl), b: yolculuk sırasında beliren berrak mercek. */
+.ptabs .pind{transition:none;will-change:transform;transform-origin:50% 50%}
+.ptabs .pind i{animation:none}
+.ptabs .pind b{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,.06) 50%,rgba(255,255,255,.14));
+  box-shadow:var(--spec),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -8px 16px -8px rgba(255,255,255,.4),0 10px 26px -10px rgba(0,0,0,.45)}
+[data-theme=light] .ptabs .pind b{background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,.5) 55%,rgba(255,255,255,.75));
+  box-shadow:var(--spec),inset 0 0 0 1px rgba(13,148,136,.28),0 10px 24px -10px rgba(6,48,44,.35)}
+/* seçilen sekmenin yazısı damla varırken renk değiştirir */
+.ptabs button{transition:color .3s var(--ease)}
+.ptabs button[aria-selected="true"]{transition:color .3s var(--ease) .32s}
+.ptabs button svg{transform-origin:50% 60%}
