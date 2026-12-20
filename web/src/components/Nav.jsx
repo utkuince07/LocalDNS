@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
+import Search from './Search.jsx';
 import { APP, NAV, goInstall, myDownload } from '../data.js';
 import { LANGS, lang, setLang, t } from '../i18n.js';
 
@@ -42,6 +43,16 @@ export function useTheme() {
 export default function Nav({ home = true }) {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
+  const [srch, setSrch] = useState(false);
+  // Ctrl+K / ⌘K ya da yazı alanında değilken "/" aramayı açar
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); setSrch((s) => !s); } else if (e.key === '/' && !typing) { e.preventDefault(); setSrch(true); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   const [hid, setHid] = useState(false);
   const [light, toggleTheme] = useTheme();
   const dl = myDownload();
@@ -129,6 +140,9 @@ export default function Nav({ home = true }) {
           {!home && <a href="yenilikler.html" className="on">{t('Yenilikler', "What's new")}</a>}
         </div>
         <div className="nav-act">
+          <button className="iconbtn sbtn" onClick={() => { setOpen(false); setSrch(true); }} aria-label={t('Sitede ara', 'Search the site')} title={t('Ara (Ctrl+K)', 'Search (Ctrl+K)')} aria-haspopup="dialog">
+            <Icon name="search" size={19} /><span className="sk">{t('Ara', 'Search')}<kbd>{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></span>
+          </button>
           {APP.github && <a className="iconbtn gh" href={APP.github} aria-label={t("GitHub'da kaynak kodu", 'Source code on GitHub')} title="GitHub"><GitHubMark /></a>}
           <button className="iconbtn" onClick={toggleTheme} aria-pressed={light}
             aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
@@ -138,7 +152,7 @@ export default function Nav({ home = true }) {
             aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
             <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>
           </button>
-          <a className="btn btn-primary btn-sm" href={`${base}#kurulum`} onClick={download}><Icon name="down" size={17} />{t('İndir', 'Download')}</a>
+          <a className="btn btn-primary btn-sm" href={`${base}#kurulum`} onClick={download} aria-label={t('İndir', 'Download')}><Icon name="down" size={17} /><span className="dlt">{t('İndir', 'Download')}</span></a>
           <button ref={toggleBtn} className="iconbtn burger" aria-expanded={open} aria-controls="mpanel"
             aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
             <Icon name={open ? 'close' : 'menu'} size={22} />
@@ -152,6 +166,7 @@ export default function Nav({ home = true }) {
           {APP.github && <a href={APP.github}>GitHub</a>}
         </div>
       )}
+      <Search home={home} open={srch} onClose={() => setSrch(false)} />
     </nav>
   );
 }

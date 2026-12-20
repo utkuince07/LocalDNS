@@ -99,7 +99,10 @@ function Panel({ os }) {
 }
 
 export default function Install() {
-  const mine = myDownload().os;
+  // başka sayfadaki aramadan gelindiyse o platform seçili açılır
+  let asked = null;
+  try { asked = sessionStorage.getItem('ld.os'); sessionStorage.removeItem('ld.os'); } catch { /* gizli pencere */ }
+  const mine = asked || myDownload().os;
   const [os, setOs] = useState(PLATFORMS.some((p) => p.id === mine) ? mine : 'windows');
   // Üstteki düğmeler ve menüdeki İndir buradaki sekmeyi seçer
   useEffect(() => {

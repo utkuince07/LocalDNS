@@ -12,8 +12,14 @@ export default function Faq() {
       if (i >= 0) setOpen(i);
     };
     go();
+    try { // başka sayfadaki aramadan gelindiyse o soru açılır
+      const k = sessionStorage.getItem('ld.faq');
+      if (k != null) { sessionStorage.removeItem('ld.faq'); setOpen(+k); }
+    } catch { /* gizli pencere */ }
+    const fromSearch = (e) => setOpen(e.detail); // aramadan gelinirse o soru açılır
     window.addEventListener('hashchange', go);
-    return () => window.removeEventListener('hashchange', go);
+    window.addEventListener('ld:faq', fromSearch);
+    return () => { window.removeEventListener('hashchange', go); window.removeEventListener('ld:faq', fromSearch); };
   }, []);
   return (
     <section className="section" id="sss">
