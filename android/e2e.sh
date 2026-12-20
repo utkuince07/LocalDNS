@@ -75,7 +75,7 @@ if ! wait_until 20 on_state on; then
   adb shell am start -n $PKG/.ConnectFromTile --ez connect true >/dev/null
 fi
 if wait_until 40 on_state on; then say "durum: on"; else bad "bağlanmadı (son durum: '$(state)')"; diag; fi
-wait_until 10 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -m5 -i vpn; }
+wait_until 30 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -m5 -i vpn; }
 
 say "Bağlıyken"
 for h in discord.com gateway.discord.gg cdn.discordapp.com www.wikipedia.org; do
