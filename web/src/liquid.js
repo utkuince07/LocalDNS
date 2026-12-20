@@ -1,10 +1,10 @@
 // LIQUID GLASS: sayfanın canlı katmanı.
-//  1. Kırılma: Chromium'da cam kenarları arkadaki rengi büker (SVG yer değiştirme haritası, kenarda hafif renk ayrışması).
+//  1. Kırılma: Chromium'da cam kenarları arkadaki rengi büker (SVG yer değiştirme haritası).
 //  2. Eğilme: kartlar imleçle hafifçe üç boyutlu döner, yay gibi geri gelir.
 //  3. Belirme: bölümler buğulu camdan netleşerek gelir.
 //  4. Basma: düğme basınca içe göçer, ışık yayılır, bırakınca sıvı gibi esner (telefonda kaydırmayla karışmaz).
 //  5. Işık: arka planda imleci gecikmeyle izleyen bir ışık lekesi; kaydırınca lekeler yavaşça kayar (derinlik).
-//     Camların kenar parıltısı ışığın geldiği yöne döner: masaüstünde imleç, Android'de telefonun eğimi.
+//     Camların kenar parıltısı ışığın geldiği yöne döner: Android'de telefonun eğimi (masaüstünde sabit, sol üstten).
 //  6. Mercek: imleç camın üstüne gelince kenar kırılması yumuşakça büyür.
 //  7. Görünürlük: duvar kağıdı ve hale animasyonları yalnızca ekrandayken oynar (pil dostu).
 // Hareketi azalt açıksa yalnızca durağan cam kalır; dokunmatik cihazda imleç efektleri çalışmaz.
@@ -27,9 +27,9 @@ const REFRACT = [
   ['.ptabs', { blur: 6, edge: 18, scale: 36 }],
   ['.pill', { blur: 5, edge: 16, scale: 30 }],
   ['.btn-primary', { blur: 3, edge: 16, scale: 34 }],
-  ['.btn-glass', { blur: 3, edge: 16, scale: 34 }],
-  ['.iconbtn', { blur: 3, edge: 12, scale: 24 }],
 ];
+// .btn-glass ve .iconbtn kırılmaz: menünün içindeki düğmeler zaten kırılan camın üstünde, her biri ayrı bir SVG süzgeci
+// demekti (Windows'ta kasmanın bir nedeni).
 
 let svgRoot = null;
 let filterSeq = 0;
@@ -89,7 +89,6 @@ function displacementMap(w, h, r, edge) {
   return url;
 }
 
-// Kırmızı, yeşil ve mavi kanallar biraz farklı miktarda bükülür: camın kenarında ince bir gökkuşağı.
 function makeFilter(w, h, r, opt) {
   const id = `lgf${++filterSeq}`;
   const href = displacementMap(w, h, r, opt.edge);
@@ -103,23 +102,17 @@ function makeFilter(w, h, r, opt) {
   f.setAttribute('color-interpolation-filters', 'sRGB');
   const S = opt.scale;
   f.dataset.s = S;
+  // tek geçiş: renk ayrışmalı üç geçiş her karede üç kat iş demekti (Windows'ta kasma)
   f.innerHTML = `
     <feImage href="${href}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-    <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${S * 1.08}" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-    <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${S * 1.16}" xChannelSelector="R" yChannelSelector="G" result="db"/>
-    <feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>
-    <feBlend in="r" in2="g" mode="screen" result="rg"/>
-    <feBlend in="rg" in2="b" mode="screen"/>`;
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="${S}" xChannelSelector="R" yChannelSelector="G"/>`;
   ensureSvg().appendChild(f);
   return f;
 }
 
 function setLens(filter, k) {
   const S = +filter.dataset.s;
-  filter.querySelectorAll('feDisplacementMap').forEach((m, i) => m.setAttribute('scale', (S * (1 + i * 0.08) * k).toFixed(1)));
+  filter.querySelectorAll('feDisplacementMap').forEach((m, i) => m.setAttribute('scale', (S * k).toFixed(1)));
 }
 
 function initRefraction() {
@@ -458,8 +451,8 @@ function initLight() {
     lx += (lgx - lx) * 0.1; ly += (lgy - ly) * 0.1;
     if (blob && fine) blob.style.transform = `translate3d(${(x).toFixed(1)}px,${(y).toFixed(1)}px,0) translate(-50%,-50%)`;
     if (par) par.style.transform = `translate3d(0,${(-csy * 0.06).toFixed(1)}px,0)`;
-    const a = `${lx.toFixed(2)},${ly.toFixed(2)}`;
-    if (a !== lastA) { // değişmedikçe stil yeniden hesaplanmaz
+    const a = `${lx.toFixed(1)},${ly.toFixed(1)}`;
+    if (!fine && a !== lastA) { // yalnızca telefonda (eğim); masaüstünde her fare hareketinde bütün sayfa yeniden boyanıyordu
       lastA = a;
       root.setProperty('--lx', lx.toFixed(2));
       root.setProperty('--ly', ly.toFixed(2));

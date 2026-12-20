@@ -914,3 +914,33 @@ h3{font-weight:600;letter-spacing:-.02em}
 :root{--brand:linear-gradient(145deg,#5aa9ff 0%,#4d7bff 48%,#5b4cf0 100%)}
 .logo{background:radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.45),transparent 55%),var(--brand);color:#fff;box-shadow:var(--spec),0 6px 18px -6px rgba(77,123,255,.8)}
 .logo svg{filter:drop-shadow(0 1px 1px rgba(10,20,80,.35))}
+
+/* ---------- akıcılık (özellikle Windows) ----------
+   Ölçüm: tam ekran karışım katmanları ve büyük kartların arka plan bulanıklaştırması her karede yeniden çiziliyordu.
+   Büyük kartlar artık bulanıklaştırmasız, biraz daha koyu cam; arka plan bulanıklaştırması yalnızca küçük, üstte yüzen
+   camlarda (menü, rozet, sekmeler, arama, kahraman çipleri, düğmeler) kalır. Karışım modlu doku katmanları kaldırıldı. */
+.bgfx .grain,.tile .vis::after{display:none}
+.bgfx .bm,[data-theme=light] .bgfx .bm{mix-blend-mode:normal}
+[data-theme=light] .bgfx .bm{background:radial-gradient(closest-side,rgba(77,148,255,.12),transparent)}
+.glass{-webkit-backdrop-filter:none;backdrop-filter:none;--g-tint:rgba(9,14,26,.74)}
+[data-theme=light] .glass{--g-tint:rgba(255,255,255,.72)}
+.nav.glass,.pill.glass,.ptabs.glass,.srch-box.glass,.hchip.glass,.hchip{-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.nav.glass{--g-tint:rgba(6,10,20,.5)}
+[data-theme=light] .nav.glass{--g-tint:rgba(255,255,255,.55)}
+.lg-refract .nav.glass{--g-tint:rgba(6,10,20,.36)}
+[data-theme=light].lg-refract .nav.glass{--g-tint:rgba(255,255,255,.42)}
+.srch-box.glass{--g-tint:rgba(8,12,22,.8)}
+[data-theme=light] .srch-box.glass{--g-tint:rgba(255,255,255,.8)}
+.finalbox{--g-tint:rgba(9,14,30,.7)}
+[data-theme=light] .finalbox{--g-tint:rgba(255,255,255,.62)}
+/* iç içe bulanıklaştırma yok: menünün içindeki düğmeler zaten bulanık camın üstünde */
+.nav .iconbtn,.nav .btn,.nav .copy{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* duvar kağıdı üstündeki satırlar: bulanıklaştırma yerine yarı saydam koyu cam */
+.tile .vis .mcard,.tile .vis .blist div,.tile .vis .trows div,.tile .vis .path div,.tile .vis .upd-row{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,14,30,.5)}
+/* kahraman halesi döndürülmez: 70 px bulanık katmanı her karede yeniden işlemek pahalı */
+.stage::before,.stage.play::before{animation:none}
+.stage::before{transform:translateX(-50%) rotate(40deg)}
+/* arka plan ışıkları kendi kendine akmaz: hareketsiz sayfada hiçbir şey yeniden çizilmez.
+   Canlılık imleci izleyen ışıktan ve kaydırmadaki derinlikten gelir. */
+.bgfx .bgp i{animation:none}

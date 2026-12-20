@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { initLiquid } from '../liquid.js';
 
-// Cam yüzeylerin arkasında yavaşça akan ışık: cam ancak arkasında bir şey hareket ettiğinde cam gibi görünür.
+// Cam yüzeylerin arkasında ışık: imleci izleyen leke ve kaydırmada derinlik (kendi kendine akmaz, boşta hiçbir şey çizilmez).
 // İmleç bir cam yüzeyin üstündeyken yansıma imlecin altına taşınır (--mx / --my).
 export default function Backdrop() {
   useEffect(() => {
