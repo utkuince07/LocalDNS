@@ -9,7 +9,7 @@ export default function Backdrop() {
     let raf = 0;
     let last = null;
     const onMove = (e) => {
-      const el = e.target.closest?.('.glass');
+      const el = e.target.closest?.('.glass, .btn, .iconbtn');
       if (!el) { last?.classList.remove('lit-on'); last = null; return; }
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {

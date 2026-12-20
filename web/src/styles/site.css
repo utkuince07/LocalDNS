@@ -567,3 +567,64 @@ kbd{font:600 .9em var(--sans);padding:1px 6px;border-radius:6px;background:var(-
   .step{gap:8px}
 }
 @media(min-width:700px){.conn:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ---------- liquid glass düğmeler ----------
+   Renkli cam (ana düğme) ve şeffaf cam (ikincil): arkadaki ışığı bulanıklaştırıp doyurur,
+   üstte parlak yansıma, kenarda ışık halkası, imleç altında kayan parıltı. */
+:root{
+  --lq-tint:linear-gradient(180deg,rgba(110,240,220,.62),rgba(20,184,166,.40));
+  --lq-tint-h:linear-gradient(180deg,rgba(130,246,228,.74),rgba(24,196,178,.52));
+  --lq-ink:#f2fffc;
+  --lq-clear:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));
+  --lq-rim:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.12) 32%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.45) 100%);
+  --lq-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 22px -14px rgba(190,255,245,.7),0 12px 32px -12px rgba(45,212,191,.75),0 2px 6px -2px rgba(0,0,0,.4);
+  --lq-shadow-clear:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 20px -14px rgba(255,255,255,.35),0 10px 28px -14px rgba(0,0,0,.7);
+  --lq-glint:rgba(255,255,255,.42);
+}
+[data-theme=light]{
+  --lq-tint:linear-gradient(180deg,rgba(20,184,166,.88),rgba(13,148,136,.80));
+  --lq-tint-h:linear-gradient(180deg,rgba(24,196,178,.94),rgba(13,148,136,.88));
+  --lq-ink:#fff;
+  --lq-clear:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.45));
+  --lq-rim:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.3) 35%,rgba(6,48,44,.08) 60%,rgba(255,255,255,.8));
+  --lq-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -12px 22px -14px rgba(200,255,248,.6),0 12px 28px -12px rgba(13,148,136,.6),0 2px 6px -2px rgba(6,48,44,.2);
+  --lq-shadow-clear:inset 0 1px 0 #fff,inset 0 -10px 20px -14px rgba(6,48,44,.12),0 10px 26px -14px rgba(6,48,44,.3),0 0 0 1px rgba(6,48,44,.06);
+  --lq-glint:rgba(255,255,255,.6);
+}
+.btn,.iconbtn,.copy{transition:transform .35s var(--spring),box-shadow .3s,background .3s,color .2s}
+.btn-primary,.btn-glass,.iconbtn,.seg button.on,.ptabs .pind i,.copy{
+  -webkit-backdrop-filter:blur(12px) saturate(190%);backdrop-filter:blur(12px) saturate(190%)}
+.btn-primary{color:var(--lq-ink);text-shadow:0 1px 2px rgba(0,40,36,.35);
+  background:radial-gradient(90px circle at var(--mx,50%) var(--my,-20%),var(--lq-glint),transparent 70%),var(--lq-tint);box-shadow:var(--lq-shadow)}
+.btn-primary:hover{background:radial-gradient(110px circle at var(--mx,50%) var(--my,-20%),var(--lq-glint),transparent 70%),var(--lq-tint-h);box-shadow:var(--lq-shadow),0 18px 44px -14px rgba(45,212,191,.85)}
+.btn-glass{color:var(--text);background:radial-gradient(90px circle at var(--mx,50%) var(--my,-20%),rgba(255,255,255,.18),transparent 70%),var(--lq-clear);box-shadow:var(--lq-shadow-clear)}
+.btn-glass:hover{box-shadow:var(--lq-shadow-clear),0 14px 34px -16px rgba(45,212,191,.5)}
+/* üstte ince yansıma şeridi */
+.btn-primary::before,.btn-glass::before{content:"";position:absolute;left:8%;right:8%;top:1px;height:48%;border-radius:999px 999px 40% 40%/100% 100% 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));opacity:.75;pointer-events:none;z-index:0}
+.btn-glass::before{opacity:.35}
+/* ışık halkası (kenar) */
+.btn-primary::after,.btn-glass::after,.iconbtn::after,.copy::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:var(--lq-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn>*{position:relative;z-index:1}
+.btn:active,.iconbtn:active,.copy:active{transform:scale(.95)}
+.btn-lg{border-radius:999px;padding:0 28px}
+.btn-sm{border-radius:999px}
+.btn{border-radius:999px}
+.dls .btn{border-radius:14px}
+/* menüdeki simge düğmeleri: yuvarlak şeffaf cam */
+.iconbtn{position:relative;border-radius:999px;background:var(--lq-clear);box-shadow:var(--lq-shadow-clear)}
+.iconbtn:hover{background:radial-gradient(40px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.22),transparent 70%),var(--lq-clear);color:var(--text)}
+/* seçili sekme ve paket sahnesi seçimi aynı renkli cam */
+.ptabs .pind i,.seg button.on{background:radial-gradient(80px circle at 50% -20%,var(--lq-glint),transparent 70%),var(--lq-tint);box-shadow:var(--lq-shadow);border-radius:999px}
+.ptabs,.seg{border-radius:999px}
+.ptabs button,.seg button{border-radius:999px}
+.ptabs button[aria-selected="true"],.seg button.on{color:var(--lq-ink);text-shadow:0 1px 2px rgba(0,40,36,.3)}
+.ptabs .pind{border-radius:999px}
+.copy{position:absolute;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+@media(max-width:640px){.ptabs{border-radius:22px}.ptabs .pind,.ptabs .pind i,.ptabs button{border-radius:16px}}
+.seg button.bad.on{background:radial-gradient(80px circle at 50% -20%,rgba(255,255,255,.45),transparent 70%),linear-gradient(180deg,rgba(255,165,142,.75),rgba(255,122,92,.55));color:#fff;text-shadow:0 1px 2px rgba(60,10,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 22px -14px rgba(255,230,220,.7),0 10px 26px -12px rgba(255,122,92,.75)}
+.btn-primary::before,.btn-glass::before{left:4%;right:4%;top:0;height:60%;border-radius:999px;opacity:1;
+  background:radial-gradient(ellipse 55% 100% at 50% 0%,rgba(255,255,255,.42),rgba(255,255,255,.12) 55%,transparent 75%)}
+.btn-glass::before{opacity:.45}
+.dls .btn::before{background:radial-gradient(ellipse 45% 100% at 30% 0%,rgba(255,255,255,.35),transparent 70%)}

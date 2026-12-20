@@ -17,8 +17,9 @@ const canRefract = () => !!navigator.userAgentData?.brands?.some((b) => /Chromiu
 const REFRACT = [
   ['.nav', { blur: 14, edge: 22, scale: 34 }],
   ['.ptabs', { blur: 10, edge: 16, scale: 26 }],
-  ['.hero .btn-glass, .pill', { blur: 8, edge: 14, scale: 22 }],
-  ['.nav .iconbtn', { blur: 6, edge: 12, scale: 18 }],
+  ['.pill', { blur: 8, edge: 14, scale: 22 }],
+  ['.btn-primary, .btn-glass', { blur: 6, edge: 14, scale: 24 }],
+  ['.iconbtn', { blur: 5, edge: 10, scale: 16 }],
 ];
 
 let svgRoot = null;
