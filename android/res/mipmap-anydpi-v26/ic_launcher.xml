@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8+ uyarlanabilir simge: mavi → çivit arka plan, beyaz düğüm işareti.
+     Android 13+'da "Temalı simgeler" açıkken tek renkli (monochrome) katman duvar kağıdının rengini alır.
+     Daha eski sürümler mipmap-*/ic_launcher.png kullanır (packaging/icon/render.js). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_bg"/>
+    <foreground android:drawable="@drawable/ic_launcher_fg"/>
+    <monochrome android:drawable="@drawable/ic_launcher_mono"/>
+</adaptive-icon>

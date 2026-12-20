@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Düğüm işareti (24 birimlik çizim, 108 dp tuvalin ortasında, güvenli bölgenin içinde) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="25.2" android:translateY="22.8" android:scaleX="2.4" android:scaleY="2.4">
+
+        <path android:pathData="M9.75,12.5a2.25,2.25 0 1,0 4.5,0a2.25,2.25 0 1,0 -4.5,0 M4.45,7a1.55,1.55 0 1,0 3.1,0a1.55,1.55 0 1,0 -3.1,0 M16.45,7a1.55,1.55 0 1,0 3.1,0a1.55,1.55 0 1,0 -3.1,0 M10.45,19a1.55,1.55 0 1,0 3.1,0a1.55,1.55 0 1,0 -3.1,0 M7.35,8.25l3,2.7 M16.65,8.25l-3,2.7 M12,14.85v2.6" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round"/>
+    </group>
+</vector>

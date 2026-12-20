@@ -1,4 +1,5 @@
 // Simge dosyalarını icon.svg'den üretir: node packaging/icon/render.js (Playwright gerekir).
+// Android 8+ için uyarlanabilir simge ve Android 13+ temalı simge katmanları ayrıca vektör olarak durur: android/res/drawable/ic_launcher_{bg,fg,mono}.xml
 // Ardından .ico için: python3 packaging/icon/ico.py
 const { chromium } = require('playwright');
 const fs = require('fs');
