@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /yonetim/
+Disallow: /api/
 
 Sitemap: https://localdns.vercel.app/sitemap.xml

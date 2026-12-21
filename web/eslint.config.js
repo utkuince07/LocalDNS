@@ -35,6 +35,8 @@ export default [
       '@eslint-react/set-state-in-effect': 'off',
     },
   },
+  { files: ['api/**/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['public/yonetim/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
   {
     files: ['vite.config.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },

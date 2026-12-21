@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>LocalDNS yönetim</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235aa9ff'/%3E%3Cstop offset='1' stop-color='%235b4cf0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12.5' r='2.2'/%3E%3Ccircle cx='6' cy='7' r='1.5'/%3E%3Ccircle cx='18' cy='7' r='1.5'/%3E%3Ccircle cx='12' cy='19' r='1.5'/%3E%3Cpath d='M7.3 8.2l3 2.7M16.7 8.2l-3 2.7M12 14.7v2.8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fd,#070b16);--card:light-dark(#fff,#0e1526);--card2:light-dark(#eef3fc,#131c31);--line:light-dark(#dbe3f1,#1f2b47);--ink:light-dark(#0b1424,#eef2fb);--mut:light-dark(#566179,#9aa6bf);--ac:#3b82f6;--acs:light-dark(#dbe8ff,#16274d);--ok:#22b07d;--warn:#f0a030;--bad:#ef5d5d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ac)}
+button,input,textarea,select{font:inherit;color:inherit}
+header{background:linear-gradient(135deg,#1d4ed8,#3b82f6 60%,#60a5fa);color:#fff;padding:22px max(16px,4vw) 0}
+.top{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{opacity:.85;font-size:14px}
+.top .sp{flex:1}
+.fresh{font-size:13px;opacity:.9}
+nav{max-width:1180px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:11px 16px;border-radius:12px 12px 0 0;font-weight:600;font-size:15px;white-space:nowrap;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1180px;margin:0 auto;padding:24px max(16px,4vw) 60px}
+section[hidden]{display:none}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 12px}
+.lead{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.kpi b{display:block;font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi small{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--acs);overflow:hidden}
+.bar i i{height:100%;background:var(--ac);border-radius:6px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+ul.list li:first-child{border-top:0}
+ul.list .t{flex:1}
+ul.list .m{color:var(--mut);font-size:13px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center;background:var(--mut)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:var(--warn)}
+.btn{border:0;border-radius:12px;padding:0 18px;min-height:44px;font-weight:600;cursor:pointer;background:var(--ac);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=url],textarea,select{width:100%;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ac);color:#fff}
+.hint{color:var(--mut);font-size:13px;margin-top:6px}
+.notice{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:13px 16px;background:var(--acs);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);font-size:15px}
+.notice.warn{background:color-mix(in srgb,var(--warn) 16%,var(--card));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.notice b{flex:none}
+.job{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.job+.job{margin-top:10px}
+.job .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.job .h strong{flex:1}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.pill.ok{color:var(--ok)}.pill.bad{color:var(--bad)}.pill.run{color:var(--warn)}
+.job p{margin:8px 0 0;font-size:14px;white-space:pre-wrap;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:8px 0}
+.warnbox{border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:14px;margin-bottom:16px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:10px}
+.spark i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.sum{font-size:14px;color:var(--mut)}
+.lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:var(--bg)}
+.lock[hidden]{display:none}
+.lock form{width:min(100%,400px)}
+.lock h2{margin-bottom:6px}
+.lock .err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:10px}
+input[type=password]{width:100%;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:16px}
+@media(max-width:600px){h1{font-size:23px}.kpi b{font-size:32px}.bar{grid-template-columns:6em 1fr 2.8em}}
+@media(prefers-reduced-motion:no-preference){.bar i i{transition:width .5s}}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <form class="card" id="lockform">
+    <h2>LocalDNS yönetim</h2>
+    <p class="lead" id="locklead">Devam etmek için yönetim şifresini yaz.</p>
+    <label for="pw1">Şifre</label>
+    <input type="password" id="pw1" autocomplete="current-password" required>
+    <div class="row"><button class="btn" id="lockgo">Giriş yap</button></div>
+    <div class="err" id="lockerr" role="alert"></div>
+  </form>
+</div>
+<header inert>
+  <div class="top">
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="5" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M6 7.2c0 4 6 4.5 6 9.6M18 7.2c0 4-6 4.5-6 9.6"/></svg></div>
+    <div><h1>LocalDNS yönetim</h1><div class="sub">İndirmeler, duyurular ve sürümler</div></div>
+    <div class="sp"></div>
+    <div class="fresh" id="fresh"></div>
+    <button class="btn sec" id="logout" type="button">Çıkış</button>
+  </div>
+  <nav aria-label="Bölümler"><a href="#durum">Durum</a><a href="#duyuru">Duyuru</a><a href="#surum">Sürüm</a></nav>
+</header>
+<main inert>
+  <div class="warnbox" id="msg" hidden></div>
+
+  <section id="v-durum">
+    <div class="row" style="margin:0 0 18px;justify-content:space-between">
+      <div><h2 id="headline">Proje durumu</h2><p class="lead" style="margin:0" id="headsub">Yükleniyor…</p></div>
+      <button class="btn" id="refresh">Yenile</button>
+    </div>
+    <div class="grid g4" id="kpis"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Platformlara göre indirme</h3><div class="bars" id="plat"></div></div>
+      <div class="card"><h3>Sürümlere göre indirme</h3><div class="bars" id="rels"></div></div>
+      <div class="card"><h3>Testler (GitHub Actions)</h3><ul class="list" id="runs"></ul></div>
+      <div class="card"><h3>GitHub sayfası ziyaretleri (14 gün)</h3><div class="sum" id="trafsum"></div><div class="spark" id="spark"></div></div>
+      <div class="card"><h3>Açık sorunlar ve istekler</h3><ul class="list" id="issues"></ul></div>
+      <div class="card"><h3>Site</h3><ul class="list" id="site"></ul></div>
+    </div>
+  </section>
+
+  <section id="v-duyuru" hidden>
+    <h2>Duyuru</h2>
+    <p class="lead">Yazdığın duyuru sitenin üstünde görünür. Yayınladıktan sonra sitenin yenilenmesi 1–2 dakika sürer. Okuyan kapatabilir.</p>
+    <div class="grid g2">
+      <form class="card" id="nform">
+        <h3>Yeni duyuru</h3>
+        <label>Tür</label>
+        <div class="seg" id="nlevel"><button type="button" data-v="info" aria-pressed="true">Bilgi</button><button type="button" data-v="warn" aria-pressed="false">Uyarı</button></div>
+        <label for="ntr">Türkçe metin</label>
+        <textarea id="ntr" maxlength="280" placeholder="Örnek: Yeni sürüm çıktı, uygulamanın içinden güncelleyebilirsin."></textarea>
+        <label for="nen">İngilizce metin (boş kalırsa Türkçesi gösterilir)</label>
+        <textarea id="nen" maxlength="280"></textarea>
+        <label for="nlink">Bağlantı (isteğe bağlı)</label>
+        <input type="url" id="nlink" placeholder="https://localdns.vercel.app/yenilikler.html">
+        <div class="hint">280 karaktere kadar. Bağlantı https:// ile başlamalı.</div>
+        <div class="row"><button class="btn" id="npub">Yayınla</button><button class="btn sec" type="button" id="noff">Duyuruyu kaldır</button></div>
+      </form>
+      <div class="card">
+        <h3>Önizleme</h3>
+        <div id="nprev"></div>
+        <h3 style="margin-top:22px">Şu an yayında</h3>
+        <div id="ncur" class="empty">Yükleniyor…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-surum" hidden>
+    <h2>Sürüm</h2>
+    <p class="lead" id="relhead">Son sürümden bu yana yapılanlar.</p>
+    <div class="grid g2">
+      <div class="card"><h3>Son sürümden sonraki değişiklikler</h3><ul class="list" id="since"></ul></div>
+      <form class="card" id="rform">
+        <h3>Yeni sürüm yayınla</h3>
+        <label for="rver">Sürüm numarası</label>
+        <input type="text" id="rver" placeholder="2.0.44" inputmode="decimal">
+        <label for="rnotes">Notlar (kullanıcıların göreceği metin)</label>
+        <textarea id="rnotes" style="min-height:220px" placeholder="- Yeni: ...&#10;- Düzeltme: ..."></textarea>
+        <div class="row"><button class="btn" id="rpub">Sürümü yayınla</button><button class="btn sec" type="button" id="rfill">Değişikliklerden doldur</button></div>
+        <div class="hint">Yayınlayınca Windows, Android, Linux ve macOS dosyaları kendiliğinden derlenip sürüme eklenir (20–30 dk). Geri alınamaz; numarayı ve notları kontrol et.</div>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
