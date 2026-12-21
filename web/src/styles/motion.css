@@ -29,3 +29,34 @@
 /* tema düğmesi: iki simge de çizilir, görünen temaya göre biri gizlenir (geçiş anında doğru simge görünür) */
 .thi-moon,[data-theme="light"] .thi-sun{display:none}
 [data-theme="light"] .thi-moon{display:block}
+
+/* ---- açılış: üst bölüm sırayla süzülerek gelir (tek sefer, yalnızca opacity / translate) ---- */
+@media(prefers-reduced-motion:no-preference){
+  .hero .hmain>*{animation:hin .7s cubic-bezier(.22,1,.36,1) both}
+  .hero .hmain>:nth-child(2){animation-delay:.07s}
+  .hero .hmain>:nth-child(3){animation-delay:.14s}
+  .hero .hmain>:nth-child(4){animation-delay:.2s}
+  .hero .hmain>:nth-child(n+5){animation-delay:.26s}
+  .hero .hstage{animation:hin2 .9s cubic-bezier(.22,1,.36,1) .12s both}
+  @keyframes hin{from{opacity:0;translate:0 16px}}
+  @keyframes hin2{from{opacity:0;translate:0 28px;scale:.97}}
+}
+
+/* kaydırmaya bağlı animasyonu bilmeyen tarayıcılar (Safari, Firefox): JavaScript ekrana gireni işaretler */
+.rv{opacity:0;translate:0 28px;transition:opacity .6s ease var(--rd,0ms),translate .8s cubic-bezier(.22,1,.36,1) var(--rd,0ms),transform .35s var(--ease),border-color .25s,box-shadow .35s var(--ease)}
+.rv.in{opacity:1;translate:none}
+
+/* ---- kartlar fareyi hafifçe izleyerek eğilir (yalnızca fareli cihazlarda, yalnızca üzerindeyken) ---- */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hcard.tilt{transition:transform .4s var(--ease)}
+  .tilt:hover{transform:perspective(900px) rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg))}
+  .tilt.lift:hover{transform:perspective(900px) translateY(-4px) rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg))}
+}
+
+/* ---- deneme sırası: her yolun başladığı ve bittiği an, ekrana girince gerçek sırasıyla dolar ---- */
+.dnsv.sm .rbar{grid-column:1/-1;position:relative;height:3px;margin-top:7px;border-radius:2px;overflow:hidden;background:rgb(127 127 127 / 18%)}
+.dnsv.sm .rbar>i{position:absolute;inset:0;border-radius:inherit;background:currentcolor;opacity:.75;transform-origin:0 50%;transform:translateX(calc(var(--s) * 100%)) scaleX(var(--w))}
+.dnsv.sm:not(.in) .rbar>i{transform:translateX(calc(var(--s) * 100%)) scaleX(0)}
+@media(prefers-reduced-motion:no-preference){
+  .dnsv.sm .rbar>i{transition:transform calc(var(--w) * 1.6s) cubic-bezier(.4,0,.2,1) calc(var(--s) * 1.6s + .2s)}
+}

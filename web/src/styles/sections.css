@@ -272,7 +272,7 @@
 .fgrid .inst{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:24px}
 .fgrid>*{animation:fin .4s cubic-bezier(.2,.8,.2,1) both}
 .fgrid>.card{animation-delay:var(--d,0ms)}
-@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fin{from{opacity:0;translate:0 8px}}
 .mt2{margin-top:20px}
 @media(width <=1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(width <=600px){.grid3{grid-template-columns:1fr}.ptabs{display:grid;grid-template-columns:1fr 1fr}.ptabs button{justify-content:center;padding:0 8px;font-size:14px}}

@@ -12,6 +12,10 @@ import Footer from './components/Footer.jsx';
 import { resumePending } from './components/Search.jsx';
 import { useAppDemo } from './useAppDemo.js';
 import { t } from './i18n.js';
+import { useInView, useTilt } from './hooks.js';
+
+// kaydırmaya bağlı animasyonu bilmeyen tarayıcılarda da başlıklar ve kartlar süzülerek belirir (motion.css ile aynı liste)
+const REVEAL = 'main .band:not(.hero) :is(h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa), main .band:not(.hero) .grid3:not(.fgrid)>*';
 
 // Ekranda görünmeyen bölümlerdeki sürekli canlandırmalar (paket sahnesi, demo halkası) durur
 function usePauseOffscreen() {
@@ -27,6 +31,8 @@ function usePauseOffscreen() {
 
 export default function App() {
   usePauseOffscreen();
+  useInView('.dnsv.sm', REVEAL); // deneme çubukları her tarayıcıda ekrana girince dolar
+  useTilt();
   useEffect(resumePending, []); // Yenilikler sayfasındaki aramadan gelindiyse sonuca git
   const demo = useAppDemo(); // canlı demo durumu: pencere ve tepsi menüsü aynı durumu paylaşır
   return (

@@ -22,7 +22,7 @@ export default function Features() {
         <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />
         <div className="grid3 fgrid" role="tabpanel" id={`oz-p-${cat}`} aria-labelledby={`oz-t-${cat}`} key={cat}>
           {FEATURES.filter((f) => f.cat === cat).map((f, i) => (
-            <article className="card lift" key={f.title} style={{ '--d': `${i * 45}ms` }}>
+            <article className="card lift tilt" key={f.title} style={{ '--d': `${i * 45}ms` }}>
               <div className="cic"><Icon name={f.icon} size={22} /></div>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
