@@ -109,6 +109,8 @@ code,pre{font-family:var(--mono)}
 .btn .ico{flex:none}
 .ibtn{display:inline-grid;place-items:center;height:38px;min-width:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text-2);cursor:pointer;text-decoration:none;
   transition:color .15s,border-color .15s,background-color .15s}
+.th-moon,[data-theme=light] .th-sun{display:none}
+[data-theme=light] .th-moon{display:block}
 .ibtn:hover{color:var(--text);border-color:var(--line-2);background:var(--card)}
 .link{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
 .link:hover{text-decoration:underline;text-underline-offset:3px}

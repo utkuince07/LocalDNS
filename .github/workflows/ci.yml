@@ -162,4 +162,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - name: Kod denetimi (ESLint)
+        run: npm run lint
       - run: npm run build

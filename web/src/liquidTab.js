@@ -33,17 +33,17 @@ function flow(el, from, to, axisX) {
   return dur;
 }
 
-// box: grubun kabı, ind: damla, sel: seçili öğenin seçicisi, dep: seçimi değiştiren değer.
+// boxRef: grubun kabı, indRef: damla, sel: seçili öğenin seçicisi, dep: seçimi değiştiren değer.
 // opt.axisX: yalnızca yatay (yükseklik CSS'ten gelir), opt.pad: damla öğeden bu kadar taşar,
 // opt.icon: varınca sıçrayacak simgenin seçicisi (seçili öğenin içinde).
-export function useLiquidIndicator(box, ind, sel, dep, opt = {}) {
-  const prev = useRef(null);
+export function useLiquidIndicator(boxRef, indRef, sel, dep, opt = {}) {
+  const prevRef = useRef(null);
   useLayoutEffect(() => {
-    const el = ind.current;
-    if (!el || !box.current) return undefined;
+    const el = indRef.current;
+    if (!el || !boxRef.current) return undefined;
     const pad = opt.pad || 0;
     const measure = () => {
-      const b = box.current?.querySelector(sel);
+      const b = boxRef.current?.querySelector(sel);
       if (!b) return null;
       return { x: b.offsetLeft - pad, y: opt.axisX ? 0 : b.offsetTop - pad, w: b.offsetWidth + pad * 2, h: b.offsetHeight + pad * 2 };
     };
@@ -58,15 +58,15 @@ export function useLiquidIndicator(box, ind, sel, dep, opt = {}) {
       // seçili öğe yok (ör. sayfanın en üstü): damla yerinde söner
       el.__a?.forEach((a) => a.cancel());
       el.style.opacity = '0';
-      prev.current = null;
+      prevRef.current = null;
     } else {
-      const from = prev.current;
+      const from = prevRef.current;
       set(to);
-      prev.current = to;
+      prevRef.current = to;
       if (from && (from.x !== to.x || from.y !== to.y) && !still()) {
         const dur = flow(el, from, to, opt.axisX);
         if (opt.icon) {
-          box.current.querySelector(`${sel} ${opt.icon}`)?.animate(
+          boxRef.current.querySelector(`${sel} ${opt.icon}`)?.animate(
             [{ transform: 'scale(1)' }, { transform: 'scale(1.2) rotate(-6deg)', offset: 0.45 }, { transform: 'scale(.96)', offset: 0.75 }, { transform: 'scale(1)' }],
             { duration: 420, delay: dur * 0.45, easing: 'cubic-bezier(.3,.7,.4,1)' },
           );
@@ -74,8 +74,8 @@ export function useLiquidIndicator(box, ind, sel, dep, opt = {}) {
       }
     }
     // boyut değişirse (döndürme, yazı tipi yüklenmesi, dil) damla sessizce yerine geçer
-    const ro = new ResizeObserver(() => { const p = measure(); if (p) { set(p); prev.current = p; } });
-    ro.observe(box.current);
+    const ro = new ResizeObserver(() => { const p = measure(); if (p) { set(p); prevRef.current = p; } });
+    ro.observe(boxRef.current);
     return () => ro.disconnect();
   }, [dep]); // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -46,7 +46,7 @@ export default function AppDemo({ demo }) {
   const on = state === 'açık';
   const busy = state === 'başlıyor' || state === 'duruyor';
   const cls = on ? 'on' : busy ? 'busy' : '';
-  const [site, setSite] = useState(t('ornek-site.com', 'example-site.com'));
+  const [site, setSite] = useState(() => t('ornek-site.com', 'example-site.com'));
   const [test, setTest] = useState(null); // null | 'run' | 'done'
   const [flash, setFlash] = useState(false);
   const setRef = useRef(null);
@@ -63,14 +63,14 @@ export default function AppDemo({ demo }) {
   const [q, setQ] = useState('');
   const [chip, setChip] = useState('all');
   const [toastMsg, setToastMsg] = useState('');
-  const toastT = useRef(0);
-  const toast = (m) => { setToastMsg(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToastMsg(''), 2600); };
-  useEffect(() => () => clearTimeout(toastT.current), []);
+  const toastTimerRef = useRef(0);
+  const toast = (m) => { setToastMsg(m); clearTimeout(toastTimerRef.current); toastTimerRef.current = setTimeout(() => setToastMsg(''), 2600); };
+  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
   // Kayan seçim: tek seçimli gruplarda seçili düğmenin vurgusu, sekmelerdeki gibi kayarak gider
   const rootRef = useRef(null);
-  const tabsBox = useRef(null);
-  const tabsInd = useRef(null);
-  useLiquidIndicator(tabsBox, tabsInd, 'button.on', tab, { axisX: true });
+  const tabsBoxRef = useRef(null);
+  const tabsIndRef = useRef(null);
+  useLiquidIndicator(tabsBoxRef, tabsIndRef, 'button.on', tab, { axisX: true });
   useLayoutEffect(() => {
     rootRef.current?.querySelectorAll('.dgl').forEach((i) => {
       const b = i.parentNode.querySelector(':scope>button[aria-checked=true],:scope>button[aria-pressed=true]');
@@ -94,7 +94,7 @@ export default function AppDemo({ demo }) {
     <div className="scr"><span className="hd"><span className="hi"><svg viewBox="0 0 24 24" aria-hidden="true">{HI[id]}</svg></span><b>{title}</b></span>{extra}</div>
   );
   const grp = (label, ids) => ids.some(show) && <div className="grp">{label}</div>;
-  const entries = logs.map((l) => { const [t, ...r] = l.split('  '); const text = r.join('  '); return { t, text: text.replace(/^\[(OK|i|!|UYARI|HATA)\]\s*/, ''), k: KIND(text) }; });
+  const entries = logs.map(({ id, line }) => { const [t, ...r] = line.split('  '); const text = r.join('  '); return { id, t, text: text.replace(/^\[(OK|i|!|UYARI|HATA)\]\s*/, ''), k: KIND(text) }; });
   const counts = entries.reduce((c, e) => ({ ...c, [e.k]: (c[e.k] || 0) + 1 }), {});
 
   const sw = (label, value, set, logOn, logOff) => (
@@ -134,8 +134,8 @@ export default function AppDemo({ demo }) {
           <button className="upl" onClick={openUpdate} title={t('En son sürümü kullanıyorsun (yeşil). Yeni sürüm gelince turuncu yanar.', "You're up to date (green). It turns orange when a new version is out.")} aria-label={t('Güncelleme durumu: en son sürüm', 'Update status: latest version')}><i /></button>
           <em><Icon name="power" size={16} /></em>
         </div>
-        <div className="tabs" role="tablist" aria-label={t('Demo sekmeleri', 'Demo tabs')} ref={tabsBox}>
-          <i className="ind" aria-hidden="true" ref={tabsInd} />
+        <div className="tabs" role="tablist" aria-label={t('Demo sekmeleri', 'Demo tabs')} ref={tabsBoxRef}>
+          <i className="ind" aria-hidden="true" ref={tabsIndRef} />
           {TABS.map(([id, label]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => demo.setTab(id)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{TAB_ICONS[id]}</svg>{label}
@@ -314,8 +314,8 @@ export default function AppDemo({ demo }) {
               ))}
             </div>
             <div className="tlg" role="log" aria-live="polite">
-              {entries.filter((e) => chip === 'all' || e.k === chip || (chip === 'wn' && e.k === 'er')).slice(-30).reverse().map((e, i) => (
-                <div className={`le ${e.k}`} key={entries.length - i}><time>{e.t}</time><i /><span>{e.text}</span></div>
+              {entries.filter((e) => chip === 'all' || e.k === chip || (chip === 'wn' && e.k === 'er')).slice(-30).reverse().map((e) => (
+                <div className={`le ${e.k}`} key={e.id}><time>{e.t}</time><i /><span>{e.text}</span></div>
               ))}
             </div>
           </div>

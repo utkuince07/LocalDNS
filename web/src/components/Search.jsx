@@ -94,9 +94,9 @@ function Mark({ text, words }) {
   if (!hits.length) return text;
   hits.sort((a, b) => a[0] - b[0]);
   const out = []; let pos = 0;
-  hits.forEach(([a, b], k) => {
+  hits.forEach(([a, b]) => {
     if (a < pos) return;
-    out.push(text.slice(pos, a), <mark key={k}>{text.slice(a, b)}</mark>);
+    out.push(text.slice(pos, a), <mark key={a}>{text.slice(a, b)}</mark>);
     pos = b;
   });
   out.push(text.slice(pos));
@@ -136,12 +136,17 @@ function go(target, home) {
   history.replaceState(null, '', `#${target.id}`);
 }
 
+// Arama penceresi yalnızca açıkken bağlanır: her açılışta durum (yazı, seçim) kendiliğinden sıfırlanır
 export default function Search({ home = true, open, onClose }) {
+  return open ? <SearchDialog home={home} onClose={onClose} /> : null;
+}
+
+function SearchDialog({ home, onClose }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
-  const input = useRef(null);
-  const list = useRef(null);
-  const index = useMemo(() => (open ? buildIndex(home) : []), [open, home]);
+  const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const index = useMemo(() => buildIndex(home), [home]);
   const words = useMemo(() => fold(q).split(/\s+/).filter(Boolean), [q]);
 
   const results = useMemo(() => {
@@ -155,57 +160,61 @@ export default function Search({ home = true, open, onClose }) {
       .map((x, i, arr) => ({ x, k: arr.findIndex((y) => y.g === x.g) * 100 + i })).sort((a, b) => a.k - b.k).map((r) => r.x);
   }, [index, words]);
 
-  useEffect(() => { setSel(0); }, [q]);
-  useEffect(() => {
-    if (!open) return undefined;
-    setQ('');
-    const prev = document.activeElement;
-    requestAnimationFrame(() => input.current?.focus());
-    document.documentElement.classList.add('srch-on');
-    return () => { document.documentElement.classList.remove('srch-on'); prev?.focus?.(); };
-  }, [open]);
-  useEffect(() => {
-    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [sel]);
+  // sonuçlar gruplara ayrılır; her sonuç listedeki sırasını (n) taşır
+  const groups = useMemo(() => {
+    const out = [];
+    results.forEach((r, n) => {
+      if (!out.length || out[out.length - 1].g !== r.g) out.push({ g: r.g, items: [] });
+      out[out.length - 1].items.push({ r, n });
+    });
+    return out;
+  }, [results]);
 
-  if (!open) return null;
+  useEffect(() => {
+    const prev = document.activeElement;
+    const raf = requestAnimationFrame(() => inputRef.current?.focus());
+    document.documentElement.classList.add('srch-on');
+    return () => { cancelAnimationFrame(raf); document.documentElement.classList.remove('srch-on'); prev?.focus?.(); };
+  }, []);
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [sel]);
 
   const pick = (r) => { onClose(); setTimeout(() => go(r.go, home), 30); };
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); onClose(); } else if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, results.length - 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); } else if (e.key === 'Enter' && results[sel]) { e.preventDefault(); pick(results[sel]); }
   };
 
-  let lastG = '';
-  // menü dönüşümlü ve camlı olduğu için pencere gövdeye taşınır (yoksa menünün içine sıkışır)
+  // menü dönüşümlü olduğu için pencere gövdeye taşınır (yoksa menünün içine sıkışır)
   return createPortal(
-    <div className="sdlg" role="dialog" aria-modal="true" aria-label={t('Sitede ara', 'Search the site')} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="srch-box glass">
+    <div className="sdlg" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="srch-box" role="dialog" aria-modal="true" aria-label={t('Sitede ara', 'Search the site')}>
         <div className="srch-field">
           <Icon name="search" size={20} />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} type="search" enterKeyHint="go"
+          <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} onKeyDown={onKey} type="search" enterKeyHint="go"
             placeholder={t('Ara: Discord ses, Android, SmartScreen…', 'Search: Discord voice, Android, SmartScreen…')}
             role="combobox" aria-expanded="true" aria-controls="srch-list" aria-autocomplete="list"
             aria-activedescendant={results[sel] ? `srch-${sel}` : undefined} autoComplete="off" spellCheck="false" />
-          <button className="srch-x" onClick={onClose} aria-label={t('Kapat', 'Close')}><kbd>Esc</kbd><Icon name="close" size={18} /></button>
+          <button type="button" className="srch-x" onClick={onClose} aria-label={t('Kapat', 'Close')}><kbd>Esc</kbd><Icon name="close" size={18} /></button>
         </div>
-        <ul className="srch-list" id="srch-list" role="listbox" ref={list}>
-          {results.map((r, i) => {
-            const head = r.g !== lastG ? GROUPS[r.g] : null;
-            lastG = r.g;
-            return (
-              <li key={`${r.g}${r.title}`} role="presentation">
-                {head && <div className="srch-g" role="presentation">{head}</div>}
-                <div id={`srch-${i}`} role="option" aria-selected={i === sel} className="srch-it"
-                  onMouseMove={() => setSel(i)} onClick={() => pick(r)}>
+        <div className="srch-list" id="srch-list" role="listbox" aria-label={t('Sonuçlar', 'Results')} ref={listRef}>
+          {groups.map(({ g, items }) => (
+            <div role="group" aria-labelledby={`srch-g-${g}`} key={g}>
+              <div className="srch-g" id={`srch-g-${g}`}>{GROUPS[g]}</div>
+              {items.map(({ r, n }) => (
+                // Klavye seçimi arama alanından aria-activedescendant ile yapılır; fareyle basınca odak alanda kalır
+                // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events
+                <div key={`${r.g}${r.title}`} id={`srch-${n}`} role="option" tabIndex={-1} aria-selected={n === sel} className="srch-it"
+                  onMouseMove={() => setSel(n)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)}>
                   <i><Icon name={r.icon} size={17} /></i>
                   <span><b><Mark text={r.title} words={words} /></b>{r.text && <small><Mark text={snippet(r.text, r.fx, words)} words={words} /></small>}</span>
                   <Icon name="arrow" size={16} />
                 </div>
-              </li>
-            );
-          })}
-          {!results.length && <li className="srch-none">{t('Sonuç yok. Başka bir kelime dene ya da', 'No results. Try another word or')} <a href={APP.github ? `${APP.github}/issues` : '#sss'}>{t('soru sor', 'ask a question')}</a>.</li>}
-        </ul>
+              ))}
+            </div>
+          ))}
+          {!results.length && <p className="srch-none">{t('Sonuç yok. Başka bir kelime dene ya da', 'No results. Try another word or')} <a href={APP.github ? `${APP.github}/issues` : '#sss'}>{t('soru sor', 'ask a question')}</a>.</p>}
+        </div>
         <div className="srch-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> {t('seç', 'select')}</span><span><kbd>Enter</kbd> {t('git', 'go')}</span><span>{t('Arama yalnızca tarayıcında yapılır', 'Search runs only in your browser')}</span></div>
       </div>
     </div>,

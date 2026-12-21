@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import Icon from './Icons.jsx';
 import Search from './Search.jsx';
 import { APP, NAV, goInstall, myDownload } from '../data.js';
@@ -15,6 +14,7 @@ export const Mark = ({ size = 19 }) => <span className="mark"><Icon name="node" 
 
 // Tema: varsayılan koyu; açık tema yalnızca bu düğmeyle seçilir ve hatırlanır.
 // Destekleyen tarayıcılarda yeni tema düğmeden daire olarak yayılır (View Transitions).
+// Simge CSS ile data-theme'e göre değişir; böylece geçiş anında DOM hazırdır (flushSync gerekmez).
 export function useTheme() {
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
   const toggle = (e) => {
@@ -24,7 +24,7 @@ export function useTheme() {
       else delete document.documentElement.dataset.theme;
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f6f8fc' : '#060a14');
       try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
-      flushSync(() => setLight(next));
+      setLight(next);
     };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || calm || !e?.currentTarget) { apply(); return; }
@@ -41,11 +41,11 @@ export function useTheme() {
 }
 
 // Menüde etkin bölümün altındaki çizgi bağlantıdan bağlantıya kayar (yalnızca transform)
-function useIndicator(box, active) {
+function useIndicator(boxRef, active) {
   useLayoutEffect(() => {
     const place = () => {
-      const ind = box.current?.querySelector('.nind');
-      const a = box.current?.querySelector('a.on');
+      const ind = boxRef.current?.querySelector('.nind');
+      const a = boxRef.current?.querySelector('a.on');
       if (!ind) return;
       if (!a || !a.offsetWidth) { ind.style.opacity = '0'; return; }
       const w = a.offsetWidth - 26;
@@ -59,7 +59,7 @@ function useIndicator(box, active) {
     window.addEventListener('resize', place);
     document.fonts?.ready.then(place);
     return () => window.removeEventListener('resize', place);
-  }, [box, active]);
+  }, [boxRef, active]);
 }
 
 // Menü. home=false: alt sayfalarda (yenilikler) bağlantılar ana sayfaya gider.
@@ -71,10 +71,10 @@ export default function Nav({ home = true }) {
   const [light, toggleTheme] = useTheme();
   const dl = myDownload();
   const base = home ? '' : './';
-  const panel = useRef(null);
-  const toggleBtn = useRef(null);
-  const links = useRef(null);
-  useIndicator(links, active);
+  const panelRef = useRef(null);
+  const toggleBtnRef = useRef(null);
+  const linksRef = useRef(null);
+  useIndicator(linksRef, active);
 
   // Ctrl+K / ⌘K ya da yazı alanında değilken "/" aramayı açar
   useEffect(() => {
@@ -114,11 +114,11 @@ export default function Nav({ home = true }) {
   // mobil menü: Escape ile kapanır, odak menü içinde kalır
   useEffect(() => {
     if (!open) return undefined;
-    panel.current?.querySelector('a')?.focus();
+    panelRef.current?.querySelector('a')?.focus();
     const onKey = (e) => {
-      if (e.key === 'Escape') { setOpen(false); toggleBtn.current?.focus(); }
-      if (e.key === 'Tab' && panel.current) {
-        const items = [...panel.current.querySelectorAll('a,button'), toggleBtn.current];
+      if (e.key === 'Escape') { setOpen(false); toggleBtnRef.current?.focus(); }
+      if (e.key === 'Tab' && panelRef.current) {
+        const items = [...panelRef.current.querySelectorAll('a,button'), toggleBtnRef.current];
         const i = items.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); } else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
       }
@@ -149,7 +149,7 @@ export default function Nav({ home = true }) {
       <div className="container">
         <div className="nav-in">
           <a className="brand" href={`${base}#top`}><Mark />LocalDNS</a>
-          <div className="nlinks" ref={links}>
+          <div className="nlinks" ref={linksRef}>
             <span className="nind" aria-hidden="true" />
             {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
             {!home && <a href="yenilikler.html" className="on" aria-current="page">{t('Yenilikler', "What's new")}</a>}
@@ -160,19 +160,19 @@ export default function Nav({ home = true }) {
             </button>
             <button className="ibtn" onClick={toggleTheme} aria-pressed={light}
               aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
-              <Icon name={light ? 'moon' : 'sun'} size={18} />
+              <Icon name="sun" size={18} className="th-sun" /><Icon name="moon" size={18} className="th-moon" />
             </button>
             {langSw}
             {APP.github && <a className="ibtn gh" href={APP.github} aria-label={t("GitHub'da kaynak kodu", 'Source code on GitHub')} title="GitHub"><GitHubMark /></a>}
             <a className="btn btn-p btn-sm dlb" href={`${base}#kurulum`} onClick={download}><Icon name="down" size={17} />{t('İndir', 'Download')}</a>
-            <button ref={toggleBtn} className="ibtn burger" aria-expanded={open} aria-controls="mpanel"
+            <button ref={toggleBtnRef} className="ibtn burger" aria-expanded={open} aria-controls="mpanel"
               aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
               <Icon name={open ? 'close' : 'menu'} size={20} />
             </button>
           </div>
         </div>
         {open && (
-          <div id="mpanel" ref={panel} className="mpanel">
+          <div id="mpanel" ref={panelRef} className="mpanel">
             {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
             <a href={`${base}#kurulum`} onClick={download}>{t('İndir', 'Download')}</a>
             <a href="yenilikler.html">{t('Yenilikler', "What's new")}</a>

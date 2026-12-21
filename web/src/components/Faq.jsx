@@ -3,23 +3,29 @@ import Icon from './Icons.jsx';
 import { APP, FAQ } from '../data.js';
 import { t } from '../i18n.js';
 
+// İlk açık soru: #smartscreen gibi bir bağlantıyla ya da başka sayfadaki aramadan gelindiyse o soru
+function initialOpen() {
+  const i = FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
+  if (i >= 0) return i;
+  try {
+    const k = sessionStorage.getItem('ld.faq');
+    if (k != null) return Number(k);
+  } catch { /* gizli pencere */ }
+  return 0;
+}
+
 export default function Faq() {
-  const [open, setOpen] = useState(0);
-  // #smartscreen gibi bir bağlantıyla gelinirse o soru açılır
+  const [open, setOpen] = useState(initialOpen);
   useEffect(() => {
-    const go = () => {
+    try { sessionStorage.removeItem('ld.faq'); } catch { /* gizli pencere */ }
+    const fromHash = () => {
       const i = FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
       if (i >= 0) setOpen(i);
     };
-    go();
-    try { // başka sayfadaki aramadan gelindiyse o soru açılır
-      const k = sessionStorage.getItem('ld.faq');
-      if (k != null) { sessionStorage.removeItem('ld.faq'); setOpen(+k); }
-    } catch { /* gizli pencere */ }
-    const fromSearch = (e) => setOpen(e.detail); // aramadan gelinirse o soru açılır
-    window.addEventListener('hashchange', go);
+    const fromSearch = (e) => setOpen(e.detail); // sitedeki aramadan
+    window.addEventListener('hashchange', fromHash);
     window.addEventListener('ld:faq', fromSearch);
-    return () => { window.removeEventListener('hashchange', go); window.removeEventListener('ld:faq', fromSearch); };
+    return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('ld:faq', fromSearch); };
   }, []);
   return (
     <section className="sec alt" id="sss">

@@ -13,20 +13,21 @@ export function useAppDemo() {
   const [uptime, setUptime] = useState(0);
   const [queries, setQueries] = useState(0);
   const [voice, setVoice] = useState(null); // null: kanala girilmedi, true: bağlandı
-  const [logs, setLogs] = useState(() => [`${stamp()}  ${t('LocalDNS hazır (yönetici).', 'LocalDNS ready (administrator).')}`]);
-  const [ad, setAdRaw] = useState(true);
-  const [adLevel, setAdLevelRaw] = useState('normal');
+  // her kayıt kalıcı bir sıra numarası taşır (listede anahtar olarak kullanılır)
+  const [logs, setLogs] = useState(() => [{ id: 0, line: `${stamp()}  ${t('LocalDNS hazır (yönetici).', 'LocalDNS ready (administrator).')}` }]);
+  const [ad, setAd] = useState(true);
+  const [adLevel, setAdLevel] = useState('normal');
   const [adCount, setAdCount] = useState(0);
-  const [dns, setDnsRaw] = useState(['cf']);
+  const [dns, setDns] = useState(['cf']);
   const [upd, setUpd] = useState('idle'); // idle | checking | latest
   const [tunnels, setTunnels] = useState(0);
   const [blocked, setBlocked] = useState([]); // son engellenenler: [{ name, count }]
   const [allowed, setAllowed] = useState([]);
-  const timers = useRef([]);
+  const timersRef = useRef([]);
 
-  const log = useCallback((line) => setLogs((l) => [...l.slice(-40), `${stamp()}  ${line}`]), []);
-  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const log = useCallback((line) => setLogs((l) => [...l.slice(-40), { id: l[l.length - 1].id + 1, line: `${stamp()}  ${line}` }]), []);
+  const later = (fn, ms) => timersRef.current.push(setTimeout(fn, ms));
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
   // bağlıyken süre ve sorgu sayacı ilerler
   useEffect(() => {
@@ -73,8 +74,8 @@ export function useAppDemo() {
 
   const disconnect = useCallback(() => {
     if (state !== 'açık') return;
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     setState('duruyor');
     log(t('[i] Bağlantı kesiliyor…', '[i] Disconnecting…'));
     later(() => {
@@ -95,24 +96,23 @@ export function useAppDemo() {
   }, [log]);
 
 
-  const setAd = useCallback((v) => {
-    setAdRaw(v);
+  const changeAd = useCallback((v) => {
+    setAd(v);
     log(v ? t(`[OK] Reklam engelleyici açıldı (${AD_LEVELS[adLevel][0]} liste).`, `[OK] Ad blocker on (${AD_LEVELS[adLevel][0]} list).`) : t('[i] Reklam engelleyici kapatıldı.', '[i] Ad blocker off.'));
   }, [adLevel, log]);
 
-  const setAdLevel = useCallback((l) => {
-    setAdLevelRaw(l);
+  const changeAdLevel = useCallback((l) => {
+    setAdLevel(l);
     log(t(`[i] Reklam listesi: ${AD_LEVELS[l][0]} (${AD_LEVELS[l][1]} adres).`, `[i] Ad list: ${AD_LEVELS[l][0]} (${AD_LEVELS[l][1]} addresses).`));
   }, [log]);
 
   // en az bir DNS sunucusu seçili kalır
   const toggleDns = useCallback((id) => {
-    setDnsRaw((d) => {
-      const next = d.includes(id) ? (d.length > 1 ? d.filter((x) => x !== id) : d) : [...d, id];
-      if (next !== d) log(`[i] ${t('DNS sunucusu', 'DNS server')}: ${DNS_LIST.filter(([k]) => next.includes(k)).map(([, n]) => n).join(', ')}`);
-      return next;
-    });
-  }, [log]);
+    const next = dns.includes(id) ? (dns.length > 1 ? dns.filter((x) => x !== id) : dns) : [...dns, id];
+    if (next === dns) return;
+    setDns(next);
+    log(`[i] ${t('DNS sunucusu', 'DNS server')}: ${DNS_LIST.filter(([k]) => next.includes(k)).map(([, n]) => n).join(', ')}`);
+  }, [dns, log]);
 
   const checkUpdate = useCallback(() => {
     setUpd('checking');
@@ -124,7 +124,7 @@ export function useAppDemo() {
   return {
     state, tab, uptime, queries, voice, logs, ad, adLevel, adCount, dns, upd, tunnels, blocked,
     allow,
-    connect, disconnect, toggle, setTab, setAd, setAdLevel, toggleDns, checkUpdate, repair, log,
+    connect, disconnect, toggle, setTab, setAd: changeAd, setAdLevel: changeAdLevel, toggleDns, checkUpdate, repair, log,
   };
 }
 

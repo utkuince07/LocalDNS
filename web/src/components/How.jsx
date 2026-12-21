@@ -7,18 +7,18 @@ import { t } from '../i18n.js';
 function TryIt() {
   const [host, setHost] = useState('');
   const [run, setRun] = useState(null); // { host, n }
-  const timer = useRef(0);
-  useEffect(() => () => clearInterval(timer.current), []);
+  const timerRef = useRef(0);
+  useEffect(() => () => clearInterval(timerRef.current), []);
   const start = (e) => {
     e.preventDefault();
     const h = (host.trim().toLowerCase().replace(/^https?:\/\//, '').split(/[/?#\s]/)[0] || 'discord.com').slice(0, 60);
-    clearInterval(timer.current);
+    clearInterval(timerRef.current);
     setRun({ host: h, n: 0 });
     let n = 0;
-    timer.current = setInterval(() => {
+    timerRef.current = setInterval(() => {
       n += 1;
       setRun((r) => r && { ...r, n });
-      if (n > SITETEST.length) clearInterval(timer.current);
+      if (n > SITETEST.length) clearInterval(timerRef.current);
     }, 260);
   };
   return (

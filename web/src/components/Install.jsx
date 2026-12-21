@@ -114,7 +114,7 @@ export default function Install() {
     const want = asked || mine;
     return PLATFORMS.some((p) => p.id === want) ? want : 'windows';
   });
-  const panel = useRef(null);
+  const panelRef = useRef(null);
   // Açılıştaki düğmeler, menüdeki İndir ve arama buradaki platformu seçer
   useEffect(() => {
     const on = (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); };
@@ -123,7 +123,7 @@ export default function Install() {
   }, []);
   const choose = (id, scroll) => {
     setOs(id);
-    if (scroll) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }));
+    if (scroll) requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'start' }));
   };
   const onKey = (e) => {
     const i = PLATFORMS.findIndex((p) => p.id === os);
@@ -131,7 +131,7 @@ export default function Install() {
     if (n < 0) return;
     e.preventDefault();
     setOs(PLATFORMS[n].id);
-    e.currentTarget.querySelectorAll('[role=tab]')[n]?.focus();
+    e.currentTarget.parentNode.querySelectorAll('[role=tab]')[n]?.focus();
   };
   return (
     <section className="sec" id="kurulum">
@@ -141,12 +141,12 @@ export default function Install() {
           <h2>{t('Bir dakikada', 'Set up in')}{' '}<span className="gt">{t('kur ve bağlan.', 'a minute.')}</span></h2>
           <p className="lead">{t('Hesap gerekmez, ücretsizdir. Düğmeler her zaman son sürümü indirir', 'No account needed, and it\'s free. The buttons always download the latest version')}{APP.version ? ` (v${APP.version}).` : '.'}</p>
         </div>
-        <div className="plats rv" role="tablist" aria-label={t('Platform', 'Platform')} onKeyDown={onKey}>
+        <div className="plats rv" role="tablist" aria-label={t('Platform', 'Platform')}>
           {PLATFORMS.map((p) => (
             <div key={p.id} className="plat card rvi spot" role="tab" id={`ku-t-${p.id}`} aria-controls={`ku-p-${p.id}`} aria-selected={os === p.id}
               tabIndex={os === p.id ? 0 : -1} onClick={(e) => { if (!e.target.closest('a,button')) choose(p.id); }}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); choose(p.id); } }}>
-                            <span className="icn"><Icon name={p.icon} size={20} /></span>
+              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); choose(p.id); } else onKey(e); }}>
+              <span className="icn"><Icon name={p.icon} size={20} /></span>
               <h3>{p.name}{p.id === mine && <span className="yours">{t('bu cihaz', 'this device')}</span>}</h3>
               <p className="req">{p.req}</p>
               <ul>{p.pts.map((x) => <li key={x}><Icon name="check" size={15} />{x}</li>)}</ul>
@@ -157,7 +157,7 @@ export default function Install() {
             </div>
           ))}
         </div>
-        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} ref={panel} key={os}>
+        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} ref={panelRef} key={os}>
           <Panel os={os} />
         </div>
       </div>
