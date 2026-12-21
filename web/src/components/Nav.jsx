@@ -8,6 +8,8 @@ export default function Nav() {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const [hid, setHid] = useState(false);
+  // sayfanın en başındayken çubuk saydam, kaydırınca cam çubuğa dönüşür
+  const [atTop, setAtTop] = useState(() => window.scrollY < 8);
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
   // Tema değişir; destekleyen tarayıcıda yeni tema basılan düğmeden dairesel olarak yayılır.
   // DOM'daki değişiklik geçişin içinde eşzamanlı yapılır (simgeler CSS ile seçilir), React durumu ardından güncellenir.
@@ -53,6 +55,7 @@ export default function Nav() {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      setAtTop(y < 8);
       if (Math.abs(y - last) < 8) return;
       setHid(y > last && y > 140);
       last = y;
@@ -80,7 +83,8 @@ export default function Nav() {
   }, [open]);
 
   return (
-    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+      <span className="nbg" aria-hidden="true" />
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
         <div className="links">

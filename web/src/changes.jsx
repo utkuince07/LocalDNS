@@ -34,6 +34,7 @@ function Changes() {
     <>
       <Backdrop />
       <nav className="nav chgnav" aria-label={t('Ana menü', 'Main menu')}>
+        <span className="nbg" aria-hidden="true" />
         <div className="wrap navin">
           <a className="brand" href="./"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
           <div className="links"><a href="./">{t('Ana sayfa', 'Home')}</a><a href="./#kurulum">{t('Kurulum', 'Install')}</a></div>
