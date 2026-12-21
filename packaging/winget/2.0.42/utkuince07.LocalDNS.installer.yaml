@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: utkuince07.LocalDNS
-PackageVersion: 2.0.41
+PackageVersion: 2.0.42
 # Kurulum dosyası imzalı programın kendisidir; winget onu taşınabilir program olarak "localdns" adıyla kurar
 InstallerType: portable
 Commands:
@@ -8,10 +8,10 @@ Commands:
 MinimumOSVersion: 10.0.17763.0
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/utkuince07/LocalDNS/releases/download/v2.0.41/LocalDNS-Setup.exe
-  InstallerSha256: 094F43865395C5894F529986B35B672F06FD66F06127977506CE864C1D03E498
+  InstallerUrl: https://github.com/utkuince07/LocalDNS/releases/download/v2.0.42/LocalDNS-Setup.exe
+  InstallerSha256: 03A80A603EB6B64293883183CDE80285313B01EEBCEC471D204409713FEE4ED9
 - Architecture: arm64
-  InstallerUrl: https://github.com/utkuince07/LocalDNS/releases/download/v2.0.41/LocalDNS-Setup-arm64.exe
-  InstallerSha256: BEE109386744BE44DBDCDBC1DD0370278A7F2E2B37D3C409B4C57414693A5E8C
+  InstallerUrl: https://github.com/utkuince07/LocalDNS/releases/download/v2.0.42/LocalDNS-Setup-arm64.exe
+  InstallerSha256: D9D29E58C2D2B0826159FE26ACB2B39786A41CBDB475A14FFA50E2D62274F938
 ManifestType: installer
 ManifestVersion: 1.6.0
