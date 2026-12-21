@@ -45,7 +45,7 @@ describe('site verisi', () => {
 
 describe('parseNotes: sürüm notları', () => {
   it('yalnızca kullanıcıyı ilgilendiren maddeleri alır', () => {
-    const body = ['## Yenilikler', '- yeni renk paleti (#12)', '* Simge rengi seçilebilir', '- CI: derleme hızlandı', '- Site: arama', 'düz satır'].join('\r\n');
+    const body = ['## Yenilikler', '- yeni renk paleti (#12)', '* Simge rengi seçilebilir', '- CI: derleme hızlandı', '- Site: arama', '- GitHub sayfası: yeni görüntüler', '- Ekran görüntüleri: yenilendi', 'düz satır'].join('\r\n');
     expect(parseNotes(body)).toEqual(['Yeni renk paleti', 'Simge rengi seçilebilir']);
   });
   it('Türkçe büyük harf kuralı: i → İ', () => {
