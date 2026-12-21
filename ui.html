@@ -337,8 +337,6 @@ details.older[open] summary::before{transform:rotate(45deg)}
 .docb>span:first-child{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--acd);color:var(--ac)}
 .docb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .docb small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
-.gmq{cursor:default}.gmq:hover{border-color:var(--line)}.gmq:active{transform:none}
-.gmq.on{border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
 .docb>span:nth-child(2){flex:1;min-width:0}.docb>svg{color:var(--mut)}
 .dlg.doc>div{max-width:360px}
 .dsteps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
@@ -389,7 +387,6 @@ details.older[open] summary::before{transform:rotate(45deg)}
 
   <div class=dohw id=dohw hidden role=alert><span aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5h.01"/></svg></span><div><b id=doht></b><p id=dohp></p><ul id=dohl></ul></div></div>
   <button class=docb id=docb><span aria-hidden=true><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><span>Discord açılmıyor mu?<small>Sorun gidericiyi çalıştır</small></span><svg viewBox="0 0 24 24" aria-hidden=true><path d="M9 6l6 6-6 6"/></svg></button>
-  <div class="docb gmq" id=gmq><span aria-hidden=true><svg viewBox="0 0 24 24"><rect x=2.5 y=7 width=19 height=11 rx=5.5 /><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.5h.01M17.5 14h.01"/></svg></span><span>Oyun modu<small id=gms>Oyun oynarken aç: beklemeden cevap, bildirim yok.</small></span><button class=sw id=gmh role=switch aria-checked=false aria-label="Oyun modu"></button></div>
   <div class=lbl id=stl hidden>Durum</div>
   <div class=tiles id=tiles>
     <div class="tile wide" id=vrow hidden><span>Ses sunucusu</span><span id=vo></span></div>
@@ -415,10 +412,6 @@ details.older[open] summary::before{transform:rotate(45deg)}
     <div class="row sub"><span>Otomatik seç<small>Her bağlanışta en hızlı iki sunucu kullanılır.</small></span><button class=sw id=dasw role=switch aria-checked=false aria-label="DNS sunucusunu otomatik seç"></button></div>
     <button class="btn wide" id=spb style="margin-top:10px">Hızı ölç</button>
     <div class=spd id=spd hidden></div>
-  </div>
-  <div class=card id=gmc>
-    <div class=row><h3 style="margin:0"><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><rect x=2.5 y=7 width=19 height=11 rx=5.5 /><path d="M7.5 10.5v4M5.5 12.5h4"/><path d="M15.5 11.5h.01M17.5 14h.01"/></svg></span>Oyun modu</h3><button class=sw id=gmw role=switch aria-checked=false aria-label="Oyun modu"></button></div>
-    <p class=hint>Oyun oynarken LocalDNS'i hızlandırır: daha önce açılan adresler beklemeden cevaplanır, LocalDNS işlemcide öne alınır, bildirimler gösterilmez ve liste güncellemeleri sonraya kalır. Oyunun kendi bağlantısına dokunmaz.</p>
   </div>
   <div class=card id=stc>
     <h3><span class=hi aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/></svg></span>Başlangıç ve uyarılar</h3>
@@ -559,7 +552,7 @@ const EN={'%1 tarayıcısında "güvenli DNS" açık':'"Secure DNS" is on in %1'
 'Güncellemeleri denetle':'Check for updates','Başlangıç ve uyarılar':'Startup and alerts','Windows açılınca başlat':'Start with Windows',
 'Oturum açınca sistem tepsisinde, pencere açmadan başlar.':'Starts in the system tray when you sign in, without opening the window.',
 'Açılınca bağlan':'Connect on launch','LocalDNS her açıldığında kendiliğinden bağlanır.':'LocalDNS connects by itself every time it opens.',
-'Bağlantı uyarıları':'Connection alerts','Oyun modu':'Game mode','Oyun oynarken LocalDNS\'i hızlandırır: daha önce açılan adresler beklemeden cevaplanır, LocalDNS işlemcide öne alınır, bildirimler gösterilmez ve liste güncellemeleri sonraya kalır. Oyunun kendi bağlantısına dokunmaz.':'Speeds LocalDNS up while you play: addresses opened before are answered without waiting, LocalDNS gets CPU priority, notifications are hidden and list updates wait until later. It doesn\'t touch the game\'s own connection.','Oyun oynarken aç: beklemeden cevap, bildirim yok.':'Turn on while gaming: instant answers, no notifications.','Açık: adresler beklemeden cevaplanır, bildirim yok.':'On: addresses are answered without waiting, no notifications.','Bağlantı koparsa ve geri gelirse bildirim gösterir.':'Shows a notification when the connection drops and comes back.',
+'Bağlantı uyarıları':'Connection alerts','Bağlantı koparsa ve geri gelirse bildirim gösterir.':'Shows a notification when the connection drops and comes back.',
 'DNS sunucusu':'DNS server','Adres sorguları şifreli (DoH) olarak seçtiğin sunuculara aynı anda sorulur, en hızlı cevap kullanılır. Birden fazla seçebilirsin; biri engellenirse diğeri çalışır.':'Lookups are sent encrypted (DoH) to the servers you pick, all at once; the fastest answer wins. Pick more than one so another works if one is blocked.',
 'DNS sunucuları':'DNS servers','Özel DoH adresi (isteğe bağlı)':'Custom DoH address (optional)','Özel DoH adresi':'Custom DoH address','Kaydet':'Save',
 'Otomatik seç':'Pick automatically','Her bağlanışta en hızlı iki sunucu kullanılır.':'The two fastest servers are used each time you connect.',
@@ -1041,7 +1034,7 @@ function applyPrefs(p){
   document.querySelectorAll('#thm button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===p.theme));
   if(langChanged){useLang(p.lang).then(()=>{if(U)renderUpd();if(!$('pstat').hidden)loadHist();});}
   $('asw').closest('.row').hidden=!p.canAutostart;if(p.platform&&p.platform!=='windows'){const r=$('asw').closest('.row').firstElementChild;r.firstChild.textContent=T('Bilgisayar açılınca başlat');r.querySelector('small').textContent=T('Sistem açılınca arka planda başlar. Arayüzü açmak için terminalde: sudo localdns');$('asw').setAttribute('aria-label',T('Bilgisayar açılınca başlat'))}$('asw').setAttribute('aria-checked',!!p.autoStart);$('acw').setAttribute('aria-checked',!!p.autoConnect);
-  $('ntw').setAttribute('aria-checked',!!p.notify);$('hkrow').hidden=!p.hotkeyLabel;$('hkw').setAttribute('aria-checked',!!p.hotkey);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);showGame(!!p.game);
+  $('ntw').setAttribute('aria-checked',!!p.notify);$('hkrow').hidden=!p.hotkeyLabel;$('hkw').setAttribute('aria-checked',!!p.hotkey);$('dasw').setAttribute('aria-checked',!!p.dnsAuto);
   $('dnsl').classList.toggle('auto',!!p.dnsAuto);
   $('iccw').hidden=p.platform!=='windows';if(p.platform==='windows')renderIcon(p.iconColor);
   const ins=p.install||{};$('insrow').hidden=!ins.canInstall;
@@ -1088,13 +1081,6 @@ $('asw').onclick=()=>swPost($('asw'),'/api/autostart','autoStart');
 $('hkw').onclick=()=>swPost($('hkw'),'/api/hotkey','hotkey');
 $('acw').onclick=()=>swPost($('acw'),'/api/autoconnect','autoConnect');
 $('ntw').onclick=()=>swPost($('ntw'),'/api/notify','notify');
-// Oyun modu: ana sayfadaki ve Ayarlar'daki anahtar aynı ayarı gösterir
-function showGame(on){for(const id of ['gmh','gmw'])$(id).setAttribute('aria-checked',on);$('gmq').classList.toggle('on',on);
-  $('gms').textContent=on?T('Açık: adresler beklemeden cevaplanır, bildirim yok.'):T('Oyun oynarken aç: beklemeden cevap, bildirim yok.');}
-async function setGame(){const on=!PREFS.game;showGame(on);for(const id of ['gmh','gmw'])$(id).disabled=true;
-  const r=await post('/api/game',{enabled:on});for(const id of ['gmh','gmw'])$(id).disabled=false;
-  if(!r||r.error){showGame(!on);say(T('Ayar kaydedilemedi'),r?r.error:'');return;}PREFS.game=on;}
-$('gmh').onclick=setGame;$('gmw').onclick=setGame;
 // ---------- DNS: otomatik seçim ve hız ölçümü ----------
 function renderSpeed(list){
   if(!list||!list.length){$('spd').hidden=true;return;}

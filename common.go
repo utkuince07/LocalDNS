@@ -120,8 +120,6 @@ type Config struct {
 	Lang  string `json:"lang,omitempty"`
 	// Windows: görev çubuğu ve tepsi simgesinin rengi ("" = mavi, asıl simge)
 	IconColor string `json:"iconColor,omitempty"`
-	// Oyun modu (Windows, macOS, Linux): bkz. gamemode.go
-	GameMode bool `json:"gameMode,omitempty"`
 	// Yenilikler penceresi gösterilmiş son sürüm
 	SeenVersion string `json:"seenVersion,omitempty"`
 }

@@ -27,7 +27,7 @@ var (
 func notifyOn() bool {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
-	return !cfg.NoNotify && !gameMode() // oyun modunda bildirim yok (uyarı Loglar'da kalır)
+	return !cfg.NoNotify
 }
 
 // alert: kayda yazar; uyarılar açıksa bildirim gösterir

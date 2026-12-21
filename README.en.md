@@ -80,8 +80,6 @@ Older versions: [Releases](../../releases).
 - **Full speed on unblocked sites:** sites that aren't blocked skip the tunnel and go straight to the nearest server.
 - **Site test:** tells you whether a site is blocked at DNS, by name or by IP address.
 - **DNS speed test:** response time of each server; **Pick automatically** uses the two fastest each time you connect.
-- **Game mode** (Windows, macOS, Linux): addresses opened before are answered without waiting, LocalDNS gets CPU
-  priority, no notifications while you play, list updates wait until later. The game's own connection isn't touched.
 - **Start with the computer / connect on launch** (both off by default), **connection alerts** and automatic reconnect.
 - **Windows:** system tray, optional **Ctrl+Alt+D** shortcut, ARM64 build.
 - **Linux / macOS:** tray / menu bar icon (connect / disconnect, open the interface, quit).

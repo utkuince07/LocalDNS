@@ -86,12 +86,6 @@ MAC'TE OLMAYANLAR
 - Tarayıcı proxy'si kendiliğinden ayarlanmaz; DNS yönlendirmesi tarayıcıları
   da kapsar.
 
-OYUN MODU
-- Arayüzde Ana sayfa ya da Ayarlar > "Oyun modu": daha önce açılan adresler
-  beklemeden cevaplanır, LocalDNS işlemcide öne alınır (nice -5), oyun
-  sırasında bildirim gösterilmez, liste güncellemeleri sonraya kalır.
-  Oyunun kendi bağlantısına dokunmaz. Varsayılan olarak kapalıdır.
-
 SEÇENEKLER
   -start web     açılınca bağlan
   -no-open       arayüzü tarayıcıda açma

@@ -55,9 +55,6 @@ func reportText() string {
 		d = strings.TrimPrefix(d+tr(" + özel adres", " + custom address"), " + ")
 	}
 	w("DNS", d+map[bool]string{true: tr(" · otomatik", " · automatic"), false: ""}[c.DNSAuto])
-	if c.GameMode {
-		w(tr("Oyun modu", "Game mode"), tr("açık", "on"))
-	}
 	w(tr("Reklam engelleyici", "Ad blocker"), filterLine(adSnapshot()))
 	w(tr("Zararlı site koruması", "Malicious sites"), filterLine(threatSnapshot()))
 	if allowN > 0 {

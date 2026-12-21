@@ -297,12 +297,6 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		cfgMu.Unlock()
 		saveConfig()
 		applog(tr("[i] Kısayol tuşu (%s): %s", "[i] Shortcut (%s): %s"), hotkeyLabel, onOff(body.Enabled))
-	case "/api/game":
-		setGameMode(body.Enabled, true)
-		cfgMu.Lock()
-		cfg.GameMode = body.Enabled
-		cfgMu.Unlock()
-		saveConfig()
 	case "/api/notify":
 		cfgMu.Lock()
 		cfg.NoNotify = !body.Enabled
@@ -436,7 +430,6 @@ func boot(admin bool) error {
 	setAdblock(cfg.AdBlock, cfg.AdLevel, cfg.AdAllow)
 	setThreat(cfg.Threat)
 	go adRefresher(context.Background())
-	setGameMode(cfg.GameMode, false)
 	loadHistory()
 	if cfg.Hotkey {
 		if err := setHotkey(true); err != nil {
@@ -483,7 +476,7 @@ func uiPrefs() map[string]any {
 		lg = "tr"
 	}
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
-		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "game": cfg.GameMode, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
+		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
 		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew, "install": installInfo(),
 		"iconColor": iconColorOr(cfg.IconColor)}
 }
@@ -539,7 +532,7 @@ func traySnap() (string, string) {
 		theme = "dark"
 	}
 	core, _ := json.Marshal(map[string]any{"state": s.State, "prefs": map[string]string{"lang": lang, "iconColor": icon, "theme": theme},
-		"showReq": showReq.Load(), "game": gameMode()})
+		"showReq": showReq.Load()})
 	f := fnv.New64a()
 	f.Write(core)
 	h := strconv.FormatUint(f.Sum64(), 16)

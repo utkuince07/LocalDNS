@@ -11,7 +11,7 @@ use std::thread;
 use std::time::Duration;
 
 use tauri::image::Image;
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::webview::PageLoadEvent;
 use tauri::window::Color;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -149,20 +149,6 @@ fn toggle_connection() {
     });
 }
 
-/// Tepsi menüsü: oyun modunu aç / kapat. Menü işareti tıklanınca kendiliğinden değişir; sonunda motorun
-/// gerçek durumuna eşitlenir (istek başarısız olsa da yanlış işaret kalmaz).
-fn toggle_game(item: CheckMenuItem<tauri::Wry>) {
-    thread::spawn(move || {
-        if let Some(s) = tray_state("") {
-            let on = !s["game"].as_bool().unwrap_or(false);
-            api("POST", "/api/game", &format!(r#"{{"enabled":{on}}}"#));
-        }
-        if let Some(s) = tray_state("") {
-            let _ = item.set_checked(s["game"].as_bool().unwrap_or(false));
-        }
-    });
-}
-
 /// Çıkış: motor bağlantıyı keser, ayarları geri alır ve kapanır; pencere de kapanır
 fn quit(app: &AppHandle) {
     let app = app.clone();
@@ -268,7 +254,6 @@ fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
 struct Tray {
     open: MenuItem<tauri::Wry>,
     toggle: MenuItem<tauri::Wry>,
-    game: CheckMenuItem<tauri::Wry>,
     quit: MenuItem<tauri::Wry>,
     icon: TrayIcon<tauri::Wry>,
 }
@@ -278,7 +263,7 @@ fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serd
     let mut fails = 0;
     let mut last_en: Option<bool> = None;
     let mut last_show: Option<u64> = None;
-    let mut last = (String::new(), String::new(), true, false);
+    let mut last = (String::new(), String::new(), true);
     let mut h = String::new();
     let mut next = Some(first);
     loop {
@@ -305,19 +290,16 @@ fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serd
             (_, false) => ("Bağlan", "LocalDNS – Kapalı"),
             (_, true) => ("Connect", "LocalDNS – Off"),
         };
-        let game = s["game"].as_bool().unwrap_or(false);
         if last_en != Some(en) {
             let _ = t.open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
-            let _ = t.game.set_text(if en { "Game mode" } else { "Oyun modu" });
             let _ = t.quit.set_text(if en { "Quit" } else { "Çıkış" });
             last_en = Some(en);
         }
-        let now = (label.to_string(), tip.to_string(), !busy, game);
+        let now = (label.to_string(), tip.to_string(), !busy);
         if now != last {
             let _ = t.toggle.set_text(&now.0);
             let _ = t.toggle.set_enabled(now.2);
-            let _ = t.icon.set_tooltip(Some(if game { format!("{} · {}", now.1, if en { "Game mode" } else { "Oyun modu" }) } else { now.1.clone() }));
-            let _ = t.game.set_checked(game);
+            let _ = t.icon.set_tooltip(Some(&now.1));
             last = now;
         }
         // Simge rengi değiştiyse görev çubuğundaki (pencere) ve tepsideki simgeyi yeniden boya
@@ -427,12 +409,9 @@ fn main() {
 
             let open = MenuItem::with_id(app, "open", "LocalDNS'i aç", true, None::<&str>)?;
             let toggle = MenuItem::with_id(app, "toggle", "Bağlan", true, None::<&str>)?;
-            let game = CheckMenuItem::with_id(app, "game", "Oyun modu", true, false, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let sep2 = PredefinedMenuItem::separator(app)?;
-            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &game, &sep2, &quit_item])?;
-            let game_item = game.clone();
+            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &quit_item])?;
             let mut tb = TrayIconBuilder::with_id("tray")
                 .tooltip("LocalDNS")
                 .menu(&menu)
@@ -440,7 +419,6 @@ fn main() {
                 .on_menu_event(move |app, ev| match ev.id().as_ref() {
                     "open" => show(app),
                     "toggle" => toggle_connection(),
-                    "game" => toggle_game(game_item.clone()),
                     "quit" => quit(app),
                     _ => {}
                 })
@@ -460,7 +438,7 @@ fn main() {
             let tray = tb.build(app)?;
 
             let handle = app.handle().clone();
-            let t = Tray { open, toggle, game, quit: quit_item, icon: tray };
+            let t = Tray { open, toggle, quit: quit_item, icon: tray };
             let base_icon = app.default_window_icon().map(|i| i.clone().to_owned());
             let first = first.clone();
             thread::spawn(move || watch(handle, t, base_icon, first));

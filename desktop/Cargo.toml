@@ -14,7 +14,9 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+# Yalnızca gereken parçalar: sayfa tek küçük dosya (sıkıştırma gereksiz), izinler derlemede sabit,
+# Linux'a özgü x11/dbus Windows'ta işe yaramaz. Daha küçük ve daha hızlı açılan bir program.
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "tray-icon"] }
 serde_json = "1"
 
 # Pencere tepsideyken WebView2'nin bellek kullanımını düşürmek için (Tauri'nin kullandığı sürümler)

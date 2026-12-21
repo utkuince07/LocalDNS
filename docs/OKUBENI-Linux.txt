@@ -84,12 +84,6 @@ LİNUX'TA OLMAYANLAR
   da kapsar. İsterseniz tarayıcının proxy ayarına otomatik yapılandırma
   adresi olarak http://127.0.0.1:8153/proxy.pac yazabilirsiniz.
 
-OYUN MODU
-- Arayüzde Ana sayfa ya da Ayarlar > "Oyun modu": daha önce açılan adresler
-  beklemeden cevaplanır, LocalDNS işlemcide öne alınır (nice -5), oyun
-  sırasında bildirim gösterilmez, liste güncellemeleri sonraya kalır.
-  Oyunun kendi bağlantısına dokunmaz. Varsayılan olarak kapalıdır.
-
 SEÇENEKLER
   -start web     açılınca bağlan
   -no-open       arayüzü tarayıcıda açma

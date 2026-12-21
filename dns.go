@@ -490,14 +490,6 @@ func resolve(query []byte) []byte {
 	if e != nil && e.exp.After(t0) {
 		out, src = fromCache(e, id, false), "cache"
 		stats.hits.Add(1)
-		if prefetchDue(e, t0) { // oyun modu: süresi dolmadan tazelenir, sonraki soru da beklemez
-			refreshAsync(query, q.key)
-		}
-	} else if serveStale(e, t0) {
-		// Oyun modu: süresi yeni dolmuş kayıt hemen verilir (kısa süreli), tazesi arkada alınır
-		out, src = fromCache(e, id, true), "cache"
-		stats.hits.Add(1)
-		refreshAsync(query, q.key)
 	} else {
 		cacheMu.Lock()
 		c := inflight[q.key]
