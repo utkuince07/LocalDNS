@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: utkuince07.LocalDNS
-PackageVersion: 2.0.42
+PackageVersion: 2.0.43
 PackageLocale: tr-TR
 Publisher: LocalDNS
 PublisherUrl: https://github.com/utkuince07/LocalDNS
@@ -20,6 +20,6 @@ Tags:
 - dpi
 - adblock
 - privacy
-ReleaseNotesUrl: https://github.com/utkuince07/LocalDNS/releases/tag/v2.0.42
+ReleaseNotesUrl: https://github.com/utkuince07/LocalDNS/releases/tag/v2.0.43
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
