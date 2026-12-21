@@ -1,15 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icons.jsx';
-import PTabs from './PTabs.jsx';
 import { t } from '../i18n.js';
 import { APP, ANDROID_INSTALL, BREW_CMD, INSTALL, INSTALL_CMD, LINUX_INSTALL, MAC_INSTALL, REQS, myDownload } from '../data.js';
-
-const PLATFORMS = [
-  { id: 'windows', label: 'Windows', icon: <Icon name="pc" size={18} /> },
-  { id: 'android', label: 'Android', icon: <Icon name="phone" size={18} /> },
-  { id: 'linux', label: 'Linux', icon: <Icon name="pc" size={18} /> },
-  { id: 'mac', label: 'macOS', icon: <Icon name="pc" size={18} /> },
-];
 
 function Code({ cmd }) {
   const [done, setDone] = useState(false);
@@ -27,10 +19,25 @@ function Code({ cmd }) {
 }
 
 const Dl = ({ href, main, children, hint, title }) => (
-  <a className={`btn ${main ? 'btn-primary' : 'btn-glass'}`} href={href} download title={title}><Icon name="down" size={18} />{children}{hint && <small>{hint}</small>}</a>
+  <a className={`btn ${main ? 'btn-p' : 'btn-g'}`} href={href} download title={title}><Icon name="down" size={17} />{children}{hint && <small>{hint}</small>}</a>
 );
+const Req = ({ list }) => <ul className="ireq">{list.map((r) => <li key={r}><Icon name="check" size={15} />{r}</li>)}</ul>;
 
-const Req = ({ list }) => <ul className="req">{list.map((r) => <li key={r}><Icon name="check" size={16} />{r}</li>)}</ul>;
+// Platform kartları: Windows ve Android doğrudan indirir; Linux ve macOS'ta komutla kurulum aşağıdaki panelde
+const PLATFORMS = [
+  { id: 'windows', name: 'Windows', icon: 'pc', req: t('Windows 10 ve 11 · x64 ve ARM64', 'Windows 10 and 11 · x64 and ARM64'),
+    pts: [t('Kurulum dosyası, Başlat menüsü', 'Installer and Start menu entry'), t('Sistem tepsisinde çalışır', 'Runs in the system tray'), t('Kendini günceller', 'Updates itself')],
+    href: APP.setup, btn: t('Windows için indir', 'Download for Windows'), fn: 'LocalDNS-Setup.exe' },
+  { id: 'android', name: 'Android', icon: 'phone', req: t('Android 7.0 ve üstü · Android TV dahil', 'Android 7.0 and later · Android TV too'),
+    pts: [t('Yerel VPN: trafik telefonda kalır', 'Local VPN: traffic stays on the phone'), t('Hızlı ayar kutucuğu', 'Quick settings tile'), t('Pil dostu', 'Battery friendly')],
+    href: APP.apk, btn: t('Android için indir', 'Download for Android'), fn: 'LocalDNS.apk' },
+  { id: 'linux', name: 'Linux', icon: 'pc', req: t('x86_64 ve arm64 · .deb · .rpm', 'x86_64 and arm64 · .deb · .rpm'),
+    pts: [t('Tek komutla kurulum', 'One-command install'), t('Arayüz tarayıcıda açılır', 'Interface opens in your browser'), t('Tepsi simgesi', 'Tray icon')],
+    btn: t('Kurulum komutu', 'Install command'), fn: 'sudo localdns' },
+  { id: 'mac', name: 'macOS', icon: 'pc', req: t('macOS 11 ve üstü · Apple Silicon ve Intel', 'macOS 11 and later · Apple Silicon and Intel'),
+    pts: [t('Tek komut ya da Homebrew', 'One command or Homebrew'), t('Arayüz tarayıcıda açılır', 'Interface opens in your browser'), t('Menü çubuğu simgesi', 'Menu bar icon')],
+    btn: t('Kurulum komutu', 'Install command'), fn: 'brew install localdns' },
+];
 
 function Panel({ os }) {
   let steps; let side;
@@ -80,7 +87,7 @@ function Panel({ os }) {
       </div>
       <h4>{t('Gerekenler', 'Requirements')}</h4>
       <Req list={REQS} />
-      <div className="ssnote" role="note">
+      <div className="ssw in" role="note">
         <Icon name="info" size={17} />
         <span>
           <b>{t('Windows uyarı verirse: ', 'If Windows warns you: ')}</b>
@@ -91,37 +98,66 @@ function Panel({ os }) {
     </>);
   }
   return (
-    <div className="install fgrid">
-      <ol className="isteps glass">{steps.map((s) => <li key={s.title}><h4>{s.title}</h4><p>{s.text}</p></li>)}</ol>
-      <aside className="iside glass">{side}</aside>
+    <div className="ipanel">
+      <ol className="isteps card">{steps.map((s) => <li key={s.title}><h4>{s.title}</h4><p>{s.text}</p></li>)}</ol>
+      <aside className="iside card">{side}</aside>
     </div>
   );
 }
 
 export default function Install() {
   // başka sayfadaki aramadan gelindiyse o platform seçili açılır
-  let asked = null;
-  try { asked = sessionStorage.getItem('ld.os'); sessionStorage.removeItem('ld.os'); } catch { /* gizli pencere */ }
-  const mine = asked || myDownload().os;
-  const [os, setOs] = useState(PLATFORMS.some((p) => p.id === mine) ? mine : 'windows');
-  // Üstteki düğmeler ve menüdeki İndir buradaki sekmeyi seçer
+  const mine = myDownload().os;
+  const [os, setOs] = useState(() => {
+    let asked = null;
+    try { asked = sessionStorage.getItem('ld.os'); sessionStorage.removeItem('ld.os'); } catch { /* gizli pencere */ }
+    const want = asked || mine;
+    return PLATFORMS.some((p) => p.id === want) ? want : 'windows';
+  });
+  const panel = useRef(null);
+  // Açılıştaki düğmeler, menüdeki İndir ve arama buradaki platformu seçer
   useEffect(() => {
     const on = (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); };
     window.addEventListener('ld:os', on);
     return () => window.removeEventListener('ld:os', on);
   }, []);
+  const choose = (id, scroll) => {
+    setOs(id);
+    if (scroll) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }));
+  };
+  const onKey = (e) => {
+    const i = PLATFORMS.findIndex((p) => p.id === os);
+    const n = e.key === 'ArrowRight' ? (i + 1) % 4 : e.key === 'ArrowLeft' ? (i + 3) % 4 : -1;
+    if (n < 0) return;
+    e.preventDefault();
+    setOs(PLATFORMS[n].id);
+    e.currentTarget.querySelectorAll('[role=tab]')[n]?.focus();
+  };
   return (
-    <section className="section" id="kurulum">
+    <section className="sec" id="kurulum">
       <div className="container">
-        <div className="head center">
-          <span className="eyebrow">{t('Kurulum', 'Install')}</span>
-          <h2>{t('Bir dakikada hazır.', 'Ready in a minute.')}</h2>
-          <p className="lead">{t('Cihazını seç. Hesap gerekmez, ücretsizdir.', "Pick your device. No account needed, and it's free.")}</p>
+        <div className="sh">
+          <span className="eyb"><b>05</b>{t('İndir ve kur', 'Download and install')}</span>
+          <h2>{t('Bir dakikada', 'Set up in')}{' '}<span className="gt">{t('kur ve bağlan.', 'a minute.')}</span></h2>
+          <p className="lead">{t('Hesap gerekmez, ücretsizdir. Düğmeler her zaman son sürümü indirir', 'No account needed, and it\'s free. The buttons always download the latest version')}{APP.version ? ` (v${APP.version}).` : '.'}</p>
         </div>
-        <div className="tabs-center">
-          <PTabs items={PLATFORMS} value={os} onChange={setOs} label={t('Platform', 'Platform')} idPrefix="ku" />
+        <div className="plats rv" role="tablist" aria-label={t('Platform', 'Platform')} onKeyDown={onKey}>
+          {PLATFORMS.map((p) => (
+            <div key={p.id} className="plat card rvi" role="tab" id={`ku-t-${p.id}`} aria-controls={`ku-p-${p.id}`} aria-selected={os === p.id}
+              tabIndex={os === p.id ? 0 : -1} onClick={(e) => { if (!e.target.closest('a,button')) choose(p.id); }}
+              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); choose(p.id); } }}>
+                            <span className="icn"><Icon name={p.icon} size={20} /></span>
+              <h3>{p.name}{p.id === mine && <span className="yours">{t('bu cihaz', 'this device')}</span>}</h3>
+              <p className="req">{p.req}</p>
+              <ul>{p.pts.map((x) => <li key={x}><Icon name="check" size={15} />{x}</li>)}</ul>
+              {p.href
+                ? <a className={`btn ${os === p.id ? 'btn-p' : 'btn-g'}`} href={p.href} download onClick={() => setOs(p.id)}><Icon name="down" size={17} />{p.btn}</a>
+                : <button className={`btn ${os === p.id ? 'btn-p' : 'btn-g'}`} onClick={() => choose(p.id, true)}><Icon name="code" size={17} />{p.btn}</button>}
+              <span className="fn">{p.fn}</span>
+            </div>
+          ))}
         </div>
-        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os}>
+        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} ref={panel} key={os}>
           <Panel os={os} />
         </div>
       </div>

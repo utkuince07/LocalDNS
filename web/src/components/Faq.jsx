@@ -22,24 +22,18 @@ export default function Faq() {
     return () => { window.removeEventListener('hashchange', go); window.removeEventListener('ld:faq', fromSearch); };
   }, []);
   return (
-    <section className="section" id="sss">
-      <div className="container faq">
-        <div className="side">
-          <div className="head">
-            <span className="eyebrow">{t('SSS', 'FAQ')}</span>
-            <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
-            <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
-          </div>
-          <div className="help">
-            {APP.discuss && <a className="glass" href={APP.discuss}><Icon name="chat" size={19} />{t('Soru sor', 'Ask a question')}<Icon name="arrow" size={16} /></a>}
-            {APP.issue && <a className="glass" href={APP.issue}><Icon name="bug" size={19} />{t('Sorun bildir', 'Report a problem')}<Icon name="arrow" size={16} /></a>}
-          </div>
+    <section className="sec alt" id="sss">
+      <div className="container">
+        <div className="sh">
+          <span className="eyb"><b>06</b>{t('SSS', 'FAQ')}</span>
+          <h2>{t('Sık sorulan', 'Frequently asked')}{' '}<span className="gt">{t('sorular', 'questions')}</span></h2>
+          <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
         </div>
-        <div className="acc">
+        <div className="faqw">
           {FAQ.map((f, i) => {
             const isOpen = open === i;
             return (
-              <div className={`qa glass ${isOpen ? 'open' : ''}`} key={f.q} id={f.id}>
+              <div className={`qa ${isOpen ? 'open' : ''}`} key={f.q} id={f.id}>
                 <h3>
                   <button aria-expanded={isOpen} aria-controls={`faq-${i}`} id={`faqb-${i}`} onClick={() => setOpen(isOpen ? -1 : i)}>
                     {f.q}<Icon name="plus" size={20} className="pm" />
@@ -51,6 +45,10 @@ export default function Faq() {
               </div>
             );
           })}
+          <div className="help">
+            {APP.discuss && <a className="btn btn-g" href={APP.discuss}><Icon name="chat" size={18} />{t('Soru sor', 'Ask a question')}</a>}
+            {APP.issue && <a className="btn btn-g" href={APP.issue}><Icon name="bug" size={18} />{t('Sorun bildir', 'Report a problem')}</a>}
+          </div>
         </div>
       </div>
     </section>

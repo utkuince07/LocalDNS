@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLiquidIndicator } from '../liquidTab.js';
 import Icon from './Icons.jsx';
 import Search from './Search.jsx';
 import { APP, NAV, goInstall, myDownload } from '../data.js';
@@ -11,40 +10,34 @@ export const GitHubMark = ({ size = 18 }) => (
   </svg>
 );
 
+export const Mark = ({ size = 19 }) => <span className="mark"><Icon name="node" size={size} strokeWidth={2.2} /></span>;
+
+// Tema: varsayılan koyu; açık tema yalnızca bu düğmeyle seçilir ve hatırlanır
 export function useTheme() {
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
-  // Tema değişimi düğmeden yayılan bir daire gibi açılır (View Transitions destekleyen tarayıcılarda).
-  const toggle = (e) => {
+  const toggle = () => {
     const next = !light;
-    const apply = () => {
-      if (next) document.documentElement.dataset.theme = 'light';
-      else delete document.documentElement.dataset.theme;
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f4f6fb' : '#05070d');
-    };
-    setLight(next);
+    if (next) document.documentElement.dataset.theme = 'light';
+    else delete document.documentElement.dataset.theme;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f6f8fc' : '#060a14');
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || still) { apply(); return; }
-    let x = innerWidth - 60; let y = 40;
-    const r = e?.currentTarget?.getBoundingClientRect?.();
-    if (r) { x = r.left + r.width / 2; y = r.top + r.height / 2; }
-    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = document.startViewTransition(apply);
-    vt.ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-        { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' },
-      );
-    }).catch(() => {});
+    setLight(next);
   };
   return [light, toggle];
 }
 
-// Yüzen cam menü. home=false: alt sayfalarda (yenilikler) bağlantılar ana sayfaya gider.
+// Menü. home=false: alt sayfalarda (yenilikler) bağlantılar ana sayfaya gider.
 export default function Nav({ home = true }) {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const [srch, setSrch] = useState(false);
+  const [hid, setHid] = useState(false);
+  const [light, toggleTheme] = useTheme();
+  const dl = myDownload();
+  const base = home ? '' : './';
+  const panel = useRef(null);
+  const toggleBtn = useRef(null);
+
   // Ctrl+K / ⌘K ya da yazı alanında değilken "/" aramayı açar
   useEffect(() => {
     const onKey = (e) => {
@@ -54,14 +47,6 @@ export default function Nav({ home = true }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
-  const [hid, setHid] = useState(false);
-  const [light, toggleTheme] = useTheme();
-  const dl = myDownload();
-  const other = LANGS.find(([id]) => id !== lang);
-  const base = home ? '' : './';
-  const panel = useRef(null);
-  const toggleBtn = useRef(null);
-  const links = useRef(null);
 
   // görünen bölümü menüde işaretle
   useEffect(() => {
@@ -71,22 +56,17 @@ export default function Nav({ home = true }) {
       entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
     }, { rootMargin: '-45% 0px -50% 0px' });
     els.forEach((el) => io.observe(el));
-    const top = () => { if (window.scrollY < 200) setActive(''); };
-    window.addEventListener('scroll', top, { passive: true });
-    return () => { io.disconnect(); window.removeEventListener('scroll', top); };
+    return () => io.disconnect();
   }, [home]);
 
-  // seçili bölümün arkasında cam bir damla: bölüm değişince yeni bağlantıya akar (liquidTab.js)
-  const lind = useRef(null);
-  useLiquidIndicator(links, lind, 'a.on', active, { axisX: true, pad: 4 });
-
-  // telefonda aşağı kaydırırken menü gizlenir, yukarı kaydırınca geri gelir
+  // aşağı kaydırırken menü gizlenir, yukarı kaydırınca geri gelir; en üste yakınken işaret kalkar
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      if (y < 300) setActive('');
       if (Math.abs(y - last) < 8) return;
-      setHid(y > last && y > 160);
+      setHid(y > last && y > 240);
       last = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -100,60 +80,68 @@ export default function Nav({ home = true }) {
     const onKey = (e) => {
       if (e.key === 'Escape') { setOpen(false); toggleBtn.current?.focus(); }
       if (e.key === 'Tab' && panel.current) {
-        const items = [...panel.current.querySelectorAll('a'), toggleBtn.current];
+        const items = [...panel.current.querySelectorAll('a,button'), toggleBtn.current];
         const i = items.indexOf(document.activeElement);
-        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
-        else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
+        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); } else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // İndir: ana sayfada kurulum bölümüne iner ve ziyaretçinin sistemini seçer
   const download = (e) => {
+    setOpen(false);
     if (!home) return;
     e.preventDefault();
-    setOpen(false);
-    goInstall(dl.os);
+    goInstall(dl.os === 'ios' ? null : dl.os);
   };
 
+  const langSw = (
+    <div className="lsw" role="group" aria-label={t('Dil', 'Language')}>
+      {LANGS.map(([id]) => (
+        <button key={id} lang={id} aria-pressed={lang === id} onClick={() => lang !== id && setLang(id)}
+          aria-label={id === 'en' ? 'English' : 'Türkçe'}>{id.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+
   return (
-    <nav className={`nav glass ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
-      <span className="nprog" aria-hidden="true" />
-      <div className="nav-in">
-        <a className="brand" href={`${base}#top`}><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span><span className="bname">LocalDNS</span></a>
-        <div className="links" ref={links}>
-          <span className="lind" ref={lind} aria-hidden="true" />
-          {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
-          {!home && <a href="yenilikler.html" className="on">{t('Yenilikler', "What's new")}</a>}
+    <nav className={`nav ${hid && !open ? 'hid' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+      <div className="container">
+        <div className="nav-in">
+          <a className="brand" href={`${base}#top`}><Mark />LocalDNS</a>
+          <div className="nlinks">
+            {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
+            {!home && <a href="yenilikler.html" className="on" aria-current="page">{t('Yenilikler', "What's new")}</a>}
+          </div>
+          <div className="nact">
+            <button className="ibtn sbtn" onClick={() => { setOpen(false); setSrch(true); }} aria-label={t('Sitede ara', 'Search the site')} title={t('Ara (Ctrl+K)', 'Search (Ctrl+K)')} aria-haspopup="dialog">
+              <Icon name="search" size={18} /><span className="sk"><kbd>{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></span>
+            </button>
+            <button className="ibtn" onClick={toggleTheme} aria-pressed={light}
+              aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
+              <Icon name={light ? 'moon' : 'sun'} size={18} />
+            </button>
+            {langSw}
+            {APP.github && <a className="ibtn gh" href={APP.github} aria-label={t("GitHub'da kaynak kodu", 'Source code on GitHub')} title="GitHub"><GitHubMark /></a>}
+            <a className="btn btn-p btn-sm dlb" href={`${base}#kurulum`} onClick={download}><Icon name="down" size={17} />{t('İndir', 'Download')}</a>
+            <button ref={toggleBtn} className="ibtn burger" aria-expanded={open} aria-controls="mpanel"
+              aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
+              <Icon name={open ? 'close' : 'menu'} size={20} />
+            </button>
+          </div>
         </div>
-        <div className="nav-act">
-          <button className="iconbtn sbtn" onClick={() => { setOpen(false); setSrch(true); }} aria-label={t('Sitede ara', 'Search the site')} title={t('Ara (Ctrl+K)', 'Search (Ctrl+K)')} aria-haspopup="dialog">
-            <Icon name="search" size={19} /><span className="sk">{t('Ara', 'Search')}<kbd>{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></span>
-          </button>
-          {APP.github && <a className="iconbtn gh" href={APP.github} aria-label={t("GitHub'da kaynak kodu", 'Source code on GitHub')} title="GitHub"><GitHubMark /></a>}
-          <button className="iconbtn" onClick={toggleTheme} aria-pressed={light}
-            aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
-            <Icon name={light ? 'moon' : 'sun'} size={19} />
-          </button>
-          <button className="iconbtn langb" onClick={() => setLang(other[0])} lang={other[0]}
-            aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
-            <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>
-          </button>
-          <a className="btn btn-primary btn-sm" href={`${base}#kurulum`} onClick={download} aria-label={t('İndir', 'Download')}><Icon name="down" size={17} /><span className="dlt">{t('İndir', 'Download')}</span></a>
-          <button ref={toggleBtn} className="iconbtn burger" aria-expanded={open} aria-controls="mpanel"
-            aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
-            <Icon name={open ? 'close' : 'menu'} size={22} />
-          </button>
-        </div>
+        {open && (
+          <div id="mpanel" ref={panel} className="mpanel">
+            {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
+            <a href={`${base}#kurulum`} onClick={download}>{t('İndir', 'Download')}</a>
+            <a href="yenilikler.html">{t('Yenilikler', "What's new")}</a>
+            {APP.github && <a href={APP.github}>GitHub</a>}
+            <div className="mrow">{langSw}</div>
+          </div>
+        )}
       </div>
-      {open && (
-        <div id="mpanel" ref={panel} className="mpanel">
-          {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
-          <a href="yenilikler.html">{t('Yenilikler', "What's new")}</a>
-          {APP.github && <a href={APP.github}>GitHub</a>}
-        </div>
-      )}
       <Search home={home} open={srch} onClose={() => setSrch(false)} />
     </nav>
   );

@@ -81,13 +81,13 @@ async function steady(page, lang) {
     await ctx.close();
   }
 
-  // --- Site: masaüstü özellikler bölümü + telefon ana ekranı, iki dilde ---
+  // --- Site: masaüstü açılış bölümü (uygulama penceresiyle) + telefon ana ekranı, iki dilde ---
   for (const l of ['tr', 'en']) {
     const d = await b.newPage({ viewport: { width: 1440, height: 900 }, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36' }); watch(d);
     await d.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'dark'); }, l);
     await d.goto(SITE_URL, { waitUntil: 'networkidle' }); await d.mouse.move(300, 200); await d.waitForTimeout(1500);
-    await d.evaluate(() => window.scrollTo({ top: document.querySelector('#ozellikler .bento').getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
-    await d.waitForTimeout(2200);
+    await d.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await d.waitForTimeout(800);
     await d.screenshot({ path: W(`site-d-${l}.png`) });
     await d.close();
     const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36' }); watch(m);

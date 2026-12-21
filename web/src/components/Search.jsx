@@ -31,6 +31,7 @@ const PLATFORMS = [
 function buildIndex(home) {
   const items = [];
   NAV.forEach((n) => items.push({ g: 'sec', icon: 'arrow', title: n.label, go: { id: n.id } }));
+  items.push({ g: 'sec', icon: 'down', title: t('İndir ve kur', 'Download and install'), go: { id: 'kurulum' } });
   if (home) {
     document.querySelectorAll('#ozellikler .tile').forEach((el) => {
       const h = el.querySelector('h3')?.textContent || '';
