@@ -16,18 +16,25 @@ for src, dst in [('en-on.png', 'en-home.png'), ('en-set.png', 'en-settings.png')
 
 # Site: masaüstü görüntüsünün sağ altına telefon çerçevesi
 for l in ['tr', 'en']:
+    # telefon görünümü masaüstü görüntüsünün sağına, ayrı bir koyu alana konur (demoyu kapatmaz)
     d = Image.open(f'{W}/site-d-{l}.png').convert('RGBA'); m = Image.open(f'{W}/site-m-{l}.png').convert('RGB')
     w, h = d.size
-    mw = 300; mh = int(m.height * mw / m.width); m = m.resize((mw, mh), Image.LANCZOS)
-    x, y = w - mw - 60, h - mh - 40
-    if y < 40:
-        mh = h - 80; m = m.crop((0, 0, mw, mh)); y = 40
-    sh = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((x - 6, y + 10, x + mw + 6, y + mh + 22), 40, fill=(0, 0, 0, 190))
-    d = Image.alpha_composite(d, sh.filter(ImageFilter.GaussianBlur(22)))
+    mw = 340; mh = int(m.height * mw / m.width); m = m.resize((mw, mh), Image.LANCZOS)
+    pad = 60; cw = w + mw + pad * 2
+    c = Image.new('RGBA', (cw, h), (6, 10, 20, 255))
+    glow = Image.new('RGBA', (cw, h), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((w - 100, h // 2 - 350, cw + 200, h // 2 + 350), fill=(40, 80, 170, 90))
+    c = Image.alpha_composite(c, glow.filter(ImageFilter.GaussianBlur(120)))
+    c.alpha_composite(d, (0, 0))
+    if mh > h - 80:
+        mh = h - 80; m = m.crop((0, 0, mw, mh))
+    x, y = w + pad, (h - mh) // 2
+    sh = Image.new('RGBA', (cw, h), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x - 6, y + 10, x + mw + 6, y + mh + 22), 44, fill=(0, 0, 0, 200))
+    c = Image.alpha_composite(c, sh.filter(ImageFilter.GaussianBlur(24)))
     frame = Image.new('RGBA', (mw + 16, mh + 16), (0, 0, 0, 0))
-    ImageDraw.Draw(frame).rounded_rectangle((0, 0, mw + 15, mh + 15), 44, fill=(28, 32, 36, 255), outline=(120, 130, 140, 255), width=2)
-    d.alpha_composite(frame, (x - 8, y - 8))
-    mask = Image.new('L', (mw, mh), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, mw - 1, mh - 1), 36, fill=255)
-    d.paste(m, (x, y), mask)
-    d.convert('RGB').save(f'{OUT}/site-{l}.png', optimize=True)
+    ImageDraw.Draw(frame).rounded_rectangle((0, 0, mw + 15, mh + 15), 48, fill=(28, 32, 40, 255), outline=(110, 125, 150, 255), width=2)
+    c.alpha_composite(frame, (x - 8, y - 8))
+    mask = Image.new('L', (mw, mh), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, mw - 1, mh - 1), 40, fill=255)
+    c.paste(m, (x, y), mask)
+    c.convert('RGB').save(f'{OUT}/site-{l}.png', optimize=True)

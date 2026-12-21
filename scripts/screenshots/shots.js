@@ -87,7 +87,9 @@ async function steady(page, lang) {
     await d.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'dark'); }, l);
     await d.goto(SITE_URL, { waitUntil: 'networkidle' }); await d.mouse.move(300, 200); await d.waitForTimeout(1500);
     await d.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await d.waitForTimeout(800);
+    await d.waitForTimeout(2000); // uygulama demosunun güç düğmesi belirsin
+    // üst çubukta bir simgenin üzerine gelinir: ad etiketi görünsün
+    await d.locator('.links .nl').nth(1).hover(); await d.waitForTimeout(700);
     await d.screenshot({ path: W(`site-d-${l}.png`) });
     await d.close();
     const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36' }); watch(m);

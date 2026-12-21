@@ -147,8 +147,8 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
 ```
 
 <p align="center">
-  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-tr.png" width="760" alt="LocalDNS web sitesi: koyu liquid glass tasarım, renkli duvar kağıtları üstünde cam kartlar; sağda telefon görünümü"></a><br>
-  <sub>Web sitesi: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Canlı uygulama demosu, adım adım paket animasyonu, site içi arama (Ctrl+K) ve indirmeler. Telefona uyumlu, Türkçe / English, açık ve koyu tema.</sub>
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-tr.png" width="860" alt="LocalDNS web sitesi: koyu mavi tasarım, simgeli üst çubuk ve canlı uygulama demosu; sağda telefon görünümü"></a><br>
+  <sub>Web sitesi: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Simgeli üst çubuk (bölümler arasında kayan işaret), canlı uygulama demosu, adım adım paket animasyonu, site içi arama (Ctrl+K) ve indirmeler. Telefona uyumlu, Türkçe / English, açık ve koyu tema.</sub>
 </p>
 
 <details><summary><b>Teknik ayrıntılar</b></summary>
