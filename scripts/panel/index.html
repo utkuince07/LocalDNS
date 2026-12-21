@@ -276,7 +276,7 @@ async function send(type, input, summary) {
   const job = { type, input, summary: summary || '', state: 'bekliyor', created: new Date().toISOString() };
   try { await db.doc('jobs/' + id).set(job); } catch (e) { banner('İş kaydedilemedi: ' + (e?.message || e)); return; }
   location.hash = type === 'status' ? location.hash : 'isler';
-  if (!mcp || !cfg.trigger) { banner('İş kaydedildi ama arka plandaki Claude oturumu başlatılamadı (bağlantı izni yok). Claude Code bağlantısına izin verip yeniden dene.'); return; }
+  if (!mcp || !cfg.trigger) { banner(`İş kaydedildi. Yapılması için Claude'da "LocalDNS panel işçisi" sohbetini aç ve şunu yaz:  İş numarası: ${id}`); return; }
   try { await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: cfg.trigger, text: 'İş numarası: ' + id }); banner(''); }
   catch (e) {
     try { await db.doc('jobs/' + id).set({ ...job, state: 'hata', result: 'Oturum başlatılamadı: ' + (e?.message || e?.code || e) }); } catch { /* yok */ }
