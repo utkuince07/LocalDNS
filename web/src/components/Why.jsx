@@ -23,14 +23,14 @@ export default function Why() {
   return (
     <section className="sec" id="neden">
       <div className="container why">
-        <div className="sh l">
+        <div className="sh l rv">
           <span className="eyb"><b>03</b>{t('Neden LocalDNS', 'Why LocalDNS')}</span>
           <h2>{t('LocalDNS mi, VPN mi?', 'LocalDNS or a VPN?')}<br /><span className="gt">{t('Farkı şu.', "Here's the difference.")}</span></h2>
           <p className="lead">{t("VPN trafiğini uzaktaki bir sunucuya gönderir. LocalDNS ise yalnızca engeli aşacak kadar değişiklik yapar; bağlantı doğrudan siteye gider.", 'A VPN sends your traffic to a remote server. LocalDNS changes only what it takes to get past the block; the connection goes straight to the site.')}</p>
-          <ul className="chk">{POINTS.map((p) => <li key={p}><Icon name="check" size={17} />{p}</li>)}</ul>
+          <ul className="chk rvs">{POINTS.map((p) => <li key={p}><Icon name="check" size={17} />{p}</li>)}</ul>
         </div>
         <div>
-          <div className="card cmp">
+          <div className="card cmp rvs">
             <table>
               <caption className="sr">{t('LocalDNS ile VPN karşılaştırması', 'LocalDNS compared with a VPN')}</caption>
               <thead><tr><th scope="col"><span className="sr">{t('Özellik', 'Feature')}</span></th><th scope="col" className="me">LocalDNS</th><th scope="col">VPN</th></tr></thead>

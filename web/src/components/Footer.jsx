@@ -9,7 +9,7 @@ export function Cta() {
   return (
     <section className="sec" aria-labelledby="cta-h">
       <div className="container">
-        <div className="cta">
+        <div className="cta rvs">
           <h2 id="cta-h">{t('İndir, bağlan,', 'Download, connect,')}{' '}<span className="gt">{t('unut.', 'forget about it.')}</span></h2>
           <p>{t('Ücretsiz indir, bağlan ve Discord\'u yeniden aç. Hesap yok, sunucu yok.', 'Download it free, connect and reopen Discord. No account, no servers.')}</p>
           <div className="row">

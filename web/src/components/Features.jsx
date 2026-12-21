@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 
 function Tile({ w, label, icon, title, text, children }) {
   return (
-    <article className={`tile card rvi ${w}`}>
+    <article className={`tile card rvi spot ${w}`}>
       <span className="tlab"><Icon name={icon} size={15} />{label}</span>
       <h3>{title}</h3>
       {text && <p>{text}</p>}
@@ -99,7 +99,7 @@ export default function Features({ demo }) {
   return (
     <section className="sec" id="ozellikler">
       <div className="container">
-        <div className="sh">
+        <div className="sh rv">
           <span className="eyb"><b>01</b>{t('Özellikler', 'Features')}</span>
           <h2>{t('Bağlan ve unut.', 'Connect and forget.')}<br /><span className="gt">{t('Gerisini LocalDNS halleder.', 'LocalDNS does the rest.')}</span></h2>
           <p className="lead">{t('Discord, engelli siteler, reklam engeli ve yedek DNS yolları tek uygulamada. Ayar gerekmez; istersen her şeyi değiştirebilirsin.', 'Discord, blocked sites, ad blocking and fallback DNS paths in one app. No setup needed; change anything you like.')}</p>

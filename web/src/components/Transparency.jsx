@@ -9,7 +9,7 @@ export default function Transparency() {
     <section className="sec alt" id="seffaflik">
       <div className="container priv">
         <div className="side">
-          <div className="sh l">
+          <div className="sh l rv">
             <span className="eyb"><b>04</b>{tr('Gizlilik', 'Privacy')}</span>
             <h2>{tr('Nereye bağlanır,', 'Where does it connect,')}<br /><span className="gt">{tr('neyi görür?', 'and what does it see?')}</span></h2>
             <p className="lead">
@@ -17,11 +17,11 @@ export default function Transparency() {
               {APP.github ? <a href={APP.github}>{tr('açık kaynak kodunda', 'open source code')}</a> : tr('açık kaynak kodunda', 'open source code')}{tr(' denetleyebilirsin.', '.')}
             </p>
           </div>
-          <div className="pcard card never">
+          <div className="pcard card rvs never">
             <h3>{tr('Hiç gönderilmeyenler', 'Never sent')}</h3>
             <ul>{t.never.map((n) => <li key={n}><Icon name="close" size={16} />{n}</li>)}</ul>
           </div>
-          <div className="pcard card local">
+          <div className="pcard card rvs local">
             <h3>{tr('Yalnızca cihazında kalanlar', 'Stays only on your device')}</h3>
             <ul>{t.local.map((n) => <li key={n}><Icon name="check" size={16} />{n}</li>)}</ul>
             <p className="note">{tr("Hepsi LocalDNS'in kendi klasöründe durur. İstatistikleri İstatistik sekmesinden sıfırlayabilir, klasörü silip hepsini kaldırabilirsin.", "All of it lives in LocalDNS's own folder. Reset statistics from the Statistics tab, or delete the folder to remove everything.")}</p>
@@ -30,7 +30,7 @@ export default function Transparency() {
         <div>
           <div className="conns rv" role="list" aria-label={tr("LocalDNS'in bağlandığı yerler", 'Where LocalDNS connects')}>
             {t.goes.map((g) => (
-              <div className="conn card rvi" role="listitem" key={g.to}>
+              <div className="conn card rvi spot" role="listitem" key={g.to}>
                 <div className="ch2"><span className="icn"><Icon name={g.icon} size={18} /></span><h4>{g.to}</h4></div>
                 <span className="when">{g.when}</span>
                 <p>{g.what}</p>

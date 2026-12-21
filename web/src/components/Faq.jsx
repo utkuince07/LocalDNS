@@ -24,12 +24,12 @@ export default function Faq() {
   return (
     <section className="sec alt" id="sss">
       <div className="container">
-        <div className="sh">
+        <div className="sh rv">
           <span className="eyb"><b>06</b>{t('SSS', 'FAQ')}</span>
           <h2>{t('Sık sorulan', 'Frequently asked')}{' '}<span className="gt">{t('sorular', 'questions')}</span></h2>
           <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
         </div>
-        <div className="faqw">
+        <div className="faqw rvs">
           {FAQ.map((f, i) => {
             const isOpen = open === i;
             return (

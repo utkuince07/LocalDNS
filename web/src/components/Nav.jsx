@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Icon from './Icons.jsx';
 import Search from './Search.jsx';
 import { APP, NAV, goInstall, myDownload } from '../data.js';
@@ -12,18 +13,53 @@ export const GitHubMark = ({ size = 18 }) => (
 
 export const Mark = ({ size = 19 }) => <span className="mark"><Icon name="node" size={size} strokeWidth={2.2} /></span>;
 
-// Tema: varsayılan koyu; açık tema yalnızca bu düğmeyle seçilir ve hatırlanır
+// Tema: varsayılan koyu; açık tema yalnızca bu düğmeyle seçilir ve hatırlanır.
+// Destekleyen tarayıcılarda yeni tema düğmeden daire olarak yayılır (View Transitions).
 export function useTheme() {
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
-  const toggle = () => {
+  const toggle = (e) => {
     const next = !light;
-    if (next) document.documentElement.dataset.theme = 'light';
-    else delete document.documentElement.dataset.theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f6f8fc' : '#060a14');
-    try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
-    setLight(next);
+    const apply = () => {
+      if (next) document.documentElement.dataset.theme = 'light';
+      else delete document.documentElement.dataset.theme;
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f6f8fc' : '#060a14');
+      try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
+      flushSync(() => setLight(next));
+    };
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || calm || !e?.currentTarget) { apply(); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2; const y = r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
   };
   return [light, toggle];
+}
+
+// Menüde etkin bölümün altındaki çizgi bağlantıdan bağlantıya kayar (yalnızca transform)
+function useIndicator(box, active) {
+  useLayoutEffect(() => {
+    const place = () => {
+      const ind = box.current?.querySelector('.nind');
+      const a = box.current?.querySelector('a.on');
+      if (!ind) return;
+      if (!a || !a.offsetWidth) { ind.style.opacity = '0'; return; }
+      const w = a.offsetWidth - 26;
+      const first = ind.style.opacity !== '1';
+      if (first) ind.style.transition = 'none';
+      ind.style.transform = `translateX(${a.offsetLeft + 13}px) scaleX(${w / 100})`;
+      ind.style.opacity = '1';
+      if (first) { void ind.offsetWidth; ind.style.transition = ''; }
+    };
+    place();
+    window.addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    return () => window.removeEventListener('resize', place);
+  }, [box, active]);
 }
 
 // Menü. home=false: alt sayfalarda (yenilikler) bağlantılar ana sayfaya gider.
@@ -37,6 +73,8 @@ export default function Nav({ home = true }) {
   const base = home ? '' : './';
   const panel = useRef(null);
   const toggleBtn = useRef(null);
+  const links = useRef(null);
+  useIndicator(links, active);
 
   // Ctrl+K / ⌘K ya da yazı alanında değilken "/" aramayı açar
   useEffect(() => {
@@ -111,7 +149,8 @@ export default function Nav({ home = true }) {
       <div className="container">
         <div className="nav-in">
           <a className="brand" href={`${base}#top`}><Mark />LocalDNS</a>
-          <div className="nlinks">
+          <div className="nlinks" ref={links}>
+            <span className="nind" aria-hidden="true" />
             {NAV.map((n) => <a key={n.id} href={`${base}#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
             {!home && <a href="yenilikler.html" className="on" aria-current="page">{t('Yenilikler', "What's new")}</a>}
           </div>

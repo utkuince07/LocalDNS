@@ -22,7 +22,7 @@ function TryIt() {
     }, 260);
   };
   return (
-    <div className="try">
+    <div className="try rvs">
       <div className="try-h">
         <div>
           <h3>{t('Site testini canlandır', 'Simulate a site test')}</h3>
@@ -52,13 +52,13 @@ export default function How() {
   return (
     <section className="sec alt" id="nasil">
       <div className="container">
-        <div className="sh">
+        <div className="sh rv">
           <span className="eyb"><b>02</b>{t('Nasıl çalışır', 'How it works')}</span>
           <h2>{t('Engel iki yerde.', 'Blocking happens twice.')}<br /><span className="gt">{t('LocalDNS ikisini de aşar.', 'LocalDNS gets past both.')}</span></h2>
           <p className="lead">{t("Sağlayıcılar önce DNS'te yanlış adres verir, sonra bağlantının ilk paketindeki site adını (SNI) okuyup keser.", 'Providers first return a wrong address in DNS, then read the site name (SNI) in the first packet of the connection and cut it.')}</p>
         </div>
         <div className="steps rv">
-          <article className="step card rvi">
+          <article className="step card rvi spot">
             <span className="n">01</span>
             <h3>{t('Doğru adres', 'The right address')}</h3>
             <p>{t("Her ad sağlayıcının DNS'ine ve şifreli DNS'e (DoH) birlikte sorulur. Cevaplar farklıysa site engellidir.", "Each name is looked up with both your provider's DNS and encrypted DNS (DoH). If the answers differ, the site is blocked.")}</p>
@@ -67,7 +67,7 @@ export default function How() {
               <div className="ok"><span>{t('Şifreli DNS', 'Encrypted DNS')}</span><b>162.159.137.232</b></div>
             </div>
           </article>
-          <article className="step card rvi">
+          <article className="step card rvi spot">
             <span className="n">02</span>
             <h3>{t('Okunamayan ilk paket', 'An unreadable first packet')}</h3>
             <p>{t('Bağlantının ilk paketi adın ortasından bölünür ya da araya filtreyi şaşırtan bir bayt girer. Sunucu paketi eksiksiz alır.', 'The first packet is split in the middle of the name, or an extra byte that confuses the filter is slipped in. The server still gets the whole packet.')}</p>
@@ -76,7 +76,7 @@ export default function How() {
               <div className="ok"><span>{t('2. parça · sunucu birleştirir', 'Part 2 · server joins them')}</span><b>ord.com …</b></div>
             </div>
           </article>
-          <article className="step card rvi">
+          <article className="step card rvi spot">
             <span className="n">03</span>
             <h3>{t('En hızlı yöntem kazanır', 'The fastest method wins')}</h3>
             <p>{t('Yöntemler kademeli yarışla denenir: kesilen yöntemin yerine hemen sıradaki geçer, ilk cevap alan kazanır ve o site için hatırlanır.', 'Methods race in staggered order: when one is cut, the next takes over at once; the first to get an answer wins and is remembered for that site.')}</p>

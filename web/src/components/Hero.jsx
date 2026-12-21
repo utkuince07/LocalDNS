@@ -56,6 +56,18 @@ function Chips({ demo }) {
   ));
 }
 
+// Başlığı kelimelere böler: her kelime kendi maskesinden sırayla yükselir (bkz. site.css HAREKET)
+function words(parts) {
+  let i = 0;
+  const out = [];
+  parts.forEach(([text, grad]) => text.split(' ').forEach((w) => {
+    if (i) out.push(' ');
+    out.push(<span className="w" key={i}><span className={grad ? 'gt' : undefined} style={{ '--i': i }}>{w}</span></span>);
+    i += 1;
+  }));
+  return out;
+}
+
 const TRUST = [
   ['server', t('Sunucu yok', 'No servers')],
   ['user', t('Hesap yok', 'No account')],
@@ -71,7 +83,7 @@ export default function Hero({ demo }) {
           {APP.version
             ? <a className="badge" href="yenilikler.html"><span className="live" aria-hidden="true" /><b>v{APP.version}</b>{' '}{t('yayında: neler değişti', "is out: what's changed")}<Icon name="arrow" size={14} /></a>
             : <span className="badge"><span className="live" aria-hidden="true" />{t('Ücretsiz ve açık kaynak', 'Free and open source')}</span>}
-          <h1>{t(<>Discord'a ve engelli sitelere <span className="gt">VPN'siz</span> bağlan.</>, <>Open Discord and blocked sites <span className="gt">without a VPN</span>.</>)}</h1>
+          <h1>{t(words([["Discord'a ve engelli sitelere"], ["VPN'siz", true], ['bağlan.']]), words([['Open Discord and blocked sites'], ['without a VPN.', true]]))}</h1>
           <p className="lead">{t(<>LocalDNS <strong>kendi cihazında</strong> çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Ücretsizdir.</>,
             <>LocalDNS runs <strong>on your own device</strong>: it finds addresses over encrypted DNS and sends the first packet of each connection in a form your provider's filter can't read. It's free.</>)}</p>
           <DownloadRow />

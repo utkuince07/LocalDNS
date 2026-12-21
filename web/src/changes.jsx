@@ -40,7 +40,7 @@ function Changes() {
       <Nav home={false} />
       <main id="icerik" className="chg-main">
         <div className="container">
-          <div className="sh">
+          <div className="sh rv in">
             <span className="eyb">{t('Sürüm notları', 'Release notes')}</span>
             <h1>{t('Yenilikler', "What's new")}</h1>
             <p className="lead">

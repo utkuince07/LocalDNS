@@ -136,14 +136,14 @@ export default function Install() {
   return (
     <section className="sec" id="kurulum">
       <div className="container">
-        <div className="sh">
+        <div className="sh rv">
           <span className="eyb"><b>05</b>{t('İndir ve kur', 'Download and install')}</span>
           <h2>{t('Bir dakikada', 'Set up in')}{' '}<span className="gt">{t('kur ve bağlan.', 'a minute.')}</span></h2>
           <p className="lead">{t('Hesap gerekmez, ücretsizdir. Düğmeler her zaman son sürümü indirir', 'No account needed, and it\'s free. The buttons always download the latest version')}{APP.version ? ` (v${APP.version}).` : '.'}</p>
         </div>
         <div className="plats rv" role="tablist" aria-label={t('Platform', 'Platform')} onKeyDown={onKey}>
           {PLATFORMS.map((p) => (
-            <div key={p.id} className="plat card rvi" role="tab" id={`ku-t-${p.id}`} aria-controls={`ku-p-${p.id}`} aria-selected={os === p.id}
+            <div key={p.id} className="plat card rvi spot" role="tab" id={`ku-t-${p.id}`} aria-controls={`ku-p-${p.id}`} aria-selected={os === p.id}
               tabIndex={os === p.id ? 0 : -1} onClick={(e) => { if (!e.target.closest('a,button')) choose(p.id); }}
               onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); choose(p.id); } }}>
                             <span className="icn"><Icon name={p.icon} size={20} /></span>
