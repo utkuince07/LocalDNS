@@ -76,17 +76,37 @@ textarea{min-height:110px;resize:vertical}
 .spark{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:10px}
 .spark i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
 .sum{font-size:14px;color:var(--mut)}
+.lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:var(--bg)}
+.lock[hidden]{display:none}
+.lock form{width:min(100%,400px)}
+.lock h2{margin-bottom:6px}
+.lock .err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:10px}
+input[type=password]{width:100%;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 13px;font-size:16px}
 @media(max-width:600px){h1{font-size:23px}.kpi b{font-size:32px}.bar{grid-template-columns:6em 1fr 2.8em}}
 @media(prefers-reduced-motion:no-preference){.bar i i{transition:width .5s}}
 </style>
 </head>
 <body>
+<div class="lock" id="lock">
+  <form class="card" id="lockform" autocomplete="off">
+    <h2 id="locktitle">Panel kilitli</h2>
+    <p class="lead" id="locklead">Bağlanıyor…</p>
+    <div id="lockfields" hidden>
+      <label for="pw1">Şifre</label>
+      <input type="password" id="pw1" autocomplete="current-password">
+      <div id="pw2wrap" hidden><label for="pw2">Şifre (tekrar)</label><input type="password" id="pw2" autocomplete="new-password"></div>
+      <div class="row"><button class="btn" id="lockgo">Aç</button></div>
+      <div class="err" id="lockerr" role="alert"></div>
+    </div>
+  </form>
+</div>
 <header>
   <div class="top">
     <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="5" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M6 7.2c0 4 6 4.5 6 9.6M18 7.2c0 4-6 4.5-6 9.6"/></svg></div>
     <div><h1>LocalDNS yönetim paneli</h1><div class="sub">Sadece sana özel · indirmeler, duyurular, site ve sürümler</div></div>
     <div class="sp"></div>
     <div class="fresh" id="fresh">Bağlanıyor…</div>
+    <button class="btn sec" id="lockbtn" type="button" hidden>Kilitle</button>
   </div>
   <nav aria-label="Bölümler">
     <a href="#durum">Durum</a><a href="#duyuru">Duyuru</a><a href="#site">Site</a><a href="#surum">Sürüm</a><a href="#isler">İşler</a>
@@ -305,15 +325,80 @@ $('sform').addEventListener('submit', (e) => {
 });
 $('rprep').addEventListener('click', () => { $('rnotes').dataset.filled = ''; send('notes', { version: $('rver').value.trim() }, 'Sürüm notları hazırlansın'); });
 
+// ---- şifreli giriş ----
+// Şifrenin kendisi hiçbir yerde saklanmaz: yalnızca tuzlanmış PBKDF2 özeti panel veritabanına yazılır.
+const ITER = 210000;
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function derive(pw, salt, iter) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: iter }, k, 256));
+}
+let lockDoc = null, fails = 0, waitUntil = 0;
+function showLock(mode) {
+  $('lock').hidden = false; $('lockbtn').hidden = true;
+  document.querySelector('header').inert = true; document.querySelector('main').inert = true;
+  $('lockfields').hidden = false; $('lockerr').textContent = ''; $('pw1').value = ''; $('pw2').value = '';
+  const setup = mode === 'setup';
+  $('locktitle').textContent = setup ? 'Panel için şifre belirle' : 'Panel kilitli';
+  $('locklead').textContent = setup ? 'Panel her açıldığında bu şifre sorulacak. En az 6 karakter olsun; bir yere not et.' : 'Devam etmek için şifreni yaz.';
+  $('pw2wrap').hidden = !setup; $('lockgo').textContent = setup ? 'Şifreyi kaydet' : 'Aç';
+  $('pw1').autocomplete = setup ? 'new-password' : 'current-password';
+  $('lockform').dataset.mode = mode; $('pw1').focus();
+}
+function unlock() {
+  $('lock').hidden = true; $('lockbtn').hidden = false;
+  document.querySelector('header').inert = false; document.querySelector('main').inert = false;
+  try { sessionStorage.setItem('ld.unlocked', lockDoc?.hash?.slice(0, 16) || ''); } catch { /* yok */ }
+  startData();
+}
+$('lockbtn').addEventListener('click', () => { try { sessionStorage.removeItem('ld.unlocked'); } catch { /* yok */ } location.reload(); });
+$('lockform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('pw1').value, err = $('lockerr');
+  if (Date.now() < waitUntil) { err.textContent = `Çok fazla yanlış deneme. ${Math.ceil((waitUntil - Date.now()) / 1000)} sn bekle.`; return; }
+  $('lockgo').disabled = true;
+  try {
+    if ($('lockform').dataset.mode === 'setup') {
+      if (pw.length < 6) { err.textContent = 'Şifre en az 6 karakter olmalı.'; return; }
+      if (pw !== $('pw2').value) { err.textContent = 'İki şifre aynı değil.'; return; }
+      const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      lockDoc = { salt, iter: ITER, hash: await derive(pw, salt, ITER), set: new Date().toISOString() };
+      await db.doc('panel/lock').set(lockDoc);
+      unlock();
+    } else {
+      const h = await derive(pw, lockDoc.salt, lockDoc.iter || ITER);
+      if (h === lockDoc.hash) { fails = 0; unlock(); return; }
+      fails++; if (fails >= 5) waitUntil = Date.now() + 30000 * (fails - 4);
+      err.textContent = 'Şifre yanlış.'; $('pw1').select();
+    }
+  } catch (x) { err.textContent = 'Olmadı: ' + (x?.message || x); }
+  finally { $('lockgo').disabled = false; }
+});
+
 // ---- bağlan ----
+let started = false;
+function startData() {
+  if (started) return; started = true;
+  db.doc('panel/config').onSnapshot((s) => { cfg = s.exists ? s.data() : {}; });
+  db.doc('panel/status').onSnapshot((s) => { if (s.exists) { try { renderStatus(JSON.parse(s.data().json)); } catch { banner('Durum bilgisi okunamadı.'); } } else { $('fresh').textContent = 'Henüz durum yok'; $('headsub').textContent = 'Durumu yenile düğmesine bas.'; } }, () => banner('Durum okunamadı.'));
+  db.collection('jobs').orderBy('created', 'desc').limit(30).onSnapshot((q) => renderJobs(q.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+}
+document.querySelector('header').inert = true; document.querySelector('main').inert = true;
 (async () => {
-  const timer = setTimeout(() => banner('Panel verilerine ulaşılamıyor. Sayfayı Claude içinde, kendi hesabınla açtığından emin ol.'), 12000);
+  const fail = () => { $('locklead').textContent = 'Panele ulaşılamıyor. Sayfayı Claude içinde, kendi hesabınla açtığından emin ol.'; };
+  const timer = setTimeout(fail, 12000);
   try { db = await window.claude?.use?.('db'); } catch { db = null; }
   try { mcp = await window.claude?.use?.('mcp'); } catch { mcp = null; }
-  if (!db) { clearTimeout(timer); banner('Panel verilerine ulaşılamıyor. Sayfayı Claude içinde, kendi hesabınla açtığından emin ol.'); $('fresh').textContent = 'Bağlantı yok'; return; }
-  db.doc('panel/config').onSnapshot((s) => { cfg = s.exists ? s.data() : {}; });
-  db.doc('panel/status').onSnapshot((s) => { clearTimeout(timer); if (s.exists) { try { renderStatus(JSON.parse(s.data().json)); } catch { banner('Durum bilgisi okunamadı.'); } } else { $('fresh').textContent = 'Henüz durum yok'; $('headsub').textContent = 'Durumu yenile düğmesine bas.'; } }, () => banner('Durum okunamadı.'));
-  db.collection('jobs').orderBy('created', 'desc').limit(30).onSnapshot((q) => renderJobs(q.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+  if (!db) { clearTimeout(timer); fail(); return; }
+  let first = true;
+  db.doc('panel/lock').onSnapshot((s) => {
+    clearTimeout(timer);
+    lockDoc = s.exists ? s.data() : null;
+    if (!first) return; first = false;
+    let mark = ''; try { mark = sessionStorage.getItem('ld.unlocked') || ''; } catch { /* yok */ }
+    if (lockDoc && mark && mark === lockDoc.hash.slice(0, 16)) unlock();
+    else showLock(lockDoc ? 'login' : 'setup');
+  }, fail);
 })();
 }
 </script>
