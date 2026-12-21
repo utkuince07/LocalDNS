@@ -1,6 +1,6 @@
 /* AÇIK TEMA: sitedeki tema düğmesiyle açılır (<html data-theme="light">); varsayılan koyu, sistem temasına bakılmaz. Uygulamanın kendisini gösteren "ekranlar" (paket sahnesi, uygulama penceresi,
    tepsi menüsü, site testi ve reklam engelleyici kartları, komut kutuları) koyu kalır; sayfanın geri kalanı açık. */
-:root[data-theme="light"]{color-scheme:light;
+:root[data-theme="light"]{color-scheme:dark;scrollbar-color:#b6c0d4 #eef2f8;
     --bg:#f6f8fc;--bg2:#eef2f9;
     --ink:#0b1220;--mut:#465166;
     --ac:#2563eb;--soft:rgb(37 99 235 / 12%);
@@ -10,7 +10,7 @@
     --gtint:rgb(255 255 255 / 55%);
     --gshadow:inset 0 1px 1px rgb(255 255 255 / 95%),0 0 0 1px rgb(15 30 60 / 7%),0 24px 60px -30px rgb(15 30 60 / 35%);
     --amber:#b7791f;}
-[data-theme="light"] body{background:#f6f8fc}
+[data-theme="light"] body{background:#f6f8fc;color-scheme:light}
 [data-theme="light"] .bgfx{background:radial-gradient(120% 80% at 50% 0%,#dfe8fb,#f6f8fc 70%)}
 [data-theme="light"] .bgfx i{opacity:.55}
 [data-theme="light"] .hero h1{background:linear-gradient(180deg,#0b1220 35%,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent}
