@@ -1,6 +1,6 @@
 {
   "_": "Tanıtım videosunun sesli anlatımı (sahne başına). Metinler ses motoru için yazıldı: Türkçede marka ve kısaltmalar okunduğu gibi (Lokal Di En Es, Diskord).",
-  "voices": { "tr": "tr_TR-dfki-medium", "en": "en_US-ryan-high" },
+  "voices": { "_": "yalnızca TTS_ENGINE=piper için", "tr": "tr_TR-dfki-medium", "en": "en_US-ryan-high" },
   "scenes": {
     "intro": {
       "tr": "Lokal Di En Es. Diskord'a ve engelli sitelere, Vi Pi En olmadan bağlan.",

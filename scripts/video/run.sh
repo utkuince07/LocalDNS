@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sitedeki tanıtım videosunu baştan kaydeder: web/public/video/tanitim-{tr,en}.{mp4,webm,jpg}
 # Elle çalışır: bash scripts/video/run.sh [sürüm]. Gerekenler: Go, Node, Python 3, ffmpeg, Playwright (Chromium). Linux'ta.
-# Sesli anlatım: Piper (pip) ve huggingface.co'daki ses modelleri; indirilenler TTS_CACHE'te (varsayılan ~/.cache/localdns-tts) saklanır.
+# Sesli anlatım: Chatterbox (pip) ve huggingface.co'daki modeli; kurulanlar TTS_CACHE'te (varsayılan ~/.cache/localdns-tts).
+# Hazır sesler varsa NARR_DIR=<klasör> (içinde nar-tr, nar-en) ile seslendirme atlanır.
 # Motor deneme kipinde (-dry) ve ayrı portlarda çalışır: sistemin DNS ayarına dokunulmaz.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -14,15 +15,26 @@ cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; pkill
 trap cleanup EXIT
 
 echo "== Seslendirme"
+# TTS_ENGINE=chatterbox (varsayılan, doğal ses) ya da piper (hızlı, daha robotik)
 TTS=${TTS_CACHE:-$HOME/.cache/localdns-tts}
+ENGINE=${TTS_ENGINE:-chatterbox}
 mkdir -p "$TTS"
-[ -x "$TTS/venv/bin/piper" ] || { python3 -m venv "$TTS/venv" && "$TTS/venv/bin/pip" -q install piper-tts; }
-HF=https://huggingface.co/rhasspy/piper-voices/resolve/main
-for v in tr/tr_TR/dfki/medium/tr_TR-dfki-medium en/en_US/ryan/high/en_US-ryan-high; do
-  n=$(basename "$v")
-  [ -s "$TTS/$n.onnx" ] || { curl -fsSL -o "$TTS/$n.onnx" "$HF/$v.onnx" && curl -fsSL -o "$TTS/$n.onnx.json" "$HF/$v.onnx.json"; }
+if [ "$ENGINE" = chatterbox ]; then
+  [ -x "$TTS/cb/bin/python" ] || { python3 -m venv "$TTS/cb" && "$TTS/cb/bin/pip" -q install chatterbox-tts faster-whisper "av>=14" "setuptools<81"; }
+  PY="$TTS/cb/bin/python"
+else
+  [ -x "$TTS/venv/bin/piper" ] || { python3 -m venv "$TTS/venv" && "$TTS/venv/bin/pip" -q install piper-tts; }
+  HF=https://huggingface.co/rhasspy/piper-voices/resolve/main
+  for v in tr/tr_TR/dfki/medium/tr_TR-dfki-medium en/en_US/ryan/high/en_US-ryan-high; do
+    n=$(basename "$v")
+    [ -s "$TTS/$n.onnx" ] || { curl -fsSL -o "$TTS/$n.onnx" "$HF/$v.onnx" && curl -fsSL -o "$TTS/$n.onnx.json" "$HF/$v.onnx.json"; }
+  done
+  PY=python3
+fi
+for L in tr en; do
+  if [ -n "${NARR_DIR:-}" ] && [ -s "$NARR_DIR/nar-$L/durations.json" ]; then cp -r "$NARR_DIR/nar-$L" "$WORK/"; continue; fi
+  TTS_ENGINE=$ENGINE PIPER="$TTS/venv/bin/piper" HF_HUB_DISABLE_XET=1 "$PY" "$ROOT/scripts/video/tts.py" "$L" "$TTS" "$WORK/nar-$L"
 done
-for L in tr en; do PIPER="$TTS/venv/bin/piper" python3 "$ROOT/scripts/video/tts.py" "$L" "$TTS" "$WORK/nar-$L"; done
 
 echo "== Motor ($VERSION, deneme kipi)"
 (cd "$ROOT" && CGO_ENABLED=0 go build -ldflags "-X main.appVersion=$VERSION" -o "$WORK/localdns" .)
