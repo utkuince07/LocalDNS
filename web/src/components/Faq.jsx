@@ -1,41 +1,28 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icons.jsx';
-import { APP, FAQ } from '../data.js';
+import { FAQ } from '../data.js';
 import { t } from '../i18n.js';
 
-// İlk açık soru: #smartscreen gibi bir bağlantıyla ya da başka sayfadaki aramadan gelindiyse o soru
-function initialOpen() {
-  const i = FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
-  if (i >= 0) return i;
-  try {
-    const k = sessionStorage.getItem('ld.faq');
-    if (k != null) return Number(k);
-  } catch { /* gizli pencere */ }
-  return 0;
-}
-
 export default function Faq() {
-  const [open, setOpen] = useState(initialOpen);
+  const [open, setOpen] = useState(0);
+  // #smartscreen gibi bir bağlantıyla gelinirse o soru açılır
   useEffect(() => {
-    try { sessionStorage.removeItem('ld.faq'); } catch { /* gizli pencere */ }
-    const fromHash = () => {
+    const go = () => {
       const i = FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
       if (i >= 0) setOpen(i);
     };
-    const fromSearch = (e) => setOpen(e.detail); // sitedeki aramadan
-    window.addEventListener('hashchange', fromHash);
-    window.addEventListener('ld:faq', fromSearch);
-    return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('ld:faq', fromSearch); };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
   }, []);
   return (
-    <section className="sec alt" id="sss">
-      <div className="container">
-        <div className="sh rv">
-          <span className="eyb"><b>06</b>{t('SSS', 'FAQ')}</span>
-          <h2>{t('Sık sorulan', 'Frequently asked')}{' '}<span className="gt">{t('sorular', 'questions')}</span></h2>
-          <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
+    <section className="band" id="sss">
+      <div className="wrap faq">
+        <div>
+          <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
+          <p className="lead mt">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
         </div>
-        <div className="faqw rvs">
+        <div className="acc">
           {FAQ.map((f, i) => {
             const isOpen = open === i;
             return (
@@ -51,10 +38,6 @@ export default function Faq() {
               </div>
             );
           })}
-          <div className="help">
-            {APP.discuss && <a className="btn btn-g" href={APP.discuss}><Icon name="chat" size={18} />{t('Soru sor', 'Ask a question')}</a>}
-            {APP.issue && <a className="btn btn-g" href={APP.issue}><Icon name="bug" size={18} />{t('Sorun bildir', 'Report a problem')}</a>}
-          </div>
         </div>
       </div>
     </section>

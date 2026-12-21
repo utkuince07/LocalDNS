@@ -1,0 +1,60 @@
+/* AÇIK TEMA: sitedeki tema düğmesiyle açılır (<html data-theme="light">); varsayılan koyu, sistem temasına bakılmaz. Uygulamanın kendisini gösteren "ekranlar" (paket sahnesi, uygulama penceresi,
+   tepsi menüsü, site testi ve reklam engelleyici kartları, komut kutuları) koyu kalır; sayfanın geri kalanı açık. */
+:root[data-theme="light"]{color-scheme:light;
+    --bg:#f6f8fc;--bg2:#eef2f9;
+    --ink:#0b1220;--mut:#465166;
+    --ac:#2563eb;--soft:rgb(37 99 235 / 12%);
+    --line:rgb(15 30 60 / 12%);
+    --card:rgb(255 255 255 / 55%);--card2:rgb(255 255 255 / 70%);
+    --gfill:linear-gradient(160deg,rgb(255 255 255 / 82%),rgb(255 255 255 / 50%) 55%,rgb(255 255 255 / 62%));
+    --gtint:rgb(255 255 255 / 55%);
+    --gshadow:inset 0 1px 1px rgb(255 255 255 / 95%),0 0 0 1px rgb(15 30 60 / 7%),0 24px 60px -30px rgb(15 30 60 / 35%);
+    --amber:#b7791f;}
+[data-theme="light"] body{background:#f6f8fc}
+[data-theme="light"] .bgfx{background:radial-gradient(120% 80% at 50% 0%,#dfe8fb,#f6f8fc 70%)}
+[data-theme="light"] .bgfx i{opacity:.55}
+[data-theme="light"] .hero h1{background:linear-gradient(180deg,#0b1220 35%,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] /* koyu kalan ekranlar: kendi renkleri */
+  .scene,[data-theme="light"] .app,[data-theme="light"] .tray,[data-theme="light"] .tcard,[data-theme="light"] .adcard,[data-theme="light"] .code{--bg:#060a14;--ink:#eef2fb;--mut:#a3aec4;--ac:#4d94ff;--line:rgb(255 255 255 / 11%);--amber:#f5b041;
+    --gfill:linear-gradient(160deg,rgb(255 255 255 / 11.5%),rgb(255 255 255 / 3.5%) 55%,rgb(255 255 255 / 6%));
+    --gshadow:inset 0 1px 1px rgb(255 255 255 / 22%),0 30px 70px -28px rgb(15 30 60 / 55%);
+
+    color:var(--ink);}
+[data-theme="light"] .scene,[data-theme="light"] .tcard,[data-theme="light"] .adcard{--gtint:rgb(6 13 31 / 92%)}
+[data-theme="light"] .code{--gtint:rgb(4 9 22 / 94%)}
+[data-theme="light"] .hstage .app,[data-theme="light"] .dstage .app{box-shadow:0 40px 90px -24px rgb(15 30 60 / 45%),0 0 0 1px rgb(15 30 60 / 10%)}
+[data-theme="light"] .hstage::before{background:radial-gradient(closest-side,rgb(37 99 235 / 22%),transparent)}
+[data-theme="light"] /* cam kenarları açık zeminde az görünür: hafif koyu kontur */
+  .nav{--gtint:rgb(255 255 255 / 55%)}
+[data-theme="light"] .links a.on{background:rgb(15 30 60 / 7%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%)}
+[data-theme="light"] .mmenu a{border-bottom-color:rgb(15 30 60 / 8%)}
+[data-theme="light"] .btn.ghost,[data-theme="light"] .btn.dark{color:var(--ink);background:var(--gfill),rgb(255 255 255 / 35%)}
+[data-theme="light"] .btn.ghost:hover,[data-theme="light"] .btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -16px rgb(15 30 60 / 35%)}
+[data-theme="light"] .btn{box-shadow:inset 0 1px 1px rgb(255 255 255 / 75%),inset 0 -3px 8px rgb(3 17 43 / 20%),0 10px 26px -10px rgb(37 99 235 / 60%)}
+[data-theme="light"] .band.tint{background:linear-gradient(180deg,rgb(255 255 255 / 55%),rgb(255 255 255 / 30%));border-block:1px solid rgb(15 30 60 / 7%)}
+[data-theme="light"] .lift:hover{box-shadow:var(--gshadow),0 30px 60px -30px rgb(37 99 235 / 45%)}
+[data-theme="light"] /* nasıl çalışır kartları */
+  .dnsv div{border-color:rgb(15 30 60 / 8%)}
+[data-theme="light"] .dnsv .bad{background:rgb(255 122 92 / 14%);color:#9a3214}
+[data-theme="light"] .dnsv .ok{background:rgb(37 99 235 / 12%);color:#051d54}
+[data-theme="light"] .dnsv .mid{background:rgb(15 30 60 / 6%);color:var(--ink)}
+[data-theme="light"] .dnsv .mid small{color:var(--mut)}
+[data-theme="light"] /* tek düğme kartları */
+  .mode.m-discord{background:linear-gradient(160deg,rgb(77 148 255 / 45%),rgb(77 148 255 / 18%) 60%,rgb(56 140 248 / 12%)),rgb(255 255 255 / 40%)}
+[data-theme="light"] .m-discord .ml{color:#0b193b}
+[data-theme="light"] .m-discord li .ico{color:#2563eb}
+[data-theme="light"] .mic{background:rgb(255 255 255 / 60%);box-shadow:inset 0 1px 1px #fff,0 0 0 1px rgb(15 30 60 / 6%)}
+[data-theme="light"] .m-discord .mic{background:rgb(255 255 255 / 55%)}
+[data-theme="light"] .cic{background:rgb(37 99 235 / 12%);box-shadow:inset 0 1px 1px rgb(255 255 255 / 80%)}
+[data-theme="light"] .trust li{background:rgb(0 0 0 / 3%);box-shadow:inset 0 0 0 1px rgb(0 0 0 / 10%)}
+[data-theme="light"] .ssnote kbd{background:#fff;box-shadow:inset 0 0 0 1px rgb(0 0 0 / 14%)}
+[data-theme="light"] .ssnote{background:rgb(245 176 65 / 14%);box-shadow:inset 0 0 0 1px rgb(183 121 31 / 25%)}
+[data-theme="light"] .qa.open{box-shadow:var(--gshadow),0 0 0 1px rgb(37 99 235 / 35%)}
+[data-theme="light"] .note{--gtint:rgb(37 99 235 / 10%)}
+[data-theme="light"] .tcard .seg,[data-theme="light"] .tcard .tin span{--gtint:rgb(0 0 0 / 28%);--gfill:linear-gradient(160deg,rgb(255 255 255 / 8%),rgb(255 255 255 / 3%))}
+[data-theme="light"] .tcard .seg button{color:#a3aec4}
+[data-theme="light"] /* son çağrı ve alt bilgi */
+  .ctain{background:linear-gradient(120deg,rgb(77 148 255 / 42%),rgb(56 140 248 / 18%) 60%,rgb(139 92 246 / 14%)),rgb(255 255 255 / 40%)}
+[data-theme="light"] .cta h2{color:var(--ink)}
+[data-theme="light"] .cta p{color:#1d2b4b}
+[data-theme="light"] .foot{border-top-color:rgb(15 30 60 / 10%);background:rgb(255 255 255 / 45%)}

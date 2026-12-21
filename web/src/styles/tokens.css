@@ -1,0 +1,31 @@
+/* VOICE   ürün sitesi; kendinden emin, teknik ama sade. Okuyan: Türkiye'de Discord'a ve engelli sitelere girmek isteyen kullanıcı
+   IDEA    bir ağ izi: sayfa, bağlantının ilk paketinin sağlayıcının filtresinden nasıl geçtiğini gösterir
+   PICTURE hero'da tam genişlikte paket sahnesi: bilgisayar → filtre → sunucu; ClientHello bölünür ya da kesilir
+   COLOUR  gece laciverti zemin #060a14, uygulamanın mavisi #4d94ff (çalışan yol), mercan #ff7a5c (engel), açık mavi kâğıt bandı
+   TYPE    Inter (başlıklar 700, metin 400-600); paket baytları JetBrains Mono
+   LAYOUT  dizüstü: başlık solda, açıklama ve indirme sağda, altında tam genişlik sahne; telefon: başlık, indirme, sahne alt alta */
+:root{
+  color-scheme:dark;
+  --bg:#060a14;
+  --bg2:#080d1a;
+  --deep:#0a152e;
+  --card:#0c1322;
+  --card2:#111a2d;
+  --line:#1d2946;
+  --ink:#eef2fb;
+  --mut:#a3aec4;
+  --ac:#4d94ff;
+  --acbg:#2f74f0;
+  --acink:#fff;
+  --soft:#4d94ff1f;
+  --coral:#ff7a5c;
+  --bad:#ff7a5c;
+  --paper:#e8eef9;
+  --pink:#071026;
+  --pmut:#3e4860;
+  --amber:#f5b041;
+  --r:18px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --disp:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+}

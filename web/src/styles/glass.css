@@ -1,0 +1,154 @@
+/* LIQUID GLASS
+   Sayfanın arkasında yavaşça akan renk lekeleri (.bgfx) var; her kart, düğme ve menü
+   bu lekeleri bulanıklaştırıp büken buzlu bir cam. Camın kenarı ışığı yakalar (::before),
+   imleç üstündeyken ışık imleci izler (::after, Backdrop.jsx --mx/--my verir). */
+:root{
+  --gfill:linear-gradient(160deg,rgb(255 255 255 / 11.5%),rgb(255 255 255 / 3.5%) 55%,rgb(255 255 255 / 6%));
+  --gtint:rgb(6 12 28 / 62%);
+  --gblur:blur(24px) saturate(185%);
+  --gshadow:inset 0 1px 1px rgb(255 255 255 / 22%),inset 0 -14px 30px -18px rgb(255 255 255 / 12%),0 30px 70px -28px rgb(0 0 0 / 70%);
+  --line:rgb(255 255 255 / 11%);
+  --card:rgb(255 255 255 / 6%);
+  --card2:rgb(255 255 255 / 9%);
+  --soft:rgb(77 148 255 / 14%);
+}
+body{background:#040914}
+
+/* arka plan: duran renk lekeleri (kendi kendine akmaz: boşta hiçbir şey yeniden çizilmez) */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#07112a,#040914 70%)}
+.bgfx i{position:absolute;border-radius:50%}
+.bgfx .b1{width:62vmax;height:62vmax;left:-14vmax;top:-18vmax;background:radial-gradient(closest-side,rgb(77 148 255 / 55%),rgb(77 148 255 / 0%))}
+.bgfx .b2{width:54vmax;height:54vmax;right:-16vmax;top:6vmax;background:radial-gradient(closest-side,rgb(56 140 248 / 42%),rgb(56 140 248 / 0%))}
+.bgfx .b3{width:48vmax;height:48vmax;left:18vmax;bottom:-22vmax;background:radial-gradient(closest-side,rgb(139 92 246 / 34%),rgb(139 92 246 / 0%))}
+.bgfx .b4{width:26vmax;height:26vmax;right:14vmax;bottom:4vmax;background:radial-gradient(closest-side,rgb(255 122 92 / 26%),rgb(255 122 92 / 0%))}
+
+/* bantlar şeffaf: arka plan her yerde görünsün */
+.hero,.alt,.deep,.paper,.cta,.band{background:transparent}
+
+/* ---- cam yüzey ---- */
+.scene,.hcard,.card,.inst li,.andr,.qa,.tcard,.mode,.ctain,.nav,.sseg,.seg,.read,.sic,.burger,.code,.note,.btn.ghost,.btn.dark,.tin span,.gl{
+  position:relative;
+  background:var(--gfill),var(--gtint);
+  -webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);
+  border:1px solid transparent;
+  box-shadow:var(--gshadow);
+}
+.read{position:absolute;border-radius:16px;--gtint:rgb(4 9 20 / 60%)}
+.st .sic{position:relative}
+
+/* ışığı yakalayan kenar */
+.scene::before,.hcard::before,.card::before,.inst li::before,.andr::before,.qa::before,.tcard::before,.mode::before,.ctain::before,.nav::before,.sseg::before,.seg::before,.read::before,.sic::before,.burger::before,.code::before,.btn::before,.gl::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(150deg,rgb(255 255 255 / 60%),rgb(255 255 255 / 12%) 28%,rgb(255 255 255 / 0%) 52%,rgb(255 255 255 / 8%) 72%,rgb(255 255 255 / 38%));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+
+/* imleci izleyen yansıma */
+.scene::after,.hcard::after,.card::after,.inst li::after,.andr::after,.qa::after,.tcard::after,.mode::after,.ctain::after,.btn::after,.gl::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgb(255 255 255 / 12%),transparent 60%);
+}
+.btn::after{background:radial-gradient(120px circle at var(--mx,50%) var(--my,0%),rgb(255 255 255 / 35%),transparent 70%)}
+.lit-on::after{opacity:1}
+
+/* hafif yükselen kartlar */
+.lift{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.lift:hover{transform:translateY(-4px);border-color:transparent;box-shadow:var(--gshadow),0 40px 80px -30px rgb(77 148 255 / 35%)}
+
+/* ---- menü: yüzen cam hap ---- */
+.nav{--gtint:rgb(4 9 22 / 55%);--gblur:blur(28px) saturate(190%);position:sticky;top:12px;margin:12px auto 0;width:min(1240px,calc(100% - 24px));border-radius:22px;border-bottom:1px solid transparent}
+.navin{padding:10px 10px 10px 18px}
+.links a.on{background:rgb(255 255 255 / 10%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 20%)}
+.burger{border-radius:14px}
+.mmenu{padding:4px 18px 14px}
+.mmenu a{border-bottom-color:rgb(255 255 255 / 8%)}
+
+/* ---- düğmeler: sıvı damla ---- */
+.btn{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#8ab8ff,#4d94ff 55%,#1f4fbf);color:#030d24;
+  box-shadow:inset 0 1px 1px rgb(255 255 255 / 75%),inset 0 -3px 8px rgb(3 17 43 / 25%),0 10px 30px -8px rgb(77 148 255 / 70%)}
+.btn::before{background:linear-gradient(180deg,rgb(255 255 255 / 90%),rgb(255 255 255 / 10%) 40%,rgb(255 255 255 / 0%) 60%,rgb(255 255 255 / 45%))}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:inset 0 1px 1px rgb(255 255 255 / 80%),inset 0 -3px 8px rgb(3 17 43 / 25%),0 16px 40px -8px rgb(77 148 255 / 85%)}
+.btn:active{transform:scale(.97)}
+.btn.ghost,.btn.dark{color:var(--ink);background:var(--gfill),rgb(5 11 24 / 30%)}
+.btn.ghost:hover,.btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -12px rgb(0 0 0 / 60%)}
+.btn.ghost::before,.btn.dark::before{background:linear-gradient(150deg,rgb(255 255 255 / 60%),rgb(255 255 255 / 10%) 35%,rgb(255 255 255 / 0%) 55%,rgb(255 255 255 / 35%))}
+.logo{background:linear-gradient(135deg,#5aa9ff,#5b4cf0);color:#fff;box-shadow:inset 0 1px 1px rgb(255 255 255 / 45%),0 6px 18px -4px rgb(77 148 255 / 70%)}
+.num{background:linear-gradient(180deg,#8ab8ff,#4d94ff);box-shadow:inset 0 1px 1px rgb(255 255 255 / 70%),0 6px 18px -6px rgb(77 148 255 / 80%)}
+
+/* seçiciler: içindeki seçili düğme sıvı bir damla gibi */
+.sseg,.seg{border-radius:16px;padding:5px}
+.sseg button,.seg button{position:relative;border-radius:12px;transition:background .3s var(--ease),color .3s,box-shadow .3s var(--ease)}
+.sseg button.on,.seg button.on{background:linear-gradient(180deg,#8ab8ff,#4d94ff);color:#030d24;box-shadow:inset 0 1px 1px rgb(255 255 255 / 75%),inset 0 -2px 6px rgb(3 17 43 / 20%),0 6px 18px -6px rgb(77 148 255 / 80%)}
+.sseg button:first-child.on{background:linear-gradient(180deg,#ffa58e,#ff7a5c);color:#2b0a02;box-shadow:inset 0 1px 1px rgb(255 255 255 / 70%),0 6px 18px -6px rgb(255 122 92 / 80%)}
+
+/* ---- hero ---- */
+.hero h1{background:linear-gradient(180deg,#fff 30%,#a9beef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scene{border-radius:30px;--gtint:rgb(5 11 24 / 50%)}
+.track{background-color:rgb(0 0 0 / 18%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%),inset 0 0 0 1px rgb(255 255 255 / 5%)}
+.read.bad{box-shadow:var(--gshadow),0 0 0 1px rgb(255 122 92 / 45%)}
+.sic{border-radius:20px}
+.st.right.lit .sic{background:linear-gradient(180deg,#8ab8ff,#4d94ff);box-shadow:inset 0 1px 1px rgb(255 255 255 / 70%),0 0 0 8px rgb(77 148 255 / 12%),0 12px 40px rgb(77 148 255 / 45%)}
+.wall{background:linear-gradient(90deg,rgb(255 255 255 / 18%),rgb(255 255 255 / 4%) 45%,rgb(255 255 255 / 14%)),rgb(120 132 160 / 18%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgb(255 255 255 / 40%),0 0 0 1px rgb(255 255 255 / 14%);border-radius:11px 11px 0 0}
+.c{box-shadow:inset 0 1px 1px rgb(255 255 255 / 60%),0 8px 20px -6px rgb(0 0 0 / 60%);background:linear-gradient(180deg,#8ab8ff,#4d94ff)}
+.c.x{background:rgb(6 11 24 / 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* ---- nasıl çalışır: kâğıt yerine cam ---- */
+.paper{color:var(--ink)}
+.paper .lead,.paper p{color:var(--mut)}
+.hcard{border-radius:24px;gap:10px}
+.dnsv div{border:1px solid rgb(255 255 255 / 8%)}
+.dnsv .bad{background:rgb(255 122 92 / 13%);color:#ffb7a5}
+.dnsv .ok{background:rgb(77 148 255 / 13%);color:#a9bff3}
+.dnsv .mid{background:rgb(255 255 255 / 6%);color:var(--ink)}
+.dnsv .mid small{color:var(--mut)}
+
+/* ---- modlar ---- */
+.mode{border-radius:28px}
+.mode.m-discord{--gtint:rgb(20 50 120 / 35%);background:linear-gradient(160deg,rgb(77 148 255 / 42%),rgb(77 148 255 / 12%) 60%,rgb(56 140 248 / 14%)),var(--gtint);color:var(--ink);border-color:transparent}
+.m-discord .ml{color:#dbe7ff}
+.m-discord li .ico{color:#8ab8ff}
+.mic{background:rgb(255 255 255 / 10%);box-shadow:inset 0 1px 1px rgb(255 255 255 / 25%)}
+.m-discord .mic{background:rgb(255 255 255 / 16%)}
+
+/* ---- diğer kartlar ---- */
+.tcard{border-radius:26px}
+.tin span{border-radius:14px;--gtint:rgb(0 0 0 / 25%)}
+.tin b{background:linear-gradient(180deg,#8ab8ff,#4d94ff);color:#030d24;box-shadow:inset 0 1px 1px rgb(255 255 255 / 70%)}
+.card,.inst li,.andr{border-radius:24px}
+.cic{background:rgb(77 148 255 / 14%);box-shadow:inset 0 1px 1px rgb(255 255 255 / 20%)}
+.qa{border-radius:20px}
+.qa.open{border-color:transparent;box-shadow:var(--gshadow),0 0 0 1px rgb(77 148 255 / 35%)}
+.code{border-radius:16px;--gtint:rgb(0 4 12 / 55%)}
+.chead{background:rgb(255 255 255 / 4%)}
+.chead button{background:rgb(255 255 255 / 8%);border-color:rgb(255 255 255 / 14%)}
+.note{border-radius:16px;--gtint:rgb(20 50 120 / 25%)}
+
+.dstage::before{background:radial-gradient(closest-side,rgb(77 148 255 / 28%),transparent)}
+.dstage .app{box-shadow:0 50px 100px -20px rgb(0 0 0 / 80%),0 0 0 1px rgb(255 255 255 / 10%)}
+
+/* ---- çağrı: renkli cam pano ---- */
+.ctain{padding:clamp(28px,4vw,56px);border-radius:34px;--gtint:rgb(20 50 120 / 30%);background:linear-gradient(120deg,rgb(77 148 255 / 40%),rgb(56 140 248 / 22%) 60%,rgb(139 92 246 / 20%)),var(--gtint);color:var(--ink)}
+.cta h2{color:#fff}
+.cta p{color:#dbe7ff}
+.foot{border-top:1px solid rgb(255 255 255 / 8%);background:rgb(2 5 13 / 70%)}
+
+/* akıcılık: büyük yüzeyler arka plan bulanıklaştırmasız (biraz daha koyu cam);
+   bulanıklaştırma yalnızca menü, sekmeler ve küçük öğelerde */
+.scene,.hcard,.card,.inst li,.andr,.qa,.tcard,.mode,.ctain,.code,.note,.gl{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* görünmeyen bölümlerdeki sürekli canlandırmalar (paket sahnesi, demo penceresi) durur */
+.off .scene *,.off .scene *::before,.off .scene *::after,.off .app *,.off .app *::before,.off .app *::after{animation-play-state:paused!important}
+
+/* cam desteği yoksa ya da kullanıcı şeffaflığı azaltmak istiyorsa: düz, okunaklı yüzeyler */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--gtint:rgb(8 16 36 / 92%)}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root{--gtint:rgb(8 16 36 / 96%)}
+  .bgfx i{opacity:.4}
+}
+@media(width <=600px){
+  .nav{top:8px;margin-top:8px;width:calc(100% - 16px);border-radius:18px}
+  .bgfx .b1{width:90vmax;height:90vmax}
+}

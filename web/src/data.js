@@ -43,10 +43,11 @@ export function goInstall(os) {
 }
 
 export const NAV = [
-  { id: 'ozellikler', label: t('Özellikler', "Features") },
   { id: 'nasil', label: t('Nasıl çalışır', "How it works") },
-  { id: 'neden', label: t('Neden LocalDNS', "Why LocalDNS") },
-  { id: 'seffaflik', label: t('Gizlilik', "Privacy") },
+  { id: 'uygulama', label: t('Uygulama', "App") },
+  { id: 'ozellikler', label: t('Özellikler', "Features") },
+  { id: 'seffaflik', label: t('Şeffaflık', "Transparency") },
+  { id: 'kurulum', label: t('Kurulum', "Install") },
   { id: 'sss', label: t('SSS', "FAQ") },
 ];
 
