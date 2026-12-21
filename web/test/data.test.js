@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { APP, FAQ, FEATURES, FEAT_CATS, NAV, myDownload } from '../src/data.js';
+import { parseNotes } from '../src/notes.js';
+
+const UA = {
+  win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36',
+  android: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36',
+  linux: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36',
+  linuxArm: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36',
+  mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17 Safari/605.1.15',
+  iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+};
+
+describe('myDownload: cihaza göre indirme', () => {
+  it.each([
+    ['win', 'windows', APP.setup],
+    ['android', 'android', APP.apk],
+    ['linux', 'linux', APP.linux],
+    ['linuxArm', 'linux', APP.linuxArm],
+    ['mac', 'mac', APP.mac],
+    ['iphone', 'ios', '#kurulum'],
+  ])('%s → %s', (ua, os, href) => {
+    const d = myDownload(UA[ua]);
+    expect(d.os).toBe(os);
+    expect(d.href).toBe(href);
+  });
+  it('indirme adresleri GitHub sürümlerinden', () => {
+    for (const k of ['setup', 'apk', 'linux', 'mac']) expect(APP[k]).toMatch(/^https:\/\/github\.com\/utkuince07\/LocalDNS\/releases\/latest\/download\//);
+  });
+});
+
+describe('site verisi', () => {
+  it('menüdeki her bölümün kimliği tek', () => {
+    expect(new Set(NAV.map((n) => n.id)).size).toBe(NAV.length);
+  });
+  it('her özellik var olan bir gruba ait ve başlıklar tek', () => {
+    const cats = new Set(FEAT_CATS.map((c) => c.id));
+    for (const f of FEATURES) expect(cats.has(f.cat)).toBe(true);
+    expect(new Set(FEATURES.map((f) => f.title)).size).toBe(FEATURES.length);
+  });
+  it('her sorunun cevabı var', () => {
+    for (const f of FAQ) expect(f.a.length).toBeGreaterThan(10);
+  });
+});
+
+describe('parseNotes: sürüm notları', () => {
+  it('yalnızca kullanıcıyı ilgilendiren maddeleri alır', () => {
+    const body = ['## Yenilikler', '- yeni renk paleti (#12)', '* Simge rengi seçilebilir', '- CI: derleme hızlandı', '- Site: arama', 'düz satır'].join('\r\n');
+    expect(parseNotes(body)).toEqual(['Yeni renk paleti', 'Simge rengi seçilebilir']);
+  });
+  it('Türkçe büyük harf kuralı: i → İ', () => {
+    expect(parseNotes('- ilk madde')).toEqual(['İlk madde']);
+  });
+});

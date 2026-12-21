@@ -1,0 +1,30 @@
+/* ---- hareket: kaydırmaya bağlı ilerleme çubuğu, görünürken beliren içerik, dairesel tema geçişi ----
+   Hepsi tarayıcının birleştirici iş parçacığında çalışır (JavaScript yok, yalnızca opacity / transform / translate).
+   Desteklemeyen tarayıcıda içerik olduğu gibi görünür; "hareketi azalt" seçiliyse hiçbiri çalışmaz. */
+
+/* sayfanın neresinde olduğunu gösteren ince çubuk */
+.sprog{position:fixed;top:0;left:0;right:0;z-index:70;height:2px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ac),#8b5cf6);display:none}
+
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:scroll()){
+    .sprog{display:block;animation:sgrow linear both;animation-timeline:scroll(root block)}
+    @keyframes sgrow{to{transform:scaleX(1)}}
+
+    /* bölüm başlıkları, kartlar ve sorular ekrana girerken yukarı süzülerek belirir.
+       translate (transform değil) kullanılır: kartların fareyle yükselmesi (transform) bozulmaz. */
+    main .band:not(.hero) :is(h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa),
+    main .band:not(.hero) .grid3:not(.fgrid)>*{
+      animation:srise linear both;animation-timeline:view();animation-range:entry 0% entry 55%;
+    }
+    @keyframes srise{from{opacity:0;translate:0 28px}}
+  }
+
+  /* tema değişirken yeni tema düğmeden dairesel olarak yayılır (View Transitions) */
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  .vt-theme::view-transition-new(root){animation:sreveal .5s cubic-bezier(.4,0,.2,1)}
+  @keyframes sreveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,0%))}to{clip-path:circle(var(--vr,150vmax) at var(--vx,50%) var(--vy,0%))}}
+}
+
+/* tema düğmesi: iki simge de çizilir, görünen temaya göre biri gizlenir (geçiş anında doğru simge görünür) */
+.thi-moon,[data-theme="light"] .thi-sun{display:none}
+[data-theme="light"] .thi-moon{display:block}

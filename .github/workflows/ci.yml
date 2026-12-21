@@ -164,4 +164,6 @@ jobs:
       - run: npm ci
       - name: Kod denetimi (ESLint + Stylelint)
         run: npm run lint
+      - name: Birim testleri (Vitest)
+        run: npm test
       - run: npm run build

@@ -4,7 +4,9 @@ import { createRoot } from 'react-dom/client';
 import Backdrop from './components/Backdrop.jsx';
 import Footer from './components/Footer.jsx';
 import Icon from './components/Icons.jsx';
+import Search from './components/Search.jsx';
 import { APP } from './data.js';
+import { parseNotes } from './notes.js';
 import { LANGS, lang, locale, setLang, t } from './i18n.js';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/400.css';
@@ -15,16 +17,8 @@ import './styles/base.css';
 import './styles/sections.css';
 import './styles/glass.css';
 import './styles/light.css';
-
-// Kullanıcıyı ilgilendirmeyen satırlar (paket, CI, site, belge) gösterilmez
-const SKIP = /^(Paketler|CI|E2E|README|MSIX|Site|Web sitesi|Belgeler|Kod imza|Sürüm:|Testler|Merge)\b/i;
-
-export function parseNotes(body) {
-  return body.split(/\r?\n/)
-    .map((l) => l.match(/^\s*[-*]\s+(.+)$/)?.[1]?.trim())
-    .filter((l) => l && !SKIP.test(l))
-    .map((l) => l.replace(/\s*\(#\d+\)$/, '').replace(/^./, (c) => c.toLocaleUpperCase('tr')));
-}
+import './styles/search.css';
+import './styles/motion.css';
 
 const REL = (import.meta.env.VITE_RELEASES || []).map((r) => ({ ...r, items: parseNotes(r.body) }));
 const RELEASES_URL = APP.github ? `${APP.github}/releases` : '';
@@ -43,6 +37,7 @@ function Changes() {
         <div className="wrap navin">
           <a className="brand" href="./"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
           <div className="links"><a href="./">{t('Ana sayfa', 'Home')}</a><a href="./#kurulum">{t('Kurulum', 'Install')}</a></div>
+          <Search home={false} />
           <button className="themeb langb" onClick={() => setLang(other[0])} lang={other[0]}
             aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
             <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>

@@ -245,6 +245,7 @@ go test ./...             # engine tests
 go test -tags e2e -run E2E -v .   # Windows, as administrator: real connect / disconnect test
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emulator (adb): connect / disconnect test
 cd web && npm ci && npm run dev   # website
+cd web && npm run lint && npm test   # website: ESLint + Stylelint checks, unit tests (Vitest)
 ```
 
 | Path | Contents |

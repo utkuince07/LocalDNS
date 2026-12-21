@@ -3,10 +3,16 @@ import Icon from './Icons.jsx';
 import PTabs from './PTabs.jsx';
 import { FEATURES, FEAT_CATS } from '../data.js';
 import { t } from '../i18n.js';
+import { useWindowEvent } from '../hooks.js';
 
 // Ayarlardaki diğer özellikler: dört gruba ayrılmış, hepsi isteğe bağlı
 export default function Features() {
   const [cat, setCat] = useState(FEAT_CATS[0].id);
+  // arama bir özelliği seçince onun sekmesi açılır
+  useWindowEvent('ld:feat', (e) => {
+    const f = FEATURES.find((x) => x.title === e.detail);
+    if (f) setCat(f.cat);
+  });
   const tabs = FEAT_CATS.map((c) => ({ ...c, count: FEATURES.filter((f) => f.cat === c.id).length }));
   return (
     <section className="band tint" id="ozellikler">

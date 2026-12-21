@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icons.jsx';
 import PTabs from './PTabs.jsx';
 import { t } from '../i18n.js';
+import { useWindowEvent } from '../hooks.js';
 import { APP, ANDROID_INSTALL, BREW_CMD, INSTALL, INSTALL_CMD, LINUX_INSTALL, MAC_INSTALL, REQS, myDownload } from '../data.js';
 
 const PLATFORMS = [
@@ -74,11 +75,7 @@ export default function Install() {
   const mine = myDownload().os;
   const [os, setOs] = useState(PLATFORMS.some((p) => p.id === mine) ? mine : 'windows');
   // Üstteki Linux/macOS düğmeleri ve menüdeki İndir buradaki sekmeyi seçer
-  useEffect(() => {
-    const on = (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); };
-    window.addEventListener('ld:os', on);
-    return () => window.removeEventListener('ld:os', on);
-  }, []);
+  useWindowEvent('ld:os', (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); });
   return (
     <section className="band tint" id="kurulum">
       <div className="wrap">

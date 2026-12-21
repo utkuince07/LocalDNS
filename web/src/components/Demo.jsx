@@ -1,5 +1,6 @@
 import Icon from './Icons.jsx';
 import TrayMenu from './TrayMenu.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import { MODES } from '../data.js';
 import { t } from '../i18n.js';
 
@@ -30,7 +31,7 @@ export default function Demo({ demo }) {
         </div>
         <div className="approw">
           <dl className="facts">{FACTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-          <div className="dstage"><TrayMenu demo={demo} /></div>
+          <div className="dstage"><ErrorBoundary><TrayMenu demo={demo} /></ErrorBoundary></div>
         </div>
       </div>
     </section>

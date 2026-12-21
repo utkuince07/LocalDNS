@@ -1,4 +1,5 @@
 import AppDemo from './AppDemo.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import DownloadButtons from './DownloadButtons.jsx';
 import Icon from './Icons.jsx';
 import { APP, myDownload } from '../data.js';
@@ -30,7 +31,7 @@ export default function Hero({ demo }) {
           <span className="meta">{APP.os} · {APP.apkOs} · Linux · macOS 11+</span>
         </div>
         <figure className="hstage">
-          <AppDemo demo={demo} />
+          <ErrorBoundary><AppDemo demo={demo} /></ErrorBoundary>
           <figcaption>{t('Dene: bu pencere uygulama gibi çalışır, gerçek bağlantı yapmaz.', 'Try it: this window works like the app but makes no real connection.')}</figcaption>
         </figure>
       </div>

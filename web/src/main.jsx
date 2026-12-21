@@ -15,6 +15,8 @@ import './styles/app-window.css';
 import './styles/sections.css';
 import './styles/glass.css';
 import './styles/light.css';
+import './styles/search.css';
+import './styles/motion.css';
 
 // Sayfa dili: başlık, açıklama ve ekran okuyucular için
 document.documentElement.lang = lang;

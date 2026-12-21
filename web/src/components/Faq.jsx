@@ -1,20 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icons.jsx';
 import { FAQ } from '../data.js';
 import { t } from '../i18n.js';
+import { useWindowEvent } from '../hooks.js';
+
+// #smartscreen gibi bir bağlantıyla gelinirse o soru açılır
+const hashIndex = () => FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
 
 export default function Faq() {
-  const [open, setOpen] = useState(0);
-  // #smartscreen gibi bir bağlantıyla gelinirse o soru açılır
-  useEffect(() => {
-    const go = () => {
-      const i = FAQ.findIndex((f) => f.id && `#${f.id}` === window.location.hash);
-      if (i >= 0) setOpen(i);
-    };
-    go();
-    window.addEventListener('hashchange', go);
-    return () => window.removeEventListener('hashchange', go);
-  }, []);
+  const [open, setOpen] = useState(() => Math.max(hashIndex(), 0));
+  useWindowEvent('hashchange', () => { const i = hashIndex(); if (i >= 0) setOpen(i); });
+  // arama bir soruyu seçince o soru açılır
+  useWindowEvent('ld:faq', (e) => setOpen(e.detail));
   return (
     <section className="band" id="sss">
       <div className="wrap faq">

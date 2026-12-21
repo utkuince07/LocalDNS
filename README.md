@@ -229,6 +229,7 @@ go test ./...             # motor testleri
 go test -tags e2e -run E2E -v .   # Windows, yönetici: gerçek bağlan / kes denemesi
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emülatörü (adb): bağlan / kes denemesi
 cd web && npm ci && npm run dev   # tanıtım sitesi
+cd web && npm run lint && npm test   # site: ESLint + Stylelint denetimi, birim testleri (Vitest)
 ```
 
 | Yol | İçerik |

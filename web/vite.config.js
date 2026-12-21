@@ -54,7 +54,11 @@ export default defineConfig(async () => {
     base: './',
     build: {
       assetsInlineLimit: 0,
-      rollupOptions: { input: { main: 'index.html', yenilikler: 'yenilikler.html' } },
+      rollupOptions: {
+        input: { main: 'index.html', yenilikler: 'yenilikler.html' },
+        // React ayrı dosyada: site güncellense de tarayıcı önbelleğinden gelir (sürümü değişmedikçe adı aynı kalır)
+        output: { manualChunks: (id) => (/node_modules\/(react|react-dom|scheduler)\//.test(id) ? 'react' : undefined) },
+      },
     },
     define: {
       'import.meta.env.VITE_REPO': JSON.stringify(REPO),

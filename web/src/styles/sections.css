@@ -338,10 +338,12 @@
 [data-theme="light"] .themeb:hover{background:#fff}
 .langb{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 11px;font-weight:600;font-size:13px;line-height:1;letter-spacing:.04em}
 .langb .ico{opacity:.8}
-.mmenu .mlang{display:none}
+.mmenu .mlang,.mmenu .mtheme{display:none}
+.mmenu .mtheme{all:unset;box-sizing:border-box;cursor:pointer;color:var(--ink);font-weight:600;font-size:17px;padding:12px 4px;align-items:center;gap:8px}
+.mmenu .mtheme:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
 .navin .narrow{display:none}
-@media(width <=420px){.navin .wide{display:none}.navin .narrow{display:inline}}
-@media(width <=620px){.navin .langb{display:none}.chgnav .navin .langb{display:inline-flex}.chgnav .links{display:none}.mmenu .mlang{display:flex;align-items:center;gap:8px}}
+@media(width <=420px){.navin .wide{display:none}.navin .narrow{display:inline}.navin{gap:8px}}
+@media(width <=620px){.navin{gap:10px}.navin .langb,.nav:not(.chgnav) .navin .tbtn{display:none}.mmenu .mtheme{display:flex}.chgnav .navin .langb{display:inline-flex}.chgnav .links{display:none}.mmenu .mlang{display:flex;align-items:center;gap:8px}}
 
 /* Yenilikler sayfası */
 .chgp{padding-top:120px}
@@ -360,3 +362,4 @@
 .chgl{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;color:var(--ac);text-decoration:none}
 .chgl:hover{text-decoration:underline}
 .chg .card{scroll-margin-top:100px}
+.ebound{margin:0;padding:28px;border-radius:16px;text-align:center;color:var(--mut);border:1px dashed var(--line)}
