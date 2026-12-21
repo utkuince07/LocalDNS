@@ -14,6 +14,18 @@ const { STAGE, UI_URL, SITE, ANDROID, LANG = 'tr', VERSION = '', OUT } = process
 const tr = LANG === 'tr';
 const T = (a, b) => (tr ? a : b);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Sesli anlatım (isteğe bağlı): NARR=durations.json (tts.py). Her sahne en az kendi cümlesi kadar sürer;
+// sahnelerin başladığı anlar OUT/marks.json'a yazılır, encode.py sesleri oraya yerleştirir.
+const NARR = process.env.NARR ? JSON.parse(fs.readFileSync(process.env.NARR, 'utf8')) : {};
+const LEAD = 0.3; // sahne başladıktan sonra sesin girdiği an (sn)
+const marks = {};
+const mark = (n) => { marks[n] = Date.now() / 1000; };
+const hold = async (n, pad = 700) => {
+  if (!NARR[n]) return;
+  const left = (marks[n] + LEAD + NARR[n]) * 1000 + pad - Date.now();
+  if (left > 0) await sleep(left);
+};
+const stepMs = (n, ms) => Math.max(ms, NARR[n] ? Math.round((NARR[n] + LEAD) * 1000 + 1800) : 0);
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 const INSTALL_CMD = 'curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh';
 
@@ -61,10 +73,12 @@ const STEPS = 7;
   // ---- kayıt ----
   const cdp = await ctx.newCDPSession(page);
   const frames = [];
+  let clockOff = null;
   let n = 0;
   cdp.on('Page.screencastFrame', async (f) => {
     const file = `f${String(n++).padStart(5, '0')}.jpg`;
     fs.writeFileSync(path.join(OUT, file), Buffer.from(f.data, 'base64'));
+    if (clockOff === null) clockOff = Date.now() / 1000 - f.metadata.timestamp;
     frames.push({ file, t: f.metadata.timestamp });
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
@@ -108,12 +122,12 @@ const STEPS = 7;
     h: T("Discord'a ve engelli sitelere VPN'siz bağlan.", 'Open Discord and blocked sites without a VPN.'),
     p: T('Ücretsiz ve açık kaynak · Windows, Android, Linux ve macOS', 'Free and open source · Windows, Android, Linux and macOS'),
   });
-  await D('full', 'intro', true); await sleep(3800);
+  await D('full', 'intro', true); mark('intro'); await sleep(3800); await hold('intro');
   await D('full', 'intro', false); await sleep(500);
   await D('chrome', true);
 
   // 1) indir
-  await D('step', 0, 8500);
+  await D('step', 0, stepMs('download', 8500)); mark('download');
   await D('scene', 'site');
   await D('text', T('1 · İndir', '1 · Download'), T('Siteye gir,<br>indir düğmesine bas', 'Open the site,<br>press download'),
     T('Site cihazını tanır ve sana uygun dosyayı öne çıkarır. Hesap açman gerekmez.', 'The site recognizes your device and puts the right file first. No account needed.'));
@@ -122,33 +136,33 @@ const STEPS = 7;
     const p = await box('#site', '.dlset .btn.big');
     await D('move', p.x, p.y, 1100); await page.mouse.move(p.x, p.y); await sleep(700); await D('ripple'); await sleep(900);
   }
-  await sleep(1800);
+  await sleep(1800); await hold('download');
 
   // 2) kur
-  await D('step', 1, 9000);
+  await D('step', 1, stepMs('install', 9000));
   await page.evaluate((items) => window.D.card(items), [
     { title: T('İndir', 'Download'), text: T("LocalDNS-Setup.exe'yi indir.", 'Download LocalDNS-Setup.exe.') },
     { title: T('Aç ve kur', 'Open and install'), text: T('Windows izin isteyince "Evet" de. Başlat menüsüne eklenir.', 'Answer "Yes" when Windows asks. It is added to the Start menu.') },
     { title: T('Bağlan', 'Connect'), text: T('Güç düğmesine bas. Hepsi bu.', 'Press the power button. That is all.') },
   ]);
   await page.evaluate(() => { document.getElementById('fsz').textContent = '13 MB'; });
-  await D('scene', 'card');
+  await D('scene', 'card'); mark('install');
   await D('text', T('2 · Kur', '2 · Install'), T('Bir dakikada hazır', 'Ready in a minute'),
     T('Kurulum sihirbazı birkaç tıkla biter. İstersen Ayarlar › Uygulamalar\'dan tek tıkla kaldırırsın.', 'The installer is done in a few clicks. Remove it any time from Settings › Apps.'));
-  await sleep(900); await D('cardOn', 0); await sleep(2300); await D('cardOn', 1); await sleep(2600); await D('cardOn', 2); await sleep(2600);
+  await sleep(900); await D('cardOn', 0); await sleep(2300); await D('cardOn', 1); await sleep(2600); await D('cardOn', 2); await sleep(2600); await hold('install');
 
   // 3) bağlan
-  await D('step', 2, 11000);
-  await D('scene', 'app');
+  await D('step', 2, stepMs('connect', 11000));
+  await D('scene', 'app'); mark('connect');
   await D('text', T('3 · Bağlan', '3 · Connect'), T('Tek dokunuşla bağlan', 'Connect with one tap'),
     T('Güç düğmesine bas: Discord, sesli sohbet ve engelli siteler birlikte açılır. Araya kimsenin sunucusu girmez.', 'Press the power button: Discord, voice chat and blocked sites open together. No one else\'s server in between.'));
   await sleep(1800);
   await tap('#app', '#go', 1000);
   await sleep(6800);
-  await D('move', 1240, 650, 900); await sleep(1200);
+  await D('move', 1240, 650, 900); await sleep(1200); await hold('connect');
 
   // 4) ana sayfa ayrıntıları
-  await D('step', 3, 8500);
+  await D('step', 3, stepMs('home', 8500)); mark('home');
   await D('text', T('Ana sayfa', 'Home'), T('Neyin açık olduğunu<br>görürsün', 'See what is open'), '', [
     T('Discord: yazı, sesli ve görüntülü sohbet', 'Discord: text, voice and video chat'),
     T('Engelli siteler kendiliğinden algılanır ve açılır', 'Blocked sites are detected and opened automatically'),
@@ -157,10 +171,10 @@ const STEPS = 7;
   await wheel(950, 420, 220, 4, 700);
   await sleep(1500);
   await wheel(950, 420, -400, 2, 500);
-  await sleep(1200);
+  await sleep(1200); await hold('home');
 
   // 5) ayarlar
-  await D('step', 4, 12500);
+  await D('step', 4, stepMs('settings', 12500)); mark('settings');
   await D('text', T('Ayarlar', 'Settings'), T('İstediğin gibi ayarla', 'Make it yours'), '', [
     T('Reklam ve zararlı site engelleyici', 'Ad and malicious site blocker'),
     T('Koyu ya da açık tema, renk paleti', 'Dark or light theme, color palette'),
@@ -175,26 +189,27 @@ const STEPS = 7;
         : [...document.querySelectorAll('h3')].find((h) => names.some((x) => h.textContent.trim().endsWith(x)))?.closest('.card');
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, names);
-    await sleep(2900);
+    await sleep(Math.max(2900, NARR.settings ? (NARR.settings * 1000 - 1500) / 3 : 0));
   }
+  await hold('settings');
 
   // 7) android
-  await D('step', 5, 10000);
-  await D('scene', 'phone');
+  await D('step', 5, stepMs('android', 10000));
+  await D('scene', 'phone'); mark('android');
   await D('text', 'Android', T('Telefonda da aynı', 'Same on your phone'),
     T('Düğmeye dokun, Android\'in sorduğu bağlantı iznine bir kez "Tamam" de. Verilerin başka birinin sunucusuna gitmez.', 'Tap the button and accept Android\'s connection prompt once. Your data never goes to anyone else\'s server.'));
   await sleep(1800);
   await tap('#and', '#go', 1000);
   await sleep(5200);
-  await D('move', 1240, 650, 900); await sleep(1200);
+  await D('move', 1240, 650, 900); await sleep(1200); await hold('android');
 
   // 8) linux ve macos
-  await D('step', 6, 10000);
+  await D('step', 6, stepMs('linux', 10000));
   await page.evaluate(({ t, chips }) => {
     document.getElementById('ttl').textContent = t;
     document.getElementById('oschips').innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
   }, { t: T('Terminal', 'Terminal'), chips: ['Ubuntu / Debian · .deb', 'Fedora · .rpm', 'macOS · Homebrew'] });
-  await D('scene', 'term');
+  await D('scene', 'term'); mark('linux');
   await D('text', 'Linux · macOS', T('Tek komutla kur', 'Install with one command'),
     T('Komut son sürümü indirir, sağlam olduğunu kontrol eder ve kurar. Uygulama tarayıcıda açılır.', 'The command downloads the latest version, checks it and installs it. The app opens in your browser.'));
   await sleep(800);
@@ -203,7 +218,7 @@ const STEPS = 7;
     { out: true, html: `<span class="c"># ${T('kurulduktan sonra', 'after installing')}</span>`, wait: 300 },
     { cmd: 'sudo localdns' },
   ]);
-  await sleep(2600);
+  await sleep(2600); await hold('linux');
 
   // 9) kapanış
   await D('move', 1400, 820, 500);
@@ -216,13 +231,15 @@ const STEPS = 7;
     b: [T('Ücretsiz', 'Free'), T('Açık kaynak', 'Open source'), T('Veri toplamaz', 'No data collected'), T('Hesap yok', 'No account')],
   });
   await sleep(500);
-  await D('full', 'outro', true); await sleep(4500);
+  await D('full', 'outro', true); mark('outro'); await sleep(4500); await hold('outro', 1200);
 
   await cdp.send('Page.stopScreencast');
   await sleep(300);
   // uygulamada bağlantıyı kapat (deneme kipi; temiz bırak)
   await stop();
   fs.writeFileSync(path.join(OUT, 'frames.json'), JSON.stringify(frames));
+  // anlatımın başlangıçları, karelerle aynı saatte (sn)
+  fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify(Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, v - (clockOff || 0) + LEAD]))));
   await b.close();
   console.log(`${frames.length} kare`, errs.length ? errs : '');
 })().catch((e) => { console.error(e); process.exit(1); });

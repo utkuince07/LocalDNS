@@ -1,0 +1,42 @@
+{
+  "_": "Tanıtım videosunun sesli anlatımı (sahne başına). Metinler ses motoru için yazıldı: Türkçede marka ve kısaltmalar okunduğu gibi (Lokal Di En Es, Diskord).",
+  "voices": { "tr": "tr_TR-dfki-medium", "en": "en_US-ryan-high" },
+  "scenes": {
+    "intro": {
+      "tr": "Lokal Di En Es. Diskord'a ve engelli sitelere, Vi Pi En olmadan bağlan.",
+      "en": "LocalDNS. Open Discord and blocked sites, without a VPN."
+    },
+    "download": {
+      "tr": "Önce siteye gir ve indir düğmesine bas. Site cihazını tanır, sana uygun dosyayı öne çıkarır. Hesap açman gerekmez.",
+      "en": "First, open the site and press download. It recognizes your device and puts the right file first. No account needed."
+    },
+    "install": {
+      "tr": "Kurulum birkaç tıkla biter. Dosyayı aç, Windows izin isteyince evet de. İstediğin zaman tek tıkla kaldırabilirsin.",
+      "en": "Installing takes a few clicks. Open the file, and answer yes when Windows asks. You can remove it any time."
+    },
+    "connect": {
+      "tr": "Bağlanmak için güç düğmesine bir kez basman yeter. Diskord, sesli sohbet ve engelli siteler birlikte açılır. Araya kimsenin sunucusu girmez.",
+      "en": "To connect, just press the power button once. Discord, voice chat and blocked sites open together. No one else's server sits in between."
+    },
+    "home": {
+      "tr": "Ana sayfada neyin açık olduğunu görürsün. Engelli siteler kendiliğinden algılanır, adresler şifreli sorulur.",
+      "en": "The home screen shows what is open. Blocked sites are detected automatically, and addresses are looked up encrypted."
+    },
+    "settings": {
+      "tr": "Ayarlardan reklam ve zararlı site engelleyiciyi açabilir, bilgisayar açılınca kendiliğinden başlamasını seçebilir, temayı ve renkleri istediğin gibi değiştirebilirsin.",
+      "en": "In settings you can turn on the ad and malicious site blocker, start it with your computer, and change the theme and colors the way you like."
+    },
+    "android": {
+      "tr": "Telefonda da aynı. Düğmeye dokun, Android'in sorduğu bağlantı iznine bir kez tamam de. Verilerin başka birinin sunucusuna gitmez.",
+      "en": "It works the same on your phone. Tap the button, and accept Android's connection prompt once. Your data never goes to anyone else's server."
+    },
+    "linux": {
+      "tr": "Linuks ve Mak O Es'te tek bir komutla kurulur. Komut son sürümü indirir, sağlam olduğunu kontrol eder ve kurar.",
+      "en": "On Linux and macOS, one command installs it. It downloads the latest version, checks it, and installs it."
+    },
+    "outro": {
+      "tr": "Lokal Di En Es. Ücretsiz, açık kaynak ve hesap istemez.",
+      "en": "LocalDNS. Free, open source, and no account needed."
+    }
+  }
+}

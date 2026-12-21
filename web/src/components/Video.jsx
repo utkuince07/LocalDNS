@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { lang, t } from '../i18n.js';
 
 // Tanıtım videosu (scripts/video ile kaydedilir). Sayfa açılırken hiç indirilmez: yalnızca kapak görseli görünür,
-// oynat'a basınca video yüklenir. Ses yok; kendiliğinden oynamaz (telefonda veri ve pil harcamasın).
+// oynat'a basınca video yüklenir. Sesli anlatımlıdır; kendiliğinden oynamaz (telefonda veri ve pil harcamasın).
+const LEN = lang === 'en' ? '1:21' : '1:29';
 const SRC = `${import.meta.env.BASE_URL}video/tanitim-${lang === 'en' ? 'en' : 'tr'}`;
 
 export default function Video() {
@@ -25,7 +26,6 @@ export default function Video() {
             ref={ref}
             controls={on}
             playsInline
-            muted
             preload="none"
             poster={`${SRC}.jpg`}
             width="1920"
@@ -34,11 +34,12 @@ export default function Video() {
           >
             <source src={`${SRC}.webm`} type="video/webm" />
             <source src={`${SRC}.mp4`} type="video/mp4" />
+            <track kind="captions" src={`${SRC}.vtt`} srcLang={lang} label={t('Türkçe', 'English')} />
           </video>
           {!on && (
             <button type="button" className="vplay" onClick={play}>
               <span className="vbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg></span>
-              <span className="vlbl">{t('Videoyu izle', 'Watch the video')} <small>1:16</small></span>
+              <span className="vlbl">{t('Videoyu izle', 'Watch the video')} <small>{LEN} · {t('sesli', 'with voice')}</small></span>
             </button>
           )}
         </div>

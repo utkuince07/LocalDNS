@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sitedeki tanıtım videosunu baştan kaydeder: web/public/video/tanitim-{tr,en}.{mp4,webm,jpg}
 # Elle çalışır: bash scripts/video/run.sh [sürüm]. Gerekenler: Go, Node, Python 3, ffmpeg, Playwright (Chromium). Linux'ta.
+# Sesli anlatım: Piper (pip) ve huggingface.co'daki ses modelleri; indirilenler TTS_CACHE'te (varsayılan ~/.cache/localdns-tts) saklanır.
 # Motor deneme kipinde (-dry) ve ayrı portlarda çalışır: sistemin DNS ayarına dokunulmaz.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -11,6 +12,17 @@ WORK=$(mktemp -d)
 PIDS=()
 cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; pkill -f "vite preview --port 4179" 2>/dev/null || true; rm -rf "$WORK"; }
 trap cleanup EXIT
+
+echo "== Seslendirme"
+TTS=${TTS_CACHE:-$HOME/.cache/localdns-tts}
+mkdir -p "$TTS"
+[ -x "$TTS/venv/bin/piper" ] || { python3 -m venv "$TTS/venv" && "$TTS/venv/bin/pip" -q install piper-tts; }
+HF=https://huggingface.co/rhasspy/piper-voices/resolve/main
+for v in tr/tr_TR/dfki/medium/tr_TR-dfki-medium en/en_US/ryan/high/en_US-ryan-high; do
+  n=$(basename "$v")
+  [ -s "$TTS/$n.onnx" ] || { curl -fsSL -o "$TTS/$n.onnx" "$HF/$v.onnx" && curl -fsSL -o "$TTS/$n.onnx.json" "$HF/$v.onnx.json"; }
+done
+for L in tr en; do PIPER="$TTS/venv/bin/piper" python3 "$ROOT/scripts/video/tts.py" "$L" "$TTS" "$WORK/nar-$L"; done
 
 echo "== Motor ($VERSION, deneme kipi)"
 (cd "$ROOT" && CGO_ENABLED=0 go build -ldflags "-X main.appVersion=$VERSION" -o "$WORK/localdns" .)
@@ -39,7 +51,7 @@ mkdir -p "$ROOT/web/public/video"
 for L in tr en; do
   echo "== Kayıt ($L)"
   STAGE=http://127.0.0.1:4199/director.html UI_URL="http://127.0.0.1:18053/#k=$KEY" SITE=http://localhost:4179/ \
-    ANDROID=http://127.0.0.1:4199/android/app.html LANG=$L VERSION="$VERSION" OUT="$WORK/$L" node "$ROOT/scripts/video/record.js"
-  python3 "$ROOT/scripts/video/encode.py" "$WORK/$L" "$ROOT/web/public/video/tanitim-$L"
+    ANDROID=http://127.0.0.1:4199/android/app.html LANG=$L VERSION="$VERSION" OUT="$WORK/$L" NARR="$WORK/nar-$L/durations.json" node "$ROOT/scripts/video/record.js"
+  python3 "$ROOT/scripts/video/encode.py" "$WORK/$L" "$ROOT/web/public/video/tanitim-$L" "$WORK/nar-$L"
 done
 echo "== Bitti: web/public/video"
