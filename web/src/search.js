@@ -39,6 +39,7 @@ const PLATFORMS = [
 export function buildIndex() {
   const items = [];
   NAV.forEach((n) => items.push({ g: 'sec', icon: 'arrow', title: n.label, go: { id: n.id } }));
+  items.push({ g: 'sec', icon: 'arrow', title: t('Tanıtım videosu', 'Promo video'), go: { id: 'video' } });
   items.push({ g: 'sec', icon: 'down', title: t('İndir ve kur', 'Download and install'), go: { id: 'kurulum' } });
   MODES.forEach((m) => items.push({ g: 'feat', icon: m.icon, title: m.name, text: [m.lead, ...m.points].join(' '), go: { id: 'uygulama' } }));
   FEATURES.forEach((f) => items.push({ g: 'feat', icon: f.icon, title: f.title, text: f.text, go: { feat: f.title } }));

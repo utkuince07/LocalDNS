@@ -28,7 +28,7 @@ describe('tokenize / stem', () => {
 
 describe('dizin', () => {
   it('her bölümü, özelliği ve soruyu içerir', () => {
-    expect(index.filter((x) => x.g === 'sec').length).toBe(NAV.length + 1);
+    expect(index.filter((x) => x.g === 'sec').length).toBe(NAV.length + 2);
     expect(index.filter((x) => x.go.feat).length).toBe(FEATURES.length);
     expect(index.filter((x) => x.g === 'faq').length).toBe(FAQ.length);
   });

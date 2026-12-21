@@ -12,6 +12,7 @@
 <p align="center">
   <a href="../../releases/latest"><b>⬇ İndir</b></a> ·
   <a href="https://localdns.vercel.app/">Web sitesi</a> ·
+  <a href="https://localdns.vercel.app/#video">Tanıtım videosu</a> ·
   <a href="#özellikler">Özellikler</a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#nasıl-çalışır">Nasıl çalışır</a> ·

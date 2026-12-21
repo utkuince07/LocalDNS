@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Backdrop from './components/Backdrop.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
+import Video from './components/Video.jsx';
 import How from './components/How.jsx';
 import Demo from './components/Demo.jsx';
 import Features from './components/Features.jsx';
@@ -42,6 +43,7 @@ export default function App() {
       <Nav />
       <main id="icerik">
         <Hero demo={demo} />
+        <Video />
         <How />
         <Demo demo={demo} />
         <Features />

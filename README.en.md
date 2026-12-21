@@ -12,6 +12,7 @@
 <p align="center">
   <a href="../../releases/latest"><b>⬇ Download</b></a> ·
   <a href="https://localdns.vercel.app/">Website</a> ·
+  <a href="https://localdns.vercel.app/?lang=en#video">Promo video</a> ·
   <a href="#features">Features</a> ·
   <a href="#install">Install</a> ·
   <a href="#how-it-works">How it works</a> ·

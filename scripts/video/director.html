@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>LocalDNS tanıtım videosu sahnesi</title>
+<!-- Tanıtım videosunun sahnesi (record.js kaydeder). Gerçek uygulama (motor deneme kipinde), gerçek site ve
+     Android arayüzü çerçeveler içinde gösterilir; yazılar, imleç ve geçişler bu sayfadadır. 1280x720. -->
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/inter-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/inter-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-024F}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#040914;color:#eef2fb;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.ease{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+
+/* arka plan: sitedeki renk lekeleri, çok yavaş kayar */
+.bg{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#07112a,#040914 70%)}
+.bg i{position:absolute;border-radius:50%;transition:transform 6s ease-in-out}
+.bg .b1{width:900px;height:900px;left:-260px;top:-380px;background:radial-gradient(closest-side,rgb(77 148 255 / 50%),transparent)}
+.bg .b2{width:760px;height:760px;right:-300px;top:40px;background:radial-gradient(closest-side,rgb(56 140 248 / 36%),transparent)}
+.bg .b3{width:700px;height:700px;left:300px;bottom:-420px;background:radial-gradient(closest-side,rgb(139 92 246 / 32%),transparent)}
+body[data-scene="app"] .bg .b1{transform:translate(120px,40px)}
+body[data-scene="phone"] .bg .b2{transform:translate(-160px,60px)}
+body[data-scene="term"] .bg .b3{transform:translate(-140px,-60px)}
+
+.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5aa9ff,#5b4cf0);box-shadow:inset 0 1px 1px rgb(255 255 255 / 45%),0 6px 18px -4px rgb(77 148 255 / 70%)}
+.brand{position:fixed;left:64px;top:40px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;letter-spacing:-.01em}
+
+/* sol: başlık ve açıklama */
+.copy{position:fixed;left:64px;top:140px;width:560px}
+.copy .k{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;color:#9cc3ff;padding:6px 12px;border-radius:99px;background:rgb(77 148 255 / 12%);box-shadow:inset 0 0 0 1px rgb(77 148 255 / 25%)}
+.copy h1{margin:20px 0 0;font-size:54px;line-height:1.08;letter-spacing:-.03em;font-weight:800;background:linear-gradient(180deg,#fff,#c9d8f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.copy p{margin:22px 0 0;font-size:23px;line-height:1.55;color:#aab6cc}
+.copy ul{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.copy li{display:flex;gap:12px;align-items:flex-start;font-size:21px;line-height:1.45;color:#c8d2e4}
+.copy li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:50%;background:#4d94ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.copy.out{opacity:0;transform:translateY(14px)}
+
+/* sağ: sahneler */
+.scene{position:fixed;opacity:0;transform:translateY(26px) scale(.97);pointer-events:none}
+.scene.on{opacity:1;transform:none;pointer-events:auto}
+.glass{border-radius:16px;background:linear-gradient(160deg,rgb(255 255 255 / 10%),rgb(255 255 255 / 3%) 55%,rgb(255 255 255 / 6%)),rgb(6 12 28 / 70%);box-shadow:inset 0 1px 1px rgb(255 255 255 / 22%),0 40px 90px -30px rgb(0 0 0 / 80%),0 0 0 1px rgb(255 255 255 / 9%)}
+
+/* tarayıcı penceresi (site) */
+#s-site{left:640px;top:130px;width:600px;height:425px}
+.bw{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column}
+.bw .bar{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:rgb(255 255 255 / 4%);border-bottom:1px solid rgb(255 255 255 / 8%)}
+.bw .dot{width:11px;height:11px;border-radius:50%;background:rgb(255 255 255 / 16%)}
+.bw .url{margin-left:14px;flex:1;height:24px;border-radius:7px;background:rgb(255 255 255 / 7%);font-size:12.5px;color:#aab6cc;display:flex;align-items:center;padding:0 10px;gap:6px}
+.bw .view{position:relative;flex:1;overflow:hidden}
+.bw iframe{position:absolute;left:0;top:0;width:1280px;height:826px;border:0;transform:scale(.46875);transform-origin:0 0}
+
+/* Windows penceresi (uygulama) */
+#s-app{left:760px;top:14px;width:361px;height:677px}
+.win{width:100%;height:100%;overflow:hidden;border-radius:12px}
+.win iframe{width:380px;height:712px;border:0;transform:scale(.95);transform-origin:0 0;display:block}
+
+/* telefon (Android) */
+#s-phone{left:790px;top:14px;width:330px;height:692px}
+.ph{width:100%;height:100%;border-radius:44px;padding:11px;background:#0b0f18;box-shadow:inset 0 0 0 2px rgb(255 255 255 / 12%),0 40px 90px -30px rgb(0 0 0 / 85%)}
+.ph .scr{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;background:#000}
+.ph iframe{position:absolute;left:0;top:0;width:390px;height:821px;border:0;transform:scale(.7897);transform-origin:0 0}
+
+/* kurulum kartı (Windows) */
+#s-card{left:680px;top:130px;width:540px}
+.steps3{padding:26px;display:grid;gap:14px}
+.st{display:flex;gap:16px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:rgb(255 255 255 / 4%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 7%);opacity:.35;transition:opacity .5s,background .5s,box-shadow .5s}
+.st.on{opacity:1;background:rgb(77 148 255 / 10%);box-shadow:inset 0 0 0 1px rgb(77 148 255 / 35%)}
+.st .n{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:linear-gradient(180deg,#8ab8ff,#4d94ff);color:#030d24}
+.st b{display:block;font-size:19px}
+.st span{display:block;margin-top:4px;font-size:16px;line-height:1.5;color:#aab6cc}
+.file{display:flex;align-items:center;gap:12px;margin:0 26px 26px;padding:14px 16px;border-radius:12px;background:rgb(255 255 255 / 5%);font-weight:600}
+.file .ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:rgb(77 148 255 / 16%);color:#8ab8ff}
+.file small{margin-left:auto;color:#7d8aa3;font-weight:500}
+.file .pr{position:relative;height:4px;border-radius:2px;background:rgb(255 255 255 / 8%);overflow:hidden;margin-top:8px;width:220px}
+.file .pr i{position:absolute;inset:0;background:#4d94ff;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.file.done .pr i{transform:scaleX(1)}
+
+/* terminal (Linux / macOS) */
+#s-term{left:680px;top:160px;width:540px}
+.term .bar{height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid rgb(255 255 255 / 8%)}
+.term .bar b{margin-left:10px;font-size:12.5px;font-weight:600;color:#8d99b0}
+.term pre{margin:0;padding:22px 22px 26px;font:15px/1.75 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;color:#d6e2ff;white-space:pre-wrap;word-break:break-all;min-height:250px}
+.term .p{color:#5fd39a}.term .c{color:#7d8aa3}
+.caret{display:inline-block;width:8px;height:17px;vertical-align:-3px;background:#9cc3ff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.oschips{display:flex;gap:10px;padding:0 22px 22px}
+.oschips span{padding:7px 12px;border-radius:9px;background:rgb(255 255 255 / 6%);font-size:13.5px;font-weight:600;color:#c8d2e4}
+
+/* alt: ilerleme */
+.prog{position:fixed;left:64px;right:64px;bottom:30px;display:flex;gap:8px}
+.prog span{flex:1;height:4px;border-radius:2px;background:rgb(255 255 255 / 10%);overflow:hidden;position:relative}
+.prog span i{position:absolute;inset:0;background:linear-gradient(90deg,#5aa9ff,#7b6cff);transform-origin:0 50%;transform:scaleX(0);transition:transform .6s ease}
+.prog span.done i{transform:scaleX(1)}
+.prog span.cur i{transform:scaleX(var(--p,0));transition:transform linear}
+
+/* imleç */
+.cur{position:fixed;left:0;top:0;z-index:50;width:26px;height:26px;pointer-events:none;transform:translate(-100px,-100px);filter:drop-shadow(0 4px 8px rgb(0 0 0 / 50%))}
+.cur svg{display:block}
+.ripple{position:fixed;z-index:49;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgb(140 190 255 / 90%);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* açılış ve kapanış */
+.full{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none}
+.full.on{opacity:1}
+.full .in{transform:translateY(16px) scale(.98);transition:transform 1s cubic-bezier(.22,1,.36,1)}
+.full.on .in{transform:none}
+.full .big{display:inline-flex;align-items:center;gap:16px;font-size:58px;font-weight:800;letter-spacing:-.03em}
+.full .big .logo{width:68px;height:68px;border-radius:19px}
+.full h2{margin:22px auto 0;max-width:900px;font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#dfe8fa}
+.full p{margin:18px 0 0;font-size:19px;color:#9aa8c2}
+.badges{display:flex;justify-content:center;gap:12px;margin-top:30px}
+.badges span{padding:9px 16px;border-radius:99px;background:rgb(255 255 255 / 7%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 10%);font-weight:600;font-size:16px;color:#d6e2f8}
+.url2{margin-top:30px;font-size:22px;font-weight:700;color:#8ab8ff}
+.hidec .copy,.hidec .prog,.hidec .brand{opacity:0}
+</style>
+</head>
+<body class="hidec">
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="brand ease"><span class="logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></span>LocalDNS</div>
+
+<section class="copy ease out" id="copy"><span class="k" id="k"></span><h1 id="h"></h1><p id="p"></p><ul id="l"></ul></section>
+
+<div class="scene ease glass" id="s-site"><div class="bw"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="url">🔒 localdns.vercel.app</span></div><div class="view"><iframe id="site" title="site"></iframe></div></div></div>
+<div class="scene ease glass" id="s-card"><div class="steps3" id="cardsteps"></div><div class="file" id="file"><span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><div>LocalDNS-Setup.exe<div class="pr"><i></i></div></div><small id="fsz"></small></div></div>
+<div class="scene ease glass" id="s-app"><div class="win"><iframe id="app" title="app"></iframe></div></div>
+<div class="scene ease" id="s-phone"><div class="ph"><div class="scr"><iframe id="and" title="android"></iframe></div></div></div>
+<div class="scene ease glass term" id="s-term"><div class="bar"><i class="dot" style="width:11px;height:11px;border-radius:50%;background:rgb(255 255 255 / 16%)"></i><i class="dot" style="width:11px;height:11px;border-radius:50%;background:rgb(255 255 255 / 16%)"></i><i class="dot" style="width:11px;height:11px;border-radius:50%;background:rgb(255 255 255 / 16%)"></i><b id="ttl"></b></div><pre id="tx"></pre><div class="oschips" id="oschips"></div></div>
+
+<div class="prog ease" id="prog"></div>
+
+<div class="full ease" id="intro"><div class="in"><div class="big"><span class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></span>LocalDNS</div><h2 id="ih"></h2><p id="ip"></p></div></div>
+<div class="full ease" id="outro"><div class="in"><div class="big"><span class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="6" r="1.8"/><circle cx="12" cy="20" r="1.8"/><path d="M6.5 7.2l3.6 3.2M17.5 7.2l-3.6 3.2M12 14.5v3.7"/></svg></span>LocalDNS</div><h2 id="oh"></h2><div class="badges" id="ob"></div><div class="url2">localdns.vercel.app</div></div></div>
+
+<div class="cur" id="cur"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.4L9.6 19z" fill="#fff" stroke="#0b1222" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+
+<script>
+// record.js bu işlevleri çağırır
+const $ = (id) => document.getElementById(id);
+const D = {
+  pos: { x: -100, y: -100 },
+  setup(steps) { $('prog').innerHTML = steps.map(() => '<span><i></i></span>').join(''); },
+  step(i, ms) {
+    [...$('prog').children].forEach((s, j) => { s.className = j < i ? 'done' : j === i ? 'cur' : ''; s.style.removeProperty('--p'); s.firstChild.style.transitionDuration = ''; });
+    const c = $('prog').children[i];
+    if (c) requestAnimationFrame(() => requestAnimationFrame(() => { c.firstChild.style.transitionDuration = ms + 'ms'; c.style.setProperty('--p', 1); }));
+  },
+  chrome(on) { document.body.classList.toggle('hidec', !on); },
+  async text(k, h, p, list = []) {
+    const c = $('copy');
+    if (!c.classList.contains('out')) { c.classList.add('out'); await new Promise((r) => setTimeout(r, 450)); }
+    $('k').textContent = k; $('h').innerHTML = h; $('p').textContent = p;
+    $('l').innerHTML = list.map((x) => `<li>${x}</li>`).join('');
+    c.classList.remove('out');
+  },
+  scene(name) {
+    document.body.dataset.scene = name;
+    document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('on', s.id === 's-' + name));
+  },
+  full(id, on) { $(id).classList.toggle('on', on); },
+  move(x, y, ms = 700) {
+    const el = $('cur'); const from = { ...this.pos }; this.pos = { x, y };
+    return new Promise((res) => {
+      const t0 = performance.now();
+      const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const f = (now) => {
+        const t = Math.min(1, (now - t0) / ms); const e = ease(t);
+        // hafif kavisli yol: düz çizgi yerine elle hareket gibi
+        const bx = from.x + (x - from.x) * e; const by = from.y + (y - from.y) * e - Math.sin(Math.PI * t) * 30;
+        el.style.transform = `translate(${bx - 4}px,${by - 3}px)`;
+        if (t < 1) requestAnimationFrame(f); else res();
+      };
+      requestAnimationFrame(f);
+    });
+  },
+  ripple() { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = this.pos.x + 'px'; r.style.top = this.pos.y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 700); },
+  card(items) { $('cardsteps').innerHTML = items.map((s, i) => `<div class="st" id="st${i}"><span class="n">${i + 1}</span><div><b>${s.title}</b><span>${s.text}</span></div></div>`).join(''); },
+  cardOn(i) { document.querySelectorAll('.st').forEach((s, j) => s.classList.toggle('on', j === i)); if (i === 0) $('file').classList.add('done'); },
+  async type(lines, cps = 38) {
+    const pre = $('tx'); pre.innerHTML = '';
+    for (const ln of lines) {
+      const row = document.createElement('div'); pre.appendChild(row);
+      if (ln.out) { row.innerHTML = ln.html; await new Promise((r) => setTimeout(r, ln.wait || 350)); continue; }
+      row.innerHTML = '<span class="p">$</span> ';
+      const s = document.createElement('span'); row.appendChild(s); const caret = document.createElement('i'); caret.className = 'caret'; row.appendChild(caret);
+      for (const ch of ln.cmd) { s.textContent += ch; await new Promise((r) => setTimeout(r, 1000 / cps)); }
+      await new Promise((r) => setTimeout(r, 400)); caret.remove();
+    }
+  },
+};
+window.D = D;
+</script>
+</body>
+</html>
