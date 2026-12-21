@@ -34,10 +34,14 @@ var (
 
 type trayClient struct {
 	base, key string
-	hc        *http.Client
+	hc, poll  *http.Client // poll: uzun yoklama (cevap 25 sn bekleyebilir)
 }
 
 func (c *trayClient) call(method, path, body string) (map[string]any, error) {
+	return c.do(c.hc, method, path, body)
+}
+
+func (c *trayClient) do(hc *http.Client, method, path, body string) (map[string]any, error) {
 	req, err := http.NewRequest(method, c.base+path, strings.NewReader(body))
 	if err != nil {
 		return nil, err
@@ -46,7 +50,7 @@ func (c *trayClient) call(method, path, body string) (map[string]any, error) {
 	if body != "" {
 		req.Header.Set("content-type", "application/json")
 	}
-	resp, err := c.hc.Do(req)
+	resp, err := hc.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +83,8 @@ func runTray(port int) {
 		fmt.Fprintln(os.Stderr, "tepsi: anahtar yok")
 		os.Exit(2)
 	}
-	c := &trayClient{base: fmt.Sprintf("http://127.0.0.1:%d", port), key: key, hc: &http.Client{Timeout: 5 * time.Second}}
+	c := &trayClient{base: fmt.Sprintf("http://127.0.0.1:%d", port), key: key, hc: &http.Client{Timeout: 5 * time.Second},
+		poll: &http.Client{Timeout: trayWait + 10*time.Second}}
 	systray.Run(func() { trayReady(c) }, func() {})
 }
 
@@ -103,9 +108,8 @@ func trayReady(c *trayClient) {
 	quit := systray.AddMenuItem("Çıkış", "")
 
 	state, lastIcon, misses := "", "", 0
-	refresh := func() bool {
-		s, err := c.call("GET", "/api/stats?tray=1", "")
-		if err != nil {
+	refresh := func(s map[string]any) bool {
+		if s == nil {
 			misses++
 			return misses < 5 // motor kapandıysa (ya da yeniden başlarken) birkaç denemeden sonra simge de kapanır
 		}
@@ -147,14 +151,26 @@ func trayReady(c *trayClient) {
 		}
 		return true
 	}
-	refresh()
+	// Durum uzun yoklamayla gelir: motor yalnızca bir şey değişince (ya da 25 sn'de bir) cevap verir
+	updates := make(chan map[string]any, 1)
 	go func() {
-		t := time.NewTicker(2 * time.Second)
-		defer t.Stop()
+		h := ""
+		for {
+			s, err := c.do(c.poll, "GET", "/api/tray?h="+h, "")
+			if err != nil {
+				updates <- nil
+				time.Sleep(2 * time.Second)
+				continue
+			}
+			h, _ = s["h"].(string)
+			updates <- s
+		}
+	}()
+	go func() {
 		for {
 			select {
-			case <-t.C:
-				if !refresh() {
+			case s := <-updates:
+				if !refresh(s) {
 					systray.Quit()
 					return
 				}
@@ -164,8 +180,6 @@ func trayReady(c *trayClient) {
 				} else {
 					_, _ = c.call("POST", "/api/start", `{"mode":"web"}`)
 				}
-				time.Sleep(300 * time.Millisecond)
-				refresh()
 			case <-open.ClickedCh:
 				trayOpen(c.base + "/#k=" + c.key)
 			case <-quit.ClickedCh:

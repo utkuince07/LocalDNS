@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"io"
 	"net"
 	"net/http"
@@ -94,6 +95,24 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/api/ping":
 		js(map[string]string{"app": "localdns"})
 		return
+	case "/api/tray":
+		// Tepsi simgesi (Tauri penceresi, Linux / macOS tepsisi): yalnızca simgenin ve menünün ihtiyacı olan küçük
+		// durum. "h" son alınan durumun özetidir: durum değişene kadar (en çok trayWait) cevap bekletilir.
+		// Böylece tepsi her saniye sormaz; değişiklik ise en geç trayTick içinde ulaşır. Arayüz açık sayılmaz.
+		prev := r.URL.Query().Get("h")
+		limit := time.Now().Add(trayWait)
+		for {
+			body, h := traySnap()
+			if h != prev || time.Now().After(limit) {
+				send(200, "application/json", body)
+				return
+			}
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(trayTick):
+			}
+		}
 	case "/api/stats":
 		if r.URL.Query().Get("tray") == "" { // tepsi simgesinin yoklaması arayüz açık sayılmaz (ölçümler boşuna çalışmasın)
 			markUI()
@@ -500,4 +519,29 @@ func bootSlow(admin bool) {
 		applog("[i] Önceki oturumdan kalan DNS/proxy ayarı bulundu, geri alınıyor…")
 		sysRestore()
 	}
+}
+
+// Tepsinin uzun yoklaması: durum değişmezse cevap en çok trayWait bekletilir, durum trayTick'te bir yoklanır
+// (işlem içinde, ağ kullanmadan).
+var trayWait, trayTick = 25 * time.Second, 150 * time.Millisecond
+
+// traySnap: tepsinin gördüğü durum ve özeti. Alan adları /api/stats ile aynı (state, prefs.lang, prefs.iconColor,
+// showReq): tepsiler ikisini de aynı biçimde okur.
+func traySnap() (string, string) {
+	s := eng.snapshot()
+	cfgMu.Lock()
+	lang, icon, theme := cfg.Lang, iconColorOr(cfg.IconColor), cfg.Theme
+	cfgMu.Unlock()
+	if !validLang(lang) {
+		lang = "tr"
+	}
+	if !validTheme(theme) {
+		theme = "dark"
+	}
+	core, _ := json.Marshal(map[string]any{"state": s.State, "prefs": map[string]string{"lang": lang, "iconColor": icon, "theme": theme},
+		"showReq": showReq.Load(), "game": gameMode()})
+	f := fnv.New64a()
+	f.Write(core)
+	h := strconv.FormatUint(f.Sum64(), 16)
+	return `{"h":"` + h + `",` + string(core[1:]), h
 }

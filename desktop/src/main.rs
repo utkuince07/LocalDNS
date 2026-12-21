@@ -11,7 +11,9 @@ use std::thread;
 use std::time::Duration;
 
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::webview::PageLoadEvent;
+use tauri::window::Color;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -27,10 +29,16 @@ fn key() -> &'static str {
 
 /// Motorun yerel API'sine istek. HTTP/1.0: cevap parçalı (chunked) gelmez, bağlantı sonunda biter.
 fn api(method: &str, path: &str, body: &str) -> Option<String> {
+    api_wait(method, path, body, Duration::from_secs(5))
+}
+
+/// api, cevap için en çok `wait` beklenir (uzun yoklamada motor cevabı 25 sn'ye kadar bekletir)
+fn api_wait(method: &str, path: &str, body: &str, wait: Duration) -> Option<String> {
     let port = PORT.load(Ordering::Relaxed);
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(1)).ok()?;
-    s.set_read_timeout(Some(Duration::from_secs(5))).ok()?;
+    s.set_nodelay(true).ok()?;
+    s.set_read_timeout(Some(wait)).ok()?;
     s.set_write_timeout(Some(Duration::from_secs(5))).ok()?;
     let req = format!(
         "{method} {path} HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\nx-localdns: {}\r\n\
@@ -49,29 +57,49 @@ fn api(method: &str, path: &str, body: &str) -> Option<String> {
     Some(rest.to_string())
 }
 
-fn stats() -> Option<serde_json::Value> {
-    serde_json::from_str(&api("GET", "/api/stats", "")?).ok()
+/// Tepsinin ihtiyacı olan küçük durum (bağlantı, dil, simge rengi, tema, oyun modu, "öne gel" sayacı).
+/// `h` son alınan durumun özeti: boşsa hemen döner, değilse motor durum değişene kadar (en çok 25 sn) bekletir.
+/// Böylece tepsi motoru her saniye yoklamaz; değişiklik ise anında gelir.
+fn tray_state(h: &str) -> Option<serde_json::Value> {
+    let wait = if h.is_empty() { Duration::from_secs(5) } else { Duration::from_secs(40) };
+    serde_json::from_str(&api_wait("GET", &format!("/api/tray?h={h}"), "", wait)?).ok()
 }
 
-/// Pencere gizliyken WebView2'den belleği azaltmasını ister (görünür olunca normale döner).
-/// Microsoft'un önerisi: uygulama görünmezken "Low" hedefi; sayfa ve davranış değişmez.
+/// Pencere tepsiye inince sayfa "park edilir": WebView2 görünmez sayılır, belleği azaltması istenir ("Low" hedefi)
+/// ve sayfa askıya alınır (zamanlayıcılar ve çizim durur, işlemci ~0, bellek daha da düşer). Microsoft'un tepsideki
+/// uygulamalar için önerisi. Pencere açılınca önce sayfa uyanır, sonra pencere görünür: içerik hazır gelir.
 #[cfg(windows)]
-fn webview_memory_low(w: &tauri::WebviewWindow, low: bool) {
+fn webview_park(w: &tauri::WebviewWindow, park: bool) {
     let _ = w.with_webview(move |wv| unsafe {
         use webview2_com::Microsoft::Web::WebView2::Win32::{
-            ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+            ICoreWebView2_19, ICoreWebView2_3, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW,
+            COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
         };
+        use webview2_com::TrySuspendCompletedHandler;
         use windows_core::Interface;
-        if let Ok(core) = wv.controller().CoreWebView2() {
-            if let Ok(c) = core.cast::<ICoreWebView2_19>() {
-                let level = if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
-                let _ = c.SetMemoryUsageTargetLevel(level);
+        let ctl = wv.controller();
+        let Ok(core) = ctl.CoreWebView2() else { return };
+        if !park {
+            let _ = ctl.SetIsVisible(true); // görünür olunca WebView2 askıdan kendiliğinden çıkar
+            if let Ok(c) = core.cast::<ICoreWebView2_3>() {
+                let _ = c.Resume();
+            }
+        }
+        if let Ok(c) = core.cast::<ICoreWebView2_19>() {
+            let level = if park { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+            let _ = c.SetMemoryUsageTargetLevel(level);
+        }
+        if park {
+            // Askıya alma yalnızca görünmez WebView'da çalışır; olmazsa (ör. sayfa yükleniyor) yalnızca bellek düşer
+            let _ = ctl.SetIsVisible(false);
+            if let Ok(c) = core.cast::<ICoreWebView2_3>() {
+                let _ = c.TrySuspend(&TrySuspendCompletedHandler::create(Box::new(|_, _| Ok(()))));
             }
         }
     });
 }
 #[cfg(not(windows))]
-fn webview_memory_low(_: &tauri::WebviewWindow, _: bool) {}
+fn webview_park(_: &tauri::WebviewWindow, _: bool) {}
 
 /// Windows 11 (derleme 22000 ve sonrası): pencere arka planı Mica olabilir. Windows 10'da pencere opak kalır.
 #[cfg(windows)]
@@ -100,7 +128,7 @@ fn windows11() -> bool {
 
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
-        webview_memory_low(&w, false);
+        webview_park(&w, false);
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
@@ -112,11 +140,25 @@ fn show(app: &AppHandle) {
 /// Tepsi menüsü: bağlıysa kes, değilse bağlan (tek mod: Discord + engelli siteler)
 fn toggle_connection() {
     thread::spawn(|| {
-        let Some(s) = stats() else { return };
+        let Some(s) = tray_state("") else { return };
         if s["state"].as_str() == Some("açık") {
             api("POST", "/api/stop", "{}");
         } else {
             api("POST", "/api/start", r#"{"mode":"web"}"#);
+        }
+    });
+}
+
+/// Tepsi menüsü: oyun modunu aç / kapat. Menü işareti tıklanınca kendiliğinden değişir; sonunda motorun
+/// gerçek durumuna eşitlenir (istek başarısız olsa da yanlış işaret kalmaz).
+fn toggle_game(item: CheckMenuItem<tauri::Wry>) {
+    thread::spawn(move || {
+        if let Some(s) = tray_state("") {
+            let on = !s["game"].as_bool().unwrap_or(false);
+            api("POST", "/api/game", &format!(r#"{{"enabled":{on}}}"#));
+        }
+        if let Some(s) = tray_state("") {
+            let _ = item.set_checked(s["game"].as_bool().unwrap_or(false));
         }
     });
 }
@@ -221,32 +263,36 @@ fn tinted_icon(base: &Image<'static>, name: &str) -> Image<'static> {
     Image::new_owned(px, base.width(), base.height())
 }
 
-/// Motorun durumunu izler: tepsi menüsünü ve ipucunu günceller, "öne gel" isteğinde pencereyi gösterir,
-/// motor kapanınca programı kapatır.
-fn watch(
-    app: AppHandle,
+/// Motorun durumunu izler (uzun yoklama: motor yalnızca bir şey değişince cevap verir): tepsi menüsünü ve ipucunu
+/// günceller, "öne gel" isteğinde pencereyi gösterir, motor kapanınca programı kapatır.
+struct Tray {
     open: MenuItem<tauri::Wry>,
     toggle: MenuItem<tauri::Wry>,
-    quit_item: MenuItem<tauri::Wry>,
-    tray: TrayIcon<tauri::Wry>,
-    base_icon: Option<Image<'static>>,
-) {
+    game: CheckMenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+    icon: TrayIcon<tauri::Wry>,
+}
+
+fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serde_json::Value) {
     let mut last_icon = String::from("blue");
     let mut fails = 0;
-    let mut last_en = false;
+    let mut last_en: Option<bool> = None;
     let mut last_show: Option<u64> = None;
-    let mut last = (String::new(), String::new(), true);
+    let mut last = (String::new(), String::new(), true, false);
+    let mut h = String::new();
+    let mut next = Some(first);
     loop {
-        thread::sleep(Duration::from_millis(1000));
-        let Some(s) = stats() else {
+        let Some(s) = next.take().or_else(|| tray_state(&h)) else {
             fails += 1;
             if fails >= 6 {
                 app.exit(0);
                 return;
             }
+            thread::sleep(Duration::from_millis(1000));
             continue;
         };
         fails = 0;
+        h = s["h"].as_str().unwrap_or("").chars().filter(char::is_ascii_hexdigit).collect();
         let state = s["state"].as_str().unwrap_or("");
         let busy = matches!(state, "başlıyor" | "duruyor");
         // Tepsi menüsü Türkçe ya da İngilizce: Türkçe dışındaki bütün dillerde İngilizce
@@ -259,17 +305,19 @@ fn watch(
             (_, false) => ("Bağlan", "LocalDNS – Kapalı"),
             (_, true) => ("Connect", "LocalDNS – Off"),
         };
-        let (label, tip) = (label.to_string(), tip.to_string());
-        if en != last_en {
-            let _ = open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
-            let _ = quit_item.set_text(if en { "Quit" } else { "Çıkış" });
-            last_en = en;
+        let game = s["game"].as_bool().unwrap_or(false);
+        if last_en != Some(en) {
+            let _ = t.open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
+            let _ = t.game.set_text(if en { "Game mode" } else { "Oyun modu" });
+            let _ = t.quit.set_text(if en { "Quit" } else { "Çıkış" });
+            last_en = Some(en);
         }
-        let now = (label, tip, !busy);
+        let now = (label.to_string(), tip.to_string(), !busy, game);
         if now != last {
-            let _ = toggle.set_text(&now.0);
-            let _ = toggle.set_enabled(now.2);
-            let _ = tray.set_tooltip(Some(&now.1));
+            let _ = t.toggle.set_text(&now.0);
+            let _ = t.toggle.set_enabled(now.2);
+            let _ = t.icon.set_tooltip(Some(if game { format!("{} · {}", now.1, if en { "Game mode" } else { "Oyun modu" }) } else { now.1.clone() }));
+            let _ = t.game.set_checked(game);
             last = now;
         }
         // Simge rengi değiştiyse görev çubuğundaki (pencere) ve tepsideki simgeyi yeniden boya
@@ -277,7 +325,7 @@ fn watch(
         if icon != last_icon {
             if let Some(base) = &base_icon {
                 let img = tinted_icon(base, &icon);
-                let _ = tray.set_icon(Some(img.clone()));
+                let _ = t.icon.set_icon(Some(img.clone()));
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.set_icon(img);
                 }
@@ -311,12 +359,21 @@ fn main() {
         }
     }
     // Motor yoksa gösterilecek bir şey yok (bu program tek başına açılmaz)
-    if (0..20).all(|_| stats().is_none() && { thread::sleep(Duration::from_millis(250)); true }) {
+    let Some(first) = (0..20).find_map(|_| tray_state("").or_else(|| {
+        thread::sleep(Duration::from_millis(250));
+        None
+    })) else {
         return;
-    }
+    };
+    // Sayfa çizilene kadar pencere temanın arka plan rengiyle açılır (beyaz parlama olmaz)
+    let bg = match first["prefs"]["theme"].as_str() {
+        Some("light") => Some(Color(0xf3, 0xf5, 0xf8, 0xff)),
+        Some("dark") => Some(Color(0x14, 0x17, 0x1c, 0xff)),
+        _ => None, // sisteme göre: Windows'un rengi
+    };
 
     tauri::Builder::default()
-        .setup(|app| {
+        .setup(move |app| {
             let origin = format!("http://127.0.0.1:{}", PORT.load(Ordering::Relaxed));
             let url: Url = format!("{origin}/").parse()?;
             let mica = windows11();
@@ -337,19 +394,25 @@ fn main() {
                 .maximizable(false)
                 .center()
                 .visible(!HIDDEN.load(Ordering::Relaxed))
+                // Tepside başladıysa sayfa yüklenince park edilir (askıya alınır)
+                .on_page_load(|w, p| {
+                    if p.event() == PageLoadEvent::Finished && !w.is_visible().unwrap_or(true) {
+                        webview_park(&w, true);
+                    }
+                })
                 .initialization_script(init)
                 // Pencere motorun sayfasından başka bir adrese gidemez (dış bağlantıları motor tarayıcıda açar)
                 .on_navigation(move |u| u.scheme() == "http" && u.host_str() == Some("127.0.0.1") && u.port() == Some(PORT.load(Ordering::Relaxed)));
             // Windows 11: Mica arka plan (masaüstü rengi pencereden hafifçe görünür; çizimi sistem yapar, ek bellek yok)
+            if let (Some(c), false) = (bg, mica) {
+                b = b.background_color(c);
+            }
             #[cfg(windows)]
             if mica {
                 use tauri::window::{Effect, EffectsBuilder};
                 b = b.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build());
             }
             let win = b.build()?;
-            if HIDDEN.load(Ordering::Relaxed) {
-                webview_memory_low(&win, true);
-            }
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
             let w = win.clone();
             win.on_window_event(move |e| {
@@ -358,22 +421,26 @@ fn main() {
                     let _ = w.hide();
                     // Tepsideyken arayüz motoru sorgulamaz ve WebView2 belleğini azaltır
                     let _ = w.eval("window.ldVis&&ldVis(false)");
-                    webview_memory_low(&w, true);
+                    webview_park(&w, true);
                 }
             });
 
             let open = MenuItem::with_id(app, "open", "LocalDNS'i aç", true, None::<&str>)?;
             let toggle = MenuItem::with_id(app, "toggle", "Bağlan", true, None::<&str>)?;
+            let game = CheckMenuItem::with_id(app, "game", "Oyun modu", true, false, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &quit_item])?;
+            let sep2 = PredefinedMenuItem::separator(app)?;
+            let menu = Menu::with_items(app, &[&open, &toggle, &sep, &game, &sep2, &quit_item])?;
+            let game_item = game.clone();
             let mut tb = TrayIconBuilder::with_id("tray")
                 .tooltip("LocalDNS")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .on_menu_event(|app, ev| match ev.id().as_ref() {
+                .on_menu_event(move |app, ev| match ev.id().as_ref() {
                     "open" => show(app),
                     "toggle" => toggle_connection(),
+                    "game" => toggle_game(game_item.clone()),
                     "quit" => quit(app),
                     _ => {}
                 })
@@ -393,9 +460,10 @@ fn main() {
             let tray = tb.build(app)?;
 
             let handle = app.handle().clone();
-            let (o, q) = (open.clone(), quit_item.clone());
+            let t = Tray { open, toggle, game, quit: quit_item, icon: tray };
             let base_icon = app.default_window_icon().map(|i| i.clone().to_owned());
-            thread::spawn(move || watch(handle, o, toggle, q, tray, base_icon));
+            let first = first.clone();
+            thread::spawn(move || watch(handle, t, base_icon, first));
             Ok(())
         })
         .run(tauri::generate_context!())
