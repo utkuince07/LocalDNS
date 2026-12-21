@@ -1,61 +1,61 @@
 WEBVTT
 
-00:00:00.678 --> 00:00:06.358
+00:00:00.693 --> 00:00:05.253
 LocalDNS ile Discord'a ve engelli sitelere, VPN olmadan bağlan.
 
-00:00:07.864 --> 00:00:11.966
+00:00:06.760 --> 00:00:09.448
 Önce siteye gir ve indir düğmesine bas.
 
-00:00:11.966 --> 00:00:17.435
+00:00:09.448 --> 00:00:13.032
 Site cihazını tanır, sana uygun dosyayı öne çıkarır.
 
-00:00:17.435 --> 00:00:19.644
+00:00:13.032 --> 00:00:14.480
 Hesap açman gerekmez.
 
-00:00:20.650 --> 00:00:23.654
+00:00:15.486 --> 00:00:17.487
 Kurulum birkaç tıkla biter.
 
-00:00:23.654 --> 00:00:28.438
+00:00:17.487 --> 00:00:20.673
 Dosyayı aç, Windows izin isteyince evet de.
 
-00:00:28.438 --> 00:00:33.110
+00:00:20.673 --> 00:00:23.786
 İstediğin zaman tek tıkla kaldırabilirsin.
 
-00:00:34.113 --> 00:00:39.396
+00:00:24.791 --> 00:00:28.132
 Bağlanmak için güç düğmesine bir kez basman yeter.
 
-00:00:39.396 --> 00:00:45.418
+00:00:28.132 --> 00:00:31.940
 Discord, sesli sohbet ve engelli siteler birlikte açılır.
 
-00:00:45.418 --> 00:00:48.693
+00:00:31.940 --> 00:00:34.011
 Araya kimsenin sunucusu girmez.
 
-00:00:49.694 --> 00:00:54.112
+00:00:37.168 --> 00:00:40.122
 Ana sayfada neyin açık olduğunu görürsün.
 
-00:00:54.112 --> 00:01:01.224
+00:00:40.122 --> 00:00:44.878
 Engelli siteler kendiliğinden algılanır, adresler şifreli sorulur.
 
-00:01:02.226 --> 00:01:06.375
+00:00:45.879 --> 00:00:49.436
 Ayarlardan reklam ve zararlı site engelleyiciyi açabilirsin.
 
-00:01:06.375 --> 00:01:12.876
+00:00:49.436 --> 00:00:55.009
 Bilgisayar açılınca kendiliğinden başlamasını seçebilir, temayı ve renkleri değiştirebilirsin.
 
-00:01:14.934 --> 00:01:16.802
+00:00:58.140 --> 00:00:59.342
 Telefonda da aynı.
 
-00:01:16.802 --> 00:01:23.755
+00:00:59.342 --> 00:01:03.816
 Düğmeye dokun, Android'in sorduğu bağlantı iznine bir kez tamam de.
 
-00:01:23.755 --> 00:01:28.114
+00:01:03.816 --> 00:01:06.620
 Verilerin başka birinin sunucusuna gitmez.
 
-00:01:29.119 --> 00:01:32.911
+00:01:08.935 --> 00:01:11.728
 Linux ve macOS'te tek bir komutla kurulur.
 
-00:01:32.911 --> 00:01:38.689
+00:01:11.728 --> 00:01:15.985
 Komut son sürümü indirir, sağlam olduğunu kontrol eder ve kurar.
 
-00:01:40.702 --> 00:01:44.542
+00:01:18.000 --> 00:01:21.680
 LocalDNS ücretsiz, açık kaynak ve hesap istemez.

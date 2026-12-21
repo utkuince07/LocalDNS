@@ -43,7 +43,13 @@ if engine == 'chatterbox':
         for seed in range(takes):
             torch.manual_seed(seed)
             a = cb.generate(text, language_id=lang, cfg_weight=cfg, exaggeration=exag)
-            segs, _ = stt.transcribe(ta.functional.resample(a, cb.sr, 16000)[0].numpy(), language=lang)
+            segs, _ = stt.transcribe(ta.functional.resample(a, cb.sr, 16000)[0].numpy(), language=lang, word_timestamps=True)
+            segs = list(segs)
+            words = [w for sg in segs for w in sg.words]
+            if words:  # model cümle bitince anlamsız bir mırıltı ekleyebiliyor: son kelimeden sonrasını kes, yumuşakça kapat
+                a = a[:, :min(a.shape[1], int((words[-1].end + 0.22) * cb.sr))].clone()
+                k = int(0.08 * cb.sr)
+                a[:, -k:] *= torch.linspace(1, 0, k)
             heard = norm(' '.join(x.text for x in segs))
             score = max(difflib.SequenceMatcher(None, heard, norm(t)).ratio() for t in (text, sub(text)))
             if best is None or score > best[0]:
