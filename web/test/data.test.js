@@ -52,3 +52,21 @@ describe('parseNotes: sürüm notları', () => {
     expect(parseNotes('- ilk madde')).toEqual(['İlk madde']);
   });
 });
+
+import { parseNotice } from '../src/notice.js';
+
+describe('duyuru', () => {
+  it('yalnızca açık ve metinli duyuruyu gösterir', () => {
+    expect(parseNotice(null)).toBe(null);
+    expect(parseNotice({ active: false, tr: 'x' })).toBe(null);
+    expect(parseNotice({ active: true, tr: '  ' })).toBe(null);
+    expect(parseNotice({ active: true, id: '1', tr: 'Merhaba' })).toEqual({ id: '1', level: 'info', text: 'Merhaba', link: '' });
+  });
+  it('İngilizce yoksa Türkçesini, güvensiz bağlantıyı göstermez', () => {
+    const n = parseNotice({ active: true, level: 'warn', tr: 'Türkçe', link: 'javascript:alert(1)' }, 'en');
+    expect(n.text).toBe('Türkçe');
+    expect(n.level).toBe('warn');
+    expect(n.link).toBe('');
+    expect(parseNotice({ active: true, tr: 'a', en: 'b', link: 'https://x.y/z' }, 'en')).toMatchObject({ text: 'b', link: 'https://x.y/z' });
+  });
+});

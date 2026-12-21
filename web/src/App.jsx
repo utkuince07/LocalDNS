@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Backdrop from './components/Backdrop.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
+import Notice from './components/Notice.jsx';
 import Video from './components/Video.jsx';
 import How from './components/How.jsx';
 import Demo from './components/Demo.jsx';
@@ -41,6 +42,7 @@ export default function App() {
       <Backdrop />
       <a className="skip" href="#icerik">{t('İçeriğe geç', 'Skip to content')}</a>
       <Nav />
+      <Notice />
       <main id="icerik">
         <Hero demo={demo} />
         <Video />

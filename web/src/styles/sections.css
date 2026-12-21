@@ -446,3 +446,18 @@
   .vbtn{width:60px;height:60px}
   .vlbl{font-size:14px}
 }
+
+/* Duyuru çubuğu (panelden yayınlanır) */
+.notice{display:flex;align-items:center;gap:12px;width:min(1240px,calc(100% - 24px));margin:12px auto 0;padding:10px 10px 10px 16px;border-radius:14px;background:rgb(77 148 255 / 14%);border:1px solid rgb(77 148 255 / 35%);color:var(--ink);font-size:15px;line-height:1.45;position:relative;z-index:2}
+.notice.warn{background:rgb(245 176 65 / 14%);border-color:rgb(245 176 65 / 40%)}
+.notice b{flex:none;font-weight:700;color:var(--ac)}
+.notice.warn b{color:var(--amber)}
+.notice span{flex:1}
+.notice a{color:var(--ac);font-weight:600}
+.notice button{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:22px;line-height:1;cursor:pointer}
+.notice button:hover{background:rgb(255 255 255 / 8%);color:var(--ink)}
+.notice button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+@media (width<=640px){
+  .notice{width:calc(100% - 16px);margin-top:8px;font-size:14px}
+}

@@ -6,6 +6,7 @@ import Backdrop from './components/Backdrop.jsx';
 import Footer from './components/Footer.jsx';
 import Icon from './components/Icons.jsx';
 import Nav from './components/Nav.jsx';
+import Notice from './components/Notice.jsx';
 import { APP } from './data.js';
 import { parseNotes } from './notes.js';
 import { lang, locale, t } from './i18n.js';
@@ -34,6 +35,7 @@ function Changes() {
     <>
       <Backdrop />
       <Nav home={false} />
+      <Notice />
       <main id="icerik" className="band chgp">
         <div className="wrap chgw">
           <h1>{t('Yenilikler', "What's new")}</h1>
