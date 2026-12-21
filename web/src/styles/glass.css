@@ -196,12 +196,3 @@ body{background:#040914}
 .lqg button{position:relative;z-index:1}
 .sseg.lqg button.on,.sseg.lqg button:first-child.on{background:none;box-shadow:none}
 [data-theme="light"] .ptabs .lqd b{background:linear-gradient(180deg,rgb(255 255 255 / 95%),rgb(255 255 255 / 55%));box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgb(15 30 60 / 8%),0 6px 16px -6px rgb(15 30 60 / 30%)}
-
-/* ---- hafif mod (html.lite): bulanık cam yok ----
-   Opera'da ve kaydırırken kasan cihazlarda açılır. Arkası bulanıklaştırılmaz; camlar biraz daha dolu renkle
-   aynı görünümü korur (kenar ışığı, parlama ve kayan damla kalır). Çubuğun altı okunaklı kalsın diye neredeyse opak. */
-.lite *,.lite *::before,.lite *::after{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-.lite .nav{--gtint:rgb(6 11 26 / 94%)}
-.lite :is(.btn.ghost,.btn.dark,.sseg,.seg,.burger,.read,.sic,.tin span){--gtint:rgb(10 17 36 / 82%)}
-[data-theme="light"].lite .nav{--gtint:rgb(250 251 254 / 95%)}
-[data-theme="light"].lite :is(.btn.ghost,.burger){--gtint:rgb(255 255 255 / 88%)}
