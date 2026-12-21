@@ -3,7 +3,7 @@ import { lang, t } from '../i18n.js';
 
 // Tanıtım videosu (scripts/video ile kaydedilir). Sayfa açılırken hiç indirilmez: yalnızca kapak görseli görünür,
 // oynat'a basınca video yüklenir. Sesli anlatımlıdır; kendiliğinden oynamaz (telefonda veri ve pil harcamasın).
-const LEN = lang === 'en' ? '1:35' : '1:46';
+const LEN = lang === 'en' ? '1:19' : '1:22';
 const SRC = `${import.meta.env.BASE_URL}video/tanitim-${lang === 'en' ? 'en' : 'tr'}`;
 
 export default function Video() {
