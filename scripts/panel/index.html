@@ -277,13 +277,16 @@ async function send(type, input, summary) {
   try { await db.doc('jobs/' + id).set(job); } catch (e) { banner('İş kaydedilemedi: ' + (e?.message || e)); return; }
   location.hash = type === 'status' ? location.hash : 'isler';
   if (!mcp || !cfg.trigger) { banner(`İş kaydedildi. Yapılması için Claude'da "LocalDNS panel işçisi" sohbetini aç ve şunu yaz:  İş numarası: ${id}`); return; }
-  try { await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: cfg.trigger, text: 'İş numarası: ' + id }); banner(''); }
+  // İşçi oturumunu bir dakika sonra uyandır (zamanlayıcı dakikada bir bakar)
+  const at = new Date(Date.now() + 90000); at.setUTCSeconds(0, 0);
+  try { await mcp.callTool('Claude Code Remote', 'update_trigger', { trigger_id: cfg.trigger, run_once_at: at.toISOString().replace('.000Z', 'Z'), enabled: true }); banner(''); }
   catch (e) {
-    try { await db.doc('jobs/' + id).set({ ...job, state: 'hata', result: 'Oturum başlatılamadı: ' + (e?.message || e?.code || e) }); } catch { /* yok */ }
+    banner(`İş kaydedildi ama işçi uyandırılamadı. Claude'da "LocalDNS panel işçisi" sohbetine şunu yaz:  İş numarası: ${id}`);
+    try { await db.doc('jobs/' + id).set({ ...job, result: 'İşçi otomatik uyandırılamadı: ' + (e?.message || e?.code || e) }); } catch { /* yok */ }
   }
 }
 
-$('refresh').addEventListener('click', () => { $('refresh').disabled = true; $('refresh').textContent = 'İstendi, 1–3 dk…'; send('status', {}, 'Durum bilgisi yenilensin'); setTimeout(() => { $('refresh').disabled = false; $('refresh').textContent = 'Durumu yenile'; }, 60000); });
+$('refresh').addEventListener('click', () => { $('refresh').disabled = true; $('refresh').textContent = 'İstendi, 2–4 dk…'; send('status', {}, 'Durum bilgisi yenilensin'); setTimeout(() => { $('refresh').disabled = false; $('refresh').textContent = 'Durumu yenile'; }, 60000); });
 $('nform').addEventListener('submit', (e) => {
   e.preventDefault();
   const tr = $('ntr').value.trim();
