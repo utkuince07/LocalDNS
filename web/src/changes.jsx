@@ -4,10 +4,10 @@ import { createRoot } from 'react-dom/client';
 import Backdrop from './components/Backdrop.jsx';
 import Footer from './components/Footer.jsx';
 import Icon from './components/Icons.jsx';
-import Search from './components/Search.jsx';
+import Nav from './components/Nav.jsx';
 import { APP } from './data.js';
 import { parseNotes } from './notes.js';
-import { LANGS, lang, locale, setLang, t } from './i18n.js';
+import { lang, locale, t } from './i18n.js';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
@@ -29,23 +29,10 @@ function fmtDate(iso) {
 }
 
 function Changes() {
-  const other = LANGS.find(([id]) => id !== lang);
   return (
     <>
       <Backdrop />
-      <nav className="nav chgnav" aria-label={t('Ana menü', 'Main menu')}>
-        <span className="nbg" aria-hidden="true" />
-        <div className="wrap navin">
-          <a className="brand" href="./"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
-          <div className="links"><a href="./">{t('Ana sayfa', 'Home')}</a><a href="./#kurulum">{t('Kurulum', 'Install')}</a></div>
-          <Search home={false} />
-          <button className="themeb langb" onClick={() => setLang(other[0])} lang={other[0]}
-            aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
-            <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>
-          </button>
-          <a className="btn sm" href="./#kurulum"><Icon name="down" size={18} />{t('İndir', 'Download')}</a>
-        </div>
-      </nav>
+      <Nav home={false} />
       <main id="icerik" className="band chgp">
         <div className="wrap chgw">
           <h1>{t('Yenilikler', "What's new")}</h1>

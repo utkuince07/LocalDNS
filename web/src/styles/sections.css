@@ -345,7 +345,7 @@
 .mmenu .mtheme:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px}
 .navin .narrow{display:none}
 @media(width <=420px){.navin .wide{display:none}.navin .narrow{display:inline}.navin{gap:8px}}
-@media(width <=620px){.navin{gap:10px}.navin .langb,.nav:not(.chgnav) .navin .tbtn{display:none}.mmenu .mtheme{display:flex}.chgnav .navin .langb{display:inline-flex}.chgnav .links{display:none}.mmenu .mlang{display:flex;align-items:center;gap:8px}}
+@media(width <=620px){.navin{gap:10px}.navin .langb,.navin .tbtn{display:none}.mmenu .mtheme{display:flex}.mmenu .mlang{display:flex;align-items:center;gap:8px}}
 
 /* Yenilikler sayfası */
 .chgp{padding-top:120px}
@@ -367,7 +367,7 @@
 .ebound{margin:0;padding:28px;border-radius:16px;text-align:center;color:var(--mut);border:1px dashed var(--line)}
 
 /* ---- üst çubuk: simgeli bölüm bağlantıları ve altta beliren ad etiketi ---- */
-.nav:not(.chgnav) .links{position:relative;margin-right:auto}
+.nav .links{position:relative;margin-right:auto}
 .navin .btn.sm{min-height:36px}
 .links .nl{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:11px;transition:color .25s var(--ease)}
 .links .nl.on{color:var(--ink);background:none;box-shadow:none}

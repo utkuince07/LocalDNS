@@ -1,4 +1,4 @@
-import Icon from './Icons.jsx';
+import OsIcon from './OsIcon.jsx';
 import { APP, goInstall, myDownload } from '../data.js';
 import { t } from '../i18n.js';
 
@@ -12,18 +12,18 @@ function Btn({ b, cls, children }) {
 export default function DownloadButtons({ dark = false }) {
   const d = myDownload();
   const all = [
-    { os: 'windows', href: APP.setup, label: 'Windows', icon: 'pc' },
-    { os: 'android', href: APP.apk, label: 'Android', icon: 'phone' },
-    { os: 'linux', label: 'Linux', icon: 'pc' }, // Linux ve macOS'ta kurulum komutu var: kurulum bölümüne götürür
-    { os: 'mac', label: 'macOS', icon: 'pc' },
+    { os: 'windows', href: APP.setup, label: 'Windows' },
+    { os: 'android', href: APP.apk, label: 'Android' },
+    { os: 'linux', label: 'Linux' }, // Linux ve macOS'ta kurulum komutu var: kurulum bölümüne götürür
+    { os: 'mac', label: 'macOS' },
   ];
   const main = all.find((x) => x.os === d.os) || all[0];
   const alts = all.filter((x) => x !== main);
   const alt = dark ? 'btn big dark' : 'btn big ghost';
   return (
     <div className="dlrow dlset">
-      <Btn b={main} cls="btn big"><Icon name="down" />{t(`${main.label} için indir`, `Download for ${main.label}`)}</Btn>
-      {alts.map((a) => <Btn key={a.os} b={a} cls={alt}><Icon name={a.icon} />{a.label}</Btn>)}
+      <Btn b={main} cls="btn big"><OsIcon os={main.os} />{t(`${main.label} için indir`, `Download for ${main.label}`)}</Btn>
+      {alts.map((a) => <Btn key={a.os} b={a} cls={alt}><OsIcon os={a.os} />{a.label}</Btn>)}
     </div>
   );
 }

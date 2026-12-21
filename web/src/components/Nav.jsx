@@ -4,7 +4,9 @@ import Search from './Search.jsx';
 import { NAV, goInstall, myDownload } from '../data.js';
 import { LANGS, lang, setLang, t } from '../i18n.js';
 
-export default function Nav() {
+// home: ana sayfa (bölüm izleme açık). Yenilikler sayfasında aynı çubuk ana sayfanın bölümlerine götürür.
+export default function Nav({ home = true }) {
+  const base = home ? '' : './';
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const [hid, setHid] = useState(false);
@@ -43,17 +45,19 @@ export default function Nav() {
   const dl = myDownload();
   const other = LANGS.find(([id]) => id !== lang);
   const panelRef = useRef(null);
+  const navRef = useRef(null);
   const toggleBtnRef = useRef(null);
 
   // görünen bölümü menüde işaretle
   useEffect(() => {
+    if (!home) return undefined;
     const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean);
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
     }, { rootMargin: '-45% 0px -50% 0px' });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [home]);
 
   // telefonda aşağı kaydırırken menü çubuğu gizlenir, yukarı kaydırınca geri gelir (CSS yalnızca dar ekranda uygular)
   useEffect(() => {
@@ -89,29 +93,44 @@ export default function Nav() {
 
   const ai = NAV.findIndex((n) => n.id === active);
 
+  // liquid glass: camın üstündeki parlama imleci izler (yalnızca fareli cihazda; React'e uğramaz, rAF ile tek yazma)
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+    let raf = 0;
+    let x = 0;
+    const move = (e) => {
+      x = e.clientX - el.getBoundingClientRect().left;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; el.style.setProperty('--nx', `${x}px`); });
+    };
+    el.addEventListener('pointermove', move, { passive: true });
+    return () => { el.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
+  }, []);
+
   return (
-    <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+    <nav ref={navRef} className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
       <span className="nbg" aria-hidden="true" />
+      <span className="nshine" aria-hidden="true" />
       <span className="nprog" aria-hidden="true" />
       <div className="wrap navin">
-        <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
+        <a className="brand" href={home ? '#top' : './'}><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
         {/* masaüstünde simgeli bağlantılar. Etkin bölümün altındaki hap, üzerine gelinen simgenin vurgusu ve
             ad etiketi tek parça öğelerdir: simgeler arasında kayarak geçer (yalnızca transform / opacity). */}
         {/* fare çubuktan çıkınca / odak gruptan ayrılınca vurgu kapanır; bağlantıların kendisi zaten etkileşimli */}
         {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
         <div className={`links ${ai >= 0 ? 'has-a' : ''} ${hov >= 0 ? 'has-h' : ''}`} style={{ '--a': Math.max(ai, 0), '--h': tip }}
           onPointerLeave={() => setHov(-1)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHov(-1); }}>
-          <span className="nind" aria-hidden="true" />
-          <span className="nhov" aria-hidden="true" />
+          <span className="nind" aria-hidden="true"><i key={ai} /></span>
+          <span className="nhov" aria-hidden="true"><i key={tip} /></span>
           {NAV.map((n, i) => (
-            <a key={n.id} href={`#${n.id}`} className={`nl ni-${n.icon} ${active === n.id ? 'on' : ''}`} aria-label={n.label}
+            <a key={n.id} href={`${base}#${n.id}`} className={`nl ni-${n.icon} ${active === n.id ? 'on' : ''}`} aria-label={n.label}
               aria-current={active === n.id ? 'location' : undefined} onPointerEnter={() => enter(i)} onFocus={() => enter(i)}>
               <Icon name={n.icon} size={19} />
             </a>
           ))}
           <span className="ntip" aria-hidden="true"><span>{NAV[tip].label}</span></span>
         </div>
-        <Search />
+        <Search home={home} />
         <button className="themeb tbtn" onClick={toggleTheme} aria-pressed={light}
           aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')}>
           <Icon name="sun" size={20} className="thi-sun" /><Icon name="moon" size={20} className="thi-moon" />
@@ -121,15 +140,15 @@ export default function Nav() {
           aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} >
           <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span><span className="tip" aria-hidden="true">{other[1]}</span>
         </button>
-        <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>
+        <a className="btn sm" href={`${base}#kurulum`} onClick={(e) => { if (!home) return; e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>
         <button ref={toggleBtnRef} className="burger" aria-expanded={open} aria-controls="mmenu"
           aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
           <span className="bmi" aria-hidden="true"><i /><i /><i /></span>
         </button>
       </div>
       <div id="mmenu" ref={panelRef} className="mmenu" hidden={!open}>
-        {NAV.map((n, i) => <a key={n.id} href={`#${n.id}`} style={{ '--k': i }} onClick={() => setOpen(false)}>{n.label}</a>)}
-        <a href="#top" className="mlang" style={{ '--k': NAV.length }} lang={other[0]} onClick={(e) => { e.preventDefault(); setLang(other[0]); }}>
+        {NAV.map((n, i) => <a key={n.id} href={`${base}#${n.id}`} style={{ '--k': i }} onClick={() => setOpen(false)}>{n.label}</a>)}
+        <a href={home ? '#top' : './'} className="mlang" style={{ '--k': NAV.length }} lang={other[0]} onClick={(e) => { e.preventDefault(); setLang(other[0]); }}>
           <Icon name="globe" size={18} />{other[1]}
         </a>
         {/* dar ekranda tema düğmesi menüde: çubukta arama, İndir ve menü düğmesine yer kalır */}
