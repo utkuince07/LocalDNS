@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { keepScroll } from './keepScroll.js';
+import { perfGuard } from './perfGuard.js';
 import App from './App.jsx';
 import { lang } from './i18n.js';
 import { seo } from './seo.js';
@@ -34,3 +35,4 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );
 keepScroll();
+perfGuard();
