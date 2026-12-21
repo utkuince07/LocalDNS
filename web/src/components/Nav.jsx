@@ -9,7 +9,6 @@ export default function Nav({ home = true }) {
   const base = home ? '' : './';
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
-  const [hid, setHid] = useState(false);
   // üzerine gelinen (ya da klavyeyle seçilen) simgenin sırası; -1: hiçbiri
   const [hov, setHov] = useState(-1);
   // etiketin son gösterdiği simge: kaybolurken yerinde kalır, yeniden belirince oradan kayar
@@ -59,16 +58,9 @@ export default function Nav({ home = true }) {
     return () => io.disconnect();
   }, [home]);
 
-  // telefonda aşağı kaydırırken menü çubuğu gizlenir, yukarı kaydırınca geri gelir (CSS yalnızca dar ekranda uygular)
+  // çubuk her ekranda sabit durur; yalnızca sayfanın en başında saydam, kaydırınca cama dönüşür
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setAtTop(y < 8);
-      if (Math.abs(y - last) < 8) return;
-      setHid(y > last && y > 140);
-      last = y;
-    };
+    const onScroll = () => setAtTop(window.scrollY < 8);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -108,7 +100,7 @@ export default function Nav({ home = true }) {
   }, []);
 
   return (
-    <nav ref={navRef} className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
+    <nav ref={navRef} className={`nav ${open ? 'open' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
       <span className="nbg" aria-hidden="true" />
       <span className="nshine" aria-hidden="true" />
       <span className="nprog" aria-hidden="true" />
