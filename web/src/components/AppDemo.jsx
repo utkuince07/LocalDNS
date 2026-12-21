@@ -85,7 +85,7 @@ export default function AppDemo({ demo }) {
   // Ayarlarda arama: kart başlığı ya da metninde geçiyorsa gösterilir
   const SEARCH = {
     upd: 'güncelleme sürüm update version', start: 'başlangıç uyarılar windows açılınca bağlan kısayol startup alerts boot connect hotkey', dns: 'dns sunucusu cloudflare google quad9 adguard hız otomatik server speed auto',
-    ad: 'reklam engelleyici liste ad blocker list', thr: 'zararlı site koruması oltalama virüs malicious phishing virus', look: 'görünüm tema vurgu rengi görev çubuğu simgesi koyu açık dil appearance theme accent color taskbar icon dark light language',
+    ad: 'reklam engelleyici liste ad blocker list', thr: 'zararlı site koruması oltalama virüs malicious phishing virus', look: 'görünüm tema vurgu rengi renk paleti özel renk görev çubuğu simgesi koyu açık dil appearance theme accent color palette custom color taskbar icon dark light language',
     file: 'ayarlar dosyası dışa içe aktar settings file export import', test: 'site testi engel site test block', fix: 'onarım dns proxy repair',
   };
   const ql = q.trim().toLocaleLowerCase(locale);
@@ -252,7 +252,7 @@ export default function AppDemo({ demo }) {
                 <div className="dacc gld" role="radiogroup" aria-label={t('Vurgu rengi', 'Accent color')}><i className="dgl" aria-hidden="true" />
                   {ACCENTS.map(([c, n]) => <button key={c} role="radio" aria-checked={accent === c} aria-label={n} title={n} className={accent === c ? 'on' : ''} style={{ '--c': c }} onClick={() => setAccent(c)} />)}
                 </div></div>
-              <p>{t("\"Sistem\" teması Windows'a uyar. Windows'ta görev çubuğu ve tepsi simgesinin rengi de seçilir. Windows 11'de pencere arkası Mica ile yarı saydam; Android 12+'da vurgu rengi duvar kâğıdından gelir.", 'The "System" theme follows Windows. On Windows you can also pick the color of the taskbar and tray icon. On Windows 11 the window is translucent with Mica; on Android 12+ the accent color comes from your wallpaper.')}</p>
+              <p>{t("\"Sistem\" teması Windows'a uyar. Hazır renklerin yanındaki gökkuşağı düğmesi renk paletini açar; Windows'ta görev çubuğu ve tepsi simgesinin rengi de seçilir. Windows 11'de pencere arkası Mica ile yarı saydam; Android 12+'da vurgu rengi duvar kâğıdından gelir.", 'The "System" theme follows Windows. The rainbow button next to the preset colors opens a color picker; on Windows you can also pick the color of the taskbar and tray icon. On Windows 11 the window is translucent with Mica; on Android 12+ the accent color comes from your wallpaper.')}</p>
             </div>}
 
             {show('file') && <div className="sc">

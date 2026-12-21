@@ -69,7 +69,7 @@ export default function Hero({ demo }) {
       <div className="container hgrid">
         <div className="hcopy">
           {APP.version
-            ? <a className="badge" href="yenilikler.html"><span className="live" aria-hidden="true" /><b>v{APP.version}</b>{t('yayında: neler değişti', "is out: what's changed")}<Icon name="arrow" size={14} /></a>
+            ? <a className="badge" href="yenilikler.html"><span className="live" aria-hidden="true" /><b>v{APP.version}</b>{' '}{t('yayında: neler değişti', "is out: what's changed")}<Icon name="arrow" size={14} /></a>
             : <span className="badge"><span className="live" aria-hidden="true" />{t('Ücretsiz ve açık kaynak', 'Free and open source')}</span>}
           <h1>{t(<>Discord'a ve engelli sitelere <span className="gt">VPN'siz</span> bağlan.</>, <>Open Discord and blocked sites <span className="gt">without a VPN</span>.</>)}</h1>
           <p className="lead">{t(<>LocalDNS <strong>kendi cihazında</strong> çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Ücretsizdir.</>,
