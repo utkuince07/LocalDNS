@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Icon from './Icons.jsx';
 import { t } from '../i18n.js';
+import { useLiquidIndicator } from '../liquidTab.js';
 
 // Hero görseli: bir HTTPS bağlantısının ilk paketi (ClientHello) sağlayıcının filtresinden geçerken.
 // Kapalıyken filtre adı okur ve keser; açıkken paket filtrenin okuyamayacağı biçimde gider.
@@ -38,12 +39,16 @@ function Packet({ view, i }) {
 export default function PacketScene() {
   const [view, setView] = useState('oob');
   const v = VIEWS[view];
+  const segRef = useRef(null);
+  const dropRef = useRef(null);
+  useLiquidIndicator(segRef, dropRef, 'button.on', view);
   const on = view !== 'off';
   return (
     <figure className="scene" aria-label={t('Mesajın sağlayıcının filtresinden geçişi', "The message passing the provider's filter")}>
       <div className="sbar">
         <span className="stitle">{t('Bir bağlantının ilk mesajı', 'The first message of a connection')}</span>
-        <div className="sseg" role="radiogroup" aria-label={t('Gösterim', 'View')}>
+        <div className={`sseg lqg v-${view}`} role="radiogroup" aria-label={t('Gösterim', 'View')} ref={segRef}>
+          <span className="lqd" aria-hidden="true" ref={dropRef}><i /><b /></span>
           {[['off', t('LocalDNS kapalı', 'LocalDNS off')], ['record', t('Adı bölme', 'Split the name')], ['oob', t('Ek harf', 'Extra letter')]].map(([id, label]) => (
             <button key={id} role="radio" aria-checked={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
           ))}

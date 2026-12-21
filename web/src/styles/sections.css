@@ -262,7 +262,7 @@
 
 /* Kayan göstergeli sekmeler (Özellikler, Kurulum) */
 .ptabs{position:relative;display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;margin-top:28px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px}
-.ptabs .pind{position:absolute;left:0;top:0;border-radius:11px;background:var(--acbg);pointer-events:none;transition:transform .34s cubic-bezier(.3,1.25,.4,1),width .34s cubic-bezier(.3,1.25,.4,1),height .2s}
+.ptabs .pind{border-radius:11px}
 .ptabs button{all:unset;position:relative;z-index:1;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:11px;font-size:15px;font-weight:600;color:var(--mut);transition:color .25s}
 .ptabs button:hover{color:var(--ink)}
 .ptabs button[aria-selected="true"]{color:var(--acink)}
@@ -276,7 +276,7 @@
 .mt2{margin-top:20px}
 @media(width <=1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(width <=600px){.grid3{grid-template-columns:1fr}.ptabs{display:grid;grid-template-columns:1fr 1fr}.ptabs button{justify-content:center;padding:0 8px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){.ptabs .pind,.fgrid>*{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.fgrid>*{transition:none;animation:none}}
 
 /* ---- hero: solda başlık ve indirme, sağda denenebilen uygulama penceresi ---- */
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px clamp(40px,5vw,80px);align-items:center}

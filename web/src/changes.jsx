@@ -1,6 +1,7 @@
 // Yenilikler sayfası: GitHub sürüm notlarından (derleme sırasında alınır)
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { keepScroll } from './keepScroll.js';
 import Backdrop from './components/Backdrop.jsx';
 import Footer from './components/Footer.jsx';
 import Icon from './components/Icons.jsx';
@@ -70,3 +71,4 @@ function Changes() {
 document.documentElement.lang = lang;
 if (lang === 'en') document.title = "LocalDNS: What's new";
 createRoot(document.getElementById('root')).render(<StrictMode><Changes /></StrictMode>);
+keepScroll();
