@@ -60,8 +60,9 @@ export default function Search({ home = true }) {
     <>
       <button type="button" className="themeb sbtn" onClick={() => setOpen(true)} aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K /" aria-label={t('Sitede ara', 'Search the site')}
-        title={`${t('Ara', 'Search')} (${mac ? '⌘K' : 'Ctrl+K'})`}>
+        >
         <Icon name="search" size={19} />
+        <span className="tip" aria-hidden="true">{t('Ara', 'Search')} <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd></span>
       </button>
       {open && <SearchDialog home={home} onClose={() => setOpen(false)} />}
     </>

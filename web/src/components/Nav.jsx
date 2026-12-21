@@ -88,16 +88,22 @@ export default function Nav() {
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
         <div className="links">
-          {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
+          {/* masaüstünde simgeli bağlantılar; adı üzerine gelince altta küçük bir etikette çıkar */}
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} className={`nl ${active === n.id ? 'on' : ''}`} aria-current={active === n.id ? 'location' : undefined}>
+              <Icon name={n.icon} size={19} /><span className="tip">{n.label}</span>
+            </a>
+          ))}
         </div>
         <Search />
         <button className="themeb tbtn" onClick={toggleTheme} aria-pressed={light}
-          aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')} title={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
+          aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')}>
           <Icon name="sun" size={20} className="thi-sun" /><Icon name="moon" size={20} className="thi-moon" />
+          <span className="tip" aria-hidden="true">{light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}</span>
         </button>
         <button className="themeb langb" onClick={() => setLang(other[0])} lang={other[0]}
-          aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} title={other[1]}>
-          <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span>
+          aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} >
+          <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span><span className="tip" aria-hidden="true">{other[1]}</span>
         </button>
         <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>
         <button ref={toggleBtnRef} className="burger" aria-expanded={open} aria-controls="mmenu"

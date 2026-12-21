@@ -43,12 +43,12 @@ export function goInstall(os) {
 }
 
 export const NAV = [
-  { id: 'nasil', label: t('Nasıl çalışır', "How it works") },
-  { id: 'uygulama', label: t('Uygulama', "App") },
-  { id: 'ozellikler', label: t('Özellikler', "Features") },
-  { id: 'seffaflik', label: t('Şeffaflık', "Transparency") },
-  { id: 'kurulum', label: t('Kurulum', "Install") },
-  { id: 'sss', label: t('SSS', "FAQ") },
+  { id: 'nasil', icon: 'info', label: t('Nasıl çalışır', "How it works") },
+  { id: 'uygulama', icon: 'pc', label: t('Uygulama', "App") },
+  { id: 'ozellikler', icon: 'star', label: t('Özellikler', "Features") },
+  { id: 'seffaflik', icon: 'shield', label: t('Şeffaflık', "Transparency") },
+  { id: 'kurulum', icon: 'down', label: t('Kurulum', "Install") },
+  { id: 'sss', icon: 'help', label: t('SSS', "FAQ") },
 ];
 
 export const MODES = [
