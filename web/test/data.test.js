@@ -70,3 +70,28 @@ describe('duyuru', () => {
     expect(parseNotice({ active: true, tr: 'a', en: 'b', link: 'https://x.y/z' }, 'en')).toMatchObject({ text: 'b', link: 'https://x.y/z' });
   });
 });
+
+import { ago, nextVersions, notesFrom, runState, userFacing, validVersion } from '../src/admin/util.js';
+
+describe('yönetim yardımcıları', () => {
+  it('sonraki sürüm numaraları', () => {
+    expect(nextVersions('v2.0.43')).toEqual({ patch: '2.0.44', minor: '2.1.0', major: '3.0.0' });
+    expect(nextVersions('beta')).toBeNull();
+    expect(validVersion('v2.0.44')).toBe(true);
+    expect(validVersion('2.0')).toBe(false);
+  });
+  it('kullanıcıyı ilgilendiren değişiklikler ve notlar', () => {
+    expect(userFacing('Oyun modu: DNS bekletmeme')).toBe(true);
+    expect(userFacing('Site: yeni tasarım')).toBe(false);
+    expect(userFacing('Bump vite from 5 to 8')).toBe(false);
+    expect(notesFrom(['A', ' B '])).toBe('- A\n- B');
+  });
+  it('test durumu ve zaman', () => {
+    expect(runState({ status: 'completed', conclusion: 'success' })).toBe('ok');
+    expect(runState({ status: 'in_progress' })).toBe('run');
+    expect(runState({ status: 'completed', conclusion: 'failure' })).toBe('bad');
+    const now = Date.parse('2026-12-21T12:00:00Z');
+    expect(ago('2026-12-21T11:30:00Z', now)).toBe('30 dk önce');
+    expect(ago('2026-12-21T09:00:00Z', now)).toBe('3 sa önce');
+  });
+});

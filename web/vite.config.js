@@ -55,7 +55,7 @@ export default defineConfig(async () => {
     build: {
       assetsInlineLimit: 0,
       rollupOptions: {
-        input: { main: 'index.html', yenilikler: 'yenilikler.html' },
+        input: { main: 'index.html', yenilikler: 'yenilikler.html', yonetim: 'yonetim/index.html' },
         // React ayrı dosyada: site güncellense de tarayıcı önbelleğinden gelir (sürümü değişmedikçe adı aynı kalır)
         output: { manualChunks: (id) => (/node_modules\/(react|react-dom|scheduler)\//.test(id) ? 'react' : undefined) },
       },
