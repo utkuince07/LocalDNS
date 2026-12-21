@@ -5,7 +5,7 @@
 .links{display:flex;gap:4px}
 .links a{color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:10px;transition:color .2s,background .2s}
 .links a:hover{color:var(--ink)}
-.links a.on{color:var(--ink);background:var(--soft)}
+.links a.on:not(.nl){color:var(--ink);background:var(--soft)}
 .burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);place-items:center;cursor:pointer}
 .mmenu{display:flex;flex-direction:column;padding:4px max(5vw,16px) 16px;gap:2px;animation:drop .22s var(--ease)}
 .mmenu[hidden]{display:none}
@@ -367,16 +367,62 @@
 .ebound{margin:0;padding:28px;border-radius:16px;text-align:center;color:var(--mut);border:1px dashed var(--line)}
 
 /* ---- üst çubuk: simgeli bölüm bağlantıları ve altta beliren ad etiketi ---- */
-.nav:not(.chgnav) .links{margin-right:auto}
-.links .nl{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:12px}
-.links .nl:hover{background:rgb(255 255 255 / 6%)}
-[data-theme="light"] .links .nl:hover{background:rgb(15 30 60 / 6%)}
-.links .nl .ico{transition:transform .25s var(--ease)}
-.links .nl:hover .ico{transform:translateY(-1px)}
-.links .nl:active .ico{transform:scale(.9)}
-.tip{position:absolute;top:calc(100% + 10px);left:50%;z-index:20;padding:5px 10px;border-radius:9px;font-size:12.5px;font-weight:600;line-height:1.3;letter-spacing:0;white-space:nowrap;color:#eef2fb;background:#0b1222;box-shadow:0 0 0 1px rgb(255 255 255 / 10%),0 10px 24px -8px rgb(0 0 0 / 60%);pointer-events:none;opacity:0;transform:translate(-50%,-4px) scale(.96);transition:opacity .18s ease,transform .22s var(--ease)}
+.nav:not(.chgnav) .links{position:relative;margin-right:auto}
+.links .nl{position:relative;z-index:1;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:12px;transition:color .25s var(--ease)}
+.links .nl.on{color:var(--ink);background:none;box-shadow:none}
+
+/* tek parça kayan haplar: etkin bölüm (yaylanarak) ve üzerine gelinen simge (simgeler 40px, aralık 4px) */
+.nind,.nhov{position:absolute;top:0;left:0;width:40px;height:40px;border-radius:12px;pointer-events:none}
+.nind{opacity:0;transform:translateX(calc(var(--a,0) * 44px));background:rgb(255 255 255 / 10%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 20%);transition:transform .6s cubic-bezier(.3,1.3,.4,1),opacity .3s var(--ease)}
+.nind::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:var(--ac)}
+.links.has-a .nind{opacity:1}
+.nhov{opacity:0;transform:translateX(calc(var(--h,0) * 44px)) scale(.75);background:rgb(255 255 255 / 6%);transition:transform .38s cubic-bezier(.3,1.25,.4,1),opacity .2s ease}
+.links.has-h .nhov{opacity:1;transform:translateX(calc(var(--h,0) * 44px))}
+[data-theme="light"] .nind{background:rgb(15 30 60 / 7%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%)}
+[data-theme="light"] .nhov{background:rgb(15 30 60 / 6%)}
+
+/* tek ad etiketi: simgeden simgeye kayar, adı yerinde değişir */
+.ntip{position:absolute;top:calc(100% + 10px);left:20px;z-index:20;pointer-events:none;opacity:0;transform:translateX(calc(var(--h,0) * 44px)) translateY(-4px) scale(.94);transition:opacity .18s ease,transform .4s cubic-bezier(.3,1.2,.4,1)}
+.ntip>span{display:block;transform:translateX(-50%)}
+.links.has-h .ntip{opacity:1;transform:translateX(calc(var(--h,0) * 44px))}
+
+/* her simgenin kendine özgü kısa hareketi (yalnızca fareyle, tek sefer) */
+.links .nl:active .ico{transform:scale(.88)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .links .nl:hover .ico{animation:.6s cubic-bezier(.3,1.2,.4,1)}
+  .links .ni-info:hover .ico{animation-name:nwig}
+  .links .ni-pc:hover .ico{animation-name:nlift}
+  .links .ni-star:hover .ico{animation-name:nspin;animation-duration:.75s}
+  .links .ni-shield:hover .ico{animation-name:npulse}
+  .links .ni-down:hover .ico{animation-name:nbounce;animation-duration:.7s}
+  .links .ni-help:hover .ico{animation-name:ntilt}
+  .navin .brand:hover .logo{transform:rotate(-10deg) scale(1.08)}
+}
+@keyframes nwig{30%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}}
+@keyframes nlift{40%{transform:translateY(-4px)}}
+@keyframes nspin{50%{transform:rotate(36deg) scale(1.2)}100%{transform:rotate(72deg)}}
+@keyframes npulse{35%{transform:scale(1.2)}70%{transform:scale(.94)}}
+@keyframes nbounce{25%{transform:translateY(4px)}50%{transform:translateY(-3px)}75%{transform:translateY(1px)}}
+@keyframes ntilt{35%{transform:rotate(-16deg)}70%{transform:rotate(7deg)}}
+.navin .brand .logo{transition:transform .5s cubic-bezier(.3,1.3,.4,1)}
+
+/* menü düğmesi: üç çizgi kayarak çarpıya dönüşür */
+.bmi{position:relative;display:block;width:18px;height:14px;color:var(--ink)}
+.bmi i{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentcolor;transition:transform .45s cubic-bezier(.3,1.3,.4,1),opacity .2s ease}
+.bmi i:nth-child(2){top:6px}
+.bmi i:nth-child(3){top:12px}
+.nav.open .bmi i:first-child{transform:translateY(6px) rotate(45deg)}
+.nav.open .bmi i:nth-child(2){opacity:0;transform:scaleX(.2)}
+.nav.open .bmi i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.bmi i:first-child{top:0}
+
+/* telefon menüsü: öğeler sırayla süzülerek gelir (tek sefer) */
+.nav .mmenu>*{animation:mrise .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0) * 40ms + 40ms)}
+@keyframes mrise{from{opacity:0;transform:translateY(10px)}}
+.tip,.ntip>span{padding:5px 10px;border-radius:9px;font-size:12.5px;font-weight:600;line-height:1.3;letter-spacing:0;white-space:nowrap;color:#eef2fb;background:#0b1222;box-shadow:0 0 0 1px rgb(255 255 255 / 10%),0 10px 24px -8px rgb(0 0 0 / 60%)}
+.tip{position:absolute;top:calc(100% + 10px);left:50%;z-index:20;pointer-events:none;opacity:0;transform:translate(-50%,-4px) scale(.96);transition:opacity .18s ease,transform .22s var(--ease)}
 .tip kbd{margin-left:4px;padding:0 5px;font-size:10.5px}
 .nav :is(.nl,.themeb):is(:hover,:focus-visible) .tip{opacity:1;transform:translate(-50%,0) scale(1)}
 .nav :is(.nl,.themeb){position:relative}
-[data-theme="light"] .tip{color:#0b1220;background:#fff;box-shadow:0 0 0 1px rgb(15 30 60 / 10%),0 10px 24px -10px rgb(15 30 60 / 35%)}
-@media(hover:none){.tip{display:none}}
+[data-theme="light"] :is(.tip,.ntip>span){color:#0b1220;background:#fff;box-shadow:0 0 0 1px rgb(15 30 60 / 10%),0 10px 24px -10px rgb(15 30 60 / 35%)}
+@media(hover:none){.tip,.ntip{display:none}}

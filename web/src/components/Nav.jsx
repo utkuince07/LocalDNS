@@ -8,6 +8,11 @@ export default function Nav() {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const [hid, setHid] = useState(false);
+  // üzerine gelinen (ya da klavyeyle seçilen) simgenin sırası; -1: hiçbiri
+  const [hov, setHov] = useState(-1);
+  // etiketin son gösterdiği simge: kaybolurken yerinde kalır, yeniden belirince oradan kayar
+  const [tip, setTip] = useState(0);
+  const enter = (i) => { setHov(i); setTip(i); };
   // sayfanın en başındayken çubuk saydam, kaydırınca cam çubuğa dönüşür
   const [atTop, setAtTop] = useState(() => window.scrollY < 8);
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
@@ -82,18 +87,29 @@ export default function Nav() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const ai = NAV.findIndex((n) => n.id === active);
+
   return (
     <nav className={`nav ${open ? 'open' : ''} ${hid && !open ? 'hid' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
       <span className="nbg" aria-hidden="true" />
+      <span className="nprog" aria-hidden="true" />
       <div className="wrap navin">
         <a className="brand" href="#top"><span className="logo"><Icon name="node" size={19} strokeWidth={2.2} /></span>LocalDNS</a>
-        <div className="links">
-          {/* masaüstünde simgeli bağlantılar; adı üzerine gelince altta küçük bir etikette çıkar */}
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} className={`nl ${active === n.id ? 'on' : ''}`} aria-current={active === n.id ? 'location' : undefined}>
-              <Icon name={n.icon} size={19} /><span className="tip">{n.label}</span>
+        {/* masaüstünde simgeli bağlantılar. Etkin bölümün altındaki hap, üzerine gelinen simgenin vurgusu ve
+            ad etiketi tek parça öğelerdir: simgeler arasında kayarak geçer (yalnızca transform / opacity). */}
+        {/* fare çubuktan çıkınca / odak gruptan ayrılınca vurgu kapanır; bağlantıların kendisi zaten etkileşimli */}
+        {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
+        <div className={`links ${ai >= 0 ? 'has-a' : ''} ${hov >= 0 ? 'has-h' : ''}`} style={{ '--a': Math.max(ai, 0), '--h': tip }}
+          onPointerLeave={() => setHov(-1)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHov(-1); }}>
+          <span className="nind" aria-hidden="true" />
+          <span className="nhov" aria-hidden="true" />
+          {NAV.map((n, i) => (
+            <a key={n.id} href={`#${n.id}`} className={`nl ni-${n.icon} ${active === n.id ? 'on' : ''}`} aria-label={n.label}
+              aria-current={active === n.id ? 'location' : undefined} onPointerEnter={() => enter(i)} onFocus={() => enter(i)}>
+              <Icon name={n.icon} size={19} />
             </a>
           ))}
+          <span className="ntip" aria-hidden="true"><span>{NAV[tip].label}</span></span>
         </div>
         <Search />
         <button className="themeb tbtn" onClick={toggleTheme} aria-pressed={light}
@@ -108,16 +124,16 @@ export default function Nav() {
         <a className="btn sm" href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>
         <button ref={toggleBtnRef} className="burger" aria-expanded={open} aria-controls="mmenu"
           aria-label={open ? t('Menüyü kapat', 'Close menu') : t('Menüyü aç', 'Open menu')} onClick={() => setOpen((o) => !o)}>
-          <Icon name={open ? 'close' : 'menu'} size={22} />
+          <span className="bmi" aria-hidden="true"><i /><i /><i /></span>
         </button>
       </div>
       <div id="mmenu" ref={panelRef} className="mmenu" hidden={!open}>
-        {NAV.map((n) => <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)}>{n.label}</a>)}
-        <a href="#top" className="mlang" lang={other[0]} onClick={(e) => { e.preventDefault(); setLang(other[0]); }}>
+        {NAV.map((n, i) => <a key={n.id} href={`#${n.id}`} style={{ '--k': i }} onClick={() => setOpen(false)}>{n.label}</a>)}
+        <a href="#top" className="mlang" style={{ '--k': NAV.length }} lang={other[0]} onClick={(e) => { e.preventDefault(); setLang(other[0]); }}>
           <Icon name="globe" size={18} />{other[1]}
         </a>
         {/* dar ekranda tema düğmesi menüde: çubukta arama, İndir ve menü düğmesine yer kalır */}
-        <button type="button" className="mtheme" onClick={toggleTheme} aria-pressed={light}>
+        <button type="button" className="mtheme" style={{ '--k': NAV.length + 1 }} onClick={toggleTheme} aria-pressed={light}>
           <Icon name="sun" size={18} className="thi-sun" /><Icon name="moon" size={18} className="thi-moon" />{light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}
         </button>
       </div>

@@ -32,7 +32,6 @@ export default function App() {
   return (
     <>
       <Backdrop />
-      <div className="sprog" aria-hidden="true" />
       <a className="skip" href="#icerik">{t('İçeriğe geç', 'Skip to content')}</a>
       <Nav />
       <main id="icerik">

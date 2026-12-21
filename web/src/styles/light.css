@@ -26,7 +26,7 @@
 [data-theme="light"] .hstage::before{background:radial-gradient(closest-side,rgb(37 99 235 / 22%),transparent)}
 [data-theme="light"] /* cam kenarları açık zeminde az görünür: hafif koyu kontur */
   .nav{--gtint:rgb(255 255 255 / 55%)}
-[data-theme="light"] .links a.on{background:rgb(15 30 60 / 7%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%)}
+[data-theme="light"] .links a.on:not(.nl){background:rgb(15 30 60 / 7%);box-shadow:inset 0 1px 0 rgb(255 255 255 / 80%)}
 [data-theme="light"] .mmenu a{border-bottom-color:rgb(15 30 60 / 8%)}
 [data-theme="light"] .btn.ghost,[data-theme="light"] .btn.dark{color:var(--ink);background:var(--gfill),rgb(255 255 255 / 35%)}
 [data-theme="light"] .btn.ghost:hover,[data-theme="light"] .btn.dark:hover{box-shadow:var(--gshadow),0 16px 40px -16px rgb(15 30 60 / 35%)}

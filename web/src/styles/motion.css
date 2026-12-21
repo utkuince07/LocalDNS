@@ -2,12 +2,13 @@
    Hepsi tarayıcının birleştirici iş parçacığında çalışır (JavaScript yok, yalnızca opacity / transform / translate).
    Desteklemeyen tarayıcıda içerik olduğu gibi görünür; "hareketi azalt" seçiliyse hiçbiri çalışmaz. */
 
-/* sayfanın neresinde olduğunu gösteren ince çubuk */
-.sprog{position:fixed;top:0;left:0;right:0;z-index:70;height:2px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ac),#8b5cf6);display:none}
+/* sayfanın neresinde olduğunu gösteren ince çizgi: üst çubuğun alt kenarında, çubuk cam olunca belirir */
+.nprog{position:absolute;left:22px;right:22px;bottom:0;z-index:1;height:2px;border-radius:2px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ac),#8b5cf6);opacity:0;display:none;transition:opacity .45s var(--ease)}
+.nav:not(.attop,.open) .nprog{opacity:.85}
 
 @media(prefers-reduced-motion:no-preference){
   @supports (animation-timeline:scroll()){
-    .sprog{display:block;animation:sgrow linear both;animation-timeline:scroll(root block)}
+    .nprog{display:block;animation:sgrow linear both;animation-timeline:scroll(root block)}
     @keyframes sgrow{to{transform:scaleX(1)}}
 
     /* bölüm başlıkları, kartlar ve sorular ekrana girerken yukarı süzülerek belirir.
