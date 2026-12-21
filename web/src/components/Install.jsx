@@ -36,7 +36,7 @@ function Panel({ os }) {
         <a className="btn sm ghost" href={APP.deb} download><Icon name="down" size={18} />.deb</a>
         <a className="btn sm ghost" href={APP.rpm} download><Icon name="down" size={18} />.rpm</a>
       </div>
-      <div className="req"><span><Icon name="check" size={18} />{t('64 bit Linux (x86_64 ya da arm64)', '64-bit Linux (x86_64 or arm64)')}</span><span><Icon name="check" size={18} />sudo</span></div>
+      <div className="req"><span><Icon name="check" size={18} />{t('64 bit Linux', '64-bit Linux')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
     </>
   );
   if (os === 'mac') return (
@@ -48,7 +48,7 @@ function Panel({ os }) {
         <a className="btn sm" href={APP.mac} download><Icon name="down" size={18} />Apple Silicon</a>
         <a className="btn sm ghost" href={APP.macIntel} download><Icon name="down" size={18} />Intel</a>
       </div>
-      <div className="req"><span><Icon name="check" size={18} />{t('macOS 11 ve üstü', 'macOS 11 or later')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi (sudo)', 'Administrator password (sudo)')}</span></div>
+      <div className="req"><span><Icon name="check" size={18} />{t('macOS 11 ve üstü', 'macOS 11 or later')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
     </>
   );
   return (
@@ -56,15 +56,15 @@ function Panel({ os }) {
       <Steps list={INSTALL} />
       <div className="dlrow mt2">
         <a className="btn sm" href={APP.setup} download><Icon name="down" size={18} />{t('Kurulum (x64)', 'Installer (x64)')}</a>
-        <a className="btn sm ghost" href={APP.setupArm} download title={t('Snapdragon işlemcili Windows dizüstüleri', 'Windows laptops with Snapdragon chips')}><Icon name="down" size={18} />{t('ARM64 kurulum', 'ARM64 installer')}</a>
+        <a className="btn sm ghost" href={APP.setupArm} download title={t('Snapdragon işlemcili Windows dizüstüleri', 'Windows laptops with Snapdragon chips')}><Icon name="down" size={18} />{t('ARM sürümü', 'ARM version')}</a>
       </div>
       <div className="req">{REQS.map((r) => <span key={r}><Icon name="check" size={18} />{r}</span>)}</div>
       <div className="ssnote" role="note">
         <Icon name="info" size={18} />
         <div>
           <b>{t('Windows uyarı verirse', 'If Windows shows a warning')}</b>
-          {t(<span>"Bilgisayarınızı korudu" ekranında <kbd>Ek bilgi</kbd> › <kbd>Yine de çalıştır</kbd>'a bas. Dosya henüz imzalı olmadığı için çıkar. <a href="#smartscreen">Ayrıntı</a></span>,
-            <span>On the "Windows protected your PC" screen, click <kbd>More info</kbd> › <kbd>Run anyway</kbd>. It appears because the file isn't signed yet. <a href="#smartscreen">Details</a></span>)}
+          {t(<span>"Bilgisayarınızı korudu" ekranında <kbd>Ek bilgi</kbd> › <kbd>Yine de çalıştır</kbd>'a bas. Dosya henüz dijital imzalı olmadığı için çıkar. <a href="#smartscreen">Ayrıntı</a></span>,
+            <span>On the "Windows protected your PC" screen, click <kbd>More info</kbd> › <kbd>Run anyway</kbd>. It appears because the file doesn't have a digital signature yet. <a href="#smartscreen">Details</a></span>)}
         </div>
       </div>
     </>

@@ -25,7 +25,7 @@ export default function Demo({ demo }) {
             <article className={`mode m-${m.id}`} key={m.id}>
               <div className="mtop"><span className="mic"><Icon name={m.icon} size={26} /></span><h3>{m.name}</h3></div>
               <p className="ml">{m.lead}</p>
-              <ul>{m.points.map((p) => <li key={p}><Icon name={/^(IP|Can't)/.test(p) ? 'block' : 'check'} size={18} />{p}</li>)}</ul>
+              <ul>{m.points.map((p) => <li key={p}><Icon name={/^(Açamadığı|Can't)/.test(p) ? 'block' : 'check'} size={18} />{p}</li>)}</ul>
             </article>
           ))}
         </div>

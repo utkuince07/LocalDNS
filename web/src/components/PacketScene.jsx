@@ -7,15 +7,15 @@ import { t } from '../i18n.js';
 const VIEWS = {
   off: {
     read: 'discord.com', verdict: t('Engellendi', 'Blocked'), bad: true,
-    cap: t("LocalDNS kapalı: filtre ClientHello'daki adı okuyor ve bağlantıyı kesiyor.", 'LocalDNS off: the filter reads the name in the ClientHello and cuts the connection.'),
+    cap: t('LocalDNS kapalı: filtre mesajdaki site adını okuyor ve bağlantıyı kesiyor.', "LocalDNS off: the filter reads the site's name in the message and cuts the connection."),
   },
   record: {
-    read: 'disc…', verdict: t('Ad eşleşmedi, geçti', 'No name match, passed'),
-    cap: t('TLS kaydı bölme: ad iki kayda ayrılır, filtre yarım bir ad görür. Sunucu iki kaydı birleştirir.', 'TLS record split: the name is split across two records, so the filter sees half a name. The server joins the records.'),
+    read: 'disc…', verdict: t('Ad tanınmadı, geçti', 'Name not recognized, passed'),
+    cap: t('Adı bölme: site adı iki parçaya ayrılır, filtre yalnızca yarısını görür. Site iki parçayı birleştirir.', "Split the name: the site's name is cut in two, so the filter only sees half. The site puts the pieces back together."),
   },
   oob: {
-    read: '16 61 03…', verdict: t('TLS değil, geçti', 'Not TLS, passed'),
-    cap: t('Acil veri: araya bir bayt girer. Filtre paketi tanıyamaz; sunucunun işletim sistemi o baytı atar.', "Urgent data: an extra byte is slipped in. The filter can't recognize the packet; the server's operating system drops that byte."),
+    read: '16 61 03…', verdict: t('Tanınmadı, geçti', 'Not recognized, passed'),
+    cap: t('Ek harf: mesajın başına fazladan bir harf girer. Filtre mesajı tanıyamaz; site o harfi atıp gerisini okur.', "Extra letter: one extra letter is slipped in at the start. The filter can't recognize the message; the site drops that letter and reads the rest."),
   },
 };
 
@@ -23,7 +23,7 @@ function Packet({ view, i }) {
   const style = { '--d': `${i * -2.25}s` };
   const cls = `pkt p${i}`;
   if (view === 'off') {
-    return <div className={`${cls} stop`} style={style} aria-hidden="true"><span className="c">SNI · discord.com</span></div>;
+    return <div className={`${cls} stop`} style={style} aria-hidden="true"><span className="c">{t('ad', 'name')}: discord.com</span></div>;
   }
   if (view === 'record') {
     return <div className={`${cls} go`} style={style} aria-hidden="true"><span className="c">…disc</span><span className="c">ord.com…</span></div>;
@@ -40,11 +40,11 @@ export default function PacketScene() {
   const v = VIEWS[view];
   const on = view !== 'off';
   return (
-    <figure className="scene" aria-label={t('Paketin sağlayıcı filtresinden geçişi', "The packet passing the provider's filter")}>
+    <figure className="scene" aria-label={t('Mesajın sağlayıcının filtresinden geçişi', "The message passing the provider's filter")}>
       <div className="sbar">
-        <span className="stitle">{t('Bir HTTPS bağlantısının ilk paketi', 'The first packet of an HTTPS connection')}</span>
+        <span className="stitle">{t('Bir bağlantının ilk mesajı', 'The first message of a connection')}</span>
         <div className="sseg" role="radiogroup" aria-label={t('Gösterim', 'View')}>
-          {[['off', t('LocalDNS kapalı', 'LocalDNS off')], ['record', t('TLS kaydı bölme', 'TLS record split')], ['oob', t('Acil veri', 'Urgent data')]].map(([id, label]) => (
+          {[['off', t('LocalDNS kapalı', 'LocalDNS off')], ['record', t('Adı bölme', 'Split the name')], ['oob', t('Ek harf', 'Extra letter')]].map(([id, label]) => (
             <button key={id} role="radio" aria-checked={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>
           ))}
         </div>

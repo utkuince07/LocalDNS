@@ -12,12 +12,12 @@ export default function Hero({ demo }) {
       <div className="wrap hgrid">
         <div className="hmain">
           <h1>{t("Discord'a ve engelli sitelere VPN'siz bağlan.", 'Open Discord and blocked sites without a VPN.')}</h1>
-          <p className="lead">{t("LocalDNS kendi bilgisayarında çalışır: adresleri şifreli DNS'ten bulur, bağlantının ilk paketini sağlayıcının filtresinin okuyamayacağı biçimde gönderir. Sunucu yok, hesap yok.", "LocalDNS runs on your own computer: it finds addresses over encrypted DNS and sends the first packet of each connection in a form your provider's filter can't read. No servers, no accounts.")}</p>
+          <p className="lead">{t('LocalDNS kendi cihazında çalışır ve internet sağlayıcının koyduğu engeli aşar. Araya kimsenin sunucusu girmez, hesap açman gerekmez.', "LocalDNS runs on your own device and gets around the block your internet provider puts in place. No one else's server in between, no account needed.")}</p>
           <DownloadButtons />
           <ul className="trust" aria-label={t('Sürüm ve güven bilgileri', 'Version and trust information')}>
             {APP.version && <li><a href="yenilikler.html" title={t('Bu sürümde neler var', "What's in this version")}><Icon name="check" size={15} /><b>v{APP.version}</b></a></li>}
-            <li><Icon name="shield" size={15} />{t('MIT lisansı', 'MIT license')}</li>
-            <li><Icon name="block" size={15} />{t('Telemetri yok', 'No telemetry')}</li>
+            <li><Icon name="shield" size={15} />{t('Ücretsiz', 'Free')}</li>
+            <li><Icon name="block" size={15} />{t('Veri toplamaz', 'Collects no data')}</li>
             {APP.github && <li><a href={APP.github}><Icon name="code" size={15} />{t('Kaynak kodu', 'Source code')}</a></li>}
           </ul>
           {win && <div className="ssnote" role="note">

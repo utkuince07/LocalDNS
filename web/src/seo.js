@@ -16,7 +16,7 @@ export function seo() {
     meta('meta[property="og:locale"]', 'content', 'en_US');
     meta('meta[property="og:locale:alternate"]', 'content', 'tr_TR');
     meta('meta[property="og:title"]', 'content', 'LocalDNS: open Discord and blocked sites without a VPN');
-    meta('meta[property="og:description"]', 'content', 'Free and open source for Windows, Android, Linux and macOS. No servers, no accounts, no telemetry.');
+    meta('meta[property="og:description"]', 'content', 'Free and open source for Windows, Android, Linux and macOS. No servers, no accounts, no data collection.');
     meta('meta[property="og:image:alt"]', 'content', 'LocalDNS: open Discord and blocked sites without a VPN. The app window, connected.');
   }
   const app = {
@@ -26,8 +26,8 @@ export function seo() {
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Windows 10, Windows 11, Android 7.0+, Linux, macOS 11+',
     description: t(
-      "Discord'u ve erişim engelli siteleri VPN'siz açan, reklamları engelleyen açık kaynak uygulama. Sunucu yok, hesap yok, telemetri yok.",
-      'Open source app that opens Discord and blocked sites without a VPN and blocks ads. No servers, no accounts, no telemetry.',
+      "Discord'u ve erişim engelli siteleri VPN'siz açan, reklamları engelleyen açık kaynak uygulama. Sunucu yok, hesap yok, veri toplamaz.",
+      'Open source app that opens Discord and blocked sites without a VPN and blocks ads. No servers, no accounts, no data collection.',
     ),
     inLanguage: lang,
     isAccessibleForFree: true,

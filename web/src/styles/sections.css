@@ -170,7 +170,7 @@
 .acc{display:flex;flex-direction:column;gap:10px}
 .qa{background:var(--card);border:1px solid var(--line);border-radius:16px;transition:border-color .25s}
 .qa.open{border-color:#4d94ff66}
-.qa h3{font:600 16px/1.4 Inter,"Segoe UI",sans-serif;letter-spacing:0}
+.qa h3{font:600 16px/1.4 var(--sans);letter-spacing:0}
 .qa h3 button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;min-height:54px}
 .qa h3 button:focus-visible{outline:3px solid var(--ac);border-radius:16px}
 .pm{color:var(--ac);transition:transform .3s var(--ease)}

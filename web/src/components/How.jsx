@@ -7,31 +7,31 @@ export default function How() {
     <section className="band paper tint" id="nasil">
       <div className="wrap">
         <div className="shead">
-          <h2>{t('Engel iki yerde, LocalDNS ikisini de aşar', 'Blocking happens in two places. LocalDNS gets past both')}</h2>
-          <p className="lead">{t("Sağlayıcılar önce DNS'te yanlış adres verir, sonra bağlantının ilk paketindeki site adını (SNI) okuyup keser.", "Providers first return a wrong address in DNS, then read the site name (SNI) in the first packet of the connection and cut it.")}</p>
+          <h2>{t('Engel iki adımda konur, LocalDNS ikisini de aşar', 'Blocks happen in two steps. LocalDNS gets past both')}</h2>
+          <p className="lead">{t('Sağlayıcı önce seni sitenin yanlış adresine yollar, sonra bağlantıda sitenin adını görüp keser.', "Your provider first sends you to the wrong address for the site, then spots the site's name in the connection and cuts it.")}</p>
         </div>
         <PacketScene />
         <div className="how">
           <article className="hcard">
             <h3>{t('1. Doğru adres', '1. The right address')}</h3>
-            <p>{t("Her ad sağlayıcının DNS'ine ve şifreli DNS'e (DoH) birlikte sorulur. Cevaplar farklıysa site engellidir.", "Each name is looked up with both your provider's DNS and encrypted DNS (DoH). If the answers differ, the site is blocked.")}</p>
-            <div className="dnsv" aria-label={t('Örnek DNS cevapları', 'Example DNS answers')}>
-              <div className="bad"><span>{t('Sağlayıcı DNS', 'Provider DNS')}</span><b>195.175.254.2</b><small>{t('engel sayfası', 'block page')}</small></div>
-              <div className="ok"><span>{t('Şifreli DNS', 'Encrypted DNS')}</span><b>162.159.137.232</b><small>{t('gerçek sunucu', 'real server')}</small></div>
+            <p>{t('Sitenin adresi hem sağlayıcına hem de şifreli bir servise sorulur. Cevaplar farklıysa site engellidir ve doğru adres kullanılır.', "The site's address is asked from both your provider and an encrypted service. If the answers differ, the site is blocked and the right address is used.")}</p>
+            <div className="dnsv" aria-label={t('Örnek cevaplar', 'Example answers')}>
+              <div className="bad"><span>{t('Sağlayıcının cevabı', "Provider's answer")}</span><b>195.175.254.2</b><small>{t('engel sayfası', 'block page')}</small></div>
+              <div className="ok"><span>{t('Şifreli cevap', 'Encrypted answer')}</span><b>162.159.137.232</b><small>{t('gerçek site', 'real site')}</small></div>
             </div>
           </article>
           <article className="hcard">
-            <h3>{t('2. Okunamayan ilk paket', '2. An unreadable first packet')}</h3>
-            <p>{t('Bağlantının ilk paketi adın ortasından bölünür ya da araya filtreyi şaşırtan bir bayt girer. Sunucu paketi eksiksiz alır.', 'The first packet is split in the middle of the name, or an extra byte that confuses the filter is slipped in. The server still gets the whole packet.')}</p>
-            <div className="dnsv" aria-label={t('Bölünmüş ilk paket', 'Split first packet')}>
-              <div className="mid"><span>{t('1. parça', 'Part 1')}</span><b>16 03 01 … disc</b><small>{t('filtre yarım ad görür', 'filter sees half a name')}</small></div>
-              <div className="ok"><span>{t('2. parça', 'Part 2')}</span><b>ord.com …</b><small>{t('sunucu birleştirir', 'server joins them')}</small></div>
+            <h3>{t('2. Adı gizlenmiş bağlantı', '2. A hidden name')}</h3>
+            <p>{t('Bağlantının ilk mesajı sitenin adının ortasından ikiye bölünür ya da araya filtreyi şaşırtan fazladan bir harf girer. Filtre adı tanıyamaz; site mesajın tamamını alır.', "The connection's first message is split in the middle of the site's name, or an extra letter that confuses the filter is slipped in. The filter can't recognize the name; the site still gets the whole message.")}</p>
+            <div className="dnsv" aria-label={t('İkiye bölünmüş mesaj', 'Message split in two')}>
+              <div className="mid"><span>{t('1. parça', 'Part 1')}</span><b>… disc</b><small>{t('filtre adın yarısını görür', 'the filter sees half the name')}</small></div>
+              <div className="ok"><span>{t('2. parça', 'Part 2')}</span><b>ord.com …</b><small>{t('site birleştirir', 'the site joins them')}</small></div>
             </div>
           </article>
           <article className="hcard">
-            <h3>{t('3. En hızlı yöntem kazanır', '3. The fastest method wins')}</h3>
-            <p>{t('Yöntemler kademeli yarışla denenir: kesilen yöntemin yerine hemen sıradaki geçer, ilk cevap alan kazanır ve o site için hatırlanır.', 'Methods race in staggered order: when one is cut, the next takes over at once; the first to get an answer wins and is remembered for that site.')}</p>
-            <div className="dnsv sm" aria-label={t('Örnek yarış', 'Example race')}>
+            <h3>{t('3. İşe yarayan hatırlanır', '3. What works is remembered')}</h3>
+            <p>{t('Birkaç yol sırayla denenir; kesilenin yerine hemen sıradaki geçer. İlk açılan kazanır ve o site için hatırlanır.', 'A few ways are tried one after another; when one is cut, the next takes over at once. The first to open wins and is remembered for that site.')}</p>
+            <div className="dnsv sm" aria-label={t('Örnek deneme', 'Example try')}>
               {RACE.map((r) => (
                 <div key={r.name} className={r.win ? 'ok' : r.cut ? 'bad' : 'mid'}>
                   <span>{r.name}</span><b>{r.win ? t('kazandı', 'won') : r.res}<em>{r.end - r.start} ms</em></b>
