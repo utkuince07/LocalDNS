@@ -69,6 +69,8 @@ Bütün sürümler: [Releases](../../releases).
 - **Engelsiz sitelerde tam hız:** engeli olmayan siteler tünele sokulmaz, en yakın sunucuya doğrudan gider.
 - **Site testi:** açılmayan bir sitenin engelinin DNS'te mi, adında mı, IP'de mi olduğunu söyler.
 - **DNS hız ölçümü:** her sunucunun cevap süresi; **Otomatik seç** ile her bağlanışta en hızlı iki sunucu.
+- **Oyun modu** (Windows, macOS, Linux): daha önce açılan adresler beklemeden cevaplanır, LocalDNS işlemcide öne
+  alınır, oyun sırasında bildirim gösterilmez, liste güncellemeleri sonraya kalır. Oyunun kendi bağlantısına dokunmaz.
 - **Açılışta başlat / açılınca bağlan** (varsayılan kapalı), **bağlantı uyarıları** ve kendiliğinden yeniden bağlanma.
 - **Windows:** sistem tepsisi, isteğe bağlı **Ctrl+Alt+D** kısayolu, ARM64 sürümü.
 - **Linux / macOS:** tepsi / menü çubuğu simgesi (bağlan / kes, arayüzü aç, çıkış).

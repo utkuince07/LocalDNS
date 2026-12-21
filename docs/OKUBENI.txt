@@ -95,6 +95,17 @@ Ziyaret ettiğin siteler, izin verdiğin siteler ve özel DNS adresin rapora gir
 Ana sayfadaki "Ses sunucusu" kutucuğu Discord ses sunucusuna gecikmeyi ms olarak
 gösterir (80 ms altı iyi).
 
+Oyun modu
+---------
+Ana sayfada ve Ayarlar'da "Oyun modu" anahtarı. Açıkken:
+  - Daha önce açılan adresler beklemeden cevaplanır; süresi dolanın tazesi
+    arkada alınır, sık kullanılanlar süresi dolmadan yenilenir.
+  - LocalDNS işlemcide bir kademe öne alınır, Windows onu arka planda
+    yavaşlatmaz (oyun işlemciyi doldurduğunda da cevaplar gecikmez).
+  - Bildirim gösterilmez (tam ekran oyun küçülmez); uyarılar Loglar'a yazılır.
+  - Reklam / zararlı site listelerinin güncellenmesi oyun modu kapanınca yapılır.
+Oyunun ve Discord sesinin kendi bağlantısına dokunmaz. VARSAYILAN OLARAK KAPALIDIR.
+
 DNS hızı
 --------
 Ayarlar > DNS sunucusu > "Hızı ölç" her sunucunun cevap süresini gösterir.

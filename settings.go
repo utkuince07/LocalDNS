@@ -25,6 +25,7 @@ type settingsFile struct {
 	AutoStart   *bool    `json:"autoStart,omitempty"`
 	AutoConnect *bool    `json:"autoConnect,omitempty"`
 	Notify      *bool    `json:"notify,omitempty"`
+	Game        *bool    `json:"game,omitempty"`   // masaüstü: oyun modu
 	Hotkey      *bool    `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D
 	Theme       string   `json:"theme,omitempty"`
 	Lang        string   `json:"lang,omitempty"`
@@ -40,7 +41,7 @@ func exportSettings() settingsFile {
 	return settingsFile{App: "LocalDNS", Format: 1, Mode: cfg.Mode, DNS: cfg.DNS, DNSCustom: cfg.DNSCustom,
 		DNSAuto: bp(cfg.DNSAuto), AdBlock: bp(cfg.AdBlock), AdLevel: cfg.AdLevel, AdAllow: cfg.AdAllow,
 		Threat:    bp(cfg.Threat),
-		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify), Hotkey: bp(cfg.Hotkey),
+		AutoStart: bp(cfg.AutoStart), AutoConnect: bp(cfg.AutoConnect), Notify: bp(!cfg.NoNotify), Hotkey: bp(cfg.Hotkey), Game: bp(cfg.GameMode),
 		Theme: cfg.Theme, Lang: cfg.Lang, IconColor: cfg.IconColor}
 }
 
@@ -135,6 +136,9 @@ func (e *Engine) importSettings(s settingsFile) error {
 	if s.Notify != nil {
 		cfg.NoNotify = !*s.Notify
 	}
+	if s.Game != nil && gameSupported {
+		cfg.GameMode = *s.Game
+	}
 	if validTheme(s.Theme) {
 		cfg.Theme = s.Theme
 	}
@@ -147,8 +151,12 @@ func (e *Engine) importSettings(s settingsFile) error {
 	ad, lvl, allow := cfg.AdBlock, cfg.AdLevel, cfg.AdAllow
 	thr := cfg.Threat
 	autoStart := cfg.AutoStart
+	game := cfg.GameMode
 	cfgMu.Unlock()
 	saveConfig()
+	if gameSupported {
+		setGameMode(game, true)
+	}
 	if s.AdBlock != nil {
 		ad = *s.AdBlock
 	}

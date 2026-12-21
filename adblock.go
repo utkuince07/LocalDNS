@@ -483,11 +483,20 @@ func adRefresher(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			for _, f := range []*filter{adF, thrF} {
-				if f.on.Load() {
-					f.load(false)
-				}
+			if gameMode() { // oyun sırasında indirme yapılmaz; oyun modu kapanınca yapılır
+				adPending.Store(true)
+				continue
 			}
+			refreshLists()
+		}
+	}
+}
+
+// refreshLists: açık listelerin yaşına bakar, eskiyse yeniler
+func refreshLists() {
+	for _, f := range []*filter{adF, thrF} {
+		if f.on.Load() {
+			f.load(false)
 		}
 	}
 }
