@@ -53,6 +53,11 @@ fn providers(en: bool) -> Vec<Prov> {
     crate::upstream::PROVIDERS
         .iter()
         .map(|p| {
+            let sp = crate::speed::last();
+            if let Some(r) = sp.iter().find(|r| r.id == p.id) {
+                let ms = r.ms.map(|m| format!("{m} ms")).unwrap_or_else(|| if en { "unreachable".into() } else { "ulaşılamıyor".into() });
+                return Prov { id: p.id.into(), name: p.name.into(), ips: p.ips.join(", ").into(), on: sel.iter().any(|s| s == p.id), ms: ms.into() };
+            }
             let ms = groups
                 .iter()
                 .find(|g| g.name == p.name)
@@ -153,6 +158,47 @@ pub fn run() -> Result<(), slint::PlatformError> {
         config::update(|c| c.threat = on);
         crate::adblock::THREAT.set(on, "tif");
     });
+    {
+        let w = app.as_weak();
+        app.on_speed_test(move || {
+            if let Some(a) = w.upgrade() {
+                a.set_speed_busy(true);
+            }
+            let w = w.clone();
+            crate::rt().spawn(async move {
+                crate::speed::run().await;
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(a) = w.upgrade() {
+                        a.set_speed_busy(false);
+                        a.set_speed_done(true);
+                        a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
+                    }
+                });
+            });
+        });
+    }
+    {
+        let w = app.as_weak();
+        app.on_pick_fastest(move || {
+            let ids = crate::speed::fastest_ids(&crate::speed::last());
+            if ids.is_empty() {
+                return;
+            }
+            let (_, cu) = crate::upstream::selection();
+            if let Ok((got, cu)) = crate::upstream::set_servers(&ids, &cu) {
+                config::update(|c| {
+                    c.dns = got;
+                    c.dns_custom = cu;
+                });
+                crate::applog!("[OK] En hızlı DNS seçildi: {}", crate::upstream::label());
+            }
+            if let Some(a) = w.upgrade() {
+                a.set_speed_done(false);
+                a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
+            }
+        });
+    }
+    app.on_reset_history(crate::history::reset);
     app.on_check_update(|| {
         crate::rt().spawn(crate::update::check());
     });
@@ -370,26 +416,59 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 ));
             }
             if page == 1 && ticks % 2 == 0 {
-            let u = crate::update::info();
-            let cur = format!("{} {}", t("Kullanılan sürüm:", "Current version:"), crate::autostart::VERSION);
-            let status = match u.state.as_str() {
-                "indiriliyor" => t("İndiriliyor ve doğrulanıyor…", "Downloading and verifying…").to_string(),
-                "yeniden başlatılıyor" => t("Kuruldu, yeniden başlatılıyor…", "Installed, restarting…").to_string(),
-                "hata" => u.state_err.clone(),
-                _ if !u.error.is_empty() => u.error.clone(),
-                _ if !u.manager.is_empty() && u.latest.is_some() => format!("{cur}. {} {}", t("Güncellemek için:", "To update:"), u.manager),
-                _ if u.checked && u.latest.is_none() => format!("{cur}. {}", t("En son sürümü kullanıyorsun.", "You're on the latest version.")),
-                _ => cur,
-            };
-            a.set_upd_status(status.into());
-            a.set_upd_busy(matches!(u.state.as_str(), "indiriliyor" | "yeniden başlatılıyor") || !u.manager.is_empty());
-            let (v, notes) = u.latest.map(|r| (format!("{} · {}", r.version, r.date), r.notes.into_iter().take(8).map(SharedString::from).collect::<Vec<_>>())).unwrap_or_default();
-            if a.get_upd_new().as_str() != v {
-                a.set_upd_new(v.into());
-                a.set_upd_notes(ModelRc::new(VecModel::from(notes)));
+                let u = crate::update::info();
+                let cur = format!(
+                    "{} {}",
+                    t("Kullanılan sürüm:", "Current version:"),
+                    crate::autostart::VERSION
+                );
+                let status = match u.state.as_str() {
+                    "indiriliyor" => {
+                        t("İndiriliyor ve doğrulanıyor…", "Downloading and verifying…").to_string()
+                    }
+                    "yeniden başlatılıyor" => {
+                        t("Kuruldu, yeniden başlatılıyor…", "Installed, restarting…").to_string()
+                    }
+                    "hata" => u.state_err.clone(),
+                    _ if !u.error.is_empty() => u.error.clone(),
+                    _ if !u.manager.is_empty() && u.latest.is_some() => format!(
+                        "{cur}. {} {}",
+                        t("Güncellemek için:", "To update:"),
+                        u.manager
+                    ),
+                    _ if u.checked && u.latest.is_none() => format!(
+                        "{cur}. {}",
+                        t(
+                            "En son sürümü kullanıyorsun.",
+                            "You're on the latest version."
+                        )
+                    ),
+                    _ => cur,
+                };
+                a.set_upd_status(status.into());
+                a.set_upd_busy(
+                    matches!(u.state.as_str(), "indiriliyor" | "yeniden başlatılıyor")
+                        || !u.manager.is_empty(),
+                );
+                let (v, notes) = u
+                    .latest
+                    .map(|r| {
+                        (
+                            format!("{} · {}", r.version, r.date),
+                            r.notes
+                                .into_iter()
+                                .take(8)
+                                .map(SharedString::from)
+                                .collect::<Vec<_>>(),
+                        )
+                    })
+                    .unwrap_or_default();
+                if a.get_upd_new().as_str() != v {
+                    a.set_upd_new(v.into());
+                    a.set_upd_notes(ModelRc::new(VecModel::from(notes)));
+                }
             }
-        }
-        if page == 1 && ticks % 4 == 0 {
+            if page == 1 && ticks % 4 == 0 {
                 let fresh = providers(en);
                 let cur = a.get_providers();
                 if cur.row_count() != fresh.len()
@@ -434,7 +513,32 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     },
                 ];
                 a.set_stats(ModelRc::new(VecModel::from(rows)));
-                let b: Vec<SharedString> = crate::block::blocked_names()
+                if ticks % 10 == 0 || a.get_period().row_count() == 0 {
+                let h = crate::history::view();
+                let max = h.days.iter().map(|d| d.queries).max().unwrap_or(0).max(1);
+                let bars: Vec<Bar> = h.days.iter().map(|d| Bar { label: d.date[5..].replace('-', ".").into(), value: d.queries.min(i32::MAX as i64) as i32, frac: d.queries as f32 / max as f32 }).collect();
+                a.set_days_max(if h.days.is_empty() { SharedString::new() } else { format!("{} {max}", t("en çok", "max")).into() });
+                a.set_days_range(match (h.days.first(), h.days.last()) {
+                    (Some(f), Some(l)) => format!("{} – {}", f.date, l.date).into(),
+                    _ => SharedString::new(),
+                });
+                a.set_days(ModelRc::new(VecModel::from(bars)));
+                let sum = |f: fn(&crate::history::Day) -> i64| h.days.iter().map(f).sum::<i64>().to_string();
+                a.set_period(ModelRc::new(VecModel::from(vec![
+                    Stat { label: t("DNS sorgusu (30 gün)", "DNS queries (30 days)"), value: sum(|d| d.queries).into() },
+                    Stat { label: t("Tünelden açılan", "Opened via tunnel"), value: sum(|d| d.tunnels).into() },
+                    Stat { label: t("Engellenen reklam", "Blocked ads"), value: sum(|d| d.ads).into() },
+                    Stat { label: t("Engellenen zararlı site", "Blocked malicious sites"), value: sum(|d| d.threats).into() },
+                ])));
+                let tops = |v: Vec<(String, i64)>| ModelRc::new(VecModel::from(v.into_iter().map(|(n, c)| TopItem { name: n.into(), count: c.to_string().into() }).collect::<Vec<_>>()));
+                a.set_top_tunnels(tops(h.top_tunnels));
+                let mut ads = h.top_threats;
+                ads.extend(h.top_ads);
+                ads.sort_by(|x, y| y.1.cmp(&x.1));
+                ads.truncate(10);
+                a.set_top_ads(tops(ads));
+            }
+            let b: Vec<SharedString> = crate::block::blocked_names()
                     .into_iter()
                     .map(Into::into)
                     .collect();

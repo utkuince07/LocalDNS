@@ -20,6 +20,8 @@ export global Theme {
 export struct Prov { id: string, name: string, ips: string, on: bool, ms: string }
 export struct Stat { label: string, value: string }
 export struct LogLine { text: string, kind: int }
+export struct Bar { label: string, value: int, frac: float }
+export struct TopItem { name: string, count: string }
 
 component Card inherits Rectangle {
     background: Theme.card;
@@ -231,6 +233,14 @@ export component AppWindow inherits Window {
     in property <string> upd-new;
     in property <[string]> upd-notes;
     in property <bool> upd-busy;
+    in property <bool> speed-busy;
+    in property <bool> speed-done;
+    in property <[Bar]> days;
+    in property <string> days-max;
+    in property <string> days-range;
+    in property <[Stat]> period;
+    in property <[TopItem]> top-tunnels;
+    in property <[TopItem]> top-ads;
     in property <bool> can-autostart;
     in-out property <bool> autostart;
     in property <string> autostart-err;
@@ -245,6 +255,9 @@ export component AppWindow inherits Window {
     callback set-ad(bool, bool);
     callback set-threat(bool);
     callback check-update();
+    callback speed-test();
+    callback pick-fastest();
+    callback reset-history();
     callback install-update();
     callback set-lang(bool);
     callback set-dark(bool);
@@ -407,6 +420,12 @@ export component AppWindow inherits Window {
                             Button { text: t("Kaydet", "Save"); clicked => { root.save-custom(ed.text); } }
                         }
                         if root.custom-err != "": Text { text: root.custom-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Button { text: root.speed-busy ? t("Ölçülüyor…", "Measuring…") : t("Hızı ölç", "Measure speed"); clicked => { if !root.speed-busy { root.speed-test(); } } }
+                            if root.speed-done && !root.speed-busy: Button { text: t("En hızlı ikisini seç", "Use the fastest two"); primary: true; clicked => { root.pick-fastest(); } }
+                        }
                     }
                 }
                 Card {
@@ -523,10 +542,85 @@ export component AppWindow inherits Window {
                 Card {
                     VerticalLayout {
                         padding: 16px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            Text { text: t("Son 30 gün: DNS sorgusu", "Last 30 days: DNS queries"); font-size: 15px; font-weight: 800; color: Theme.fg; horizontal-stretch: 1; }
+                            Text { text: root.days-max; color: Theme.mut; font-size: 11px; vertical-alignment: center; }
+                        }
+                        if root.days.length == 0: Text { text: t("Henüz kayıt yok. Bağlıyken gün gün toplanır.", "No records yet. Collected day by day while connected."); color: Theme.mut; font-size: 12px; wrap: word-wrap; }
+                        if root.days.length > 0: Rectangle {
+                            height: 90px;
+                            // ızgara çizgisi (taban)
+                            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                            for b[i] in root.days: Rectangle {
+                                property <length> slot: parent.width / max(root.days.length, 1);
+                                x: i * slot + 1px;
+                                width: max(slot - 2px, 2px);
+                                height: max(b.frac * (parent.height - 4px), 2px);
+                                y: parent.height - self.height;
+                                border-top-left-radius: min(4px, self.width / 2);
+                                border-top-right-radius: min(4px, self.width / 2);
+                                background: ta.has-hover ? Theme.ac.brighter(0.25) : Theme.ac;
+                                ta := TouchArea { }
+                                if ta.has-hover: Rectangle {
+                                    y: -26px;
+                                    x: (parent.width - self.width) / 2;
+                                    width: tip.preferred-width + 12px;
+                                    height: 22px;
+                                    border-radius: 6px;
+                                    background: Theme.card2;
+                                    border-width: 1px;
+                                    border-color: Theme.line;
+                                    tip := Text { text: b.label + ": " + b.value; color: Theme.fg; font-size: 11px; }
+                                }
+                            }
+                        }
+                        if root.days.length > 0: Text { text: root.days-range; color: Theme.mut; font-size: 11px; }
+                        GridLayout {
+                            spacing: 10px;
+                            for s[i] in root.period: VerticalLayout {
+                                row: i / 2;
+                                col: Math.mod(i, 2);
+                                Text { text: s.label; color: Theme.mut; font-size: 11px; }
+                                Text { text: s.value; color: Theme.fg; font-size: 15px; font-weight: 800; }
+                            }
+                        }
+                    }
+                }
+                if root.top-tunnels.length > 0: Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        Text { text: t("En çok tünelden açılanlar", "Most opened through the tunnel"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        for x in root.top-tunnels: HorizontalLayout {
+                            Text { text: x.name; color: Theme.fg; font-size: 12.5px; horizontal-stretch: 1; }
+                            Text { text: x.count; color: Theme.mut; font-size: 12px; }
+                        }
+                    }
+                }
+                if root.top-ads.length > 0: Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        Text { text: t("En çok engellenen reklam ve izleyiciler", "Most blocked ads and trackers"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        for x in root.top-ads: HorizontalLayout {
+                            Text { text: x.name; color: Theme.fg; font-size: 12.5px; horizontal-stretch: 1; }
+                            Text { text: x.count; color: Theme.mut; font-size: 12px; }
+                        }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
                         spacing: 6px;
                         Text { text: t("Engelli bulunan siteler", "Sites found blocked"); font-size: 15px; font-weight: 800; color: Theme.fg; }
                         if root.blocked.length == 0: Text { text: t("Henüz yok.", "None yet."); color: Theme.mut; font-size: 12px; }
                         for b in root.blocked: Text { text: b; color: Theme.fg; font-size: 12.5px; }
+                        HorizontalLayout {
+                            alignment: start;
+                            padding-top: 8px;
+                            Button { text: t("İstatistiği sıfırla", "Reset statistics"); clicked => { root.reset-history(); } }
+                        }
                     }
                 }
             }

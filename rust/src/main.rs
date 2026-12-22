@@ -10,6 +10,7 @@ mod dns;
 mod dnswire;
 mod engine;
 mod health;
+mod history;
 mod learnstore;
 #[macro_use]
 mod log;
@@ -18,6 +19,7 @@ mod e2e_test;
 mod netget;
 mod notify;
 mod pacsrv;
+mod speed;
 mod sys;
 mod tunnel;
 mod ui;
@@ -174,6 +176,7 @@ fn main() {
     }
     adblock::init();
     learnstore::init();
+    history::init();
     let admin = sys::is_admin();
     engine::set_admin(admin);
     rt.spawn(async move {
@@ -199,5 +202,6 @@ fn main() {
     }
     engine::shutdown();
     learnstore::save();
+    history::save();
     update::relaunch_pending();
 }

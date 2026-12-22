@@ -404,6 +404,7 @@ pub fn listed_by(name: &str) -> Option<&'static str> {
     for f in [&*THREAT, &*AD] {
         if f.has(&n) {
             f.blocks.fetch_add(1, Ordering::Relaxed);
+            crate::history::note_blocked(std::ptr::eq(f, &*THREAT), &n);
             return Some(f.src);
         }
     }

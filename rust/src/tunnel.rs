@@ -379,6 +379,7 @@ async fn open_tunnel(
         block::touch_sni(&name);
     }
     STATS.tunnels.fetch_add(1, Ordering::Relaxed);
+    crate::history::note_tunnel(&name);
     log_query(
         &format!("{name}:{port}"),
         "TÜNEL",
@@ -681,6 +682,7 @@ async fn handle_connect(mut c: TcpStream) {
         return;
     }
     STATS.tunnels.fetch_add(1, Ordering::Relaxed);
+    crate::history::note_tunnel(&host);
     log_query(
         &format!("{host}:{port}"),
         "TÜNEL",
