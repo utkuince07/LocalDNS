@@ -5,34 +5,29 @@
 class Localdns < Formula
   desc "Secure DNS, Discord and blocked sites without a VPN server"
   homepage "https://localdns.vercel.app/"
-  version "2.0.44"
+  version "2.0.45"
   license "MIT"
 
+  # macOS: evrensel program (Apple Silicon + Intel); Linux: tek dosya (x86_64 + ARM64)
   on_macos do
-    on_arm do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.44/LocalDNS-macos-arm64.tar.gz"
-      sha256 "4039109e07b18cbdb1c6a09dc5c6cc1119e7c78f86abe38b91c6fd8107501705"
-    end
-    on_intel do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.44/LocalDNS-macos-amd64.tar.gz"
-      sha256 "098235d11a4b20f6adc17a44d5b986cb8a2670b1f932f8288ca917943a83a3ae"
-    end
+    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.45/LocalDNS-macos.tar.gz"
+    sha256 "7009091c96a668d3829866d4701e7a41cdc8b328ceb991f1debf8dff1e46d05a"
   end
 
   on_linux do
-    on_arm do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.44/LocalDNS-linux-arm64.tar.gz"
-      sha256 "6f93e593c8b977ef83988798ee539a4d8f2ec6be88ab92af938f830e78788792"
-    end
-    on_intel do
-      url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.44/LocalDNS-linux-amd64.tar.gz"
-      sha256 "7fb17935ebfb3104a67205132cadd2b0d8d661614bb837deec4302225e966105"
-    end
+    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.45/LocalDNS-linux.run"
+    sha256 "7256774754126ecec208548c78616c8c1b01c5ee49bd9294255f898f13f300e4"
   end
 
   def install
-    bin.install "localdns"
-    doc.install "OKUBENI.txt"
+    if OS.mac?
+      bin.install "localdns"
+      doc.install "OKUBENI.txt"
+    else
+      # tek dosyadan bu işlemcinin programını çıkarır (SHA-256 özeti doğrulanır)
+      bin.mkpath
+      with_env(LOCALDNS_EXTRACT: (bin/"localdns").to_s) { system "sh", "LocalDNS-linux.run" }
+    end
   end
 
   def caveats
