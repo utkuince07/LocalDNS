@@ -1,0 +1,172 @@
+//! LocalDNS (Rust): Discord'u ve erişim engelli siteleri VPN'siz açar. Tek program: motor + yerel pencere.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod adblock;
+mod block;
+mod config;
+mod desync;
+mod dns;
+mod dnswire;
+mod engine;
+mod health;
+#[macro_use]
+mod log;
+#[cfg(test)]
+mod e2e_test;
+mod notify;
+mod pacsrv;
+mod sys;
+mod tunnel;
+mod ui;
+mod upstream;
+mod util;
+
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
+use std::sync::OnceLock;
+
+pub static CONSOLE: AtomicBool = AtomicBool::new(false);
+/// Bilgisayar açılınca (otomatik başlatma) pencere gösterilmez, yalnızca tepsi simgesi
+pub static START_HIDDEN: AtomicBool = AtomicBool::new(false);
+/// Parçalar arası bekleme (ms) ve ilk ServerHello bekleme süresi
+pub static DELAY_MS: AtomicU64 = AtomicU64::new(5);
+pub static HELLO_TIMEOUT_MS: AtomicU64 = AtomicU64::new(5000);
+
+pub struct Ports {
+    pub dns: AtomicU16,
+    pub tls: AtomicU16,
+    pub http: AtomicU16,
+    pub proxy: AtomicU16,
+    pub ui: AtomicU16,
+}
+
+pub static PORTS: Ports = Ports {
+    dns: AtomicU16::new(53),
+    tls: AtomicU16::new(443),
+    http: AtomicU16::new(80),
+    proxy: AtomicU16::new(8153),
+    ui: AtomicU16::new(8053),
+};
+
+static RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+
+/// Motorun iş parçacıkları: iki çalışan yeter (bellek ve işlemci az)
+pub fn rt() -> &'static tokio::runtime::Runtime {
+    RT.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .max_blocking_threads(4)
+            .thread_stack_size(512 * 1024)
+            .thread_name("localdns")
+            .enable_all()
+            .build()
+            .expect("çalışma ortamı")
+    })
+}
+
+pub fn port_err(what: &str, port: u16, e: &std::io::Error) -> String {
+    let s = match e.kind() {
+        std::io::ErrorKind::AddrInUse => "portu başka bir program kullanıyor".to_string(),
+        std::io::ErrorKind::PermissionDenied => "izin yok".to_string(),
+        _ => e.to_string(),
+    };
+    format!("{what} ({port}. port) açılamadı: {s}")
+}
+
+pub fn open_path(p: &std::path::Path) {
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(p).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(p).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(p).spawn();
+}
+
+struct Args {
+    start: bool,
+    headless: bool,
+}
+
+fn args() -> Args {
+    let mut a = Args {
+        start: false,
+        headless: false,
+    };
+    let mut it = std::env::args().skip(1);
+    while let Some(x) = it.next() {
+        let mut num = |p: &AtomicU16| {
+            if let Some(v) = it.next().and_then(|v| v.parse().ok()) {
+                p.store(v, Ordering::Relaxed);
+            }
+        };
+        match x.trim_start_matches('-') {
+            "port" => num(&PORTS.dns),
+            "tls" => num(&PORTS.tls),
+            "http" => num(&PORTS.http),
+            "proxy" => num(&PORTS.proxy),
+            "ui" => num(&PORTS.ui),
+            "start" => {
+                a.start = true;
+                let _ = it.next(); // eski sürümlerin "-start web" biçimi
+            }
+            "headless" => a.headless = true,
+            "hidden" | "tray" | "minimized" => START_HIDDEN.store(true, Ordering::Relaxed),
+            "console" => CONSOLE.store(true, Ordering::Relaxed),
+            "test" => {
+                // deneme: sistem ayarlarına dokunmaz, yönetici izni istemez, ayrı portlar
+                sys::DRY.store(true, Ordering::Relaxed);
+                CONSOLE.store(true, Ordering::Relaxed);
+                for (p, v) in [
+                    (&PORTS.dns, 5353),
+                    (&PORTS.tls, 8443),
+                    (&PORTS.http, 8080),
+                    (&PORTS.proxy, 8154),
+                    (&PORTS.ui, 8054),
+                ] {
+                    p.store(v, Ordering::Relaxed);
+                }
+            }
+            _ => {}
+        }
+    }
+    a
+}
+
+fn main() {
+    let a = args();
+    config::init();
+    let rt = rt();
+    let ui_port = PORTS.ui.load(Ordering::Relaxed);
+    // Tek kopya: LocalDNS zaten açıksa onun penceresi öne gelir
+    if !rt.block_on(pacsrv::start(ui_port)) {
+        if pacsrv::ask_show(ui_port) {
+            return;
+        }
+        applog!("[!] {ui_port}. port başka bir program tarafından kullanılıyor; tarayıcı proxy betiği sunulamayacak.");
+    }
+    applog!("LocalDNS {} (Rust) açıldı.", env!("CARGO_PKG_VERSION"));
+    if let Err(e) = rt.block_on(tunnel::start_proxy()) {
+        applog!("[!] {e}");
+    }
+    let c = config::get();
+    if let Err(e) = upstream::set_servers(&c.dns, &c.dns_custom) {
+        applog!("[!] {e}");
+    }
+    let admin = sys::is_admin();
+    engine::set_admin(admin);
+    rt.spawn(async move {
+        sys::boot(admin).await;
+        engine::BOOTED.store(true, Ordering::Release);
+        engine::BOOT.notify_waiters();
+    });
+    if a.start || c.auto_connect {
+        engine::start();
+    }
+    if a.headless {
+        rt.block_on(async {
+            let _ = tokio::signal::ctrl_c().await;
+        });
+    } else if let Err(e) = ui::run() {
+        applog!("[HATA] Pencere açılamadı: {e}");
+    }
+    engine::shutdown();
+}

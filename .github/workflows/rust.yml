@@ -1,0 +1,110 @@
+name: Rust sürümü
+
+# Yalnızca Rust ile yazılan yeni masaüstü uygulaması (rust/): derle, dene, bellek kullanımını ölç.
+on:
+  push:
+    paths: ["rust/**", "localdns.ps1", ".github/workflows/rust.yml"]
+  pull_request:
+    paths: ["rust/**", "localdns.ps1", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  linux:
+    name: Linux (test + bellek)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-linux-${{ hashFiles('rust/Cargo.lock') }}
+      - name: Gerekli kütüphaneler
+        run: sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon-x11-0 libfontconfig1-dev xvfb x11-apps imagemagick
+      - name: Biçim ve uyarılar
+        run: |
+          cargo fmt --check || echo "::warning::cargo fmt farkı var"
+          cargo clippy --release -- -D clippy::correctness
+      - name: Testler (uçtan uca dahil)
+        run: cargo test --release
+      - name: Derle
+        run: cargo build --release
+      - name: Pencere açıkken bellek
+        run: |
+          mkdir -p /tmp/ld && cd /tmp/ld
+          LOCALAPPDATA=/tmp/ld xvfb-run -a -s "-screen 0 900x760x24" sh -c '
+            $GITHUB_WORKSPACE/rust/target/release/localdns --test > out.log 2>&1 & P=$!
+            sleep 5; import -window root shot.png
+            grep -E "VmRSS|VmHWM" /proc/$P/status | tee mem.txt
+            kill $P; wait $P || true'
+          cat out.log
+          grep -q "açıldı" out.log
+          echo "### Linux: $(grep VmRSS mem.txt)" >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: localdns-rust-linux
+          path: |
+            rust/target/release/localdns
+            /tmp/ld/shot.png
+
+  windows:
+    name: Windows (derle + bellek)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-windows-${{ hashFiles('rust/Cargo.lock') }}
+      - name: Uyarılar
+        run: cargo clippy --release -- -D clippy::correctness
+      - name: Testler
+        run: cargo test --release
+      - name: Derle
+        run: cargo build --release
+      - name: Pencere açıkken bellek
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\ld"
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          $p = Start-Process -PassThru target\release\localdns.exe -ArgumentList "--test"
+          Start-Sleep 8
+          $p.Refresh()
+          if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt"; throw "program kapandı" }
+          $ws = [math]::Round($p.WorkingSet64 / 1MB, 1); $pv = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
+          "Çalışma kümesi: $ws MB, özel bellek: $pv MB"
+          "### Windows: çalışma kümesi $ws MB, özel bellek $pv MB" >> $env:GITHUB_STEP_SUMMARY
+          Stop-Process $p.Id
+          Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt"
+          "Dosya boyutu: $([math]::Round((Get-Item target\release\localdns.exe).Length / 1MB, 1)) MB"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: localdns-rust-windows
+          path: rust/target/release/localdns.exe
+
+  macos:
+    name: macOS (derle)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-macos-${{ hashFiles('rust/Cargo.lock') }}
+      - name: Derle ve dene
+        run: cargo test --release && cargo build --release

@@ -1,0 +1,508 @@
+// LocalDNS penceresi: yerel çizim (tarayıcı motoru yok). Renkler ve düzen önceki sürümün arayüzüyle aynı.
+import { LineEdit, ScrollView } from "std-widgets.slint";
+
+export global Theme {
+    in-out property <bool> dark: true;
+    out property <color> bg: dark ? #14171c : #f3f5f8;
+    out property <color> card: dark ? #1d2127 : #ffffff;
+    out property <color> card2: dark ? #23282f : #eef1f5;
+    out property <color> line: dark ? #2a2f37 : #dde2e9;
+    out property <color> fg: dark ? #e6e9ee : #1b2027;
+    out property <color> mut: dark ? #8b939f : #5d6672;
+    out property <color> ac: dark ? #4d94ff : #2563eb;
+    out property <color> on-ac: dark ? #061a3d : #ffffff;
+    out property <color> warn: dark ? #f5b041 : #b26a00;
+    out property <color> err: dark ? #f26d6d : #d23f3f;
+    out property <color> ok: #22c55e;
+    out property <color> sw: dark ? #363c46 : #c9d0d9;
+}
+
+export struct Prov { id: string, name: string, ips: string, on: bool, ms: string }
+export struct Stat { label: string, value: string }
+export struct LogLine { text: string, kind: int }
+
+component Card inherits Rectangle {
+    background: Theme.card;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: Theme.line;
+}
+
+component Icon inherits Path {
+    in property <color> color: Theme.fg;
+    stroke: color;
+    stroke-width: 2px;
+    fill: transparent;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    width: 18px;
+    height: 18px;
+}
+
+component Tab inherits Rectangle {
+    in property <string> label;
+    in property <string> icon;
+    in property <bool> active;
+    callback clicked;
+    border-radius: 10px;
+    background: active ? Theme.card2 : (ta.has-hover ? Theme.card2.with-alpha(0.5) : transparent);
+    animate background { duration: 150ms; }
+    ta := TouchArea { clicked => { root.clicked(); } }
+    VerticalLayout {
+        padding: 6px;
+        spacing: 3px;
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Icon { commands: root.icon; color: root.active ? Theme.ac : Theme.mut; width: 17px; height: 17px; }
+        }
+        Text {
+            text: root.label;
+            horizontal-alignment: center;
+            font-size: 11px;
+            font-weight: root.active ? 700 : 500;
+            color: root.active ? Theme.ac : Theme.mut;
+        }
+    }
+}
+
+component Toggle inherits Rectangle {
+    in-out property <bool> on;
+    callback toggled(bool);
+    width: 42px;
+    height: 24px;
+    border-radius: 12px;
+    background: on ? Theme.ac : Theme.sw;
+    animate background { duration: 150ms; }
+    Rectangle {
+        x: root.on ? root.width - self.width - 3px : 3px;
+        y: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: root.on ? Theme.on-ac : #cfd5de;
+        animate x { duration: 160ms; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.on = !root.on; root.toggled(root.on); }
+    }
+}
+
+component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    callback clicked;
+    height: 36px;
+    border-radius: 10px;
+    background: primary ? (ta.pressed ? Theme.ac.darker(0.2) : Theme.ac) : (ta.has-hover ? Theme.line : Theme.card2);
+    animate background { duration: 120ms; }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: root.primary ? Theme.on-ac : Theme.fg;
+        }
+    }
+}
+
+component InfoRow inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> sub;
+    in property <string> icon;
+    spacing: 12px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+    Rectangle {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: Theme.card2;
+        Icon { commands: root.icon; color: Theme.mut; }
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 1px;
+        Text { text: root.title; font-weight: 700; font-size: 13px; color: Theme.fg; }
+        Text { text: root.sub; font-size: 11.5px; color: Theme.mut; wrap: word-wrap; }
+    }
+    @children
+}
+
+component PowerButton inherits Rectangle {
+    // 0 kapalı, 1 bağlanıyor, 2 bağlı, 3 kesiliyor, 4 hata
+    in property <int> state;
+    callback clicked;
+    property <bool> busy: state == 1 || state == 3;
+    property <bool> on: state == 2;
+    width: 168px;
+    height: 168px;
+    // dış halka
+    Rectangle {
+        border-radius: self.width / 2;
+        border-width: 1.5px;
+        border-color: root.on ? Theme.ac.with-alpha(0.55) : Theme.line;
+        background: root.on ? Theme.ac.with-alpha(0.08) : transparent;
+        animate border-color, background { duration: 300ms; }
+    }
+    // bağlanırken halkada dönen nokta (yalnızca o sırada çizilir: boşta işlemci kullanmaz)
+    if root.busy: Rectangle {
+        property <angle> a: (Math.mod(animation-tick() / 1ms, 1100) / 1100) * 360deg;
+        x: root.width / 2 + (root.width / 2 - 1px) * Math.cos(a) - 5px;
+        y: root.height / 2 + (root.height / 2 - 1px) * Math.sin(a) - 5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: Theme.ac;
+    }
+    inner := Rectangle {
+        x: 18px;
+        y: 18px;
+        width: parent.width - 36px;
+        height: parent.height - 36px;
+        border-radius: self.width / 2;
+        background: root.on ? Theme.ac : (ta.has-hover ? Theme.card2 : Theme.card);
+        border-width: root.on ? 0px : 1px;
+        border-color: Theme.line;
+        drop-shadow-blur: root.on ? 28px : 10px;
+        drop-shadow-color: root.on ? Theme.ac.with-alpha(0.45) : #0003;
+        animate background, drop-shadow-blur { duration: 300ms; easing: ease-out; }
+        Path {
+            commands: "M12 3v8 M17.66 6.34a8 8 0 1 1-11.32 0";
+            stroke: root.on ? Theme.on-ac : (root.state == 4 ? Theme.err : Theme.ac);
+            stroke-width: 2.4px;
+            fill: transparent;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            width: 52px;
+            height: 52px;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { if !root.busy { root.clicked(); } }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "LocalDNS";
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 420px;
+    preferred-height: 700px;
+    min-width: 360px;
+    min-height: 560px;
+    background: Theme.bg;
+    default-font-family: "Segoe UI Variable Text";
+    default-font-size: 13px;
+
+    in property <bool> en;
+    in property <string> version;
+    in property <int> state;
+    in property <string> state-title;
+    in property <string> state-sub;
+    in property <string> msg;
+    in property <string> uptime;
+    in property <string> down;
+    in property <string> up;
+    in property <string> dns-path;
+    in property <string> voice;
+    in property <string> alert;
+    in property <bool> alert-bad;
+    in property <bool> admin: true;
+    in property <[Stat]> stats;
+    in property <[string]> blocked;
+    in property <[LogLine]> logs;
+    in-out property <[Prov]> providers;
+    in-out property <string> custom-dns;
+    in property <string> custom-err;
+    in-out property <bool> notify;
+    in-out property <int> page: 0;
+
+    callback toggle();
+    callback repair();
+    callback set-provider(string, bool);
+    callback save-custom(string);
+    callback set-notify(bool);
+    callback set-lang(bool);
+    callback set-dark(bool);
+    callback open-folder();
+
+    function t(tr: string, en: string) -> string { return root.en ? en : tr; }
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+
+        // üst çubuk
+        HorizontalLayout {
+            spacing: 10px;
+            height: 34px;
+            Image { source: @image-url("../assets/icon.png"); width: 28px; height: 28px; y: 3px; }
+            Text { text: "LocalDNS"; font-size: 17px; font-weight: 800; color: Theme.fg; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            Rectangle {
+                width: 10px;
+                height: 10px;
+                y: 12px;
+                border-radius: 5px;
+                background: root.state == 2 ? Theme.ok : root.state == 4 ? Theme.err : root.state == 0 ? #59616d : Theme.warn;
+                drop-shadow-blur: root.state == 2 ? 8px : 0px;
+                drop-shadow-color: Theme.ok;
+                animate background { duration: 250ms; }
+            }
+            Text { text: root.version; color: Theme.mut; font-size: 11px; vertical-alignment: center; }
+        }
+
+        // sekmeler
+        Rectangle {
+            height: 56px;
+            border-radius: 12px;
+            background: Theme.card;
+            border-width: 1px;
+            border-color: Theme.line;
+            HorizontalLayout {
+                padding: 5px;
+                spacing: 4px;
+                Tab { label: t("Ana sayfa", "Home"); icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"; active: root.page == 0; clicked => { root.page = 0; } }
+                Tab { label: t("Ayarlar", "Settings"); icon: "M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M16 4v4 M10 10v4 M18 16v4"; active: root.page == 1; clicked => { root.page = 1; } }
+                Tab { label: t("İstatistik", "Stats"); icon: "M4 20h16 M7 16v-5 M12 16V7 M17 16v-8"; active: root.page == 2; clicked => { root.page = 2; } }
+                Tab { label: t("Kayıtlar", "Logs"); icon: "M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6"; active: root.page == 3; clicked => { root.page = 3; } }
+            }
+        }
+
+        // ---------- Ana sayfa ----------
+        if root.page == 0: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 12px;
+                Card {
+                    VerticalLayout {
+                        padding: 18px;
+                        spacing: 12px;
+                        HorizontalLayout {
+                            alignment: center;
+                            PowerButton { state: root.state; clicked => { root.toggle(); } }
+                        }
+                        Text { text: root.state-title; horizontal-alignment: center; font-size: 22px; font-weight: 800; color: root.state == 4 ? Theme.err : Theme.fg; }
+                        HorizontalLayout {
+                            alignment: center;
+                            Rectangle {
+                                border-radius: 8px;
+                                height: 26px;
+                                background: Theme.card2;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    Text { text: root.state-sub; color: Theme.mut; font-size: 12px; vertical-alignment: center; }
+                                }
+                            }
+                        }
+                        if root.msg != "": Text { text: root.msg; wrap: word-wrap; horizontal-alignment: center; color: root.state == 4 ? Theme.err : Theme.mut; font-size: 12px; }
+                        Rectangle { height: 1px; background: Theme.line; }
+                        InfoRow { title: "Discord"; sub: t("Yazı, sesli ve görüntülü sohbet", "Text, voice and video chat"); icon: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H5a1 1 0 0 1-1-1z M20 14h-3v5h2a1 1 0 0 0 1-1z"; }
+                        InfoRow { title: t("Engelli siteler", "Blocked sites"); sub: t("Kendiliğinden algılanır, tünelden açılır", "Detected automatically, opened through the tunnel"); icon: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"; }
+                        InfoRow { title: t("Güvenli DNS", "Secure DNS"); sub: t("Adresler sağlayıcının DNS'i yerine şifreli çözülür", "Addresses are resolved encrypted instead of via your ISP's DNS"); icon: "M12 3l8 3v6c0 5-3.5 8-8 9c-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"; }
+                    }
+                }
+                if root.state == 2: Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Süre", "Uptime"); color: Theme.mut; font-size: 11px; }
+                                Text { text: root.uptime; color: Theme.fg; font-size: 15px; font-weight: 700; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("İndirme", "Down"); color: Theme.mut; font-size: 11px; }
+                                Text { text: root.down; color: Theme.fg; font-size: 15px; font-weight: 700; }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Yükleme", "Up"); color: Theme.mut; font-size: 11px; }
+                                Text { text: root.up; color: Theme.fg; font-size: 15px; font-weight: 700; }
+                            }
+                        }
+                        VerticalLayout {
+                            Text { text: t("DNS yolu", "DNS path"); color: Theme.mut; font-size: 11px; }
+                            Text { text: root.dns-path; color: Theme.fg; font-size: 13px; font-weight: 600; wrap: word-wrap; }
+                        }
+                        if root.voice != "": VerticalLayout {
+                            Text { text: t("Discord sesi", "Discord voice"); color: Theme.mut; font-size: 11px; }
+                            Text { text: root.voice; color: Theme.fg; font-size: 12px; wrap: word-wrap; }
+                        }
+                    }
+                }
+                if root.state != 2: Rectangle {
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                    height: 46px;
+                    Text { text: t("Bağlanınca durum bilgileri burada görünür.", "Status details appear here once connected."); color: Theme.mut; font-size: 12px; }
+                }
+                if root.alert != "": Rectangle {
+                    border-radius: 12px;
+                    background: root.alert-bad ? Theme.err.with-alpha(0.12) : Theme.ok.with-alpha(0.12);
+                    HorizontalLayout {
+                        padding: 12px;
+                        Text { text: root.alert; wrap: word-wrap; color: root.alert-bad ? Theme.err : Theme.fg; font-size: 12px; }
+                    }
+                }
+            }
+        }
+
+        // ---------- Ayarlar ----------
+        if root.page == 1: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 12px;
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 8px;
+                        Text { text: t("DNS sunucuları", "DNS servers"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        Text { text: t("Seçilenlerin hepsine aynı anda sorulur, en hızlı cevap kullanılır.", "All selected servers are asked at once; the fastest answer is used."); wrap: word-wrap; color: Theme.mut; font-size: 12px; }
+                        for p[i] in root.providers: HorizontalLayout {
+                            padding-top: 6px;
+                            padding-bottom: 6px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                Text { text: p.name; font-weight: 700; color: Theme.fg; }
+                                Text { text: p.ips + (p.ms != "" ? "  ·  " + p.ms : ""); color: Theme.mut; font-size: 11px; }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Toggle { on: p.on; y: 6px; toggled(v) => { root.set-provider(p.id, v); } }
+                        }
+                        Text { text: t("Özel DoH adresi (isteğe bağlı)", "Custom DoH address (optional)"); color: Theme.mut; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            ed := LineEdit { text: root.custom-dns; placeholder-text: "https://dns.ornek.com/dns-query"; horizontal-stretch: 1; }
+                            Button { text: t("Kaydet", "Save"); clicked => { root.save-custom(ed.text); } }
+                        }
+                        if root.custom-err != "": Text { text: root.custom-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text { text: t("Görünüm ve uyarılar", "Appearance and alerts"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        HorizontalLayout {
+                            Text { text: t("Bağlantı uyarıları", "Connection alerts"); color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
+                            Toggle { on: root.notify; toggled(v) => { root.set-notify(v); } }
+                        }
+                        HorizontalLayout {
+                            Text { text: t("Koyu tema", "Dark theme"); color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
+                            Toggle { on: Theme.dark; toggled(v) => { root.set-dark(v); } }
+                        }
+                        HorizontalLayout {
+                            Text { text: "English"; color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
+                            Toggle { on: root.en; toggled(v) => { root.set-lang(v); } }
+                        }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+                        Text { text: t("Sorun giderme", "Troubleshooting"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        Text { text: t("İnternet bozulduysa: bağlantıyı keser, DNS ve proxy ayarlarını geri alır, öğrenilen yöntemleri unutur.", "If the internet broke: disconnects, restores DNS and proxy settings and forgets learned methods."); wrap: word-wrap; color: Theme.mut; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button { text: t("Onar", "Repair"); clicked => { root.repair(); } }
+                            Button { text: t("Kayıt klasörü", "Log folder"); clicked => { root.open-folder(); } }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------- İstatistik ----------
+        if root.page == 2: ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 12px;
+                Card {
+                    GridLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        for s[i] in root.stats: VerticalLayout {
+                            row: i / 2;
+                            col: Math.mod(i, 2);
+                            Text { text: s.label; color: Theme.mut; font-size: 11px; }
+                            Text { text: s.value; color: Theme.fg; font-size: 17px; font-weight: 800; }
+                        }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 6px;
+                        Text { text: t("Engelli bulunan siteler", "Sites found blocked"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        if root.blocked.length == 0: Text { text: t("Henüz yok.", "None yet."); color: Theme.mut; font-size: 12px; }
+                        for b in root.blocked: Text { text: b; color: Theme.fg; font-size: 12.5px; }
+                    }
+                }
+            }
+        }
+
+        // ---------- Kayıtlar ----------
+        if root.page == 3: Card {
+            vertical-stretch: 1;
+            ScrollView {
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 3px;
+                    for l in root.logs: Text {
+                        text: l.text;
+                        wrap: word-wrap;
+                        font-family: "Cascadia Mono";
+                        font-size: 11.5px;
+                        color: l.kind == 2 ? Theme.err : l.kind == 1 ? Theme.warn : l.kind == 3 ? Theme.ok : Theme.mut;
+                    }
+                }
+            }
+        }
+
+        if !root.admin: Text {
+            text: t("Yönetici izni yok: bağlanmak için LocalDNS'i yönetici olarak aç.", "No administrator permission: open LocalDNS as administrator to connect.");
+            color: Theme.warn;
+            wrap: word-wrap;
+            font-size: 12px;
+        }
+    }
+}
+
+// Sistem tepsisi simgesi (Windows bildirim alanı, Linux StatusNotifier, macOS menü çubuğu)
+export component Tray inherits SystemTrayIcon {
+    in property <bool> en;
+    in property <bool> on;
+    in property <bool> busy;
+    icon: on ? @image-url("../assets/tray-on.png") : @image-url("../assets/tray-off.png");
+    tooltip: "LocalDNS · " + (on ? (en ? "Connected" : "Bağlı") : (en ? "Off" : "Kapalı"));
+    title: "LocalDNS";
+    callback open();
+    callback toggle();
+    callback quit();
+    clicked => { open(); }
+    Menu {
+        MenuItem { title: en ? "Open LocalDNS" : "LocalDNS'i aç"; activated => { open(); } }
+        MenuItem {
+            title: on ? (en ? "Disconnect" : "Bağlantıyı kes") : (en ? "Connect" : "Bağlan");
+            enabled: !busy;
+            activated => { toggle(); }
+        }
+        MenuSeparator { }
+        MenuItem { title: en ? "Quit" : "Çıkış"; activated => { quit(); } }
+    }
+}
