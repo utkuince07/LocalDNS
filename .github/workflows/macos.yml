@@ -12,6 +12,10 @@ on:
   schedule:
     - cron: "41 5 * * 1"
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Bu sürümün macOS paketini menü çubuğu simgesiyle yeniden derle (ör. v2.0.45; boşsa yalnızca dener)"
+        required: false
 
 permissions:
   contents: read
@@ -33,3 +37,72 @@ jobs:
           CGO_ENABLED=1 GOARCH=amd64 CC="clang -arch x86_64" go build -o /tmp/ld-amd64 . && file /tmp/ld-amd64
       - name: Testler
         run: CGO_ENABLED=1 go test ./...
+
+  # Sürümde macOS makinesi bulunamadıysa paket simgesiz derlenir. Bu iş, sürümün LocalDNS-macos.tar.gz dosyasını
+  # aynı koddan (etiketten) menü çubuğu simgesiyle derlenmiş evrensel programla değiştirir; SHA256SUMS ve Homebrew güncellenir.
+  paket:
+    name: Sürümün macOS paketini simgeyle yenile
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.release }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Derle ve paketle (evrensel, cgo)
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::Sürüm adı v2.0.45 gibi olmalı"; exit 1 ;; esac
+          V="${TAG#v}"
+          for a in arm64 amd64; do
+            arch=$a; [ $a = amd64 ] && arch=x86_64
+            CGO_ENABLED=1 GOOS=darwin GOARCH=$a CC="clang -arch $arch" \
+              go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o "localdns-$a" .
+          done
+          rm -rf LocalDNS && mkdir LocalDNS
+          lipo -create -output LocalDNS/localdns localdns-arm64 localdns-amd64
+          lipo -info LocalDNS/localdns
+          otool -L LocalDNS/localdns | grep -q Cocoa || { echo "::error::menü çubuğu simgesi (Cocoa) yok"; exit 1; }
+          LocalDNS/localdns -h 2>&1 | head -2
+          cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
+          tar czf LocalDNS-macos.tar.gz --uid 0 --gid 0 LocalDNS
+      - name: Derleme kanıtı
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: LocalDNS-macos.tar.gz
+      - name: Sürüme yükle, SHA256SUMS'u güncelle
+        run: |
+          gh release download "$TAG" -p SHA256SUMS.txt -D eski
+          awk '$2!="LocalDNS-macos.tar.gz"' eski/SHA256SUMS.txt > SHA256SUMS.txt
+          shasum -a 256 LocalDNS-macos.tar.gz >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" LocalDNS-macos.tar.gz SHA256SUMS.txt --clobber
+      - name: Homebrew formülü
+        run: |
+          V="${TAG#v}"
+          cp SHA256SUMS.txt "$RUNNER_TEMP/sums.txt"
+          git fetch -q origin main
+          git checkout -qf -B main origin/main
+          # yalnızca bu sürüm hâlâ formüldeyse (daha yeni bir sürüm çıktıysa dokunma)
+          grep -q "version \"$V\"" Formula/localdns.rb || { echo "Formül başka sürümde"; exit 0; }
+          packaging/update.sh "$V" "$RUNNER_TEMP/sums.txt"
+          git add Formula
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git -c user.name="LocalDNS" -c user.email="localdns@users.noreply.github.com" commit -q -m "Paketler: $V macOS (menü çubuğu simgesiyle)"
+          for i in 1 2 3 4; do
+            git push -q origin main && exit 0
+            sleep $((i * 5)); git pull -q --rebase origin main
+          done
+          exit 1
