@@ -34,10 +34,12 @@ export default function Overview({ data: d, loading }) {
     <div className="page">
       <div className="kpis">
         <Kpi loading={loading} icon="down" label="Toplam indirme" value={num(total)} sub={plat[0] ? `En çok ${plat[0].label} (%${Math.round((plat[0].value / Math.max(1, total)) * 100)})` : 'tüm sürümler'} />
-        <Kpi loading={loading} icon="tag" label={`${lt?.tag || 'Son sürüm'} indirmesi`} value={num(lt?.downloads)} sub={lt ? `yayınlanalı ${ago(lt.date)}` : '-'} />
+        <Kpi loading={loading} icon="tag" label={`${lt?.tag || 'Son sürüm'} indirmesi`} value={num(lt?.downloads)} sub={lt ? `≈ bu sürümdeki cihaz · ${ago(lt.date)}` : '-'} />
         <Kpi loading={loading} icon="eye" label="GitHub ziyareti · 14 gün" value={d?.traffic ? num(d.traffic.views) : '-'} sub={d?.traffic ? `${num(d.traffic.uniques)} farklı kişi` : 'anahtarın izni yok'} />
         <Kpi loading={loading} icon="star" label="Yıldız" value={num(d?.repo?.stars)} sub={`${num(d?.repo?.forks)} çatal · ${num(d?.repo?.watchers)} izleyen`} />
       </div>
+
+      <p className="note kpinote"><Icon name="info" size={14} />İndirme sayıları kişi sayısı değildir: GitHub her indirmeyi ayrı sayar, uygulamanın kendi içinden yapılan güncellemeler de dahil. Son sürümün indirmesi, o sürümü kuran cihaz sayısına yakındır.</p>
 
       <div className="health">
         <span className={`pill ${siteOk ? 'ok' : loading || siteUnknown ? '' : 'bad'}`}><Icon name={siteOk ? 'check' : siteUnknown ? 'info' : 'alert'} size={14} />Site {loading ? '…' : siteOk ? 'açık' : siteUnknown ? 'kontrol edilemedi' : 'sorunlu'}</span>
