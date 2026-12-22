@@ -1,10 +1,7 @@
 // LocalDNS yönetim sitesi (/yonetim/). Bütün yetkili işler sunucuda (/api); tarayıcıda gizli bilgi yoktur.
 import { StrictMode, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+import '@fontsource-variable/inter/opsz.css'; // iOS'taki gibi: büyük yazılarda "Display" kesimi kendiliğinden
 import './admin.css';
 import { AuthError, api } from './api.js';
 import Icon from './Icon.jsx';

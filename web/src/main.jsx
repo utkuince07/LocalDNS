@@ -5,10 +5,7 @@ import App from './App.jsx';
 import { lang } from './i18n.js';
 import { seo } from './seo.js';
 // Yazı tipleri siteyle birlikte gelir: üçüncü taraf (Google Fonts) isteği yok
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
+import '@fontsource-variable/inter/opsz.css'; // iOS'taki gibi: büyük yazılarda "Display" kesimi kendiliğinden
 import '@fontsource/jetbrains-mono/500.css';
 import './styles/tokens.css';
 import './styles/base.css';

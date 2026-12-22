@@ -10,10 +10,7 @@ import Notice from './components/Notice.jsx';
 import { APP } from './data.js';
 import { parseNotes } from './notes.js';
 import { lang, locale, t } from './i18n.js';
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
+import '@fontsource-variable/inter/opsz.css'; // iOS'taki gibi: büyük yazılarda "Display" kesimi kendiliğinden
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';

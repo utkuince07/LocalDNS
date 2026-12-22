@@ -2,7 +2,9 @@
    IDEA    bir ağ izi: sayfa, bağlantının ilk paketinin sağlayıcının filtresinden nasıl geçtiğini gösterir
    PICTURE hero'da tam genişlikte paket sahnesi: bilgisayar → filtre → sunucu; ClientHello bölünür ya da kesilir
    COLOUR  gece laciverti zemin #060a14, uygulamanın mavisi #4d94ff (çalışan yol), mercan #ff7a5c (engel), açık mavi kâğıt bandı
-   TYPE    iPhone / iPad / Mac'te cihazın kendi yazı tipi (SF Pro); diğerlerinde ona en yakın Inter (siteyle gelir); paket baytları JetBrains Mono
+   TYPE    iOS'taki yazı tipi: iPhone / iPad / Mac'te cihazın kendi SF Pro'su. Apple SF Pro'nun web sitelerine konmasına izin
+           vermediği için diğer cihazlarda ona en yakın Inter (değişken, optik boyutlu: büyük yazılarda iOS'taki gibi sıkı "Display"
+           kesimi) siteyle gelir, iOS'un harf aralıklarıyla; paket baytları JetBrains Mono
    LAYOUT  dizüstü: başlık solda, açıklama ve indirme sağda, altında tam genişlik sahne; telefon: başlık, indirme, sahne alt alta */
 :root{
   color-scheme:dark;
@@ -26,7 +28,7 @@
   --amber:#f5b041;
   --r:18px;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --disp:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",system-ui,sans-serif;
-  --sans:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",system-ui,sans-serif;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
 }
