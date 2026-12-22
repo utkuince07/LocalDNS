@@ -16,6 +16,10 @@ on:
       release:
         description: "Bu sürümün macOS paketini menü çubuğu simgesiyle yeniden derle (ör. v2.0.45; boşsa yalnızca dener)"
         required: false
+      runner:
+        description: "macOS makinesi (macos-latest, macos-15, macos-14, macos-26); biri bulunamazsa başkası denenebilir"
+        required: false
+        default: macos-latest
 
 permissions:
   contents: read
@@ -43,7 +47,7 @@ jobs:
   paket:
     name: Sürümün macOS paketini simgeyle yenile
     if: github.event_name == 'workflow_dispatch' && inputs.release != ''
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 30
     permissions:
       contents: write
@@ -84,12 +88,17 @@ jobs:
           subject-path: LocalDNS-macos.tar.gz
       - name: Sürüme yükle, SHA256SUMS'u güncelle
         run: |
+          # Aynı anda başka makinede başlatılan deneme önce bitirdiyse (paket zaten simgeli) bir şey yapma
+          gh release download "$TAG" -p LocalDNS-macos.tar.gz -D simdiki
+          tar xzf simdiki/LocalDNS-macos.tar.gz -C simdiki
+          if otool -L simdiki/LocalDNS/localdns | grep -q Cocoa; then echo "Sürümdeki paket zaten simgeli"; echo ATLA=1 >> "$GITHUB_ENV"; exit 0; fi
           gh release download "$TAG" -p SHA256SUMS.txt -D eski
           awk '$2!="LocalDNS-macos.tar.gz"' eski/SHA256SUMS.txt > SHA256SUMS.txt
           shasum -a 256 LocalDNS-macos.tar.gz >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" LocalDNS-macos.tar.gz SHA256SUMS.txt --clobber
       - name: Homebrew formülü
+        if: env.ATLA != '1'
         run: |
           V="${TAG#v}"
           cp SHA256SUMS.txt "$RUNNER_TEMP/sums.txt"
