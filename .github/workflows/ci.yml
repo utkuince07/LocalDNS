@@ -83,12 +83,20 @@ jobs:
             Write-Host $line; "- $line" >> $env:GITHUB_STEP_SUMMARY
           }
           "### Bellek (Windows, arka planda)" >> $env:GITHUB_STEP_SUMMARY
-          Start-Sleep 20; Olc "20 sn sonra"
-          Start-Sleep 40; Olc "1 dk sonra"
-          Invoke-WebRequest -UseBasicParsing -Method Post -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/show | Out-Null
-          Start-Sleep 10; Olc "pencere açıkken"
-          Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 15 -ErrorAction SilentlyContinue
-          Tree $p.Id | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+          try {
+            Start-Sleep 20; Olc "20 sn sonra"
+            Start-Sleep 40; Olc "1 dk sonra"
+            Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Method Post -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/show | Out-Null
+            Start-Sleep 10; Olc "pencere açıkken"
+          } finally {
+            Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 15 -ErrorAction SilentlyContinue
+            Tree $p.Id | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+            # Zorla kapatılınca DNS / proxy ayarı kalır: yeniden açılan program kalanları kendisi geri alır
+            $r = Start-Process -PassThru .\LocalDNS.exe -ArgumentList "-autostart"
+            Start-Sleep 12
+            Tree $r.Id | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+            Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 4 -ErrorAction SilentlyContinue
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: LocalDNS-test
