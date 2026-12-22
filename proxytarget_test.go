@@ -30,6 +30,15 @@ func TestProxyTargetsDropsLocal(t *testing.T) {
 	}
 }
 
+func TestPublicTargetsDropsHomeNetwork(t *testing.T) {
+	in := []string{"192.168.1.1", "10.0.0.5", "172.20.1.1", "100.100.1.1", "fd00::1", "104.16.1.1", "172.32.0.1", "2606:4700::1"}
+	got := publicTargets(in)
+	want := []string{"104.16.1.1", "172.32.0.1", "2606:4700::1"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+}
+
 func TestProxyRefusesLoopbackConnect(t *testing.T) {
 	allowLoopbackTargets = false
 	defer func() { allowLoopbackTargets = true }()

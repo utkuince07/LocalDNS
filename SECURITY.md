@@ -49,6 +49,9 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
 - Arayüz başka bir sitenin çerçevesinde açılamaz (`X-Frame-Options: DENY`); pencere başka bir adrese gidemez.
 - Tarayıcı proxy'si bu bilgisayarın kendi adreslerine (127.x, ::1, 0.0.0.0) ve bağlantı yerel adreslere
   (169.254.x, fe80::) bağlanmaz: adı 127.0.0.1'e çözülen bir site, proxy üzerinden yerel servislere ulaşamaz.
+- Şifresiz trafik (http://, ws://) proxy üzerinden ev ağı adreslerine (192.168.x, 10.x, 172.16–31.x, 100.64/10,
+  fc00::/7) gitmez: adını modemin adresine çözdüren bir site, modemin ya da ağdaki başka bir cihazın yönetim
+  sayfasına istek atıp cevabını okuyamaz. Şifreli (HTTPS) bağlantılar etkilenmez.
 - Linux / macOS'ta ayarlar, kayıtlar ve geçmiş yalnızca root'un okuyabildiği klasördedir (0700).
 - Başka birinden gelen bir ayar dosyası özel bir DNS sunucusu içeriyorsa, içe aktarmadan önce adresi gösterilip onay istenir.
 
@@ -84,7 +87,7 @@ klasörü ve Windows Defender istisnası otomatik kaldırılır.
 The local UI/API (127.0.0.1 only, Host-checked) requires a random per-run session key for every request that reads or
 changes state; the key reaches only the LocalDNS window (environment variable for the Tauri window, URL fragment for
 the browser), so neither websites nor other local users/unprivileged processes can drive the elevated engine. The
-browser proxy refuses loopback and link-local targets. On Linux/macOS the data directory is 0700. If every encrypted DNS path fails, queries temporarily go unencrypted to the
+browser proxy refuses loopback and link-local targets, and refuses home-network (private) targets for unencrypted traffic (DNS rebinding against routers). On Linux/macOS the data directory is 0700. If every encrypted DNS path fails, queries temporarily go unencrypted to the
 provider's DNS (with a visible warning, not cached) until encrypted DNS is reachable again. The optional Windows
 installer copies the program to `C:\Program Files\LocalDNS` (admin-only) and registers an uninstaller that restores
 DNS/proxy settings and removes all LocalDNS data.

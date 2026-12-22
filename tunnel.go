@@ -106,6 +106,26 @@ func proxyTargets(ips []string) []string {
 	return out
 }
 
+// publicTargets: yalnızca genel internet adresleri. Ev ağı adresleri (192.168.x, 10.x, 172.16–31.x, 100.64/10,
+// fc00::/7) çıkarılır. Bir site adını modemin adresine çözdürürse ("DNS rebinding"), tarayıcı proxy kullanırken
+// hedef IP'yi göremediği için "özel ağ erişimi" korumasını uygulayamaz ve site modemin (ya da ağdaki başka bir
+// cihazın) yönetim sayfasına kendi adıyla istek atıp cevabı okuyabilirdi. Şifresiz trafikte (http://, ws://)
+// ev ağı adresleri bu yüzden reddedilir. Şifreli (TLS) bağlantılar ev ağı adreslerine gidebilir: saldırgan sitenin
+// sertifikası o cihazda olmadığı için oradaki cevabı okuyamaz; Plex gibi yerel adrese çözülen hizmetler çalışır.
+func publicTargets(ips []string) []string {
+	out := ips[:0:0]
+	for _, s := range ips {
+		ip := net.ParseIP(s)
+		if ip == nil || ip.IsPrivate() || cgnat.Contains(ip) {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+var cgnat = &net.IPNet{IP: net.IP{100, 64, 0, 0}, Mask: net.CIDRMask(10, 32)}
+
 // ---------- Düz HTTP (http://) istekleri ----------
 // Tarayıcı http:// sayfaları için proxy'ye "GET http://…" gönderir. Adres güvenli DNS ile çözülür ve istek iletilir.
 var httpFwd = &http.Transport{
@@ -116,9 +136,16 @@ var httpFwd = &http.Transport{
 			return nil, err
 		}
 		port, _ := strconv.Atoi(p)
-		ips := proxyTargets(lookupIPs(strings.Trim(h, "[]")))
-		if len(ips) == 0 {
+		all := proxyTargets(lookupIPs(strings.Trim(h, "[]")))
+		if len(all) == 0 {
 			return nil, errors.New("adres çözülemedi")
+		}
+		ips := all
+		if !allowLoopbackTargets {
+			ips = publicTargets(all)
+		}
+		if len(ips) == 0 {
+			return nil, errors.New("ev ağındaki bir adrese yönlendiriyor (şifresiz bağlantıda izin verilmez)")
 		}
 		c, err := connectAny(ips, port)
 		if err != nil {
@@ -780,6 +807,13 @@ func handleConnect(c net.Conn) {
 		}
 		openTunnel(client, name, port, buf, ips)
 		return
+	}
+	if !allowLoopbackTargets {
+		if ips = publicTargets(ips); len(ips) == 0 { // şifresiz trafik (ör. ws://) ev ağına gitmez, bkz. publicTargets
+			logQuery(fmt.Sprintf("%s:%d", host, port), "TÜNEL", "REDDEDİLDİ: şifresiz bağlantı ev ağındaki bir adrese yönlendiriyor", time.Since(t0).Milliseconds())
+			c.Close()
+			return
+		}
 	}
 	up, err := connectAny(ips, port)
 	if err != nil {
