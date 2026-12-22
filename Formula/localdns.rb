@@ -11,7 +11,7 @@ class Localdns < Formula
   # macOS: evrensel program (Apple Silicon + Intel); Linux: tek dosya (x86_64 + ARM64)
   on_macos do
     url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.45/LocalDNS-macos.tar.gz"
-    sha256 "7009091c96a668d3829866d4701e7a41cdc8b328ceb991f1debf8dff1e46d05a"
+    sha256 "8cbe4234421b38ad1a54fdd38007ddf87cbcdee04f4a17fb84834671034974ca"
   end
 
   on_linux do
