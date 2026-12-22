@@ -7,6 +7,10 @@ use std::sync::atomic::Ordering;
 
 slint::include_modules!();
 
+fn tt(tr: &str, en: &str) -> String {
+    crate::i18n::t(tr, en)
+}
+
 pub fn show_balloon(_title: &str, _text: &str) {
     // Pencere uyarıyı notify::LAST'tan okur; tepsi balonu bir sonraki adımda.
 }
@@ -47,7 +51,7 @@ fn log_kind(l: &str) -> i32 {
     }
 }
 
-fn providers(en: bool) -> Vec<Prov> {
+fn providers() -> Vec<Prov> {
     let (sel, _) = crate::upstream::selection();
     let groups = crate::upstream::group_stats();
     crate::upstream::PROVIDERS
@@ -55,13 +59,9 @@ fn providers(en: bool) -> Vec<Prov> {
         .map(|p| {
             let sp = crate::speed::last();
             if let Some(r) = sp.iter().find(|r| r.id == p.id) {
-                let ms = r.ms.map(|m| format!("{m} ms")).unwrap_or_else(|| {
-                    if en {
-                        "unreachable".into()
-                    } else {
-                        "ulaşılamıyor".into()
-                    }
-                });
+                let ms =
+                    r.ms.map(|m| format!("{m} ms"))
+                        .unwrap_or_else(|| tt("ulaşılamıyor", "unreachable").to_string());
                 return Prov {
                     id: p.id.into(),
                     name: p.name.into(),
@@ -80,11 +80,7 @@ fn providers(en: bool) -> Vec<Prov> {
                     .iter()
                     .any(|g| g.name == p.name && g.fails > 0 && g.wins == 0)
                 {
-                    if en {
-                        "unreachable".into()
-                    } else {
-                        "ulaşılamıyor".into()
-                    }
+                    tt("ulaşılamıyor", "unreachable").to_string()
                 } else {
                     String::new()
                 }
@@ -104,11 +100,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
     let app = AppWindow::new()?;
     let c = config::get();
     app.global::<Theme>().set_dark(c.theme != "light");
-    app.set_en(!c.lang.is_empty() && c.lang != "tr");
+    crate::i18n::set_lang(&c.lang);
+    app.set_lang_names(ModelRc::new(VecModel::from(
+        crate::i18n::LANGS
+            .iter()
+            .map(|l| SharedString::from(l.1))
+            .collect::<Vec<_>>(),
+    )));
+    app.set_lang_index(
+        crate::i18n::LANGS
+            .iter()
+            .position(|l| l.0 == crate::i18n::current())
+            .unwrap_or(0) as i32,
+    );
+    app.on_tx(|tr, en| tt(&tr, &en).into());
     app.set_notify(!c.no_notify);
     app.set_version(format!("v{}", env!("CARGO_PKG_VERSION")).into());
     app.set_custom_dns(crate::upstream::selection().1.into());
-    app.set_providers(ModelRc::new(VecModel::from(providers(app.get_en()))));
+    app.set_providers(ModelRc::new(VecModel::from(providers())));
 
     app.on_toggle(engine::toggle);
     app.on_repair(engine::repair);
@@ -123,7 +132,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             if sel.is_empty() && cu.is_empty() {
                 // en az bir sunucu seçili kalmalı
                 if let Some(a) = w.upgrade() {
-                    a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
+                    a.set_providers(ModelRc::new(VecModel::from(providers())));
                 }
                 return;
             }
@@ -183,7 +192,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     if let Some(a) = w.upgrade() {
                         a.set_speed_busy(false);
                         a.set_speed_done(true);
-                        a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
+                        a.set_providers(ModelRc::new(VecModel::from(providers())));
                     }
                 });
             });
@@ -206,7 +215,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
             if let Some(a) = w.upgrade() {
                 a.set_speed_done(false);
-                a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
+                a.set_providers(ModelRc::new(VecModel::from(providers())));
             }
         });
     }
@@ -225,47 +234,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
             };
             a.set_site_busy(true);
             a.set_site_kind(0);
-            a.set_site_verdict(
-                format!(
-                    "{host}: {}",
-                    if a.get_en() {
-                        "testing…"
-                    } else {
-                        "deneniyor…"
-                    }
-                )
-                .into(),
-            );
+            a.set_site_verdict(format!("{host}: {}", tt("deneniyor…", "testing…")).into());
             a.set_site_lines(ModelRc::default());
             let w = w.clone();
             crate::rt().spawn(async move {
                 let r = crate::sitetest::run(host).await;
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(a) = w.upgrade() else { return };
-                    let en = a.get_en();
                     let l = |t: String, k: i32| LogLine {
                         text: t.into(),
                         kind: k,
                     };
                     let mut lines = vec![
                         l(
-                            format!(
-                                "{} {}",
-                                if en {
-                                    "ISP DNS:"
-                                } else {
-                                    "Sağlayıcı DNS'i:"
-                                },
-                                r.isp
-                            ),
+                            format!("{} {}", tt("Sağlayıcı DNS'i:", "ISP DNS:"), r.isp),
                             0,
                         ),
                         l(
-                            format!(
-                                "{} {}",
-                                if en { "Secure DNS:" } else { "Güvenli DNS:" },
-                                r.doh
-                            ),
+                            format!("{} {}", tt("Güvenli DNS:", "Secure DNS:"), r.doh),
                             0,
                         ),
                     ];
@@ -282,10 +268,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                         ));
                     }
                     if !r.direct.is_empty() {
-                        lines.push(l(
-                            format!("{} {}", if en { "Direct:" } else { "Doğrudan:" }, r.direct),
-                            0,
-                        ));
+                        lines.push(l(format!("{} {}", tt("Doğrudan:", "Direct:"), r.direct), 0));
                     }
                     a.set_site_busy(false);
                     a.set_site_kind(if matches!(r.kind, "ok" | "dns" | "sni") {
@@ -335,17 +318,18 @@ pub fn run() -> Result<(), slint::PlatformError> {
     }
     app.set_can_autostart(crate::autostart::supported());
     app.set_autostart(c.auto_start);
-    let sub = |en: bool| -> SharedString {
-        match (cfg!(windows), en) {
-            (true, false) => "Tepside sessizce açılır".into(),
-            (true, true) => "Opens quietly in the tray".into(),
-            (false, false) => "Arka planda açılır ve bağlanır; pencereyi açınca o devralır".into(),
-            (false, true) => {
-                "Starts in the background and connects; the window takes over when opened".into()
-            }
+    let sub = || -> SharedString {
+        if cfg!(windows) {
+            tt("Tepside sessizce açılır", "Opens quietly in the tray").into()
+        } else {
+            tt(
+                "Arka planda açılır ve bağlanır; pencereyi açınca o devralır",
+                "Starts in the background and connects; the window takes over when opened",
+            )
+            .into()
         }
     };
-    app.set_autostart_sub(sub(app.get_en()));
+    app.set_autostart_sub(sub());
     {
         let w = app.as_weak();
         app.on_set_autostart(move |on| {
@@ -370,11 +354,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
     app.on_set_notify(|v| config::update(|c| c.no_notify = !v));
     {
         let w = app.as_weak();
-        app.on_set_lang(move |en| {
-            config::update(|c| c.lang = if en { "en".into() } else { "tr".into() });
+        app.on_set_lang(move |idx| {
+            let Some(&(code, _)) = crate::i18n::LANGS.get(idx as usize) else {
+                return;
+            };
+            config::update(|c| c.lang = code.into());
+            crate::i18n::set_lang(code);
             if let Some(a) = w.upgrade() {
-                a.set_en(en);
-                a.set_autostart_sub(sub(en));
+                a.set_lang_ver(a.get_lang_ver() + 1);
+                a.set_autostart_sub(sub());
+                a.set_providers(ModelRc::new(VecModel::from(providers())));
             }
         });
     }
@@ -393,7 +382,6 @@ pub fn run() -> Result<(), slint::PlatformError> {
     // Tepsi simgesi gösterilemeyen masaüstlerinde (Linux'ta bazıları) pencereyi kapatmak programı kapatır.
     let tray = Tray::new().ok();
     if let Some(t) = &tray {
-        t.set_en(app.get_en());
         let w = app.as_weak();
         t.on_open(move || {
             if let Some(a) = w.upgrade() {
@@ -425,19 +413,17 @@ pub fn run() -> Result<(), slint::PlatformError> {
         move || {
             let Some(a) = w.upgrade() else { return };
             ticks += 1;
-            let en = a.get_en();
-            let t = |tr: &str, e: &str| -> SharedString {
-                if en {
-                    e.into()
-                } else {
-                    tr.into()
-                }
-            };
+            let t = |tr: &str, e: &str| -> SharedString { tt(tr, e).into() };
             let s = engine::snapshot();
             a.set_admin(s.admin);
             a.set_state(state_num(s.state));
             if let Some(t) = tw.as_ref().and_then(|t| t.upgrade()) {
-                t.set_en(en);
+                t.set_open_text(tt("LocalDNS'i aç", "Open LocalDNS").into());
+                t.set_connect_text(tt("Bağlan", "Connect").into());
+                t.set_disconnect_text(tt("Bağlantıyı kes", "Disconnect").into());
+                t.set_quit_text(tt("Çıkış", "Quit").into());
+                t.set_on_text(tt("Bağlı", "Connected").into());
+                t.set_off_text(tt("Kapalı", "Off").into());
                 t.set_on(s.state == State::On);
                 t.set_busy(matches!(s.state, State::Starting | State::Stopping));
             }
@@ -522,9 +508,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
                         _ if st.count > 0 => format!(
                             "{} {} · {} {} · {}",
                             st.count,
-                            if en { "addresses" } else { "adres" },
+                            tt("adres", "addresses"),
                             st.blocked,
-                            if en { "blocked" } else { "engellendi" },
+                            tt("engellendi", "blocked"),
                             st.updated
                         )
                         .into(),
@@ -600,7 +586,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 }
             }
             if page == 1 && ticks % 4 == 0 {
-                let fresh = providers(en);
+                let fresh = providers();
                 let cur = a.get_providers();
                 if cur.row_count() != fresh.len()
                     || (0..fresh.len()).any(|i| cur.row_data(i).as_ref() != Some(&fresh[i]))

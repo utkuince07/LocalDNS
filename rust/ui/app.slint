@@ -1,5 +1,5 @@
 // LocalDNS penceresi: yerel çizim (tarayıcı motoru yok). Renkler ve düzen önceki sürümün arayüzüyle aynı.
-import { LineEdit, ScrollView } from "std-widgets.slint";
+import { ComboBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
 
 export global Theme {
     in-out property <bool> dark: true;
@@ -203,7 +203,14 @@ export component AppWindow inherits Window {
     default-font-family: "Segoe UI Variable Text";
     default-font-size: 13px;
 
-    in property <bool> en;
+    // hazır bileşenler (yazı kutusu, dil listesi) seçili temaya uysun
+    property <bool> is-dark: Theme.dark;
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed is-dark => { Palette.color-scheme = self.is-dark ? ColorScheme.dark : ColorScheme.light; }
+    in property <int> lang-ver;
+    in property <[string]> lang-names;
+    in-out property <int> lang-index;
+    pure callback tx(string, string) -> string;
     in property <string> version;
     in property <int> state;
     in property <string> state-title;
@@ -269,11 +276,12 @@ export component AppWindow inherits Window {
     callback pick-fastest();
     callback reset-history();
     callback install-update();
-    callback set-lang(bool);
+    callback set-lang(int);
     callback set-dark(bool);
     callback open-folder();
 
-    function t(tr: string, en: string) -> string { return root.en ? en : tr; }
+    // dil değişince (lang-ver) bütün metinler yeniden çevrilir
+    pure function t(tr: string, en: string) -> string { return root.lang-ver >= 0 ? root.tx(tr, en) : en; }
 
     VerticalLayout {
         padding: 14px;
@@ -501,8 +509,14 @@ export component AppWindow inherits Window {
                             Toggle { on: Theme.dark; toggled(v) => { root.set-dark(v); } }
                         }
                         HorizontalLayout {
-                            Text { text: "English"; color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
-                            Toggle { on: root.en; toggled(v) => { root.set-lang(v); } }
+                            spacing: 8px;
+                            Text { text: t("Dil", "Language"); color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
+                            ComboBox {
+                                width: 190px;
+                                model: root.lang-names;
+                                current-index <=> root.lang-index;
+                                selected => { root.set-lang(self.current-index); }
+                            }
                         }
                     }
                 }
@@ -697,24 +711,29 @@ export component AppWindow inherits Window {
 
 // Sistem tepsisi simgesi (Windows bildirim alanı, Linux StatusNotifier, macOS menü çubuğu)
 export component Tray inherits SystemTrayIcon {
-    in property <bool> en;
     in property <bool> on;
     in property <bool> busy;
+    in property <string> open-text: "LocalDNS'i aç";
+    in property <string> connect-text: "Bağlan";
+    in property <string> disconnect-text: "Bağlantıyı kes";
+    in property <string> quit-text: "Çıkış";
+    in property <string> on-text: "Bağlı";
+    in property <string> off-text: "Kapalı";
     icon: on ? @image-url("../assets/tray-on.png") : @image-url("../assets/tray-off.png");
-    tooltip: "LocalDNS · " + (on ? (en ? "Connected" : "Bağlı") : (en ? "Off" : "Kapalı"));
+    tooltip: "LocalDNS · " + (on ? on-text : off-text);
     title: "LocalDNS";
     callback open();
     callback toggle();
     callback quit();
     clicked => { open(); }
     Menu {
-        MenuItem { title: en ? "Open LocalDNS" : "LocalDNS'i aç"; activated => { open(); } }
+        MenuItem { title: open-text; activated => { open(); } }
         MenuItem {
-            title: on ? (en ? "Disconnect" : "Bağlantıyı kes") : (en ? "Connect" : "Bağlan");
+            title: on ? disconnect-text : connect-text;
             enabled: !busy;
             activated => { toggle(); }
         }
         MenuSeparator { }
-        MenuItem { title: en ? "Quit" : "Çıkış"; activated => { quit(); } }
+        MenuItem { title: quit-text; activated => { quit(); } }
     }
 }

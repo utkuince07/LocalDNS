@@ -12,6 +12,7 @@ mod engine;
 mod health;
 mod history;
 mod hotkey;
+mod i18n;
 mod learnstore;
 #[macro_use]
 mod log;
