@@ -19,6 +19,7 @@ mod e2e_test;
 mod netget;
 mod notify;
 mod pacsrv;
+mod sitetest;
 mod speed;
 mod sys;
 mod tunnel;

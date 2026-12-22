@@ -160,7 +160,7 @@ pub fn blocked_by(safe: &[IpAddr], isp: &[IpAddr]) -> bool {
 }
 
 /// Sağlayıcının DNS'ine şifresiz soru. Cevap gelmezse None; NXDOMAIN boş liste.
-async fn plain_lookup(servers: &[IpAddr], n: &str) -> Option<Vec<IpAddr>> {
+pub(crate) async fn plain_lookup(servers: &[IpAddr], n: &str) -> Option<Vec<IpAddr>> {
     let q = crate::dnswire::build_query(n, 1);
     for s in servers {
         if let Some(b) =

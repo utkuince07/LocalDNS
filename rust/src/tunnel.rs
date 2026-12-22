@@ -143,15 +143,23 @@ fn note_voice(name: &str, ok: bool, strat: &str, err: &str) {
 }
 
 // ---------- Bağlanma ----------
-struct Dialer {
-    ips: Vec<IpAddr>,
-    port: u16,
-    good: Mutex<Option<IpAddr>>,
+pub(crate) struct Dialer {
+    pub(crate) ips: Vec<IpAddr>,
+    pub(crate) port: u16,
+    pub(crate) good: Mutex<Option<IpAddr>>,
 }
 
 impl Dialer {
+    pub(crate) fn new(ips: Vec<IpAddr>, port: u16) -> Self {
+        Dialer {
+            ips,
+            port,
+            good: Mutex::new(None),
+        }
+    }
+
     /// Ulaşılabilen adres hatırlanır, sonraki denemeler önce ona gider
-    async fn dial(&self) -> Result<TcpStream, String> {
+    pub(crate) async fn dial(&self) -> Result<TcpStream, String> {
         let good = *self.good.lock().unwrap();
         let mut list: Vec<IpAddr> = good.into_iter().collect();
         list.extend(self.ips.iter().filter(|ip| Some(**ip) != good));

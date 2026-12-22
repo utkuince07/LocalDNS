@@ -55,8 +55,20 @@ fn providers(en: bool) -> Vec<Prov> {
         .map(|p| {
             let sp = crate::speed::last();
             if let Some(r) = sp.iter().find(|r| r.id == p.id) {
-                let ms = r.ms.map(|m| format!("{m} ms")).unwrap_or_else(|| if en { "unreachable".into() } else { "ulaşılamıyor".into() });
-                return Prov { id: p.id.into(), name: p.name.into(), ips: p.ips.join(", ").into(), on: sel.iter().any(|s| s == p.id), ms: ms.into() };
+                let ms = r.ms.map(|m| format!("{m} ms")).unwrap_or_else(|| {
+                    if en {
+                        "unreachable".into()
+                    } else {
+                        "ulaşılamıyor".into()
+                    }
+                });
+                return Prov {
+                    id: p.id.into(),
+                    name: p.name.into(),
+                    ips: p.ips.join(", ").into(),
+                    on: sel.iter().any(|s| s == p.id),
+                    ms: ms.into(),
+                };
             }
             let ms = groups
                 .iter()
@@ -196,6 +208,51 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 a.set_speed_done(false);
                 a.set_providers(ModelRc::new(VecModel::from(providers(a.get_en()))));
             }
+        });
+    }
+    {
+        let w = app.as_weak();
+        app.on_site_test(move |text| {
+            let Some(a) = w.upgrade() else { return };
+            let host = match crate::sitetest::normalize_host(&text) {
+                Ok(h) => h,
+                Err(e) => {
+                    a.set_site_kind(2);
+                    a.set_site_verdict(e.into());
+                    a.set_site_lines(ModelRc::default());
+                    return;
+                }
+            };
+            a.set_site_busy(true);
+            a.set_site_kind(0);
+            a.set_site_verdict(format!("{host}: {}", if a.get_en() { "testing…" } else { "deneniyor…" }).into());
+            a.set_site_lines(ModelRc::default());
+            let w = w.clone();
+            crate::rt().spawn(async move {
+                let r = crate::sitetest::run(host).await;
+                let _ = slint::invoke_from_event_loop(move || {
+                    let Some(a) = w.upgrade() else { return };
+                    let en = a.get_en();
+                    let l = |t: String, k: i32| LogLine { text: t.into(), kind: k };
+                    let mut lines = vec![
+                        l(format!("{} {}", if en { "ISP DNS:" } else { "Sağlayıcı DNS'i:" }, r.isp), 0),
+                        l(format!("{} {}", if en { "Secure DNS:" } else { "Güvenli DNS:" }, r.doh), 0),
+                    ];
+                    if !r.tcp.is_empty() {
+                        lines.push(l(format!("TCP: {}", r.tcp), if r.kind == "ip" { 2 } else { 0 }));
+                    }
+                    for s in &r.strats {
+                        lines.push(l(format!("{}: {} ({} ms)", s.name, s.res, s.ms), if s.ok { 3 } else { 2 }));
+                    }
+                    if !r.direct.is_empty() {
+                        lines.push(l(format!("{} {}", if en { "Direct:" } else { "Doğrudan:" }, r.direct), 0));
+                    }
+                    a.set_site_busy(false);
+                    a.set_site_kind(if matches!(r.kind, "ok" | "dns" | "sni") { 1 } else { 2 });
+                    a.set_site_verdict(r.verdict.into());
+                    a.set_site_lines(ModelRc::new(VecModel::from(lines)));
+                });
+            });
         });
     }
     app.on_reset_history(crate::history::reset);
@@ -514,31 +571,66 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 ];
                 a.set_stats(ModelRc::new(VecModel::from(rows)));
                 if ticks % 10 == 0 || a.get_period().row_count() == 0 {
-                let h = crate::history::view();
-                let max = h.days.iter().map(|d| d.queries).max().unwrap_or(0).max(1);
-                let bars: Vec<Bar> = h.days.iter().map(|d| Bar { label: d.date[5..].replace('-', ".").into(), value: d.queries.min(i32::MAX as i64) as i32, frac: d.queries as f32 / max as f32 }).collect();
-                a.set_days_max(if h.days.is_empty() { SharedString::new() } else { format!("{} {max}", t("en çok", "max")).into() });
-                a.set_days_range(match (h.days.first(), h.days.last()) {
-                    (Some(f), Some(l)) => format!("{} – {}", f.date, l.date).into(),
-                    _ => SharedString::new(),
-                });
-                a.set_days(ModelRc::new(VecModel::from(bars)));
-                let sum = |f: fn(&crate::history::Day) -> i64| h.days.iter().map(f).sum::<i64>().to_string();
-                a.set_period(ModelRc::new(VecModel::from(vec![
-                    Stat { label: t("DNS sorgusu (30 gün)", "DNS queries (30 days)"), value: sum(|d| d.queries).into() },
-                    Stat { label: t("Tünelden açılan", "Opened via tunnel"), value: sum(|d| d.tunnels).into() },
-                    Stat { label: t("Engellenen reklam", "Blocked ads"), value: sum(|d| d.ads).into() },
-                    Stat { label: t("Engellenen zararlı site", "Blocked malicious sites"), value: sum(|d| d.threats).into() },
-                ])));
-                let tops = |v: Vec<(String, i64)>| ModelRc::new(VecModel::from(v.into_iter().map(|(n, c)| TopItem { name: n.into(), count: c.to_string().into() }).collect::<Vec<_>>()));
-                a.set_top_tunnels(tops(h.top_tunnels));
-                let mut ads = h.top_threats;
-                ads.extend(h.top_ads);
-                ads.sort_by(|x, y| y.1.cmp(&x.1));
-                ads.truncate(10);
-                a.set_top_ads(tops(ads));
-            }
-            let b: Vec<SharedString> = crate::block::blocked_names()
+                    let h = crate::history::view();
+                    let max = h.days.iter().map(|d| d.queries).max().unwrap_or(0).max(1);
+                    let bars: Vec<Bar> = h
+                        .days
+                        .iter()
+                        .map(|d| Bar {
+                            label: d.date[5..].replace('-', ".").into(),
+                            value: d.queries.min(i32::MAX as i64) as i32,
+                            frac: d.queries as f32 / max as f32,
+                        })
+                        .collect();
+                    a.set_days_max(if h.days.is_empty() {
+                        SharedString::new()
+                    } else {
+                        format!("{} {max}", t("en çok", "max")).into()
+                    });
+                    a.set_days_range(match (h.days.first(), h.days.last()) {
+                        (Some(f), Some(l)) => format!("{} – {}", f.date, l.date).into(),
+                        _ => SharedString::new(),
+                    });
+                    a.set_days(ModelRc::new(VecModel::from(bars)));
+                    let sum = |f: fn(&crate::history::Day) -> i64| {
+                        h.days.iter().map(f).sum::<i64>().to_string()
+                    };
+                    a.set_period(ModelRc::new(VecModel::from(vec![
+                        Stat {
+                            label: t("DNS sorgusu (30 gün)", "DNS queries (30 days)"),
+                            value: sum(|d| d.queries).into(),
+                        },
+                        Stat {
+                            label: t("Tünelden açılan", "Opened via tunnel"),
+                            value: sum(|d| d.tunnels).into(),
+                        },
+                        Stat {
+                            label: t("Engellenen reklam", "Blocked ads"),
+                            value: sum(|d| d.ads).into(),
+                        },
+                        Stat {
+                            label: t("Engellenen zararlı site", "Blocked malicious sites"),
+                            value: sum(|d| d.threats).into(),
+                        },
+                    ])));
+                    let tops = |v: Vec<(String, i64)>| {
+                        ModelRc::new(VecModel::from(
+                            v.into_iter()
+                                .map(|(n, c)| TopItem {
+                                    name: n.into(),
+                                    count: c.to_string().into(),
+                                })
+                                .collect::<Vec<_>>(),
+                        ))
+                    };
+                    a.set_top_tunnels(tops(h.top_tunnels));
+                    let mut ads = h.top_threats;
+                    ads.extend(h.top_ads);
+                    ads.sort_by(|x, y| y.1.cmp(&x.1));
+                    ads.truncate(10);
+                    a.set_top_ads(tops(ads));
+                }
+                let b: Vec<SharedString> = crate::block::blocked_names()
                     .into_iter()
                     .map(Into::into)
                     .collect();

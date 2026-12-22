@@ -233,6 +233,10 @@ export component AppWindow inherits Window {
     in property <string> upd-new;
     in property <[string]> upd-notes;
     in property <bool> upd-busy;
+    in property <bool> site-busy;
+    in property <string> site-verdict;
+    in property <int> site-kind; // 0 yok, 1 iyi, 2 engel
+    in property <[LogLine]> site-lines;
     in property <bool> speed-busy;
     in property <bool> speed-done;
     in property <[Bar]> days;
@@ -256,6 +260,7 @@ export component AppWindow inherits Window {
     callback set-threat(bool);
     callback check-update();
     callback speed-test();
+    callback site-test(string);
     callback pick-fastest();
     callback reset-history();
     callback install-update();
@@ -511,6 +516,29 @@ export component AppWindow inherits Window {
                         padding: 16px;
                         spacing: 10px;
                         Text { text: t("Sorun giderme", "Troubleshooting"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        Text { text: t("Site testi", "Site test"); color: Theme.fg; font-weight: 700; }
+                        Text { text: t("Bir site açılmıyorsa nedenini adım adım bulur.", "Finds out step by step why a site doesn't open."); wrap: word-wrap; color: Theme.mut; font-size: 12px; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            site := LineEdit { placeholder-text: "ornek.com"; horizontal-stretch: 1; accepted(v) => { if !root.site-busy { root.site-test(v); } } }
+                            Button { text: root.site-busy ? t("Deneniyor…", "Testing…") : t("Test et", "Test"); clicked => { if !root.site-busy { root.site-test(site.text); } } }
+                        }
+                        if root.site-verdict != "": Rectangle {
+                            border-radius: 10px;
+                            background: root.site-kind == 2 ? Theme.warn.with-alpha(0.12) : root.site-kind == 1 ? Theme.ok.with-alpha(0.12) : Theme.card2;
+                            VerticalLayout {
+                                padding: 10px;
+                                spacing: 4px;
+                                Text { text: root.site-verdict; wrap: word-wrap; color: Theme.fg; font-size: 12px; }
+                                for l in root.site-lines: Text {
+                                    text: l.text;
+                                    wrap: word-wrap;
+                                    font-size: 11.5px;
+                                    color: l.kind == 2 ? Theme.err : l.kind == 3 ? Theme.ok : Theme.mut;
+                                }
+                            }
+                        }
+                        Rectangle { height: 1px; background: Theme.line; }
                         Text { text: t("İnternet bozulduysa: bağlantıyı keser, DNS ve proxy ayarlarını geri alır, öğrenilen yöntemleri unutur.", "If the internet broke: disconnects, restores DNS and proxy settings and forgets learned methods."); wrap: word-wrap; color: Theme.mut; font-size: 12px; }
                         HorizontalLayout {
                             spacing: 8px;
