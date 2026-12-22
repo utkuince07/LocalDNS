@@ -60,3 +60,71 @@
 @media(prefers-reduced-motion:no-preference){
   .dnsv.sm .rbar>i{transition:transform calc(var(--w) * 1.6s) cubic-bezier(.4,0,.2,1) calc(var(--s) * 1.6s + .2s)}
 }
+
+/* ===================== yeni hareketler =====================
+   Kurallar: yalnızca transform / translate / scale / opacity canlandırılır; bulanıklık canlandırılmaz;
+   sürekli dönen bir şey yoktur; fareye bağlı olanlar yalnızca fareli cihazlarda ve üst bölüm ekrandayken çalışır. */
+
+/* ---- başlık: kelimeler sırayla, bir perdenin arkasından yükselir ---- */
+.hero h1.split{background:none;color:var(--ink)}
+.split .w{display:inline-block;overflow:clip;overflow-clip-margin:.04em;padding:.06em 0 .14em;margin:-.06em 0 -.14em;vertical-align:bottom}
+.split .w>span{display:inline-block;background:linear-gradient(180deg,#fff 35%,#a9beef);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .split .w>span{background:linear-gradient(180deg,#0b1220 40%,#1d4ed8);-webkit-background-clip:text;background-clip:text}
+@media(prefers-reduced-motion:no-preference){
+  .hero .hmain>h1.split{animation:none}
+  .split .w>span{animation:wrise .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 55ms + 60ms)}
+  @keyframes wrise{0%{transform:translateY(105%) rotate(2.5deg);opacity:0}60%{opacity:1}}
+}
+
+/* ---- imleci izleyen ışık: üst bölümde, fareli cihazlarda ---- */
+.hero .spot{position:absolute;left:0;top:0;z-index:0;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgb(77 148 255 / 16%),rgb(139 92 246 / 7%) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
+.hero.spot-on .spot{opacity:1}
+[data-theme="light"] .hero .spot{background:radial-gradient(closest-side,rgb(47 116 240 / 12%),transparent)}
+.hero>.wrap{position:relative;z-index:1}
+@media(hover:none),(prefers-reduced-motion:reduce){.hero .spot{display:none}}
+
+/* ---- mıknatıslı indirme düğmeleri: imlece doğru çekilir, bırakınca yaylanarak döner ---- */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .dlset .btn,.nav .btn{transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s,translate .45s cubic-bezier(.34,1.56,.64,1)}
+}
+
+/* ---- düğmeye basınca basılan noktadan dalga ---- */
+.btn .rip{position:absolute;z-index:0;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgb(255 255 255 / 45%),rgb(255 255 255 / 0%));transform:scale(0);opacity:1;animation:rip .65s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:scroll()){
+    /* ---- derinlik: arka plandaki renk lekeleri sayfa kaydıkça farklı hızlarda kayar ---- */
+    @media(width >= 761px){
+      .bgfx i{animation:linear both;animation-timeline:scroll(root block)}
+      .bgfx .b1{animation-name:par1}
+      .bgfx .b2{animation-name:par2}
+      .bgfx .b3{animation-name:par3}
+      .bgfx .b4{animation-name:par4}
+      @keyframes par1{to{transform:translate3d(6vw,-28vh,0)}}
+      @keyframes par2{to{transform:translate3d(-4vw,18vh,0)}}
+      @keyframes par3{to{transform:translate3d(-8vw,-40vh,0)}}
+      @keyframes par4{to{transform:translate3d(5vw,-14vh,0)}}
+    }
+
+    /* ---- üst bölümden çıkarken uygulama penceresi hafifçe geri çekilir ---- */
+    .hero .hstage>*:first-child{animation:hexit linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+    @keyframes hexit{to{transform:translateY(-40px) scale(.92) rotateX(8deg);opacity:.25}}
+
+    /* ---- bölüm başlıklarının altındaki çizgi soldan çizilir ---- */
+    main .band:not(.hero) h2::after{content:"";display:block;width:64px;height:3px;margin-top:16px;border-radius:3px;
+      background:linear-gradient(90deg,var(--ac),#8b5cf6);transform-origin:0 50%;
+      animation:hbar linear both;animation-timeline:view();animation-range:entry 30% entry 90%}
+    @keyframes hbar{from{transform:scaleX(0);opacity:0}}
+
+    /* ---- adım kartları sırayla: soldan sağa, biraz döndürülmüş hâlden ---- */
+    main .how>.hcard:nth-child(2){animation-range:entry 10% entry 65%}
+    main .how>.hcard:nth-child(3){animation-range:entry 20% entry 75%}
+
+    /* ---- kurulum adımlarının numaraları ekrana girerken büyüyerek belirir ---- */
+    main .inst li{animation:pop linear both;animation-timeline:view();animation-range:entry 10% entry 60%}
+    @keyframes pop{from{opacity:0;scale:.92}}
+  }
+}
+.hstage{perspective:1200px}

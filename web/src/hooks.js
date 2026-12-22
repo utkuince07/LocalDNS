@@ -108,3 +108,77 @@ export function useTilt() {
     };
   }, []);
 }
+
+/**
+ * Fareli cihazlarda üç küçük etki (hepsi yalnızca transform / opacity, kare başına en çok bir güncelleme):
+ * - üst bölümde imleci izleyen yumuşak ışık (`.hero .spot`), bölüm ekranda değilken dinlenmez;
+ * - indirme düğmeleri imlece doğru birkaç piksel çekilir (mıknatıs), bırakınca yerine yaylanır;
+ * - düğmeye basınca basılan noktadan dalga yayılır (dokunmatikte de, tek sefer).
+ */
+export function useMotionFx() {
+  useEffect(() => {
+    if (reduceMotion()) return undefined;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const root = document.documentElement;
+    const hero = document.querySelector('.hero');
+    const spot = hero?.querySelector('.spot');
+    let raf = 0; let px = 0; let py = 0; let mag = null; let magRect = null; let live = false;
+
+    // dalga: basılan noktadan büyüyüp kaybolan halka, bitince silinir
+    const onDown = (e) => {
+      const b = e.target instanceof Element ? e.target.closest('.btn') : null;
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      const s = document.createElement('span');
+      const d = Math.hypot(r.width, r.height) * 2;
+      s.className = 'rip';
+      s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      s.onanimationend = () => s.remove();
+      b.appendChild(s);
+    };
+    const frame = () => {
+      raf = 0;
+      if (spot) {
+        const r = hero.getBoundingClientRect();
+        spot.style.transform = `translate3d(${px - r.left}px,${py - r.top}px,0)`;
+      }
+      if (mag) {
+        const cx = magRect.left + magRect.width / 2; const cy = magRect.top + magRect.height / 2;
+        const k = Math.min(1, 160 / Math.max(magRect.width, 1));
+        mag.style.translate = `${((px - cx) * 0.18 * k).toFixed(1)}px ${((py - cy) * 0.3).toFixed(1)}px`;
+      }
+    };
+    const dropMag = () => { if (mag) { mag.style.translate = ''; mag = null; } };
+    const onMove = (e) => {
+      if (!live) return; // üst bölüm ekranda değil: hiçbir şey yapma
+      px = e.clientX; py = e.clientY;
+      const b = e.target instanceof Element ? e.target.closest('.dlset .btn, .nav .btn') : null;
+      if (b !== mag) { dropMag(); mag = b; magRect = b ? b.getBoundingClientRect() : null; }
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const setLive = (on) => { live = on; hero?.classList.toggle('spot-on', on); if (!on) dropMag(); };
+    const onLeave = () => { hero?.classList.remove('spot-on'); dropMag(); };
+    const onEnter = () => { if (live) hero?.classList.add('spot-on'); };
+
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    let io = null;
+    if (fine) {
+      document.addEventListener('pointermove', onMove, { passive: true });
+      root.addEventListener('pointerleave', onLeave);
+      root.addEventListener('pointerenter', onEnter);
+      // ışık ve mıknatıs yalnızca üst bölüm ekrandayken
+      if (hero && 'IntersectionObserver' in window) {
+        io = new IntersectionObserver(([en]) => setLive(en.isIntersecting));
+        io.observe(hero);
+      } else setLive(true);
+    }
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener('pointerenter', onEnter);
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+}

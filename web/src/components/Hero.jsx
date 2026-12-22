@@ -2,6 +2,7 @@ import AppDemo from './AppDemo.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import DownloadButtons from './DownloadButtons.jsx';
 import Icon from './Icons.jsx';
+import SplitTitle from './SplitTitle.jsx';
 import { APP, myDownload } from '../data.js';
 import { t } from '../i18n.js';
 
@@ -9,9 +10,10 @@ export default function Hero({ demo }) {
   const win = myDownload().os === 'windows'; // SmartScreen notu yalnızca Windows'tan gelenlere
   return (
     <header className="band hero" id="top">
+      <i className="spot" aria-hidden="true" />
       <div className="wrap hgrid">
         <div className="hmain">
-          <h1>{t("Discord'a ve engelli sitelere VPN'siz bağlan.", 'Open Discord and blocked sites without a VPN.')}</h1>
+          <SplitTitle text={t("Discord'a ve engelli sitelere VPN'siz bağlan.", 'Open Discord and blocked sites without a VPN.')} />
           <p className="lead">{t('LocalDNS kendi cihazında çalışır ve internet sağlayıcının koyduğu engeli aşar. Araya kimsenin sunucusu girmez, hesap açman gerekmez.', "LocalDNS runs on your own device and gets around the block your internet provider puts in place. No one else's server in between, no account needed.")}</p>
           <DownloadButtons />
           <ul className="trust" aria-label={t('Sürüm ve güven bilgileri', 'Version and trust information')}>
