@@ -245,6 +245,9 @@ export component AppWindow inherits Window {
     in property <[Stat]> period;
     in property <[TopItem]> top-tunnels;
     in property <[TopItem]> top-ads;
+    in property <bool> can-hotkey;
+    in-out property <bool> hotkey;
+    in property <string> hotkey-err;
     in property <bool> can-autostart;
     in property <string> autostart-sub;
     in-out property <bool> autostart;
@@ -257,6 +260,7 @@ export component AppWindow inherits Window {
     callback save-custom(string);
     callback set-notify(bool);
     callback set-autostart(bool);
+    callback set-hotkey(bool);
     callback set-ad(bool, bool);
     callback set-threat(bool);
     callback check-update();
@@ -479,6 +483,15 @@ export component AppWindow inherits Window {
                             Toggle { on <=> root.autostart; y: 4px; toggled(v) => { root.set-autostart(v); } }
                         }
                         if root.autostart-err != "": Text { text: root.autostart-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
+                        if root.can-hotkey: HorizontalLayout {
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Kısayol tuşu", "Shortcut key"); color: Theme.fg; }
+                                Text { text: t("Ctrl+Alt+D her yerden bağlanır ya da keser", "Ctrl+Alt+D connects or disconnects from anywhere"); color: Theme.mut; font-size: 11px; wrap: word-wrap; }
+                            }
+                            Toggle { on <=> root.hotkey; y: 4px; toggled(v) => { root.set-hotkey(v); } }
+                        }
+                        if root.hotkey-err != "": Text { text: root.hotkey-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
                         HorizontalLayout {
                             Text { text: t("Bağlantı uyarıları", "Connection alerts"); color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
                             Toggle { on: root.notify; toggled(v) => { root.set-notify(v); } }

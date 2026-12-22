@@ -315,6 +315,24 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }));
         });
     }
+    app.set_can_hotkey(crate::hotkey::supported());
+    app.set_hotkey(c.hotkey);
+    {
+        let w = app.as_weak();
+        app.on_set_hotkey(move |on| {
+            let Some(a) = w.upgrade() else { return };
+            match crate::hotkey::set(on) {
+                Ok(()) => {
+                    config::update(|c| c.hotkey = on);
+                    a.set_hotkey_err("".into());
+                }
+                Err(e) => {
+                    a.set_hotkey(false);
+                    a.set_hotkey_err(e.into());
+                }
+            }
+        });
+    }
     app.set_can_autostart(crate::autostart::supported());
     app.set_autostart(c.auto_start);
     let sub = |en: bool| -> SharedString {
@@ -322,7 +340,9 @@ pub fn run() -> Result<(), slint::PlatformError> {
             (true, false) => "Tepside sessizce açılır".into(),
             (true, true) => "Opens quietly in the tray".into(),
             (false, false) => "Arka planda açılır ve bağlanır; pencereyi açınca o devralır".into(),
-            (false, true) => "Starts in the background and connects; the window takes over when opened".into(),
+            (false, true) => {
+                "Starts in the background and connects; the window takes over when opened".into()
+            }
         }
     };
     app.set_autostart_sub(sub(app.get_en()));

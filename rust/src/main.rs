@@ -11,6 +11,7 @@ mod dnswire;
 mod engine;
 mod health;
 mod history;
+mod hotkey;
 mod learnstore;
 #[macro_use]
 mod log;
@@ -195,6 +196,9 @@ fn main() {
     adblock::init();
     learnstore::init();
     history::init();
+    if !a.headless {
+        hotkey::init();
+    }
     let admin = sys::is_admin();
     engine::set_admin(admin);
     rt.spawn(async move {
