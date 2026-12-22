@@ -250,6 +250,39 @@ fn nudge_dnscache() {
 }
 
 // ---------- Kayıt defteri ----------
+/// Kuruluş ilkesindeki bir metin değeri: önce bilgisayarın, sonra kullanıcının ilkesine bakılır
+pub fn policy_str(path: &str, name: &str) -> Option<String> {
+    [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER]
+        .into_iter()
+        .find_map(|root| Key::open(root, path, KEY_QUERY_VALUE).ok()?.get_str(name))
+}
+
+/// Kayıt defterine metin ve sayı değerleri yazar (anahtar yoksa oluşturur)
+pub fn reg_write(path: &str, strs: &[(&str, &str)], dwords: &[(&str, u32)]) -> Result<(), String> {
+    let k = Key::create(HKEY_LOCAL_MACHINE, path).map_err(|e| format!("kayıt defteri: {e}"))?;
+    for (n, v) in strs {
+        k.set_str(n, v)
+            .map_err(|e| format!("kayıt defteri ({n}): {e}"))?;
+    }
+    for (n, v) in dwords {
+        let _ = k.set_dword(n, *v);
+    }
+    Ok(())
+}
+
+pub fn reg_read(path: &str, name: &str) -> Option<String> {
+    Key::open(HKEY_LOCAL_MACHINE, path, KEY_QUERY_VALUE)
+        .ok()?
+        .get_str(name)
+}
+
+pub fn reg_delete_tree(path: &str) {
+    let p = w(path);
+    unsafe {
+        RegDeleteTreeW(HKEY_LOCAL_MACHINE, p.as_ptr());
+    }
+}
+
 struct Key(HKEY);
 
 impl Drop for Key {

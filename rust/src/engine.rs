@@ -117,6 +117,10 @@ pub fn start() {
                     upstream::label()
                 );
                 tokio::spawn(async {
+                    let h = crate::browserdoh::hits();
+                    if !h.is_empty() {
+                        applog!("[!] {} tarayıcısında \"güvenli DNS\" açık: bu tarayıcı engelli siteleri açamaz. Tarayıcının ayarlarından kapat (ana sayfada nasıl yapılacağı yazıyor).", crate::browserdoh::names(&h));
+                    }
                     if !dns::probe().await {
                         applog!("[!] DNS sunucularına ({}) ulaşılamadı. İnternet bağlantını ya da güvenlik duvarını kontrol et; Ayarlar'dan başka bir DNS sunucusu da seçebilirsin.", upstream::label());
                     }

@@ -6,6 +6,7 @@ mod adblock;
 mod api;
 mod autostart;
 mod block;
+mod browserdoh;
 mod config;
 mod desync;
 mod dns;
@@ -16,6 +17,7 @@ mod health;
 mod history;
 mod hotkey;
 mod i18n;
+mod install;
 mod learnstore;
 #[macro_use]
 mod log;
@@ -97,6 +99,12 @@ struct Args {
     after_update: bool,
     start: bool,
     headless: bool,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    install: bool,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    uninstall: bool,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    quiet: bool,
 }
 
 fn args() -> Args {
@@ -104,6 +112,9 @@ fn args() -> Args {
         after_update: false,
         start: false,
         headless: false,
+        install: false,
+        uninstall: false,
+        quiet: false,
     };
     let mut it = std::env::args().skip(1);
     while let Some(x) = it.next() {
@@ -123,6 +134,9 @@ fn args() -> Args {
                 let _ = it.next(); // eski sürümlerin "-start web" biçimi
             }
             "headless" => a.headless = true,
+            "install" => a.install = true,
+            "uninstall" => a.uninstall = true,
+            "quiet" => a.quiet = true,
             "after-update" => a.after_update = true,
             "autostart" | "hidden" | "tray" | "minimized" => {
                 START_HIDDEN.store(true, Ordering::Relaxed)
@@ -152,6 +166,18 @@ fn main() {
     let mut a = args();
     config::init();
     let rt = rt();
+    // Windows kurulumu: "--uninstall" (Ayarlar > Uygulamalar'dan kaldır), "--install" ya da "LocalDNS-Setup….exe"
+    #[cfg(windows)]
+    {
+        if a.uninstall {
+            install::run_uninstall(rt, a.quiet);
+            return;
+        }
+        if install::run_setup(a.install) {
+            return;
+        }
+        std::thread::spawn(install::sync);
+    }
     let ui_port = PORTS.ui.load(Ordering::Relaxed);
     // Güncellemeden sonra: eski sürümün kapanmasını bekle (en çok 30 sn)
     let mut bound = rt.block_on(api::start(ui_port));
@@ -226,6 +252,7 @@ fn main() {
         run_ui(rt);
     }
     engine::shutdown();
+    notify::cleanup();
     learnstore::save();
     history::save();
     update::relaunch_pending();

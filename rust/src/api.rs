@@ -561,9 +561,14 @@ async fn post(path: &str, raw: &[u8]) -> Option<Value> {
             open_url(&u);
             json!({"url": u})
         }
-        "/api/install" | "/api/uninstall" => {
-            err(tr("Bu sürümde yok.", "Not available in this version."))
-        }
+        "/api/install" => match crate::install::install_from_app() {
+            Ok(()) => ok(),
+            Err(e) => err(e),
+        },
+        "/api/uninstall" => match crate::install::uninstall_from_app() {
+            Ok(()) => ok(),
+            Err(e) => err(e),
+        },
         _ => return None,
     })
 }
@@ -616,7 +621,7 @@ fn prefs() -> Value {
         "notify": !c.no_notify, "dnsAuto": c.dns_auto, "canAutostart": crate::autostart::supported(),
         "platform": platform(), "hotkey": c.hotkey,
         "hotkeyLabel": if crate::hotkey::supported() { crate::hotkey::LABEL } else { "" },
-        "whatsNew": WHATS_NEW.lock().unwrap().clone(), "install": {"canInstall": false}, "iconColor": icon,
+        "whatsNew": WHATS_NEW.lock().unwrap().clone(), "install": crate::install::info(), "iconColor": icon,
     })
 }
 
@@ -725,7 +730,7 @@ fn stats() -> Value {
         "version": crate::autostart::VERSION, "dns": dns_status(),
         "pacFetches": crate::tunnel::PAC_FETCHES.load(Ordering::Relaxed),
         "webBlocked": crate::block::blocked_names(), "showReq": SHOW_REQ.load(Ordering::Relaxed),
-        "browserConns": crate::tunnel::BROWSER_CONNS.load(Ordering::Relaxed), "browserDoH": [],
+        "browserConns": crate::tunnel::BROWSER_CONNS.load(Ordering::Relaxed), "browserDoH": crate::browserdoh::json(),
         "runFor": run_for, "total": n, "hits": st.hits.load(Ordering::Relaxed), "errors": st.errors.load(Ordering::Relaxed),
         "tunnels": st.tunnels.load(Ordering::Relaxed), "failures": st.failures.load(Ordering::Relaxed),
         "cached": crate::dns::cache_size(), "avgMs": avg, "voice": voice, "strategies": strat, "recent": recent,
@@ -1118,41 +1123,51 @@ pub fn open_url(u: &str) {
         } else {
             "xdg-open"
         };
-        let user = std::env::var("SUDO_USER").unwrap_or_default();
-        let mut cmd = if !user.is_empty() && user != "root" {
-            let mut c = std::process::Command::new("sudo");
-            c.args(["-u", &user, "--"]);
-            if cfg!(target_os = "linux") {
-                let uid = std::env::var("SUDO_UID").unwrap_or_default();
-                c.arg("env");
-                c.arg(format!("XDG_RUNTIME_DIR=/run/user/{uid}"));
-                c.arg(format!(
-                    "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus"
-                ));
-                for k in ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"] {
-                    if let Ok(v) = std::env::var(k) {
-                        c.arg(format!("{k}={v}"));
-                    }
-                }
-                if std::env::var_os("DISPLAY").is_none()
-                    && std::env::var_os("WAYLAND_DISPLAY").is_none()
-                {
-                    c.arg("DISPLAY=:0");
-                }
+        let mut cmd = user_command(opener);
+        cmd.arg(u);
+        spawn_quiet(cmd);
+    }
+}
+
+/// Programı masaüstündeki kullanıcı adına çalıştırır. LocalDNS sudo ile root olarak açıldıysa tarayıcı, bildirim
+/// gibi şeyler o kullanıcının oturumunda açılmalı.
+#[cfg(not(windows))]
+pub fn user_command(program: &str) -> std::process::Command {
+    let user = std::env::var("SUDO_USER").unwrap_or_default();
+    if user.is_empty() || user == "root" {
+        return std::process::Command::new(program);
+    }
+    let mut c = std::process::Command::new("sudo");
+    c.args(["-u", &user, "--"]);
+    if cfg!(target_os = "linux") {
+        let uid = std::env::var("SUDO_UID").unwrap_or_default();
+        c.arg("env");
+        c.arg(format!("XDG_RUNTIME_DIR=/run/user/{uid}"));
+        c.arg(format!(
+            "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus"
+        ));
+        for k in ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"] {
+            if let Ok(v) = std::env::var(k) {
+                c.arg(format!("{k}={v}"));
             }
-            c.arg(opener);
-            c
-        } else {
-            std::process::Command::new(opener)
-        };
-        cmd.arg(u)
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null());
-        if let Ok(mut ch) = cmd.spawn() {
-            std::thread::spawn(move || {
-                let _ = ch.wait();
-            });
         }
+        if std::env::var_os("DISPLAY").is_none() && std::env::var_os("WAYLAND_DISPLAY").is_none() {
+            c.arg("DISPLAY=:0");
+        }
+    }
+    c.arg(program);
+    c
+}
+
+/// çıktısını atarak başlatır, bitince süreci toplar
+#[cfg(not(windows))]
+pub fn spawn_quiet(mut cmd: std::process::Command) {
+    cmd.stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    if let Ok(mut ch) = cmd.spawn() {
+        std::thread::spawn(move || {
+            let _ = ch.wait();
+        });
     }
 }
 
