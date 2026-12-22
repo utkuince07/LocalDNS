@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """record.js'nin karelerini (zaman damgalı JPEG) sabit 30 kare/sn videoya çevirir.
-Kullanım: encode.py KARE_KLASÖRÜ ÇIKTI_ADI [ANLATIM_KLASÖRÜ]   ->  ÇIKTI_ADI.mp4 (H.264), ÇIKTI_ADI.webm (VP9), ÇIKTI_ADI.jpg (kapak)
+Kullanım: encode.py KARE_KLASÖRÜ ÇIKTI_ADI [ANLATIM_KLASÖRÜ]   ->  ÇIKTI_ADI.mp4 (H.264), ÇIKTI_ADI.webm (VP9), ÇIKTI_ADI.webp (kapak)
 ANLATIM_KLASÖRÜ (tts.py çıktısı) verilirse sahne sesleri record.js'nin marks.json'daki anlarına yerleştirilir
 ve ÇIKTI_ADI.vtt altyazısı yazılır."""
 import json, os, subprocess, sys
@@ -50,4 +50,4 @@ print(f'{len(fr)} kare, {dur:.1f} sn')
 # kapak: uygulamanın "Bağlı" olduğu an (bağlan sahnesinin 8. sn'si), sitede oynat düğmesinin arkasında durur
 mk = os.path.join(src, 'marks.json')
 at = json.load(open(mk))['connect'] - fr[0]['t'] + 8 if os.path.exists(mk) else 28
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{at:.2f}', '-i', out + '.mp4', '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '4', out + '.jpg'], check=True)
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{at:.2f}', '-i', out + '.mp4', '-frames:v', '1', '-vf', 'scale=1280:-2', '-c:v', 'libwebp', '-quality', '80', out + '.webp'], check=True)

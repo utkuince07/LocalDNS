@@ -124,12 +124,12 @@ export default function Nav({ home = true }) {
         </div>
         <Search home={home} />
         <button className="themeb tbtn" onClick={toggleTheme} aria-pressed={light}
-          aria-label={light ? t('Koyu temaya geç', 'Switch to dark theme') : t('Açık temaya geç', 'Switch to light theme')}>
+          aria-label={light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}>
           <Icon name="sun" size={20} className="thi-sun" /><Icon name="moon" size={20} className="thi-moon" />
           <span className="tip" aria-hidden="true">{light ? t('Koyu tema', 'Dark theme') : t('Açık tema', 'Light theme')}</span>
         </button>
         <button className="themeb langb" onClick={() => setLang(other[0])} lang={other[0]}
-          aria-label={other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'} >
+          aria-label={`${lang.toUpperCase()}: ${other[0] === 'en' ? 'Switch to English' : 'Türkçeye geç'}`} >
           <Icon name="globe" size={18} /><span>{lang.toUpperCase()}</span><span className="tip" aria-hidden="true">{other[1]}</span>
         </button>
         <a className="btn sm" href={`${base}#kurulum`} onClick={(e) => { if (!home) return; e.preventDefault(); goInstall(dl.os); }} title={t('Kurulum ve indirme', 'Install and download')}><Icon name="down" size={18} />{t('İndir', <><span className="wide">Download</span><span className="narrow">Get</span></>)}</a>

@@ -27,7 +27,7 @@ export default function Video() {
             controls={on}
             playsInline
             preload="none"
-            poster={`${SRC}.jpg`}
+            poster={`${SRC}.webp`}
             width="1920"
             height="1080"
             aria-label={t('LocalDNS tanıtım videosu', 'LocalDNS promo video')}

@@ -193,6 +193,13 @@ Discord completely (from the tray too) and reopening it is enough. Turning off "
 in Discord also helps. On Android, Settings › Network › **Private DNS** should be "Off" or "Automatic".
 </details>
 
+<details><summary><b>Does it slow my computer down? How much memory does it use?</b></summary>
+
+It's light. On Windows, while connected with the window closed (waiting in the tray), it uses about **60 MB** of memory in
+total, about 10 MB of which is the engine. With the window open the interface uses more; closing it shrinks it again. This is
+measured automatically in CI on every change (`.github/workflows/ci.yml`, "Bellek ölçümü"). It doesn't touch games or voice.
+</details>
+
 <details><summary><b>I'm connected but a blocked site won't open</b></summary>
 
 - Close the browser **completely** and reopen it (it shouldn't stay in the tray).

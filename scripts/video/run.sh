@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sitedeki tanıtım videosunu baştan kaydeder: web/public/video/tanitim-{tr,en}.{mp4,webm,jpg}
+# Sitedeki tanıtım videosunu baştan kaydeder: web/public/video/tanitim-{tr,en}.{mp4,webm,webp}
 # Elle çalışır: bash scripts/video/run.sh [sürüm]. Gerekenler: Go, Node, Python 3, ffmpeg, Playwright (Chromium). Linux'ta.
 # Sesli anlatım: Chatterbox (pip) ve huggingface.co'daki modeli; kurulanlar TTS_CACHE'te (varsayılan ~/.cache/localdns-tts).
 # Hazır sesler varsa NARR_DIR=<klasör> (içinde nar-tr, nar-en) ile seslendirme atlanır.

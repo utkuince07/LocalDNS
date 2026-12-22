@@ -183,6 +183,13 @@ Discord'u tamamen kapatıp (tepsiden de) yeniden açmak yeter. Discord'da "Hizme
 kapatmak da yardımcı olur. Android'de Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
 </details>
 
+<details><summary><b>Bilgisayarı yavaşlatır mı? Ne kadar bellek kullanır?</b></summary>
+
+Hafiftir. Windows'ta bağlıyken ve pencere kapalıyken (tepside beklerken) toplam yaklaşık **60 MB** bellek kullanır; bunun
+10 MB kadarı bağlantıyı yapan motordur. Pencere açıkken arayüz daha fazla kullanır, kapatınca yeniden azaltılır. Ölçüm her
+değişiklikte CI'da otomatik yapılır (`.github/workflows/ci.yml`, "Bellek ölçümü"). Oyunlara ve sese dokunmaz.
+</details>
+
 <details><summary><b>Bağlıyım ama engelli bir site açılmıyor</b></summary>
 
 - Tarayıcıyı **tamamen** kapatıp yeniden aç (tepside de açık kalmasın).
