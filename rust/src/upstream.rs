@@ -79,6 +79,8 @@ static ROOTS: LazyLock<Arc<RootCertStore>> = LazyLock::new(|| {
     })
 });
 
+/// ring: küçük ve her yerde derlenir (kuantum sonrası anahtar değişimi aws-lc gerektirir; DNS için gerekmez)
+#[allow(deprecated)]
 pub fn provider_crypto() -> Arc<rustls::crypto::CryptoProvider> {
     static P: LazyLock<Arc<rustls::crypto::CryptoProvider>> =
         LazyLock::new(|| Arc::new(rustls::crypto::ring::default_provider()));

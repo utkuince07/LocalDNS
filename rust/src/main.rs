@@ -10,6 +10,7 @@ mod dns;
 mod dnswire;
 mod engine;
 mod health;
+mod learnstore;
 #[macro_use]
 mod log;
 #[cfg(test)]
@@ -156,6 +157,7 @@ fn main() {
         applog!("[!] {e}");
     }
     adblock::init();
+    learnstore::init();
     let admin = sys::is_admin();
     engine::set_admin(admin);
     rt.spawn(async move {
@@ -177,4 +179,5 @@ fn main() {
         applog!("[HATA] Pencere açılamadı: {e}");
     }
     engine::shutdown();
+    learnstore::save();
 }

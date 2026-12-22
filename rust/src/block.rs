@@ -25,6 +25,7 @@ static BLOCKS: LazyLock<Mutex<HashMap<String, Cell>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub fn set_isp_dns(list: Vec<IpAddr>) {
+    crate::learnstore::switch_net(&list);
     *ISP_DNS.write().unwrap() = list;
 }
 
@@ -190,7 +191,7 @@ pub fn blocked_names() -> Vec<String> {
 
 // ---------- Adına (SNI) bakılarak engellenen aileler ----------
 const SNI_TTL: i64 = 3 * 24 * 3600;
-static SNI_BLOCK: LazyLock<Mutex<HashMap<String, i64>>> =
+pub(crate) static SNI_BLOCK: LazyLock<Mutex<HashMap<String, i64>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub fn mark_sni_blocked(name: &str) {
@@ -205,6 +206,7 @@ pub fn mark_sni_blocked(name: &str) {
         }
         m.insert(fam.clone(), unix()).is_some()
     };
+    LEARN_DIRTY.store(true, std::sync::atomic::Ordering::Relaxed);
     if !had {
         crate::applog!("[i] {fam} adına (SNI) bakılarak engelleniyor: bundan sonra bütün adresleri tünelden açılacak");
     }
@@ -228,25 +230,35 @@ pub fn touch_sni(name: &str) {
     if let Some(t) = SNI_BLOCK.lock().unwrap().get_mut(&fam) {
         if unix() - *t > 3600 {
             *t = unix();
+            LEARN_DIRTY.store(true, std::sync::atomic::Ordering::Relaxed);
         }
     }
 }
 
-// ---------- Öğrenilen yöntemler (aile -> çalışan yöntem) ----------
-pub static LEARNED: LazyLock<Mutex<HashMap<String, String>>> =
+// ---------- Öğrenilen yöntemler (aile -> çalışan yöntem, son başarı zamanı) ----------
+pub static LEARNED: LazyLock<Mutex<HashMap<String, (String, i64)>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 pub static STRAT_WINS: LazyLock<Mutex<HashMap<String, i64>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
+/// diske yazılmamış değişiklik var (learnstore)
+pub static LEARN_DIRTY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn learned(fam: &str) -> Option<String> {
-    LEARNED.lock().unwrap().get(fam).cloned()
+    LEARNED.lock().unwrap().get(fam).map(|e| e.0.clone())
 }
 
 pub fn note_learned(fam: &str, mode: &str) {
-    LEARNED
-        .lock()
-        .unwrap()
-        .insert(fam.to_string(), mode.to_string());
+    let now = unix();
+    let mut m = LEARNED.lock().unwrap();
+    let e = m
+        .entry(fam.to_string())
+        .or_insert_with(|| (String::new(), 0));
+    // saatte bir güncellemek yeter; her bağlantıda diske yazılmasın
+    if e.0 != mode || now - e.1 > 3600 {
+        LEARN_DIRTY.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    *e = (mode.to_string(), now);
+    drop(m);
     *STRAT_WINS
         .lock()
         .unwrap()
@@ -255,13 +267,16 @@ pub fn note_learned(fam: &str, mode: &str) {
 }
 
 pub fn forget(fam: &str) {
-    LEARNED.lock().unwrap().remove(fam);
+    if LEARNED.lock().unwrap().remove(fam).is_some() {
+        LEARN_DIRTY.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
 }
 
 pub fn forget_all() {
     LEARNED.lock().unwrap().clear();
     STRAT_WINS.lock().unwrap().clear();
     SNI_BLOCK.lock().unwrap().clear();
+    crate::learnstore::forget();
 }
 
 #[cfg(test)]

@@ -2468,6 +2468,7 @@ dependencies = [
  "http",
  "httparse",
  "libc",
+ "ring",
  "rustls",
  "serde",
  "serde_json",

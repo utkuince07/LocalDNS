@@ -109,8 +109,8 @@ pub fn shuffle<T>(v: &mut [T]) {
 
 /// İşletim sisteminin güvenli rastgele kaynağı (rustls'un kullandığı ring üzerinden)
 pub fn fill_random(b: &mut [u8]) {
-    use rustls::crypto::ring::default_provider;
-    let _ = default_provider().secure_random.fill(b);
+    use ring::rand::SecureRandom;
+    let _ = ring::rand::SystemRandom::new().fill(b);
 }
 
 pub fn hex(b: &[u8]) -> String {
