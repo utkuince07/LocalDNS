@@ -4,8 +4,9 @@ import { t } from '../i18n.js';
 
 // Dört sistemin indirme düğmeleri: ziyaretçinin cihazına uygun olan tam genişlikte öne çıkar, diğerleri altında.
 // Sayfanın üstünde ve altında aynı bileşen kullanılır; yeni bir sistem eklenince ikisi birden güncellenir.
+// Windows ve Android: dosya inmeye başlar ve sayfa o sistemin kurulum adımlarına iner
 function Btn({ b, cls, children }) {
-  if (b.href) return <a className={cls} href={b.href} download>{children}</a>;
+  if (b.href) return <a className={cls} href={b.href} download onClick={() => goInstall(b.os)}>{children}</a>;
   return <a className={cls} href="#kurulum" onClick={(e) => { e.preventDefault(); goInstall(b.os); }}>{children}</a>;
 }
 
