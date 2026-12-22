@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 
 	webview2 "github.com/jchv/go-webview2"
 )
@@ -21,6 +22,7 @@ func main() {
 	if runSetup() { // LocalDNS-Setup.exe ya da -install: kurup kurulu programı açar
 		return
 	}
+	crashLog()
 	tuneGC()
 	waitOldInstance()
 	if alreadyRunning() { // ikinci kez açılırsa mevcut pencereyi öne getir
@@ -68,4 +70,23 @@ func main() {
 		eng.Start(m)
 	}
 	w.Run() // Çıkış seçilince döner; defer'lar ayarları geri alır
+}
+
+// crashLog: program beklenmedik şekilde çökerse nedeni %LOCALAPPDATA%\LocalDNS\crash.txt dosyasına yazılır
+// (penceresiz programın hata çıktısı hiçbir yere gitmez). Sorun raporuna eklemek için.
+func crashLog() {
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		return
+	}
+	dir := filepath.Join(base, "LocalDNS")
+	if os.MkdirAll(dir, 0o700) != nil {
+		return
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "crash.txt"), os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
+	if err != nil {
+		return
+	}
+	_ = debug.SetCrashOutput(f, debug.CrashOptions{})
+	_ = f.Close() // SetCrashOutput kendi kopyasını tutar
 }
