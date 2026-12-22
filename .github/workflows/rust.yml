@@ -103,11 +103,12 @@ jobs:
           "Dosya boyutu: $([math]::Round((Get-Item target\release\localdns.exe).Length / 1MB, 1)) MB"
       - name: Bilgisayara kur ve kaldır
         shell: pwsh
+        timeout-minutes: 5
         run: |
           $dir = "$env:ProgramFiles\LocalDNS"
           $lnk = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\LocalDNS.lnk"
           $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\LocalDNS"
-          Start-Process -Wait target\release\localdns.exe -ArgumentList "--install"
+          (Start-Process -PassThru target\release\localdns.exe -ArgumentList "--install").WaitForExit()
           if (!(Test-Path "$dir\LocalDNS.exe")) { throw "program kurulmadı" }
           if (!(Test-Path $lnk)) { throw "Başlat menüsü kısayolu yok" }
           $k = Get-ItemProperty $key
@@ -115,7 +116,7 @@ jobs:
           if ($k.QuietUninstallString -notlike "*--uninstall --quiet") { throw "kaldırma kaydı eksik" }
           Start-Sleep 5
           if (!(Get-Process LocalDNS -ErrorAction SilentlyContinue)) { throw "kurulu program açılmadı" }
-          Start-Process -Wait "$dir\LocalDNS.exe" -ArgumentList "--uninstall", "--quiet"
+          (Start-Process -PassThru "$dir\LocalDNS.exe" -ArgumentList "--uninstall", "--quiet").WaitForExit()
           Start-Sleep 8
           if (Test-Path $dir) { throw "program klasörü silinmedi" }
           if (Test-Path $lnk) { throw "kısayol silinmedi" }
