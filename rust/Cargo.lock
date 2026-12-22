@@ -2464,6 +2464,7 @@ name = "localdns"
 version = "3.0.0"
 dependencies = [
  "bytes",
+ "flate2",
  "h2",
  "http",
  "httparse",
@@ -2475,6 +2476,7 @@ dependencies = [
  "slint",
  "slint-build",
  "socket2",
+ "tar",
  "tokio",
  "tokio-rustls",
  "webpki-roots",

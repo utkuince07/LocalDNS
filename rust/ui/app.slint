@@ -227,6 +227,10 @@ export component AppWindow inherits Window {
     in-out property <bool> threat-on;
     in property <string> ad-status;
     in property <string> threat-status;
+    in property <string> upd-status;
+    in property <string> upd-new;
+    in property <[string]> upd-notes;
+    in property <bool> upd-busy;
     in property <bool> can-autostart;
     in-out property <bool> autostart;
     in property <string> autostart-err;
@@ -240,6 +244,8 @@ export component AppWindow inherits Window {
     callback set-autostart(bool);
     callback set-ad(bool, bool);
     callback set-threat(bool);
+    callback check-update();
+    callback install-update();
     callback set-lang(bool);
     callback set-dark(bool);
     callback open-folder();
@@ -459,6 +465,25 @@ export component AppWindow inherits Window {
                         HorizontalLayout {
                             Text { text: "English"; color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
                             Toggle { on: root.en; toggled(v) => { root.set-lang(v); } }
+                        }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+                        Text { text: t("Güncelleme", "Update"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        Text { text: root.upd-status; wrap: word-wrap; color: Theme.mut; font-size: 12px; }
+                        if root.upd-new != "": VerticalLayout {
+                            spacing: 4px;
+                            Text { text: "LocalDNS " + root.upd-new; color: Theme.fg; font-weight: 700; }
+                            for n in root.upd-notes: Text { text: "• " + n; wrap: word-wrap; color: Theme.mut; font-size: 12px; }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            Button { text: t("Güncellemeleri denetle", "Check for updates"); clicked => { root.check-update(); } }
+                            if root.upd-new != "" && !root.upd-busy: Button { text: t("Kur ve yeniden başlat", "Install and restart"); primary: true; clicked => { root.install-update(); } }
                         }
                     }
                 }

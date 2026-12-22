@@ -153,6 +153,21 @@ pub fn run() -> Result<(), slint::PlatformError> {
         config::update(|c| c.threat = on);
         crate::adblock::THREAT.set(on, "tif");
     });
+    app.on_check_update(|| {
+        crate::rt().spawn(crate::update::check());
+    });
+    {
+        let w = app.as_weak();
+        app.on_install_update(move || {
+            let w = w.clone();
+            crate::rt().spawn(crate::update::install(move || {
+                let _ = slint::invoke_from_event_loop(move || {
+                    drop(w);
+                    let _ = slint::quit_event_loop();
+                });
+            }));
+        });
+    }
     app.set_can_autostart(crate::autostart::supported());
     app.set_autostart(c.auto_start);
     {
@@ -354,7 +369,27 @@ pub fn run() -> Result<(), slint::PlatformError> {
                     ),
                 ));
             }
-            if page == 1 && ticks % 4 == 0 {
+            if page == 1 && ticks % 2 == 0 {
+            let u = crate::update::info();
+            let cur = format!("{} {}", t("Kullanılan sürüm:", "Current version:"), crate::autostart::VERSION);
+            let status = match u.state.as_str() {
+                "indiriliyor" => t("İndiriliyor ve doğrulanıyor…", "Downloading and verifying…").to_string(),
+                "yeniden başlatılıyor" => t("Kuruldu, yeniden başlatılıyor…", "Installed, restarting…").to_string(),
+                "hata" => u.state_err.clone(),
+                _ if !u.error.is_empty() => u.error.clone(),
+                _ if !u.manager.is_empty() && u.latest.is_some() => format!("{cur}. {} {}", t("Güncellemek için:", "To update:"), u.manager),
+                _ if u.checked && u.latest.is_none() => format!("{cur}. {}", t("En son sürümü kullanıyorsun.", "You're on the latest version.")),
+                _ => cur,
+            };
+            a.set_upd_status(status.into());
+            a.set_upd_busy(matches!(u.state.as_str(), "indiriliyor" | "yeniden başlatılıyor") || !u.manager.is_empty());
+            let (v, notes) = u.latest.map(|r| (format!("{} · {}", r.version, r.date), r.notes.into_iter().take(8).map(SharedString::from).collect::<Vec<_>>())).unwrap_or_default();
+            if a.get_upd_new().as_str() != v {
+                a.set_upd_new(v.into());
+                a.set_upd_notes(ModelRc::new(VecModel::from(notes)));
+            }
+        }
+        if page == 1 && ticks % 4 == 0 {
                 let fresh = providers(en);
                 let cur = a.get_providers();
                 if cur.row_count() != fresh.len()

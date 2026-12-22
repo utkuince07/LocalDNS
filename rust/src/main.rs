@@ -21,6 +21,7 @@ mod pacsrv;
 mod sys;
 mod tunnel;
 mod ui;
+mod update;
 mod upstream;
 mod util;
 
@@ -85,12 +86,14 @@ pub fn open_path(p: &std::path::Path) {
 }
 
 struct Args {
+    after_update: bool,
     start: bool,
     headless: bool,
 }
 
 fn args() -> Args {
     let mut a = Args {
+        after_update: false,
         start: false,
         headless: false,
     };
@@ -112,6 +115,7 @@ fn args() -> Args {
                 let _ = it.next(); // eski sürümlerin "-start web" biçimi
             }
             "headless" => a.headless = true,
+            "after-update" => a.after_update = true,
             "autostart" | "hidden" | "tray" | "minimized" => {
                 START_HIDDEN.store(true, Ordering::Relaxed)
             }
@@ -141,8 +145,20 @@ fn main() {
     config::init();
     let rt = rt();
     let ui_port = PORTS.ui.load(Ordering::Relaxed);
+    // Güncellemeden sonra: eski sürümün kapanmasını bekle (en çok 30 sn)
+    let mut bound = rt.block_on(pacsrv::start(ui_port));
+    if a.after_update {
+        for _ in 0..60 {
+            if bound {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            bound = rt.block_on(pacsrv::start(ui_port));
+        }
+        update::cleanup_old();
+    }
     // Tek kopya: LocalDNS zaten açıksa onun penceresi öne gelir
-    if !rt.block_on(pacsrv::start(ui_port)) {
+    if !bound {
         if pacsrv::ask_show(ui_port) {
             return;
         }
@@ -168,6 +184,9 @@ fn main() {
         engine::BOOTED.store(true, Ordering::Release);
         engine::BOOT.notify_waiters();
     });
+    if !sys::DRY.load(Ordering::Relaxed) {
+        rt.spawn(update::background_check());
+    }
     if a.start || c.auto_connect {
         engine::start();
     }
@@ -180,4 +199,5 @@ fn main() {
     }
     engine::shutdown();
     learnstore::save();
+    update::relaunch_pending();
 }
