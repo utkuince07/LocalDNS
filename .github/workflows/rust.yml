@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     working-directory: rust

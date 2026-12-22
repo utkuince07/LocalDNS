@@ -73,7 +73,7 @@ pub fn tz_offset() -> i64 {
     }
 }
 
-fn system_dir() -> PathBuf {
+pub fn system_dir() -> PathBuf {
     use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
     let mut buf = [0u16; 260];
     let n = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;

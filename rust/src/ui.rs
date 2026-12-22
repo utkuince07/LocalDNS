@@ -138,6 +138,29 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
         });
     }
+    app.set_can_autostart(crate::autostart::supported());
+    app.set_autostart(c.auto_start);
+    {
+        let w = app.as_weak();
+        app.on_set_autostart(move |on| {
+            let w = w.clone();
+            // görev eklemek birkaç saniye sürebilir: pencere donmasın
+            std::thread::spawn(move || {
+                let r = crate::autostart::set(on);
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(a) = w.upgrade() {
+                        match r {
+                            Ok(()) => a.set_autostart_err("".into()),
+                            Err(e) => {
+                                a.set_autostart(!on);
+                                a.set_autostart_err(e.into());
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    }
     app.on_set_notify(|v| config::update(|c| c.no_notify = !v));
     {
         let w = app.as_weak();

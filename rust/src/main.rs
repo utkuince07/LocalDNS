@@ -2,6 +2,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod adblock;
+mod autostart;
 mod block;
 mod config;
 mod desync;
@@ -109,7 +110,9 @@ fn args() -> Args {
                 let _ = it.next(); // eski sürümlerin "-start web" biçimi
             }
             "headless" => a.headless = true,
-            "hidden" | "tray" | "minimized" => START_HIDDEN.store(true, Ordering::Relaxed),
+            "autostart" | "hidden" | "tray" | "minimized" => {
+                START_HIDDEN.store(true, Ordering::Relaxed)
+            }
             "console" => CONSOLE.store(true, Ordering::Relaxed),
             "test" => {
                 // deneme: sistem ayarlarına dokunmaz, yönetici izni istemez, ayrı portlar
@@ -155,6 +158,9 @@ fn main() {
     engine::set_admin(admin);
     rt.spawn(async move {
         sys::boot(admin).await;
+        if admin {
+            let _ = tokio::task::spawn_blocking(autostart::sync).await;
+        }
         engine::BOOTED.store(true, Ordering::Release);
         engine::BOOT.notify_waiters();
     });

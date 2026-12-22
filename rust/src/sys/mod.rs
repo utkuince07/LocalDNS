@@ -1,5 +1,6 @@
 //! İşletim sistemi ayarları: DNS yönlendirmesi, tarayıcı proxy'si, geri alma.
-//! Windows: NRPT (kayıt defteri) + WinINet proxy betiği; Linux: /etc/resolv.conf ya da systemd-resolved.
+//! Windows: NRPT (kayıt defteri) + WinINet proxy betiği; Linux: /etc/resolv.conf ya da systemd-resolved;
+//! macOS: networksetup ile ağ hizmetlerinin DNS'i.
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -14,10 +15,10 @@ pub mod windows;
 #[cfg(windows)]
 use windows as imp;
 
+#[cfg(unix)]
+mod macos;
 #[cfg(not(any(windows, target_os = "linux")))]
-mod other;
-#[cfg(not(any(windows, target_os = "linux")))]
-use other as imp;
+use macos as imp;
 
 #[cfg(unix)]
 pub mod linux_resolv;
@@ -43,6 +44,13 @@ pub fn secure_dir() -> PathBuf {
         return crate::config::data_dir().join("system");
     }
     imp::secure_dir()
+}
+
+/// güvenli klasörü yalnızca yöneticilere aç (deneme modunda dokunulmaz)
+pub fn lock_dir() {
+    if !DRY.load(Ordering::Relaxed) {
+        imp::lock_dir();
+    }
 }
 
 pub fn has_leftovers() -> bool {

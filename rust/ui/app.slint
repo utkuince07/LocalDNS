@@ -222,6 +222,9 @@ export component AppWindow inherits Window {
     in-out property <string> custom-dns;
     in property <string> custom-err;
     in-out property <bool> notify;
+    in property <bool> can-autostart;
+    in-out property <bool> autostart;
+    in property <string> autostart-err;
     in-out property <int> page: 0;
 
     callback toggle();
@@ -229,6 +232,7 @@ export component AppWindow inherits Window {
     callback set-provider(string, bool);
     callback save-custom(string);
     callback set-notify(bool);
+    callback set-autostart(bool);
     callback set-lang(bool);
     callback set-dark(bool);
     callback open-folder();
@@ -396,7 +400,16 @@ export component AppWindow inherits Window {
                     VerticalLayout {
                         padding: 16px;
                         spacing: 12px;
-                        Text { text: t("Görünüm ve uyarılar", "Appearance and alerts"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        Text { text: t("Genel", "General"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        if root.can-autostart: HorizontalLayout {
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Windows açılınca başlat", "Start with Windows"); color: Theme.fg; }
+                                Text { text: t("Tepside sessizce açılır", "Opens quietly in the tray"); color: Theme.mut; font-size: 11px; }
+                            }
+                            Toggle { on <=> root.autostart; y: 4px; toggled(v) => { root.set-autostart(v); } }
+                        }
+                        if root.autostart-err != "": Text { text: root.autostart-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
                         HorizontalLayout {
                             Text { text: t("Bağlantı uyarıları", "Connection alerts"); color: Theme.fg; vertical-alignment: center; horizontal-stretch: 1; }
                             Toggle { on: root.notify; toggled(v) => { root.set-notify(v); } }
