@@ -62,7 +62,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.URL.Path {
 	case "/":
-		send(200, "text/html; charset=utf-8", string(uiHTML))
+		send(200, "text/html; charset=utf-8", uiHTML)
 		return
 	case "/i18n/es.js", "/i18n/de.js", "/i18n/fr.js", "/i18n/pt.js", "/i18n/it.js", "/i18n/ru.js", "/i18n/ar.js", "/i18n/zh.js",
 		"/i18n/ja.js", "/i18n/ko.js", "/i18n/hi.js", "/i18n/bn.js", "/i18n/id.js", "/i18n/vi.js":

@@ -18,10 +18,10 @@ import (
 )
 
 //go:embed localdns.ps1
-var ps1Source []byte
+var ps1Source string
 
 //go:embed ui.html
-var uiHTML []byte
+var uiHTML string // string: salt okunur bölümde durur, her istekte kopyalanmaz
 
 // Test bayrakları (Windows'ta varsayılanlar kullanılır)
 var (
@@ -231,7 +231,7 @@ func ps(action string, domains []string) bool {
 		return true
 	}
 	out, err := psCommand(psRunScript,
-		"LOCALDNS_PS1="+string(ps1Source), "LOCALDNS_ACTION="+action, "LOCALDNS_DOMAINS="+strings.Join(domains, ",")).CombinedOutput()
+		"LOCALDNS_PS1="+ps1Source, "LOCALDNS_ACTION="+action, "LOCALDNS_DOMAINS="+strings.Join(domains, ",")).CombinedOutput()
 	for _, l := range strings.Split(strings.ReplaceAll(string(out), "\r", ""), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			applog("    %s", l)

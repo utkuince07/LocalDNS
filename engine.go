@@ -91,6 +91,7 @@ func (e *Engine) Start(mode string) {
 		go historyLoop(ctx)
 		go voicePingLoop(ctx)
 		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
+		trimSoon()
 		applog("[OK] Bağlı: Discord ve engelli siteler (kendiliğinden algılanır) güvenli DNS'ten (%s) çözülüp tünelden açılıyor; engelsiz siteler sağlayıcının yakındaki sunucusundan, olduğu gibi açılıyor.", dnsLabel())
 		if h := browserDoH(); len(h) > 0 {
 			applog("[!] %s tarayıcısında \"güvenli DNS\" açık: bu tarayıcı engelli siteleri açamaz. Tarayıcının ayarlarından kapat (ana sayfada nasıl yapılacağı yazıyor).", dohNames(h))

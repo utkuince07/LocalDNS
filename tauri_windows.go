@@ -29,7 +29,7 @@ func extractUI() (path string, release func(), err error) {
 	if len(uiExe) == 0 {
 		return "", nil, errors.New("gömülü pencere yok")
 	}
-	sum := sha256.Sum256(uiExe)
+	sum := uiSum()
 	// Üst klasör de kilitlenir: yönetici olmayan bir program klasörü ya da dosyayı değiştiremez
 	if err := lockDir(secureDir()); err != nil {
 		return "", nil, err
@@ -42,11 +42,18 @@ func extractUI() (path string, release func(), err error) {
 	h, err := openVerified(path, sum[:])
 	if err != nil {
 		_ = os.Remove(path)
-		if err := os.WriteFile(path, uiExe, 0o755); err != nil {
+		if err := os.WriteFile(path, unsafe.Slice(unsafe.StringData(uiExe), len(uiExe)), 0o755); err != nil {
 			return "", nil, err
 		}
 		if h, err = openVerified(path, sum[:]); err != nil {
-			return "", nil, err
+			// hazır özet bu dosyanın değilse (elle derleme): gömülü dosyanın özeti hesaplanıp yeniden denenir
+			if real := sha256.Sum256([]byte(uiExe)); real != sum {
+				sum = real
+				h, err = openVerified(path, sum[:])
+			}
+			if err != nil {
+				return "", nil, err
+			}
 		}
 	}
 	// Eski sürümlerin pencerelerini temizle
@@ -58,6 +65,18 @@ func extractUI() (path string, release func(), err error) {
 		}
 	}
 	return path, func() { windows.CloseHandle(h) }, nil
+}
+
+// uiSum: gömülü pencerenin SHA-256 özeti (build.sh'nin hazırladığı; yoksa hesaplanır)
+func uiSum() [32]byte {
+	var sum [32]byte
+	if h := strings.TrimSpace(uiExeSum); len(h) >= 64 {
+		if b, err := hex.DecodeString(h[:64]); err == nil {
+			copy(sum[:], b)
+			return sum
+		}
+	}
+	return sha256.Sum256([]byte(uiExe))
 }
 
 // openVerified: dosyayı başkalarının yazamayacağı/silemeyeceği şekilde açar ve özetini karşılaştırır
