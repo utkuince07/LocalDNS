@@ -1,14 +1,8 @@
+// Windows: pencere (Tauri) kaynakları, simge ve yönetici izni isteyen uygulama bildirimi.
 fn main() {
-    let cfg = slint_build::CompilerConfiguration::new().with_style("fluent".into());
-    slint_build::compile_with_config("ui/app.slint", cfg).expect("arayüz derlenemedi");
     #[cfg(windows)]
     {
-        let mut r = winresource::WindowsResource::new();
-        r.set_icon("assets/icon.ico");
-        r.set("ProductName", "LocalDNS");
-        r.set("FileDescription", "LocalDNS");
-        r.set_manifest(
-            r#"<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+        const MANIFEST: &str = r#"<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
     <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>
   </requestedPrivileges></security></trustInfo>
@@ -18,8 +12,9 @@ fn main() {
   </windowsSettings></application>
   <dependency><dependentAssembly><assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"
     processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/></dependentAssembly></dependency>
-</assembly>"#,
-        );
-        r.compile().expect("Windows kaynakları derlenemedi");
+</assembly>"#;
+        let attrs = tauri_build::Attributes::new()
+            .windows_attributes(tauri_build::WindowsAttributes::new().app_manifest(MANIFEST));
+        tauri_build::try_build(attrs).expect("Windows kaynakları derlenemedi");
     }
 }

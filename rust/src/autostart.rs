@@ -295,8 +295,8 @@ fn task_exists() -> bool {
 pub fn set(on: bool) -> Result<(), String> {
     if !supported() {
         return Err(crate::config::tr(
-            "Bu sistemde henüz yok.",
-            "Not available on this system yet.",
+            "Bu sistemde systemd yok.",
+            "systemd is not available on this system.",
         )
         .into());
     }
@@ -312,9 +312,15 @@ pub fn set(on: bool) -> Result<(), String> {
         .into());
     }
     if on {
-        create_task()?;
+        if cfg!(windows) {
+            create_task()?;
+        } else {
+            install_service()?;
+        }
     } else {
-        if task_exists() {
+        if !cfg!(windows) {
+            remove_service()?;
+        } else if task_exists() {
             schtasks(&["/Delete", "/TN", TASK, "/F"])
                 .map_err(|e| format!("görev kaldırılamadı: {e}"))?;
         }

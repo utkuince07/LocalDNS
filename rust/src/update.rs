@@ -25,6 +25,9 @@ pub struct Release {
 pub struct Info {
     pub checked: bool,
     pub latest: Option<Release>, // kullanılandan yeni en son sürüm
+    pub releases: Vec<Release>,  // GitHub'daki sürümler, en yenisi önce
+    pub target: String,          // kurulmakta olan sürüm
+    pub time: Option<std::time::Instant>,
     pub error: String,
     pub state: String, // "" | indiriliyor | yeniden başlatılıyor | hata
     pub state_err: String,
@@ -167,7 +170,9 @@ pub async fn check() -> Info {
         Ok(list) => {
             i.checked = true;
             i.error.clear();
-            i.latest = list.into_iter().find(|r| r.newer);
+            i.time = Some(std::time::Instant::now());
+            i.latest = list.iter().find(|r| r.newer).cloned();
+            i.releases = list;
         }
         Err(e) => {
             i.error = format!(
@@ -270,9 +275,10 @@ fn bin_from_package(data: Vec<u8>) -> Result<Vec<u8>, String> {
 }
 
 /// kullanıcının seçtiği (en yeni) sürümü indirip kurar; bitince `quit` çağrılır (pencere kapanır, yeni sürüm açılır)
-pub async fn install(quit: impl FnOnce() + Send + 'static) {
+pub async fn install(version: String, quit: impl FnOnce() + Send + 'static) {
     let i = info();
-    let Some(r) = i.latest.clone() else {
+    let pick = i.releases.iter().find(|r| r.version == version).cloned();
+    let Some(r) = pick.or_else(|| i.latest.clone().filter(|_| version.is_empty())) else {
         set_state(
             "hata",
             &crate::config::tr(
@@ -290,6 +296,10 @@ pub async fn install(quit: impl FnOnce() + Send + 'static) {
         return;
     }
     set_state("indiriliyor", "");
+    INFO.lock()
+        .unwrap()
+        .get_or_insert_with(Info::default)
+        .target = r.version.clone();
     crate::applog!("[i] LocalDNS {} indiriliyor (kullanıcı seçti)…", r.version);
     match do_install(&r).await {
         Ok(()) => {
@@ -441,4 +451,33 @@ mod tests {
             "winget upgrade utkuince07.LocalDNS"
         );
     }
+}
+
+/// arayüzün (ui.html) beklediği güncelleme bilgisi. force: GitHub'a sor (en çok dakikada bir)
+pub async fn view(force: bool) -> serde_json::Value {
+    let cur = info();
+    let i = if force && cur.time.is_none_or(|t| t.elapsed().as_secs() > 60) || force && !cur.checked
+    {
+        check().await
+    } else {
+        cur
+    };
+    let rels: Vec<_> = i
+        .releases
+        .iter()
+        .map(|r| serde_json::json!({"version": r.version, "date": r.date, "notes": r.notes, "page": r.page, "newer": r.newer, "current": r.version == VERSION}))
+        .collect();
+    serde_json::json!({
+        "current": VERSION,
+        "available": i.releases.iter().any(|r| r.newer),
+        "latest": i.releases.first().map(|r| r.version.clone()).unwrap_or_default(),
+        "releases": rels,
+        "checked": i.checked,
+        "error": i.error,
+        "state": i.state,
+        "stateErr": i.state_err,
+        "target": i.target,
+        "canApply": i.manager.is_empty(),
+        "manager": i.manager,
+    })
 }

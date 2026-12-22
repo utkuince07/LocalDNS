@@ -254,7 +254,7 @@ cd rust && cargo test && cargo run -- --test   # new Rust-only version: try it w
 |---|---|
 | `*.go` | Engine: DNS (DoH + cache), DPI workarounds, block detection, Android network stack |
 | `desktop/` | Windows window and system tray (Rust + Tauri); embedded in `LocalDNS.exe` |
-| `rust/` | New desktop version in development: engine and window entirely in Rust (Slint, no browser engine); Windows, Linux, macOS. Not released yet |
+| `rust/` | New desktop version in development: the engine is entirely Rust, the interface is the same as before (`ui.html`; its own window on Windows, the browser on Linux / macOS). Not released yet |
 | `ui.html` | Desktop interface (Windows window; in the browser on Linux / macOS) |
 | `android/` | Android app (Java, no Gradle) |
 | `web/` | Website (React + Vite), published at [localdns.vercel.app](https://localdns.vercel.app) |

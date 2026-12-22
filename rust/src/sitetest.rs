@@ -29,6 +29,26 @@ pub struct Report {
     pub strats: Vec<Strat>,
     pub kind: &'static str, // ok | dns | sni | dpi | ip | nodns
     pub verdict: String,
+    // arayüzün (ui.html) beklediği ayrıntılar
+    pub isp_servers: Vec<String>,
+    pub isp_list: Vec<String>,
+    pub isp_answered: bool,
+    pub doh_list: Vec<String>,
+    pub dns_blocked: bool,
+    pub ip: String,
+    pub tcp_ok: bool,
+    pub direct_ok: bool,
+}
+
+impl Report {
+    pub fn json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "host": self.host, "ispServers": self.isp_servers, "isp": self.isp_list, "ispAnswered": self.isp_answered,
+            "doh": self.doh_list, "dnsBlocked": self.dns_blocked, "ip": self.ip, "tcp": self.tcp, "tcpOk": self.tcp_ok,
+            "direct": self.direct, "directOk": self.direct_ok, "kind": self.kind, "verdict": self.verdict,
+            "strats": self.strats.iter().map(|s| serde_json::json!({"id": s.id, "name": s.name, "ok": s.ok, "res": s.res, "ms": s.ms})).collect::<Vec<_>>(),
+        })
+    }
 }
 
 /// "https://www.ornek.com/yol" gibi yazılanlardan ad çıkarır
@@ -150,6 +170,11 @@ pub async fn run(host: String) -> Report {
     isp_sorted.sort();
     let dns_blocked = isp.is_some() && crate::block::blocked_by(&doh, &isp_sorted);
     let srv = list(&servers);
+    r.isp_servers = servers.iter().map(|x| x.to_string()).collect();
+    r.isp_answered = isp.is_some();
+    r.isp_list = isp_sorted.iter().map(|x| x.to_string()).collect();
+    r.doh_list = doh.iter().map(|x| x.to_string()).collect();
+    r.dns_blocked = dns_blocked;
     r.isp = match &isp {
         _ if servers.is_empty() => tr("bulunamadı", "not found").into(),
         None => format!("{srv}: {}", tr("cevap vermedi", "no answer")),
@@ -215,6 +240,8 @@ pub async fn run(host: String) -> Report {
             ip
         }
     };
+    r.tcp_ok = true;
+    r.ip = ip.to_string();
     r.tcp = format!(
         "{ip}: {} ({} ms)",
         tr("bağlandı", "connected"),
@@ -284,6 +311,7 @@ pub async fn run(host: String) -> Report {
     let t0 = Instant::now();
     let (direct_ok, direct) = direct_tls(ip, &host).await;
     r.direct = direct;
+    r.direct_ok = direct_ok;
     crate::applog!(
         "    Doğrudan bağlantı (yöntemsiz): {} ({} ms)",
         r.direct,

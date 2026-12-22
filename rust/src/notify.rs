@@ -1,4 +1,4 @@
-//! Bağlantı uyarıları (kopma, geri gelme): kayda yazılır, arayüz son uyarıyı gösterir; Windows'ta tepsi balonu.
+//! Bağlantı uyarıları (kopma, geri gelme): kayda yazılır, arayüz son uyarıyı okur.
 use std::sync::Mutex;
 
 #[derive(Clone, Default)]
@@ -19,7 +19,4 @@ pub fn alert(title: &str, text: &str, bad: bool) {
         bad,
         t: crate::util::unix(),
     });
-    if !crate::config::get().no_notify {
-        crate::ui::show_balloon(title, text);
-    }
 }

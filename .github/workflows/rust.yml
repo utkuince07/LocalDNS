@@ -1,11 +1,12 @@
 name: Rust sürümü
 
-# Yalnızca Rust ile yazılan yeni masaüstü uygulaması (rust/): derle, dene, bellek kullanımını ölç.
+# Motoru Rust ile yazılan yeni masaüstü uygulaması (rust/; arayüz önceki sürümle aynı ui.html):
+# derle, dene, bellek kullanımını ölç.
 on:
   push:
-    paths: ["rust/**", "localdns.ps1", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "ui.html", "i18n/**", "localdns.ps1", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["rust/**", "localdns.ps1", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "ui.html", "i18n/**", "localdns.ps1", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,8 +33,6 @@ jobs:
             ~/.cargo/registry
             rust/target
           key: rust-linux-${{ hashFiles('rust/Cargo.lock') }}
-      - name: Gerekli kütüphaneler
-        run: sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon-x11-0 libfontconfig1-dev xvfb x11-apps imagemagick
       - name: Biçim ve uyarılar
         run: |
           cargo fmt --check || echo "::warning::cargo fmt farkı var"
@@ -42,23 +41,23 @@ jobs:
         run: cargo test --release
       - name: Derle
         run: cargo build --release
-      - name: Pencere açıkken bellek
+      - name: Çalışırken bellek ve arayüz
         run: |
           mkdir -p /tmp/ld && cd /tmp/ld
-          LOCALAPPDATA=/tmp/ld xvfb-run -a -s "-screen 0 900x760x24" sh -c '
-            $GITHUB_WORKSPACE/rust/target/release/localdns --test > out.log 2>&1 & P=$!
-            sleep 5; import -window root shot.png
-            grep -E "VmRSS|VmHWM" /proc/$P/status | tee mem.txt
-            kill $P; wait $P || true'
+          LOCALAPPDATA=/tmp/ld $GITHUB_WORKSPACE/rust/target/release/localdns --test --hidden > out.log 2>&1 & P=$!
+          sleep 4
+          K=$(grep -o "#k=[0-9a-f]*" out.log | cut -c4-)
+          curl -sf http://127.0.0.1:8054/ | grep -q "<html"
+          curl -sf -H "x-localdns: $K" http://127.0.0.1:8054/api/stats | grep -q '"version"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8054/api/stats)" = 401
+          grep -E "VmRSS|VmHWM" /proc/$P/status | tee mem.txt
+          kill $P; wait $P || true
           cat out.log
-          grep -q "açıldı" out.log
           echo "### Linux: $(grep VmRSS mem.txt)" >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v7
         with:
           name: localdns-rust-linux
-          path: |
-            rust/target/release/localdns
-            /tmp/ld/shot.png
+          path: rust/target/release/localdns
 
   windows:
     name: Windows (derle + bellek)
@@ -84,12 +83,15 @@ jobs:
           $env:LOCALAPPDATA = "$env:RUNNER_TEMP\ld"
           New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
           $p = Start-Process -PassThru target\release\localdns.exe -ArgumentList "--test"
-          Start-Sleep 8
+          Start-Sleep 10
           $p.Refresh()
           if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt"; throw "program kapandı" }
           $ws = [math]::Round($p.WorkingSet64 / 1MB, 1); $pv = [math]::Round($p.PrivateMemorySize64 / 1MB, 1)
-          "Çalışma kümesi: $ws MB, özel bellek: $pv MB"
-          "### Windows: çalışma kümesi $ws MB, özel bellek $pv MB" >> $env:GITHUB_STEP_SUMMARY
+          # Pencere (WebView2) ayrı süreçlerde çalışır: bu programın açtıkları da sayılır
+          $kids = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "msedgewebview2.exe" }
+          $wv = [math]::Round((($kids | ForEach-Object { (Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64 } | Measure-Object -Sum).Sum) / 1MB, 1)
+          "Program: çalışma kümesi $ws MB, özel bellek $pv MB; pencere (WebView2, $($kids.Count) süreç): $wv MB"
+          "### Windows: program $ws MB (özel $pv MB) + pencere (WebView2) $wv MB" >> $env:GITHUB_STEP_SUMMARY
           Stop-Process $p.Id
           Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt"
           "Dosya boyutu: $([math]::Round((Get-Item target\release\localdns.exe).Length / 1MB, 1)) MB"

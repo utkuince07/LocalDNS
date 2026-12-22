@@ -1,13 +1,16 @@
-//! LocalDNS (Rust): Discord'u ve erişim engelli siteleri VPN'siz açar. Tek program: motor + yerel pencere.
+//! LocalDNS (Rust): Discord'u ve erişim engelli siteleri VPN'siz açar. Tek program: motor ve arayüz (ui.html).
+//! Windows'ta arayüz kendi penceresinde (WebView2) ve tepside; Linux / macOS'ta tarayıcıda açılır.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod adblock;
+mod api;
 mod autostart;
 mod block;
 mod config;
 mod desync;
 mod dns;
 mod dnswire;
+mod doctor;
 mod engine;
 mod health;
 mod history;
@@ -20,15 +23,15 @@ mod log;
 mod e2e_test;
 mod netget;
 mod notify;
-mod pacsrv;
 mod sitetest;
 mod speed;
 mod sys;
 mod tunnel;
-mod ui;
 mod update;
 mod upstream;
 mod util;
+#[cfg(windows)]
+mod window;
 
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::OnceLock;
@@ -151,28 +154,28 @@ fn main() {
     let rt = rt();
     let ui_port = PORTS.ui.load(Ordering::Relaxed);
     // Güncellemeden sonra: eski sürümün kapanmasını bekle (en çok 30 sn)
-    let mut bound = rt.block_on(pacsrv::start(ui_port));
+    let mut bound = rt.block_on(api::start(ui_port));
     if a.after_update {
         for _ in 0..60 {
             if bound {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(500));
-            bound = rt.block_on(pacsrv::start(ui_port));
+            bound = rt.block_on(api::start(ui_port));
         }
         update::cleanup_old();
     }
     // Tek kopya: LocalDNS zaten açıksa onun penceresi öne gelir. Açılışta başlatılan penceresiz kopya çalışıyorsa
     // (Linux / macOS servisi) o kapanır, bu kopya (bağlıysa bağlanarak) yerini alır.
     if !bound {
-        match pacsrv::ask_show(ui_port) {
-            pacsrv::Other::Shown => return,
-            pacsrv::Other::Headless(_) if a.headless => return,
-            pacsrv::Other::Headless(on) => {
-                if pacsrv::ask_handover(ui_port) {
+        match api::ask_show(ui_port) {
+            api::Other::Shown => return,
+            api::Other::Headless(_) if a.headless => return,
+            api::Other::Headless(on) => {
+                if api::ask_handover(ui_port) {
                     for _ in 0..30 {
                         std::thread::sleep(std::time::Duration::from_millis(500));
-                        bound = rt.block_on(pacsrv::start(ui_port));
+                        bound = rt.block_on(api::start(ui_port));
                         if bound {
                             break;
                         }
@@ -180,7 +183,7 @@ fn main() {
                     a.start |= on;
                 }
             }
-            pacsrv::Other::None => {}
+            api::Other::None => {}
         }
     }
     if !bound {
@@ -217,30 +220,62 @@ fn main() {
         engine::start();
     }
     if a.headless {
-        pacsrv::HEADLESS.store(true, Ordering::Relaxed);
-        rt.block_on(async {
-            #[cfg(unix)]
-            let term = async {
-                match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
-                    Ok(mut s) => {
-                        s.recv().await;
-                    }
-                    Err(_) => std::future::pending().await,
-                }
-            };
-            #[cfg(not(unix))]
-            let term = std::future::pending::<()>();
-            tokio::select! {
-                _ = tokio::signal::ctrl_c() => {}
-                _ = pacsrv::QUIT.notified() => {}
-                _ = term => {}
-            }
-        });
-    } else if let Err(e) = ui::run() {
-        applog!("[HATA] Pencere açılamadı: {e}");
+        api::HEADLESS.store(true, Ordering::Relaxed);
+        wait_quit(rt);
+    } else {
+        run_ui(rt);
     }
     engine::shutdown();
     learnstore::save();
     history::save();
     update::relaunch_pending();
+}
+
+/// Ctrl+C, sistemin kapatma isteği ya da arayüzden Çıkış gelene kadar bekler
+fn wait_quit(rt: &tokio::runtime::Runtime) {
+    rt.block_on(async {
+        #[cfg(unix)]
+        let term = async {
+            match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+                Ok(mut s) => {
+                    s.recv().await;
+                }
+                Err(_) => std::future::pending().await,
+            }
+        };
+        #[cfg(not(unix))]
+        let term = std::future::pending::<()>();
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = api::QUIT.notified() => {}
+            _ = term => {}
+        }
+    });
+}
+
+/// Arayüz: Windows'ta pencere ve tepsi; Linux / macOS'ta tarayıcıda açılır, program Ctrl+C ya da arayüzdeki
+/// Çıkış ile kapanır.
+fn run_ui(rt: &tokio::runtime::Runtime) {
+    #[cfg(windows)]
+    {
+        let _ = rt;
+        if let Err(e) = window::run() {
+            applog!("[HATA] Pencere açılamadı: {e}");
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let url = api::ui_url();
+        // anahtar yalnızca deneme kipinde ekrana yazılır (gerçek kullanımda tarayıcıya doğrudan verilir)
+        let shown = if sys::DRY.load(Ordering::Relaxed) {
+            url.as_str()
+        } else {
+            url.split('#').next().unwrap_or(&url)
+        };
+        println!("LocalDNS arayüzü: {shown}");
+        if !START_HIDDEN.load(Ordering::Relaxed) {
+            api::open_ui();
+        }
+        wait_quit(rt);
+    }
 }

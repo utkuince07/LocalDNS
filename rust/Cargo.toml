@@ -2,7 +2,7 @@
 name = "localdns"
 version = "3.0.0"
 edition = "2021"
-description = "LocalDNS: Discord'u ve engelli siteleri VPN'siz açar (yalnızca Rust)"
+description = "LocalDNS: Discord'u ve engelli siteleri VPN'siz açar (motor ve pencere Rust)"
 license = "MIT"
 publish = false
 
@@ -23,7 +23,6 @@ httparse = "1"
 socket2 = { version = "0.6", features = ["all"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "system-tray"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -31,6 +30,11 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 tar = { version = "0.4", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
+# Pencere: önceki sürümle aynı arayüz (ui.html) WebView2'de; tepsi simgesi. Yalnızca gereken parçalar.
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "tray-icon"] }
+# pencere tepsideyken WebView2'nin belleğini azaltmak için (Tauri'nin kullandığı sürümler)
+webview2-com = "0.39"
+windows-core = "0.62"
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation", "Win32_System_Registry", "Win32_System_Com", "Win32_System_Services",
   "Win32_Networking_WinInet", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis",
@@ -39,11 +43,8 @@ windows-sys = { version = "0.61", features = [
   "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemServices", "Win32_System_ProcessStatus", "Win32_System_SystemInformation",
 ] }
 
-[build-dependencies]
-slint-build = "1.19"
-
 [target.'cfg(windows)'.build-dependencies]
-winresource = "0.1"
+tauri-build = { version = "2", features = [] }
 
 [profile.release]
 opt-level = "s"

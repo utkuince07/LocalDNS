@@ -71,8 +71,45 @@ fn bump(m: &mut HashMap<String, i64>, name: &str) {
     }
 }
 
+/// son engellenen adlar (arayüzdeki "Son engellenenler"): en yenisi başta, her ad bir kez
+#[derive(Clone)]
+pub struct Blocked {
+    pub name: String,
+    pub threat: bool,
+    pub count: i64,
+    pub t: i64,
+}
+static RECENT: std::sync::Mutex<Vec<Blocked>> = std::sync::Mutex::new(Vec::new());
+
+pub fn recent_blocked() -> Vec<Blocked> {
+    RECENT.lock().unwrap().clone()
+}
+
+/// izin verilen ad (ve alt adları) listeden çıkar
+pub fn forget_blocked(host: &str) {
+    RECENT
+        .lock()
+        .unwrap()
+        .retain(|b| b.name != host && !b.name.ends_with(&format!(".{host}")));
+}
+
 /// engellenen adın sitesi (ör. ads.ornek.com -> ornek.com)
 pub fn note_blocked(threat: bool, name: &str) {
+    {
+        let mut r = RECENT.lock().unwrap();
+        let mut item = Blocked {
+            name: name.to_string(),
+            threat,
+            count: 0,
+            t: crate::util::unix(),
+        };
+        if let Some(i) = r.iter().position(|b| b.name == name) {
+            item.count = r.remove(i).count;
+        }
+        item.count += 1;
+        r.insert(0, item);
+        r.truncate(30);
+    }
     let fam = crate::util::family(name);
     let mut h = H.lock().unwrap();
     let m = if threat {
