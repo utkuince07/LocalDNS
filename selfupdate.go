@@ -97,6 +97,7 @@ func doUpdate(u relInfo) error {
 		_ = os.Rename(old, exe)
 		return err
 	}
+	noteVersion(exe, u.Version)
 	args := append([]string{"-after-update"}, relaunchArgs()...)
 	if s := eng.snapshot(); s.State == "açık" {
 		args = append(args, "-start", s.Mode) // bağlıysa yeni sürüm de bağlanarak açılır

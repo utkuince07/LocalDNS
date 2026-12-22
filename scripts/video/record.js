@@ -208,7 +208,7 @@ const STEPS = 7;
   await page.evaluate(({ t, chips }) => {
     document.getElementById('ttl').textContent = t;
     document.getElementById('oschips').innerHTML = chips.map((c) => `<span>${c}</span>`).join('');
-  }, { t: T('Terminal', 'Terminal'), chips: ['Ubuntu / Debian · .deb', 'Fedora · .rpm', 'macOS · Homebrew'] });
+  }, { t: T('Terminal', 'Terminal'), chips: [T('Linux · tek dosya', 'Linux · one file'), T('macOS · tek dosya', 'macOS · one file'), 'macOS · Homebrew'] });
   await D('scene', 'term'); mark('linux');
   await D('text', 'Linux · macOS', T('Tek komutla kur', 'Install with one command'),
     T('Komut son sürümü indirir, sağlam olduğunu kontrol eder ve kurar. Uygulama tarayıcıda açılır.', 'The command downloads the latest version, checks it and installs it. The app opens in your browser.'));

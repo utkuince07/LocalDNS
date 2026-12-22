@@ -26,7 +26,7 @@ export const GROUPS = {
 const PLATFORMS = [
   ['windows', 'Windows', 'pc', t('Kurulum dosyası, Windows uyarısı, yönetici izni', 'Setup file, Windows warning, administrator permission')],
   ['android', 'Android', 'phone', t('Telefon, tablet ve Android TV; uygulama dosyası (APK)', 'Phone, tablet and Android TV; app file (APK)')],
-  ['linux', 'Linux', 'pc', t('Tek komutla kurulum, .deb ve .rpm paketleri', 'One-command install, .deb and .rpm packages')],
+  ['linux', 'Linux', 'pc', t('Tek komutla kurulum, tek dosya (LocalDNS-linux.run)', 'One-command install, single file (LocalDNS-linux.run)')],
   ['mac', 'macOS', 'pc', t('Homebrew ya da tek komutla kurulum', 'Homebrew or one-command install')],
 ];
 

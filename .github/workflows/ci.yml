@@ -32,7 +32,7 @@ jobs:
       - name: Kurulum ve paket betikleri
         run: |
           sh -n install.sh && bash -n packaging/update.sh
-          printf '%s  %s\n' 0a LocalDNS-Setup.exe 0f LocalDNS-Setup-arm64.exe 0b LocalDNS-macos-arm64.tar.gz 0c LocalDNS-macos-amd64.tar.gz 0d LocalDNS-linux-arm64.tar.gz 0e LocalDNS-linux-amd64.tar.gz > "$RUNNER_TEMP/s.txt"
+          printf '%s  %s\n' 0a LocalDNS-Setup.exe 0f LocalDNS-Setup-arm64.exe 0b LocalDNS-macos.tar.gz 0d LocalDNS-linux.run > "$RUNNER_TEMP/s.txt"
           packaging/update.sh 9.9.9 "$RUNNER_TEMP/s.txt" && ruby -c Formula/localdns.rb && git checkout -- Formula packaging
 
   tauri:
@@ -132,7 +132,7 @@ jobs:
         run: Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -ErrorAction SilentlyContinue
 
   linuxpkg:
-    name: Linux paketleri (.deb Ubuntu'da, .rpm Fedora'da kur / kaldır)
+    name: Linux tek dosya (Ubuntu ve Fedora'da) ve macOS evrensel program
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -141,26 +141,35 @@ jobs:
           go-version-file: go.mod
       - name: Paketle
         run: |
-          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
-          mkdir LocalDNS && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=9.9.9" -o LocalDNS/localdns .
-          for p in deb rpm; do VERSION=9.9.9 ARCH=amd64 "$(go env GOPATH)/bin/nfpm" package -f packaging/nfpm.yaml -p $p -t ld.$p; done
-      - name: .deb (Ubuntu)
+          for a in amd64 arm64; do
+            GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=9.9.9" -o ld-$a .
+            GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o mac-$a .
+          done
+          go run packaging/mkrun.go 9.9.9 ld-amd64 ld-arm64 LocalDNS-linux.run
+          go run packaging/fatmacho.go mac-uni mac-arm64 mac-amd64
+      - name: macOS evrensel program
         run: |
-          sudo dpkg -i ld.deb
-          test -x /usr/bin/localdns && test -f /usr/share/applications/localdns.desktop
-          desktop-file-validate /usr/share/applications/localdns.desktop || true
-          /usr/bin/localdns -h 2>&1 | head -2
-          sudo dpkg -r localdns
-          test ! -e /usr/bin/localdns
-      - name: .rpm (Fedora)
+          file mac-uni
+          L=$(ls /usr/bin/llvm-lipo* | head -1); $L -info mac-uni
+          $L -thin arm64 mac-uni -output t-arm && cmp t-arm mac-arm64
+          $L -thin x86_64 mac-uni -output t-x64 && cmp t-x64 mac-amd64
+      - name: Linux tek dosya (Ubuntu, Fedora, Alpine)
         run: |
-          docker run --rm -v "$PWD:/w" fedora:latest sh -euc '
-            dnf install -y -q /w/ld.rpm
-            rpm -V localdns
-            /usr/bin/localdns -h 2>&1 | head -2
-            dnf remove -y -q localdns
-            test ! -e /usr/bin/localdns'
-
+          # ARM64 programı doğru çıkarılıyor mu
+          LOCALDNS_ARCH=aarch64 LOCALDNS_EXTRACT=$PWD/x-arm sh LocalDNS-linux.run && cmp x-arm ld-arm64
+          for img in ubuntu:latest fedora:latest alpine:latest; do
+            echo "== $img"
+            docker run --rm -v "$PWD:/w" "$img" sh -euc '
+              cp /w/LocalDNS-linux.run /tmp/ && cd /tmp
+              sh LocalDNS-linux.run -h 2>&1 | grep -q arayüz
+              test "$(cat /var/lib/LocalDNS/run/localdns.version)" = 9.9.9
+              test "$(sha256sum < /var/lib/LocalDNS/run/localdns)" = "$(sha256sum < /w/ld-amd64)"
+              # bozuk dosya çalıştırılmaz
+              printf x | dd of=LocalDNS-linux.run bs=1 seek=5000 conv=notrunc 2>/dev/null
+              rm -rf /var/lib/LocalDNS
+              if sh LocalDNS-linux.run -h 2>/dev/null; then echo "bozuk dosya çalıştı"; exit 1; fi
+              echo tamam'
+          done
   vuln:
     name: Güvenlik açığı taraması (govulncheck)
     runs-on: ubuntu-latest

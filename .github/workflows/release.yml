@@ -1,5 +1,6 @@
 # v ile başlayan bir etiket gönderilince (ör. v2.0.0) LocalDNS-Setup.exe (Windows x64), LocalDNS-Setup-arm64.exe (Windows on ARM),
-# LocalDNS.apk (Android), LocalDNS-linux-*.tar.gz / .deb / .rpm (Linux), LocalDNS-macos-*.tar.gz (macOS)
+# LocalDNS.apk (Android), LocalDNS-linux.run (Linux, tek dosya: x86_64 + ARM64), LocalDNS-macos.tar.gz (macOS, evrensel:
+# Apple Silicon + Intel)
 # derlenir ve GitHub Releases'a konur.
 #
 # Gerekli sırlar (Settings > Secrets and variables > Actions):
@@ -64,7 +65,7 @@ jobs:
 
   macos:
     # Menü çubuğu simgesi macOS'un kendi kütüphanesini (Cocoa) kullanır: macOS'ta, cgo ile derlenir
-    name: macOS (arm64, amd64)
+    name: macOS (evrensel)
     runs-on: macos-latest
     # GitHub'da macOS makinesi bazen bulunamaz; o zaman sürüm beklemez, aşağıdaki yedek devreye girer
     timeout-minutes: 30
@@ -77,21 +78,23 @@ jobs:
         env:
           MACOSX_DEPLOYMENT_TARGET: '11.0'
         run: |
-          # arm64 = Apple Silicon (M1 ve sonrası), amd64 = Intel. Bağlayıcı ikilileri ad-hoc imzalar.
+          # arm64 = Apple Silicon (M1 ve sonrası), amd64 = Intel. Bağlayıcı ikilileri ad-hoc imzalar; lipo ikisini tek
+          # "evrensel" programda birleştirir (her Mac kendi işlemcisininkini çalıştırır).
           V="${GITHUB_REF_NAME#v}"
           for a in arm64 amd64; do
-            rm -rf LocalDNS && mkdir LocalDNS
             arch=$a; [ $a = amd64 ] && arch=x86_64
             CGO_ENABLED=1 GOOS=darwin GOARCH=$a CC="clang -arch $arch" \
-              go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
-            file LocalDNS/localdns
-            cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
-            tar czf "LocalDNS-macos-$a.tar.gz" --uid 0 --gid 0 LocalDNS
+              go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o "localdns-$a" .
           done
+          rm -rf LocalDNS && mkdir LocalDNS
+          lipo -create -output LocalDNS/localdns localdns-arm64 localdns-amd64
+          lipo -info LocalDNS/localdns
+          cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
+          tar czf LocalDNS-macos.tar.gz --uid 0 --gid 0 LocalDNS
       - uses: actions/upload-artifact@v7
         with:
           name: localdns-macos
-          path: LocalDNS-macos-*.tar.gz
+          path: LocalDNS-macos.tar.gz
           if-no-files-found: error
 
   release:
@@ -195,23 +198,18 @@ jobs:
           done
           rm -rf paket
 
-      - name: Linux (LocalDNS-linux-amd64/arm64 .tar.gz, .deb, .rpm)
+      - name: Linux (LocalDNS-linux.run, tek dosya)
         run: |
+          # Windows'taki .exe gibi tek dosya: x86_64 ve ARM64 programları birlikte; açılınca işlemciye uyanı çalışır
           V="${GITHUB_REF_NAME#v}"
-          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
           for a in amd64 arm64; do
-            rm -rf LocalDNS && mkdir LocalDNS
-            GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
-            # .deb / .rpm: /usr/bin/localdns, menü kısayolu, simge (bkz. packaging/nfpm.yaml)
-            for p in deb rpm; do
-              VERSION=$V ARCH=$a "$(go env GOPATH)/bin/nfpm" package -f packaging/nfpm.yaml -p $p -t "LocalDNS-linux-$a.$p"
-            done
-            cp docs/OKUBENI-Linux.txt LocalDNS/OKUBENI.txt
-            tar czf "LocalDNS-linux-$a.tar.gz" --owner=0 --group=0 LocalDNS
+            GOOS=linux GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o "localdns-linux-$a" .
           done
-          rm -rf LocalDNS
+          go run packaging/mkrun.go "$V" localdns-linux-amd64 localdns-linux-arm64 LocalDNS-linux.run
+          sh LocalDNS-linux.run -h 2>&1 | head -2
+          rm -f localdns-linux-*
 
-      - name: macOS (LocalDNS-macos-arm64/amd64.tar.gz, macOS işinden)
+      - name: macOS (LocalDNS-macos.tar.gz, macOS işinden)
         id: mac
         if: needs.macos.result == 'success'
         uses: actions/download-artifact@v8
@@ -225,12 +223,13 @@ jobs:
           echo "::warning::macOS işi tamamlanmadı; macOS paketleri cgo olmadan derlendi (menü çubuğu simgesi yok)."
           V="${GITHUB_REF_NAME#v}"
           for a in arm64 amd64; do
-            rm -rf LocalDNS && mkdir LocalDNS
-            GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o LocalDNS/localdns .
-            cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
-            tar czf "LocalDNS-macos-$a.tar.gz" --owner=0 --group=0 LocalDNS
+            GOOS=darwin GOARCH=$a CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.appVersion=$V" -o "localdns-mac-$a" .
           done
-          rm -rf LocalDNS
+          rm -rf LocalDNS && mkdir LocalDNS
+          go run packaging/fatmacho.go LocalDNS/localdns localdns-mac-arm64 localdns-mac-amd64
+          cp docs/OKUBENI-macOS.txt LocalDNS/OKUBENI.txt
+          tar czf LocalDNS-macos.tar.gz --owner=0 --group=0 LocalDNS
+          rm -rf LocalDNS localdns-mac-*
 
       - name: Android (LocalDNS.apk)
         env:
@@ -266,7 +265,7 @@ jobs:
           upload-release-assets: false
 
       - name: Sağlama toplamları
-        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-*.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-*.tar.gz LocalDNS-sbom.spdx.json > SHA256SUMS.txt
+        run: sha256sum LocalDNS.zip LocalDNS-arm64.zip LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux.run LocalDNS-macos.tar.gz LocalDNS-sbom.spdx.json > SHA256SUMS.txt
 
       # Her dosya için GitHub'ın imzaladığı kayıt: bu depodan, bu iş akışında, şu commit'ten derlendi.
       # Doğrulama: gh attestation verify <dosya> --repo utkuince07/LocalDNS
@@ -278,8 +277,8 @@ jobs:
             LocalDNS-Setup*.exe
             LocalDNS*.zip
             LocalDNS.apk
-            LocalDNS-linux-*
-            LocalDNS-macos-*
+            LocalDNS-linux.run
+            LocalDNS-macos.tar.gz
             LocalDNS-sbom.spdx.json
       - name: Bağımlılık listesini dosyalara bağla
         continue-on-error: true # yalnızca sürümde denenebilir; sorun olursa sürümü durdurmasın
@@ -288,8 +287,8 @@ jobs:
           subject-path: |
             LocalDNS-Setup*.exe
             LocalDNS.apk
-            LocalDNS-linux-*
-            LocalDNS-macos-*
+            LocalDNS-linux.run
+            LocalDNS-macos.tar.gz
           sbom-path: LocalDNS-sbom.spdx.json
 
       - name: GitHub sürümünü oluştur
@@ -299,13 +298,13 @@ jobs:
           ZIPS="LocalDNS.zip LocalDNS-arm64.zip" # eski sürümlerin (2.0.35 ve öncesi) güncellemesi için
           # Sürüm GitHub sitesinden elle oluşturulduysa dosyaları ona ekle, yoksa yeni sürüm aç
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux.run LocalDNS-macos.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt --clobber
             # Açıklama boş bırakıldıysa yenilik listesini yaz
             if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body -q .body | tr -d '[:space:]')" ]; then
               gh release edit "$GITHUB_REF_NAME" --notes-file NOTES.md
             fi
           else
-            gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-*.deb LocalDNS-linux-*.rpm LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt \
+            gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux.run LocalDNS-macos.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
 

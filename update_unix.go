@@ -5,17 +5,26 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 )
 
-func binFromPackage(data []byte) ([]byte, error) { return binFromTarGz(data, pkgMagic()) }
-
-func pkgMagic() []byte {
-	if runtime.GOOS == "darwin" {
-		return []byte{0xcf, 0xfa, 0xed, 0xfe} // 64 bit Mach-O (arm64 ve amd64)
+func binFromPackage(data []byte) ([]byte, error) {
+	if runtime.GOOS != "darwin" {
+		return binFromRun(data, runtime.GOARCH)
 	}
-	return []byte{0x7f, 'E', 'L', 'F'}
+	return binFromMacTarGz(data)
+}
+
+// noteVersion: program Linux'un tek dosyasından çıkarıldıysa (yanında localdns.version var) sürüm de yazılır.
+// Böylece eski .run dosyası yeniden açılsa da uygulama içinden kurulan yeni sürüm çalışır.
+func noteVersion(exe, version string) {
+	f := filepath.Join(filepath.Dir(exe), "localdns.version")
+	if _, err := os.Stat(f); err == nil {
+		_ = os.WriteFile(f, []byte(strings.TrimPrefix(version, "v")+"\n"), 0o644)
+	}
 }
 
 // relaunchArgs: arayüz zaten tarayıcıda açık; yeni sürüm yeni sekme açmaz

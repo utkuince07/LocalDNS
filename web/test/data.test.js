@@ -16,7 +16,7 @@ describe('myDownload: cihaza göre indirme', () => {
     ['win', 'windows', APP.setup],
     ['android', 'android', APP.apk],
     ['linux', 'linux', APP.linux],
-    ['linuxArm', 'linux', APP.linuxArm],
+    ['linuxArm', 'linux', APP.linux],
     ['mac', 'mac', APP.mac],
     ['iphone', 'ios', '#kurulum'],
   ])('%s → %s', (ua, os, href) => {

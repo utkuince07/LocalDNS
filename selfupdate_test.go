@@ -28,10 +28,10 @@ func TestPkgName(t *testing.T) {
 	for _, c := range [][3]string{
 		{"windows", "amd64", "LocalDNS-Setup.exe"},
 		{"windows", "arm64", "LocalDNS-Setup-arm64.exe"},
-		{"linux", "amd64", "LocalDNS-linux-amd64.tar.gz"},
-		{"linux", "arm64", "LocalDNS-linux-arm64.tar.gz"},
-		{"darwin", "arm64", "LocalDNS-macos-arm64.tar.gz"},
-		{"darwin", "amd64", "LocalDNS-macos-amd64.tar.gz"},
+		{"linux", "amd64", "LocalDNS-linux.run"},
+		{"linux", "arm64", "LocalDNS-linux.run"},
+		{"darwin", "arm64", "LocalDNS-macos.tar.gz"},
+		{"darwin", "amd64", "LocalDNS-macos.tar.gz"},
 	} {
 		if g := pkgName(c[0], c[1]); g != c[2] {
 			t.Errorf("%s/%s: %s", c[0], c[1], g)

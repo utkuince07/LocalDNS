@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 REPO=utkuince07/LocalDNS
 DL="https://github.com/$REPO/releases/download/v$V"
 sum() { awk -v f="$1" '$2==f || $2=="*"f {print $1}' "$SUMS"; }
-for f in LocalDNS-Setup.exe LocalDNS-macos-arm64.tar.gz LocalDNS-macos-amd64.tar.gz LocalDNS-linux-arm64.tar.gz LocalDNS-linux-amd64.tar.gz; do
+for f in LocalDNS-Setup.exe LocalDNS-macos.tar.gz LocalDNS-linux.run; do
   [ -n "$(sum "$f")" ] || { echo "$SUMS içinde $f yok" >&2; exit 1; }
 done
 
@@ -24,31 +24,26 @@ class Localdns < Formula
   version "$V"
   license "MIT"
 
+  # macOS: evrensel program (Apple Silicon + Intel); Linux: tek dosya (x86_64 + ARM64)
   on_macos do
-    on_arm do
-      url "$DL/LocalDNS-macos-arm64.tar.gz"
-      sha256 "$(sum LocalDNS-macos-arm64.tar.gz)"
-    end
-    on_intel do
-      url "$DL/LocalDNS-macos-amd64.tar.gz"
-      sha256 "$(sum LocalDNS-macos-amd64.tar.gz)"
-    end
+    url "$DL/LocalDNS-macos.tar.gz"
+    sha256 "$(sum LocalDNS-macos.tar.gz)"
   end
 
   on_linux do
-    on_arm do
-      url "$DL/LocalDNS-linux-arm64.tar.gz"
-      sha256 "$(sum LocalDNS-linux-arm64.tar.gz)"
-    end
-    on_intel do
-      url "$DL/LocalDNS-linux-amd64.tar.gz"
-      sha256 "$(sum LocalDNS-linux-amd64.tar.gz)"
-    end
+    url "$DL/LocalDNS-linux.run"
+    sha256 "$(sum LocalDNS-linux.run)"
   end
 
   def install
-    bin.install "localdns"
-    doc.install "OKUBENI.txt"
+    if OS.mac?
+      bin.install "localdns"
+      doc.install "OKUBENI.txt"
+    else
+      # tek dosyadan bu işlemcinin programını çıkarır (SHA-256 özeti doğrulanır)
+      bin.mkpath
+      with_env(LOCALDNS_EXTRACT: (bin/"localdns").to_s) { system "sh", "LocalDNS-linux.run" }
+    end
   end
 
   def caveats

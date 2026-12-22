@@ -10,22 +10,21 @@ GEREKSİNİM
 systemd-resolved kullanan ve kullanmayan dağıtımların ikisinde de çalışır.
 
 KURULUM
-1. Bilgisayarınıza uygun dosyayı indirin:
-     LocalDNS-linux-amd64.tar.gz  (çoğu bilgisayar)
-     LocalDNS-linux-arm64.tar.gz  (ARM: Raspberry Pi, bazı dizüstüler)
-2. Açın:
-     tar xzf LocalDNS-linux-amd64.tar.gz
-     cd LocalDNS
+Tek dosya vardır: LocalDNS-linux.run. Windows'taki .exe gibidir; her
+dağıtımda ve işlemcide (x86_64 ve ARM: Raspberry Pi, bazı dizüstüler) çalışır.
+1. LocalDNS-linux.run dosyasını indirin.
+2. Terminal'de dosyanın klasörüne gidin (ör. cd ~/İndirilenler).
+   Ya da tek komutla kurun (/usr/local/bin/localdns olur):
+     curl -fsSL https://raw.githubusercontent.com/utkuince07/LocalDNS/main/install.sh | sh
 
-Paketle kurmak isterseniz (program menüsüne "LocalDNS" eklenir, açarken şifrenizi sorar):
-     Ubuntu / Debian:  sudo apt install ./LocalDNS-linux-amd64.deb
-     Fedora:           sudo dnf install ./LocalDNS-linux-amd64.rpm
-   Kaldırmak: sudo apt remove localdns  /  sudo dnf remove localdns
-   (DNS ayarı geri alınır, açılış servisi silinir.)
+2.0.44 ve öncesini .deb / .rpm ile kurduysanız önce kaldırın:
+     sudo apt remove localdns  /  sudo dnf remove localdns
 
 KULLANIM
 1. Başlatın (sistemin DNS ayarını değiştirdiği için root gerekir):
-     sudo ./localdns
+     sudo sh LocalDNS-linux.run
+   (Komutla kurduysanız: sudo localdns. Program ilk açılışta
+   /var/lib/LocalDNS/run klasörüne çıkarılır, sonraki açılışlar hızlıdır.)
 2. Arayüz tarayıcınızda açılır. Kapattıysanız yine "sudo localdns" yazın:
    çalışan LocalDNS'in arayüzü yeniden açılır. LocalDNS açıkken saatin yanındaki tepside (KDE, Cinnamon, XFCE, MATE, Budgie;
    GNOME'da AppIndicator eklentisiyle)
@@ -50,7 +49,7 @@ Ayarlar ve yedekler /var/lib/LocalDNS klasöründedir.
 DNS BOZULDU / İNTERNET ÇALIŞMIYOR
 Program beklenmedik şekilde kapandıysa yeniden başlatmak yeterlidir; kalan
 ayarı açılışta kendisi geri alır. Ya da yalnızca geri almak için:
-     sudo ./localdns -restore
+     sudo sh LocalDNS-linux.run -restore
 
 SORUN GİDERİCİ
 - Ana sayfadaki "Discord açılmıyor mu?" düğmesi Discord'un adreslerini ve ses

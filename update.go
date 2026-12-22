@@ -7,6 +7,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -312,16 +314,67 @@ func exeFromZip(data []byte) ([]byte, error) {
 // pkgName: sürümdeki bu sistemin paketi
 func pkgName(goos, arch string) string {
 	switch goos {
-	case "linux":
-		return "LocalDNS-linux-" + arch + ".tar.gz"
-	case "darwin":
-		return "LocalDNS-macos-" + arch + ".tar.gz"
+	case "linux": // tek dosya: x86_64 ve ARM64 birlikte (bkz. binFromRun)
+		return "LocalDNS-linux.run"
+	case "darwin": // tek paket: Apple Silicon ve Intel birlikte (evrensel program)
+		return "LocalDNS-macos.tar.gz"
 	}
 	// Windows: kurulum dosyası, imzalı programın kendisidir (eski sürümler LocalDNS.zip indiriyordu)
 	if arch == "arm64" { // Windows on ARM (Snapdragon dizüstüler); x64 sürümü öykünmeyle çalışır ama yavaştır
 		return "LocalDNS-Setup-arm64.exe"
 	}
 	return "LocalDNS-Setup.exe"
+}
+
+// binFromRun: Linux'un tek dosyasından (LocalDNS-linux.run, bkz. packaging/mkrun.go) bu işlemcinin programı.
+// İlk 4096 bayt betiktir; "# LOCALDNS-RUN 1 <sürüm> amd64 <uzunluk> <sha256> arm64 <uzunluk> <sha256>" satırı
+// programların yerini ve özetini verir. Programlar 4096. bayttan başlar, önce amd64.
+func binFromRun(data []byte, arch string) ([]byte, error) {
+	const head = 4096
+	if len(data) < head || !bytes.HasPrefix(data, []byte("#!/bin/sh\n")) {
+		return nil, errors.New("geçerli bir LocalDNS-linux.run değil")
+	}
+	var f []string
+	for _, l := range strings.Split(string(data[:head]), "\n") {
+		if strings.HasPrefix(l, "# LOCALDNS-RUN 1 ") {
+			f = strings.Fields(l)
+			break
+		}
+	}
+	// # LOCALDNS-RUN 1 V amd64 LA SA arm64 LB SB
+	if len(f) != 10 || f[4] != "amd64" || f[7] != "arm64" {
+		return nil, errors.New("LocalDNS-linux.run içindekiler okunamadı")
+	}
+	la, err1 := strconv.Atoi(f[5])
+	lb, err2 := strconv.Atoi(f[8])
+	if err1 != nil || err2 != nil || la <= 0 || lb <= 0 || head+la+lb != len(data) {
+		return nil, errors.New("LocalDNS-linux.run eksik ya da bozuk")
+	}
+	off, n, want := head, la, f[6]
+	switch arch {
+	case "amd64":
+	case "arm64":
+		off, n, want = head+la, lb, f[9]
+	default:
+		return nil, errors.New("bu işlemci için program yok: " + arch)
+	}
+	b := data[off : off+n]
+	if sum := sha256.Sum256(b); hex.EncodeToString(sum[:]) != want || !bytes.HasPrefix(b, []byte("\x7fELF")) {
+		return nil, errors.New("LocalDNS-linux.run içindeki program doğrulanamadı")
+	}
+	return b, nil
+}
+
+// binFromMacTarGz: macOS paketinden program: evrensel (Apple Silicon + Intel) ya da tek mimarili 64 bit Mach-O
+func binFromMacTarGz(data []byte) ([]byte, error) {
+	b, err := binFromTarGz(data, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !bytes.HasPrefix(b, []byte{0xca, 0xfe, 0xba, 0xbe}) && !bytes.HasPrefix(b, []byte{0xcf, 0xfa, 0xed, 0xfe}) {
+		return nil, errors.New("pakette geçerli bir macOS programı yok")
+	}
+	return b, nil
 }
 
 // binFromTarGz: Linux / macOS paketinden (LocalDNS/localdns) program dosyası; magic dosyanın başı olmalı

@@ -1,9 +1,13 @@
 package main
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"runtime"
@@ -128,5 +132,58 @@ func TestExeFromZip(t *testing.T) {
 	}
 	if _, err := exeFromZip(mk("baska.exe", "MZ")); err == nil {
 		t.Fatal("yanlış dosya kabul edildi")
+	}
+}
+
+// Linux'un tek dosyası (packaging/mkrun.go biçimi): güncelleyici doğru işlemcinin programını çıkarır, bozuğu reddeder
+func TestBinFromRun(t *testing.T) {
+	a := append([]byte("\x7fELF"), bytes.Repeat([]byte{1}, 100)...)
+	b := append([]byte("\x7fELF"), bytes.Repeat([]byte{2}, 50)...)
+	sa, sb := sha256.Sum256(a), sha256.Sum256(b)
+	h := fmt.Sprintf("#!/bin/sh\n# x\n# LOCALDNS-RUN 1 9.9.9 amd64 %d %x arm64 %d %x\nexit 1\n", len(a), sa, len(b), sb)
+	h += strings.Repeat("#", 4096-len(h))
+	run := append(append([]byte(h), a...), b...)
+	if got, err := binFromRun(run, "amd64"); err != nil || !bytes.Equal(got, a) {
+		t.Fatalf("amd64: %v", err)
+	}
+	if got, err := binFromRun(run, "arm64"); err != nil || !bytes.Equal(got, b) {
+		t.Fatalf("arm64: %v", err)
+	}
+	if _, err := binFromRun(run, "386"); err == nil {
+		t.Fatal("bilinmeyen işlemci kabul edildi")
+	}
+	bad := append([]byte(nil), run...)
+	bad[4096+10] ^= 0xff
+	if _, err := binFromRun(bad, "amd64"); err == nil {
+		t.Fatal("bozuk program kabul edildi")
+	}
+	if _, err := binFromRun(run[:len(run)-1], "arm64"); err == nil {
+		t.Fatal("eksik dosya kabul edildi")
+	}
+	if pkgName("linux", "arm64") != "LocalDNS-linux.run" || pkgName("darwin", "amd64") != "LocalDNS-macos.tar.gz" {
+		t.Fatal("paket adı")
+	}
+}
+
+// macOS'un tek paketi: içindeki evrensel program (cafebabe) kabul edilir, başka biçim reddedilir
+func TestBinFromMacTarGz(t *testing.T) {
+	pack := func(b []byte) []byte {
+		var buf bytes.Buffer
+		gz := gzip.NewWriter(&buf)
+		tw := tar.NewWriter(gz)
+		_ = tw.WriteHeader(&tar.Header{Name: "LocalDNS/localdns", Mode: 0o755, Size: int64(len(b)), Typeflag: tar.TypeReg})
+		_, _ = tw.Write(b)
+		_ = tw.Close()
+		_ = gz.Close()
+		return buf.Bytes()
+	}
+	for _, m := range [][]byte{{0xca, 0xfe, 0xba, 0xbe}, {0xcf, 0xfa, 0xed, 0xfe}} {
+		b := append(append([]byte(nil), m...), make([]byte, 2<<20)...)
+		if got, err := binFromMacTarGz(pack(b)); err != nil || !bytes.Equal(got, b) {
+			t.Fatalf("%x: %v", m, err)
+		}
+	}
+	if _, err := binFromMacTarGz(pack(append([]byte("\x7fELF"), make([]byte, 2<<20)...))); err == nil {
+		t.Fatal("ELF kabul edildi")
 	}
 }

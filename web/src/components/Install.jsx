@@ -32,12 +32,9 @@ function Panel({ os }) {
       <Steps list={LINUX_INSTALL} />
       <div className="code mt2"><pre>{INSTALL_CMD}</pre></div>
       <div className="dlrow mt2">
-        <a className="btn sm" href={APP.linux} download><OsIcon os="linux" size={18} />amd64</a>
-        <a className="btn sm ghost" href={APP.linuxArm} download><OsIcon os="linux" size={18} />arm64</a>
-        <a className="btn sm ghost" href={APP.deb} download><OsIcon os="linux" size={18} />.deb</a>
-        <a className="btn sm ghost" href={APP.rpm} download><OsIcon os="linux" size={18} />.rpm</a>
+        <a className="btn sm" href={APP.linux} download><OsIcon os="linux" size={18} />LocalDNS-linux.run</a>
       </div>
-      <div className="req"><span><Icon name="check" size={18} />{t('64 bit Linux', '64-bit Linux')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
+      <div className="req"><span><Icon name="check" size={18} />{t('64 bit Linux (x86_64, ARM)', '64-bit Linux (x86_64, ARM)')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
     </>
   );
   if (os === 'mac') return (
@@ -46,10 +43,9 @@ function Panel({ os }) {
       <div className="code mt2"><pre>{INSTALL_CMD}</pre></div>
       <div className="code"><pre>{BREW_CMD}</pre></div>
       <div className="dlrow mt2">
-        <a className="btn sm" href={APP.mac} download><OsIcon os="mac" size={18} />Apple Silicon</a>
-        <a className="btn sm ghost" href={APP.macIntel} download><OsIcon os="mac" size={18} />Intel</a>
+        <a className="btn sm" href={APP.mac} download><OsIcon os="mac" size={18} />LocalDNS-macos.tar.gz</a>
       </div>
-      <div className="req"><span><Icon name="check" size={18} />{t('macOS 11 ve üstü', 'macOS 11 or later')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
+      <div className="req"><span><Icon name="check" size={18} />{t('macOS 11 ve üstü (Apple Silicon, Intel)', 'macOS 11 or later (Apple Silicon, Intel)')}</span><span><Icon name="check" size={18} />{t('Yönetici şifresi', 'Administrator password')}</span></div>
     </>
   );
   return (

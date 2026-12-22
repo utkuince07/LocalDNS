@@ -39,8 +39,8 @@
 |---|---|---|
 | 🖥️ **Windows** | Kurulum: [`LocalDNS-Setup.exe`](../../releases/latest/download/LocalDNS-Setup.exe) · ARM64 (Snapdragon): [`LocalDNS-Setup-arm64.exe`](../../releases/latest/download/LocalDNS-Setup-arm64.exe) | Windows 10 / 11, 64 bit |
 | 📱 **Android** | [`LocalDNS.apk`](../../releases/latest/download/LocalDNS.apk) | Android 7.0+ (telefon, tablet, Android TV) |
-| 🐧 **Linux** | [`amd64`](../../releases/latest/download/LocalDNS-linux-amd64.tar.gz) · [`arm64`](../../releases/latest/download/LocalDNS-linux-arm64.tar.gz) · Ubuntu / Debian: [`.deb`](../../releases/latest/download/LocalDNS-linux-amd64.deb) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.deb)) · Fedora: [`.rpm`](../../releases/latest/download/LocalDNS-linux-amd64.rpm) ([arm64](../../releases/latest/download/LocalDNS-linux-arm64.rpm)) | 64 bit, `sudo` |
-| 🍎 **macOS** | [`Apple Silicon`](../../releases/latest/download/LocalDNS-macos-arm64.tar.gz) · [`Intel`](../../releases/latest/download/LocalDNS-macos-amd64.tar.gz) | macOS 11+, `sudo` |
+| 🐧 **Linux** | [`LocalDNS-linux.run`](../../releases/latest/download/LocalDNS-linux.run) (tek dosya: x86_64 ve ARM64) | 64 bit, `sudo` |
+| 🍎 **macOS** | [`LocalDNS-macos.tar.gz`](../../releases/latest/download/LocalDNS-macos.tar.gz) (tek dosya: Apple Silicon ve Intel) | macOS 11+, `sudo` |
 
 Homebrew ile (macOS, Linux): `brew tap utkuince07/localdns https://github.com/utkuince07/LocalDNS && brew install localdns`.
 Dosyalar bu depodaki koddan GitHub Actions ile derlenir; `SHA256SUMS.txt` ile doğrulayabilirsin. Her dosyanın GitHub'ın imzaladığı
@@ -122,11 +122,14 @@ Bütün sürümler: [Releases](../../releases).
 
 <details><summary><b>Linux ve macOS ayrıntıları</b></summary>
 
-- Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar. Apple Silicon / Intel'i kendisi seçer.
-- Elle kurulum: `tar xzf LocalDNS-linux-amd64.tar.gz && cd LocalDNS && sudo ./localdns`. Arayüzü kapattıysan yeniden açmak için yine `sudo localdns`.
-- **Paketle kurulum:** Ubuntu / Debian `sudo apt install ./LocalDNS-linux-amd64.deb`, Fedora `sudo dnf install ./LocalDNS-linux-amd64.rpm`.
-  Program `/usr/bin/localdns` olur ve program menüsüne **LocalDNS** eklenir (şifreni sorar). Paketi kaldırınca DNS ayarı geri alınır,
-  açılış servisi silinir.
+- Betik en son sürümü indirir, SHA-256 özetini doğrular ve `/usr/local/bin/localdns` olarak kurar.
+- **Tek dosya:** Linux'ta `LocalDNS-linux.run` Windows'taki .exe gibidir: indirip klasöründe `sudo sh LocalDNS-linux.run` yazman yeter
+  (her dağıtımda; x86_64 ve ARM64 programları içindedir, işlemciye uyanı açılır). macOS'ta `LocalDNS-macos.tar.gz` içindeki program
+  Apple Silicon ve Intel'de çalışır: `tar xzf LocalDNS-macos.tar.gz && cd LocalDNS && sudo ./localdns`.
+  Arayüzü kapattıysan yeniden açmak için aynı komutu yaz.
+- 2.0.44 ve öncesinden geçiş: Linux ve macOS'ta dosya adları değişti (eskiden işlemciye göre ayrı dosyalar ve .deb / .rpm vardı).
+  Bu yüzden eski sürüm kendini güncelleyemez; yeni dosyayı bir kez elle indir. .deb / .rpm ile kurduysan önce
+  `sudo apt remove localdns` / `sudo dnf remove localdns`.
 - **Tepsi / menü çubuğu simgesi:** LocalDNS açıkken saatin yanında görünür: bağlan / kes, arayüzü aç, çıkış. Linux'ta KDE, Cinnamon,
   XFCE, MATE ve Budgie'de doğrudan, GNOME'da AppIndicator eklentisiyle görünür. İstemezsen `sudo localdns -no-tray`.
 - **Linux:** systemd-resolved varsa `/run` altına geçici bir ayar yazılır, yoksa `/etc/resolv.conf` yedeklenip değiştirilir.
@@ -241,7 +244,7 @@ cd rust && cargo test && cargo run -- --test   # yeni sürüm (yalnızca Rust): 
 | `ui.html` | Masaüstü arayüzü (Windows penceresi; Linux / macOS'ta tarayıcıda) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
 | `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |
-| `packaging/` | Homebrew, winget, Linux paketleri (.deb, .rpm), F-Droid ve kod imzası notları |
+| `packaging/` | Homebrew, winget, Linux tek dosyası (`mkrun.go`), macOS evrensel programı (`fatmacho.go`), F-Droid ve kod imzası notları |
 | `docs/` | Kullanım notları, ekran görüntüleri |
 | `scripts/screenshots/` | README ekran görüntülerini ve Windows GIF'ini uygulamadan yeniden üretir; her sürümden sonra Actions çalıştırır |
 

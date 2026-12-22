@@ -10,27 +10,23 @@ export const APP = {
   // Son sürümün yayın tarihi (derlemede verilir); yoksa gösterilmez
   released: import.meta.env.VITE_DATE || '', os: t('Windows 10 ve 11 (64 bit)', "Windows 10 and 11 (64-bit)"),
   setup: REL + 'LocalDNS-Setup.exe', setupArm: REL + 'LocalDNS-Setup-arm64.exe', apk: REL + 'LocalDNS.apk', apkOs: t('Android 7.0 ve üstü', "Android 7.0 or later"),
-  linux: REL + 'LocalDNS-linux-amd64.tar.gz', linuxArm: REL + 'LocalDNS-linux-arm64.tar.gz',
-  deb: REL + 'LocalDNS-linux-amd64.deb', rpm: REL + 'LocalDNS-linux-amd64.rpm',
-  mac: REL + 'LocalDNS-macos-arm64.tar.gz', macIntel: REL + 'LocalDNS-macos-amd64.tar.gz',
+  // Linux ve macOS tek dosya: işlemci türü (x86_64 / ARM, Intel / Apple Silicon) fark etmez
+  linux: REL + 'LocalDNS-linux.run', mac: REL + 'LocalDNS-macos.tar.gz',
   github: REPO ? `https://github.com/${REPO}` : '',
   issue: REPO ? `https://github.com/${REPO}/issues/new?template=hata.yml` : '',
   discuss: REPO ? `https://github.com/${REPO}/issues/new?template=soru.yml` : '',
 };
 
-// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta tar.gz (ARM'de arm64), Windows'ta kurulum dosyası (LocalDNS-Setup.exe).
-// Mac'te Apple Silicon (arm64) dosyası; Intel için kurulum bölümünde ayrı bağlantı var. iPhone / iPad için
+// Ziyaretçinin cihazına göre indirilecek dosya: Android'de APK, Linux'ta LocalDNS-linux.run, Windows'ta kurulum dosyası (LocalDNS-Setup.exe).
+// Mac'te LocalDNS-macos.tar.gz (Apple Silicon ve Intel'de çalışır). iPhone / iPad için
 // sürüm yok: kurulum bölümüne gider.
 export function myDownload(ua = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
-  const p = typeof navigator !== 'undefined' ? navigator.platform || '' : '';
   if (/Android/i.test(ua)) return { os: 'android', href: APP.apk, label: t('Android için indir', "Download for Android"), file: true };
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1))
     return { os: 'ios', href: '#kurulum', label: t('Kurulum', "Install"), file: false };
   if (/Macintosh|Mac OS X/i.test(ua)) return { os: 'mac', href: APP.mac, label: t('macOS için indir', "Download for macOS"), file: true };
-  if (/Linux|X11|CrOS/i.test(ua) && !/Windows/i.test(ua)) {
-    const arm = /aarch64|arm64|armv8/i.test(ua + ' ' + p);
-    return { os: 'linux', href: arm ? APP.linuxArm : APP.linux, label: t('Linux için indir', "Download for Linux"), file: true };
-  }
+  if (/Linux|X11|CrOS/i.test(ua) && !/Windows/i.test(ua))
+    return { os: 'linux', href: APP.linux, label: t('Linux için indir', "Download for Linux"), file: true };
   return { os: 'windows', href: APP.setup, label: t('Windows için indir', "Download for Windows"), file: true };
 }
 
@@ -146,13 +142,13 @@ export const TRANSPARENCY = {
 };
 
 export const LINUX_INSTALL = [
-  { title: t('Kur', "Install"), text: t('Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, sağlam olduğunu kontrol eder ve kurar. Ubuntu / Debian\'da .deb, Fedora\'da .rpm dosyasını da kurabilirsin: LocalDNS uygulama menüsüne eklenir.', "Paste the command below into a terminal: it downloads the latest version, checks it and installs it. On Ubuntu / Debian you can also install the .deb, on Fedora the .rpm: LocalDNS is added to the app menu.") },
+  { title: t('Kur', "Install"), text: t('Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, sağlam olduğunu kontrol eder ve kurar. Ya da tek dosyayı (LocalDNS-linux.run) indirip klasöründe sudo sh LocalDNS-linux.run yaz: her dağıtımda ve işlemcide (x86_64, ARM) çalışır.', "Paste the command below into a terminal: it downloads the latest version, checks it and installs it. Or download the single file (LocalDNS-linux.run) and type sudo sh LocalDNS-linux.run in its folder: it works on every distribution and CPU (x86_64, ARM).") },
   { title: t('Başlat', "Start"), text: t('sudo localdns yaz; uygulama tarayıcıda açılır. Kapattıysan yeniden açmak için yine sudo localdns.', "Type sudo localdns; the app opens in your browser. To reopen it later, type sudo localdns again.") },
   { title: t('Bağlan', "Connect"), text: t('Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca bilgisayarın ayarları eski haline döner. Ayarlar\'daki "Bilgisayar açılınca başlat" ile her açılışta kendiliğinden başlar.', "Press the button. Disconnecting or quitting with Ctrl+C puts your computer's settings back. \"Start when the computer starts\" in Settings starts it on its own at every boot.") },
 ];
 
 export const MAC_INSTALL = [
-  { title: t('Kur', "Install"), text: t('Terminal\'i aç, aşağıdaki komutu yapıştır (Mac\'ine uygun sürümü kendisi seçer). Homebrew kullanıyorsan ikinci komut da olur.', "Open Terminal and paste the command below (it picks the right version for your Mac). If you use Homebrew, the second command works too.") },
+  { title: t('Kur', "Install"), text: t('Terminal\'i aç, aşağıdaki komutu yapıştır (Apple Silicon ve Intel için tek dosya). Homebrew kullanıyorsan ikinci komut da olur.', "Open Terminal and paste the command below (one file for Apple Silicon and Intel). If you use Homebrew, the second command works too.") },
   { title: t('Başlat', "Start"), text: t('sudo localdns yaz; Mac şifreni ister, uygulama tarayıcıda açılır. Dosyayı tarayıcıyla indirdiysen klasöründe bir kez xattr -dr com.apple.quarantine . yaz (komutla ya da Homebrew ile kurunca gerekmez).', "Type sudo localdns; it asks for your Mac password and the app opens in your browser. If you downloaded the file with a browser, type xattr -dr com.apple.quarantine . once in its folder (not needed with the command or Homebrew).") },
   { title: t('Bağlan', "Connect"), text: t('Düğmeye bas. Kesince ya da Ctrl+C ile kapatınca Mac\'in ayarları eski haline döner. Ayarlar\'daki "Bilgisayar açılınca başlat" ile her açılışta kendiliğinden başlar.', "Press the button. Disconnecting or quitting with Ctrl+C puts your Mac's settings back. \"Start when the computer starts\" in Settings starts it on its own at every boot.") },
 ];
