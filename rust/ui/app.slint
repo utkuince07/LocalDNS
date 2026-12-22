@@ -246,6 +246,7 @@ export component AppWindow inherits Window {
     in property <[TopItem]> top-tunnels;
     in property <[TopItem]> top-ads;
     in property <bool> can-autostart;
+    in property <string> autostart-sub;
     in-out property <bool> autostart;
     in property <string> autostart-err;
     in-out property <int> page: 0;
@@ -472,8 +473,8 @@ export component AppWindow inherits Window {
                         if root.can-autostart: HorizontalLayout {
                             VerticalLayout {
                                 horizontal-stretch: 1;
-                                Text { text: t("Windows açılınca başlat", "Start with Windows"); color: Theme.fg; }
-                                Text { text: t("Tepside sessizce açılır", "Opens quietly in the tray"); color: Theme.mut; font-size: 11px; }
+                                Text { text: t("Bilgisayar açılınca başlat", "Start with the computer"); color: Theme.fg; }
+                                Text { text: root.autostart-sub; color: Theme.mut; font-size: 11px; wrap: word-wrap; }
                             }
                             Toggle { on <=> root.autostart; y: 4px; toggled(v) => { root.set-autostart(v); } }
                         }

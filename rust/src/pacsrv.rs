@@ -5,6 +5,9 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
 pub static SHOW_REQ: AtomicBool = AtomicBool::new(false);
+/// pencere yok (açılışta başlatılan arka plan kopyası): pencere açılınca bu kopya ona yerini bırakır
+pub static HEADLESS: AtomicBool = AtomicBool::new(false);
+pub static QUIT: tokio::sync::Notify = tokio::sync::Notify::const_new();
 
 /// Dinlemeye başlar. Port doluysa (LocalDNS zaten açık) false.
 pub async fn start(port: u16) -> bool {
@@ -52,8 +55,19 @@ async fn serve(mut c: TcpStream) {
             "application/x-ns-proxy-autoconfig",
             crate::tunnel::pac(),
         )
+    } else if r.method == Some("POST") && path == "/show" && HEADLESS.load(Ordering::Relaxed) {
+        let on = crate::engine::snapshot().state == crate::engine::State::On;
+        (
+            "409 Conflict",
+            "text/plain",
+            if on { "on" } else { "off" }.into(),
+        )
     } else if r.method == Some("POST") && path == "/show" {
         SHOW_REQ.store(true, Ordering::Relaxed);
+        ("200 OK", "text/plain", "ok".into())
+    } else if r.method == Some("POST") && path == "/handover" && HEADLESS.load(Ordering::Relaxed) {
+        crate::applog!("[i] Pencere açıldı: arka plandaki LocalDNS ona yerini bırakıyor.");
+        QUIT.notify_one();
         ("200 OK", "text/plain", "ok".into())
     } else {
         ("404 Not Found", "text/plain", String::new())
@@ -63,17 +77,40 @@ async fn serve(mut c: TcpStream) {
     let _ = c.write_all(body.as_bytes()).await;
 }
 
-/// Açık olan LocalDNS'e pencereyi öne getirmesini söyler
-pub fn ask_show(port: u16) -> bool {
+#[derive(Debug, PartialEq)]
+pub enum Other {
+    /// başka bir program ya da cevap yok
+    None,
+    /// açık olan LocalDNS penceresini öne getirdi
+    Shown,
+    /// açık olan LocalDNS penceresiz çalışıyor (bağlı mı)
+    Headless(bool),
+}
+
+fn post(port: u16, path: &str) -> Option<String> {
     use std::io::{Read, Write};
-    let Ok(mut s) = std::net::TcpStream::connect_timeout(
+    let mut s = std::net::TcpStream::connect_timeout(
         &([127, 0, 0, 1], port).into(),
         std::time::Duration::from_secs(2),
-    ) else {
-        return false;
-    };
+    )
+    .ok()?;
     let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(2)));
-    let _ = write!(s, "POST /show HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-    let mut b = [0u8; 64];
-    matches!(s.read(&mut b), Ok(n) if n > 12 && b.starts_with(b"HTTP/1.1 200"))
+    write!(s, "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").ok()?;
+    let mut b = Vec::new();
+    let _ = s.read_to_end(&mut b);
+    Some(String::from_utf8_lossy(&b).into_owned())
+}
+
+/// Açık olan LocalDNS'e pencereyi öne getirmesini söyler
+pub fn ask_show(port: u16) -> Other {
+    match post(port, "/show") {
+        Some(r) if r.starts_with("HTTP/1.1 200") => Other::Shown,
+        Some(r) if r.starts_with("HTTP/1.1 409") => Other::Headless(r.ends_with("on")),
+        _ => Other::None,
+    }
+}
+
+/// penceresiz kopyadan kapanmasını ister
+pub fn ask_handover(port: u16) -> bool {
+    post(port, "/handover").is_some_and(|r| r.starts_with("HTTP/1.1 200"))
 }

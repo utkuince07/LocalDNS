@@ -144,7 +144,7 @@ fn args() -> Args {
 }
 
 fn main() {
-    let a = args();
+    let mut a = args();
     config::init();
     let rt = rt();
     let ui_port = PORTS.ui.load(Ordering::Relaxed);
@@ -160,11 +160,28 @@ fn main() {
         }
         update::cleanup_old();
     }
-    // Tek kopya: LocalDNS zaten açıksa onun penceresi öne gelir
+    // Tek kopya: LocalDNS zaten açıksa onun penceresi öne gelir. Açılışta başlatılan penceresiz kopya çalışıyorsa
+    // (Linux / macOS servisi) o kapanır, bu kopya (bağlıysa bağlanarak) yerini alır.
     if !bound {
-        if pacsrv::ask_show(ui_port) {
-            return;
+        match pacsrv::ask_show(ui_port) {
+            pacsrv::Other::Shown => return,
+            pacsrv::Other::Headless(_) if a.headless => return,
+            pacsrv::Other::Headless(on) => {
+                if pacsrv::ask_handover(ui_port) {
+                    for _ in 0..30 {
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        bound = rt.block_on(pacsrv::start(ui_port));
+                        if bound {
+                            break;
+                        }
+                    }
+                    a.start |= on;
+                }
+            }
+            pacsrv::Other::None => {}
         }
+    }
+    if !bound {
         applog!("[!] {ui_port}. port başka bir program tarafından kullanılıyor; tarayıcı proxy betiği sunulamayacak.");
     }
     applog!("LocalDNS {} (Rust) açıldı.", env!("CARGO_PKG_VERSION"));
@@ -195,8 +212,24 @@ fn main() {
         engine::start();
     }
     if a.headless {
+        pacsrv::HEADLESS.store(true, Ordering::Relaxed);
         rt.block_on(async {
-            let _ = tokio::signal::ctrl_c().await;
+            #[cfg(unix)]
+            let term = async {
+                match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+                    Ok(mut s) => {
+                        s.recv().await;
+                    }
+                    Err(_) => std::future::pending().await,
+                }
+            };
+            #[cfg(not(unix))]
+            let term = std::future::pending::<()>();
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => {}
+                _ = pacsrv::QUIT.notified() => {}
+                _ = term => {}
+            }
         });
     } else if let Err(e) = ui::run() {
         applog!("[HATA] Pencere açılamadı: {e}");

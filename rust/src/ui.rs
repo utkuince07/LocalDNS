@@ -225,7 +225,17 @@ pub fn run() -> Result<(), slint::PlatformError> {
             };
             a.set_site_busy(true);
             a.set_site_kind(0);
-            a.set_site_verdict(format!("{host}: {}", if a.get_en() { "testing…" } else { "deneniyor…" }).into());
+            a.set_site_verdict(
+                format!(
+                    "{host}: {}",
+                    if a.get_en() {
+                        "testing…"
+                    } else {
+                        "deneniyor…"
+                    }
+                )
+                .into(),
+            );
             a.set_site_lines(ModelRc::default());
             let w = w.clone();
             crate::rt().spawn(async move {
@@ -233,22 +243,56 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(a) = w.upgrade() else { return };
                     let en = a.get_en();
-                    let l = |t: String, k: i32| LogLine { text: t.into(), kind: k };
+                    let l = |t: String, k: i32| LogLine {
+                        text: t.into(),
+                        kind: k,
+                    };
                     let mut lines = vec![
-                        l(format!("{} {}", if en { "ISP DNS:" } else { "Sağlayıcı DNS'i:" }, r.isp), 0),
-                        l(format!("{} {}", if en { "Secure DNS:" } else { "Güvenli DNS:" }, r.doh), 0),
+                        l(
+                            format!(
+                                "{} {}",
+                                if en {
+                                    "ISP DNS:"
+                                } else {
+                                    "Sağlayıcı DNS'i:"
+                                },
+                                r.isp
+                            ),
+                            0,
+                        ),
+                        l(
+                            format!(
+                                "{} {}",
+                                if en { "Secure DNS:" } else { "Güvenli DNS:" },
+                                r.doh
+                            ),
+                            0,
+                        ),
                     ];
                     if !r.tcp.is_empty() {
-                        lines.push(l(format!("TCP: {}", r.tcp), if r.kind == "ip" { 2 } else { 0 }));
+                        lines.push(l(
+                            format!("TCP: {}", r.tcp),
+                            if r.kind == "ip" { 2 } else { 0 },
+                        ));
                     }
                     for s in &r.strats {
-                        lines.push(l(format!("{}: {} ({} ms)", s.name, s.res, s.ms), if s.ok { 3 } else { 2 }));
+                        lines.push(l(
+                            format!("{}: {} ({} ms)", s.name, s.res, s.ms),
+                            if s.ok { 3 } else { 2 },
+                        ));
                     }
                     if !r.direct.is_empty() {
-                        lines.push(l(format!("{} {}", if en { "Direct:" } else { "Doğrudan:" }, r.direct), 0));
+                        lines.push(l(
+                            format!("{} {}", if en { "Direct:" } else { "Doğrudan:" }, r.direct),
+                            0,
+                        ));
                     }
                     a.set_site_busy(false);
-                    a.set_site_kind(if matches!(r.kind, "ok" | "dns" | "sni") { 1 } else { 2 });
+                    a.set_site_kind(if matches!(r.kind, "ok" | "dns" | "sni") {
+                        1
+                    } else {
+                        2
+                    });
                     a.set_site_verdict(r.verdict.into());
                     a.set_site_lines(ModelRc::new(VecModel::from(lines)));
                 });
@@ -273,6 +317,15 @@ pub fn run() -> Result<(), slint::PlatformError> {
     }
     app.set_can_autostart(crate::autostart::supported());
     app.set_autostart(c.auto_start);
+    let sub = |en: bool| -> SharedString {
+        match (cfg!(windows), en) {
+            (true, false) => "Tepside sessizce açılır".into(),
+            (true, true) => "Opens quietly in the tray".into(),
+            (false, false) => "Arka planda açılır ve bağlanır; pencereyi açınca o devralır".into(),
+            (false, true) => "Starts in the background and connects; the window takes over when opened".into(),
+        }
+    };
+    app.set_autostart_sub(sub(app.get_en()));
     {
         let w = app.as_weak();
         app.on_set_autostart(move |on| {
@@ -301,6 +354,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             config::update(|c| c.lang = if en { "en".into() } else { "tr".into() });
             if let Some(a) = w.upgrade() {
                 a.set_en(en);
+                a.set_autostart_sub(sub(en));
             }
         });
     }

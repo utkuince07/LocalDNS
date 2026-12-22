@@ -2,15 +2,104 @@
 //! isteyen programları açmaz. Bunun yerine Görev Zamanlayıcı'ya oturum açılınca "en yüksek izinle" çalışan bir görev
 //! eklenir. Görev, programın yalnızca yöneticilerin yazabildiği klasördeki kopyasını çalıştırır
 //! (%ProgramData%\LocalDNS\app): yönetici olmayan bir program İndirilenler'deki dosyayı değiştirip kendi kodunu
-//! açılışta yönetici olarak çalıştıramasın. (Linux ve macOS: sonraki adımda.)
+//! açılışta yönetici olarak çalıştıramasın.
+//!
+//! Linux / macOS: programın root'a ait klasördeki kopyası sistem açılınca penceresiz başlar ve bağlanır
+//! (Linux: systemd servisi, macOS: launchd). Pencere açılınca bu arka plan kopyası ona yerini bırakır.
 #![cfg_attr(not(windows), allow(dead_code))]
 use std::path::{Path, PathBuf};
 
 const TASK: &str = "LocalDNS";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+const SYSTEMD_UNIT: &str = "/etc/systemd/system/localdns.service";
+const LAUNCH_PLIST: &str = "/Library/LaunchDaemons/com.localdns.app.plist";
+
 pub fn supported() -> bool {
-    cfg!(windows)
+    if cfg!(windows) || cfg!(target_os = "macos") {
+        return true;
+    }
+    cfg!(target_os = "linux") && Path::new("/run/systemd/system").is_dir()
+}
+
+pub fn unit_text(exe: &Path) -> String {
+    format!(
+        "[Unit]\nDescription=LocalDNS (güvenli DNS, Discord ve engelli siteler)\nDocumentation=https://github.com/{}\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nExecStart=\"{}\" --autostart --headless --start\nRestart=on-failure\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target\n",
+        crate::update::REPO,
+        exe.display()
+    )
+}
+
+pub fn plist_text(exe: &Path) -> String {
+    let x = |s: &str| {
+        s.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    };
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>com.localdns.app</string>
+	<key>ProgramArguments</key>
+	<array><string>{}</string><string>--autostart</string><string>--headless</string><string>--start</string></array>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+	<key>StandardOutPath</key><string>/var/log/localdns.log</string>
+	<key>StandardErrorPath</key><string>/var/log/localdns.log</string>
+</dict>
+</plist>
+"#,
+        x(&exe.to_string_lossy())
+    )
+}
+
+fn run(cmd: &str, args: &[&str]) -> Result<(), String> {
+    let o = std::process::Command::new(cmd)
+        .args(args)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if o.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&o.stderr).trim().to_string())
+    }
+}
+
+fn service_installed() -> bool {
+    Path::new(if cfg!(target_os = "macos") {
+        LAUNCH_PLIST
+    } else {
+        SYSTEMD_UNIT
+    })
+    .exists()
+}
+
+fn install_service() -> Result<(), String> {
+    install_copy().map_err(|e| format!("program kopyalanamadı: {e}"))?;
+    if cfg!(target_os = "macos") {
+        return std::fs::write(LAUNCH_PLIST, plist_text(&app_exe())).map_err(|e| e.to_string());
+    }
+    std::fs::write(SYSTEMD_UNIT, unit_text(&app_exe())).map_err(|e| e.to_string())?;
+    let _ = run("systemctl", &["daemon-reload"]);
+    run("systemctl", &["enable", "localdns.service"])
+        .map_err(|e| format!("servis etkinleştirilemedi: {e}"))
+}
+
+fn remove_service() -> Result<(), String> {
+    if cfg!(target_os = "macos") {
+        return match std::fs::remove_file(LAUNCH_PLIST) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+            _ => Ok(()),
+        };
+    }
+    if service_installed() {
+        let _ = run("systemctl", &["disable", "localdns.service"]);
+        std::fs::remove_file(SYSTEMD_UNIT).map_err(|e| e.to_string())?;
+        let _ = run("systemctl", &["daemon-reload"]);
+    }
+    Ok(())
 }
 
 /// a, b'den yeni mi ("2.0.43" < "3.0.0"); b boşsa ya da "dev" ise a dolu olduğunda yeni sayılır
@@ -213,7 +302,11 @@ pub fn set(on: bool) -> Result<(), String> {
     }
     if !crate::sys::is_admin() {
         return Err(crate::config::tr(
-            "Yönetici izni gerekli.",
+            if cfg!(windows) {
+                "Yönetici izni gerekli."
+            } else {
+                "Root gerekli: sudo ile aç."
+            },
             "Administrator permission is required.",
         )
         .into());
@@ -246,9 +339,14 @@ pub fn sync() {
     if let Err(e) = install_copy() {
         crate::applog!("[!] Açılışta başlatma: program kopyalanamadı: {e}");
     }
-    if !task_exists() {
+    if cfg!(windows) && !task_exists() {
         if let Err(e) = create_task() {
             crate::applog!("[!] Açılışta başlatma görevi eklenemedi: {e}");
+        }
+    }
+    if !cfg!(windows) && !service_installed() {
+        if let Err(e) = install_service() {
+            crate::applog!("[!] Açılışta başlatma servisi eklenemedi: {e}");
         }
     }
 }
@@ -272,5 +370,12 @@ mod tests {
         assert!(x.contains("<RunLevel>HighestAvailable</RunLevel>"));
         assert!(x.contains("<Arguments>-autostart</Arguments>"));
         assert_eq!(&utf16_file("A")[..], &[0xFF, 0xFE, b'A', 0]);
+        let u = unit_text(Path::new("/var/lib/LocalDNS/system/app/localdns"));
+        assert!(u.contains(
+            "ExecStart=\"/var/lib/LocalDNS/system/app/localdns\" --autostart --headless --start"
+        ));
+        assert!(
+            plist_text(Path::new("/a&b/localdns")).contains("<string>/a&amp;b/localdns</string>")
+        );
     }
 }
