@@ -92,13 +92,21 @@ jobs:
           $wv = [math]::Round((($kids | ForEach-Object { (Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue).WorkingSet64 } | Measure-Object -Sum).Sum) / 1MB, 1)
           "Program: çalışma kümesi $ws MB, özel bellek $pv MB; pencere (WebView2, $($kids.Count) süreç): $wv MB"
           "### Windows: program $ws MB (özel $pv MB) + pencere (WebView2) $wv MB" >> $env:GITHUB_STEP_SUMMARY
+          # pencerenin ekran görüntüsü (tasarımın önceki sürümle aynı olduğunu görmek için)
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $r.Width, $r.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.Location, [System.Drawing.Point]::Empty, $r.Size)
+          $bmp.Save("$env:RUNNER_TEMP\pencere.png")
           Stop-Process $p.Id
           Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt"
           "Dosya boyutu: $([math]::Round((Get-Item target\release\localdns.exe).Length / 1MB, 1)) MB"
       - uses: actions/upload-artifact@v7
         with:
           name: localdns-rust-windows
-          path: rust/target/release/localdns.exe
+          path: |
+            rust/target/release/localdns.exe
+            ${{ runner.temp }}/pencere.png
 
   macos:
     name: macOS (derle)
