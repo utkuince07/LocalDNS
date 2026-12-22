@@ -231,12 +231,14 @@ go test -tags e2e -run E2E -v .   # Windows, yönetici: gerçek bağlan / kes de
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emülatörü (adb): bağlan / kes denemesi
 cd web && npm ci && npm run dev   # tanıtım sitesi
 cd web && npm run lint && npm test   # site: ESLint + Stylelint denetimi, birim testleri (Vitest)
+cd rust && cargo test && cargo run -- --test   # yeni sürüm (yalnızca Rust): sistem ayarına dokunmadan dene
 ```
 
 | Yol | İçerik |
 |---|---|
 | `*.go` | Motor: DNS (DoH + önbellek), DPI aşma yöntemleri, engel algılama, Android ağ yığını |
 | `desktop/` | Windows penceresi ve sistem tepsisi (Rust + Tauri); `LocalDNS.exe`'nin içine gömülür |
+| `rust/` | Geliştirilen yeni masaüstü sürümü: motor ve pencere tamamen Rust (Slint, tarayıcı motoru yok); Windows, Linux, macOS. Henüz yayınlanmadı |
 | `ui.html` | Masaüstü arayüzü (Windows penceresi; Linux / macOS'ta tarayıcıda) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
 | `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |

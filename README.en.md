@@ -247,12 +247,14 @@ go test -tags e2e -run E2E -v .   # Windows, as administrator: real connect / di
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emulator (adb): connect / disconnect test
 cd web && npm ci && npm run dev   # website
 cd web && npm run lint && npm test   # website: ESLint + Stylelint checks, unit tests (Vitest)
+cd rust && cargo test && cargo run -- --test   # new Rust-only version: try it without touching system settings
 ```
 
 | Path | Contents |
 |---|---|
 | `*.go` | Engine: DNS (DoH + cache), DPI workarounds, block detection, Android network stack |
 | `desktop/` | Windows window and system tray (Rust + Tauri); embedded in `LocalDNS.exe` |
+| `rust/` | New desktop version in development: engine and window entirely in Rust (Slint, no browser engine); Windows, Linux, macOS. Not released yet |
 | `ui.html` | Desktop interface (Windows window; in the browser on Linux / macOS) |
 | `android/` | Android app (Java, no Gradle) |
 | `web/` | Website (React + Vite), published at [localdns.vercel.app](https://localdns.vercel.app) |
