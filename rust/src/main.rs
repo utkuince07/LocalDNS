@@ -14,6 +14,7 @@ mod health;
 mod log;
 #[cfg(test)]
 mod e2e_test;
+mod netget;
 mod notify;
 mod pacsrv;
 mod sys;
@@ -154,6 +155,7 @@ fn main() {
     if let Err(e) = upstream::set_servers(&c.dns, &c.dns_custom) {
         applog!("[!] {e}");
     }
+    adblock::init();
     let admin = sys::is_admin();
     engine::set_admin(admin);
     rt.spawn(async move {

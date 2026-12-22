@@ -477,9 +477,8 @@ async fn nrpt_verify(limit: Duration, nudge: bool) -> bool {
             tokio::net::lookup_host(format!("{name}:443")),
         )
         .await;
-        if crate::dns::CHECK_HITS.load(std::sync::atomic::Ordering::Relaxed) != hits
-            || matches!(&r, Ok(Ok(it)) if it.clone().any(|a| a.ip() == IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2))))
-        {
+        let got = matches!(r, Ok(Ok(mut it)) if it.any(|a| a.ip() == IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2))));
+        if crate::dns::CHECK_HITS.load(std::sync::atomic::Ordering::Relaxed) != hits || got {
             ok = true;
             break;
         }

@@ -138,6 +138,21 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
         });
     }
+    app.set_ad_on(c.ad_block);
+    app.set_ad_pro(c.ad_level == "pro");
+    app.set_threat_on(c.threat);
+    app.on_set_ad(|on, pro| {
+        let lv = if pro { "pro" } else { "normal" };
+        config::update(|c| {
+            c.ad_block = on;
+            c.ad_level = lv.into();
+        });
+        crate::adblock::AD.set(on, lv);
+    });
+    app.on_set_threat(|on| {
+        config::update(|c| c.threat = on);
+        crate::adblock::THREAT.set(on, "tif");
+    });
     app.set_can_autostart(crate::autostart::supported());
     app.set_autostart(c.auto_start);
     {
@@ -303,6 +318,42 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
             // istatistik ve kayıtlar yalnızca o sekme açıkken (ve değiştiyse) güncellenir
             let page = a.get_page();
+            if page == 1 && ticks % 2 == 0 {
+                let desc = |f: &crate::adblock::Filter, idle: SharedString| -> SharedString {
+                    let st = f.status();
+                    if !st.on {
+                        return idle;
+                    }
+                    match st.state.as_str() {
+                        "indiriliyor" => t("Liste indiriliyor…", "Downloading the list…"),
+                        "hata" => st.err.into(),
+                        _ if st.count > 0 => format!(
+                            "{} {} · {} {} · {}",
+                            st.count,
+                            if en { "addresses" } else { "adres" },
+                            st.blocked,
+                            if en { "blocked" } else { "engellendi" },
+                            st.updated
+                        )
+                        .into(),
+                        _ => t("Hazırlanıyor…", "Preparing…"),
+                    }
+                };
+                a.set_ad_status(desc(
+                    &crate::adblock::AD,
+                    t(
+                        "Reklam ve izleme adreslerini engeller",
+                        "Blocks ad and tracking addresses",
+                    ),
+                ));
+                a.set_threat_status(desc(
+                    &crate::adblock::THREAT,
+                    t(
+                        "Dolandırıcılık ve oltalama sitelerini engeller",
+                        "Blocks scam and phishing sites",
+                    ),
+                ));
+            }
             if page == 1 && ticks % 4 == 0 {
                 let fresh = providers(en);
                 let cur = a.get_providers();

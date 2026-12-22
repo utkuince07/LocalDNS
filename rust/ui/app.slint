@@ -222,6 +222,11 @@ export component AppWindow inherits Window {
     in-out property <string> custom-dns;
     in property <string> custom-err;
     in-out property <bool> notify;
+    in-out property <bool> ad-on;
+    in-out property <bool> ad-pro;
+    in-out property <bool> threat-on;
+    in property <string> ad-status;
+    in property <string> threat-status;
     in property <bool> can-autostart;
     in-out property <bool> autostart;
     in property <string> autostart-err;
@@ -233,6 +238,8 @@ export component AppWindow inherits Window {
     callback save-custom(string);
     callback set-notify(bool);
     callback set-autostart(bool);
+    callback set-ad(bool, bool);
+    callback set-threat(bool);
     callback set-lang(bool);
     callback set-dark(bool);
     callback open-folder();
@@ -394,6 +401,37 @@ export component AppWindow inherits Window {
                             Button { text: t("Kaydet", "Save"); clicked => { root.save-custom(ed.text); } }
                         }
                         if root.custom-err != "": Text { text: root.custom-err; color: Theme.err; font-size: 12px; wrap: word-wrap; }
+                    }
+                }
+                Card {
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text { text: t("Koruma", "Protection"); font-size: 15px; font-weight: 800; color: Theme.fg; }
+                        HorizontalLayout {
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Reklam engelleyici", "Ad blocker"); color: Theme.fg; }
+                                Text { text: root.ad-status; color: Theme.mut; font-size: 11px; wrap: word-wrap; }
+                            }
+                            Toggle { on <=> root.ad-on; y: 4px; toggled(v) => { root.set-ad(v, root.ad-pro); } }
+                        }
+                        if root.ad-on: HorizontalLayout {
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Güçlü liste", "Strong list"); color: Theme.fg; }
+                                Text { text: t("Daha çok engeller; nadiren bir siteyi de engelleyebilir", "Blocks more; may rarely block a site too"); color: Theme.mut; font-size: 11px; wrap: word-wrap; }
+                            }
+                            Toggle { on <=> root.ad-pro; y: 4px; toggled(v) => { root.set-ad(true, v); } }
+                        }
+                        HorizontalLayout {
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                Text { text: t("Zararlı site koruması", "Malicious site protection"); color: Theme.fg; }
+                                Text { text: root.threat-status; color: Theme.mut; font-size: 11px; wrap: word-wrap; }
+                            }
+                            Toggle { on <=> root.threat-on; y: 4px; toggled(v) => { root.set-threat(v); } }
+                        }
                     }
                 }
                 Card {
