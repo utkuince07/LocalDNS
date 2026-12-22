@@ -238,7 +238,6 @@ cd rust && cargo test && cargo run -- --test   # yeni sürüm (yalnızca Rust): 
 |---|---|
 | `*.go` | Motor: DNS (DoH + önbellek), DPI aşma yöntemleri, engel algılama, Android ağ yığını |
 | `desktop/` | Windows penceresi ve sistem tepsisi (Rust + Tauri); `LocalDNS.exe`'nin içine gömülür |
-| `rust/` | Geliştirilen yeni masaüstü sürümü: motor tamamen Rust, arayüz önceki sürümle aynı (`ui.html`; Windows'ta kendi penceresinde, Linux / macOS'ta tarayıcıda). Henüz yayınlanmadı |
 | `ui.html` | Masaüstü arayüzü (Windows penceresi; Linux / macOS'ta tarayıcıda) |
 | `android/` | Android uygulaması (Java, Gradle'sız) |
 | `web/` | Tanıtım sitesi (React + Vite), [localdns.vercel.app](https://localdns.vercel.app) adresinde (Vercel) yayınlanır |
