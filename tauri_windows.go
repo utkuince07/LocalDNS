@@ -90,13 +90,16 @@ func openVerified(path string, want []byte) (windows.Handle, error) {
 	if err != nil {
 		return 0, err
 	}
-	f := os.NewFile(uintptr(h), path)
+	// Doğrudan Windows ile okunur. os.NewFile kullanılmaz: o dosya nesnesi çöp toplanınca tanıtıcıyı kendisi
+	// kapatıyordu. Hem dosyanın kilidi erkenden kalkıyordu, hem de sonradan aynı numarayı almış başka bir
+	// tanıtıcı (ör. Go'nun kendi zamanlayıcısı) kapanıp program çöküyordu.
 	hs := sha256.New()
 	buf := make([]byte, 1<<16)
 	for {
-		n, rerr := f.Read(buf)
+		var n uint32
+		rerr := windows.ReadFile(h, buf, &n, nil)
 		hs.Write(buf[:n])
-		if rerr != nil {
+		if rerr != nil || n == 0 {
 			break
 		}
 	}
