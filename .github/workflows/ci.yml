@@ -90,7 +90,7 @@ jobs:
             Start-Sleep 10; Olc "pencere açıkken"
           } finally {
             Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 15 -ErrorAction SilentlyContinue
-            if (Test-Path "$env:LOCALAPPDATA\LocalDNS\crash.txt") { "--- ÇÖKME ---"; Get-Content "$env:LOCALAPPDATA\LocalDNS\crash.txt" -TotalCount 80 }
+            if ((Get-Item "$env:LOCALAPPDATA\LocalDNS\crash.txt" -ErrorAction SilentlyContinue).Length -gt 0) { "--- ÇÖKME ---"; Get-Content "$env:LOCALAPPDATA\LocalDNS\crash.txt" -TotalCount 80 }
             Tree $p.Id | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
             # Zorla kapatılınca DNS / proxy ayarı kalır: yeniden açılan program kalanları kendisi geri alır
             $r = Start-Process -PassThru .\LocalDNS.exe -ArgumentList "-autostart"
