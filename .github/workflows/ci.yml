@@ -65,6 +65,30 @@ jobs:
         run: |
           mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
           APP_VERSION=0.0.0 ./build.sh
+      - name: Bellek ölçümü (arka planda, bağlı)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          # Bilgisayar açılışındaki gibi: pencere gizli (tepside), bağlı. Programın kendi süreçleri sayılır:
+          # motor (LocalDNS.exe), pencere (LocalDNS-UI.exe) ve onun açtığı WebView2 süreçleri.
+          $p = Start-Process -PassThru .\LocalDNS.exe -ArgumentList "-autostart", "-start", "web"
+          function Tree($id) { $id; Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Tree $_.ProcessId } }
+          function Olc($ad) {
+            $rows = Tree $p.Id | ForEach-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue } | Where-Object { $_ }
+            $rows | Sort-Object WorkingSet64 -Descending | Format-Table Id, ProcessName, @{n="MB (çalışma kümesi)";e={[math]::Round($_.WorkingSet64/1MB,1)}}, @{n="MB (özel)";e={[math]::Round($_.PrivateMemorySize64/1MB,1)}} -AutoSize | Out-String | Write-Host
+            $ws = [math]::Round((($rows | Measure-Object WorkingSet64 -Sum).Sum)/1MB,1)
+            $pv = [math]::Round((($rows | Measure-Object PrivateMemorySize64 -Sum).Sum)/1MB,1)
+            $eng = $rows | Where-Object { $_.Id -eq $p.Id }
+            $line = "$ad : toplam $ws MB (özel $pv MB), $($rows.Count) süreç; motor tek başına $([math]::Round($eng.WorkingSet64/1MB,1)) MB"
+            Write-Host $line; "- $line" >> $env:GITHUB_STEP_SUMMARY
+          }
+          "### Bellek (Windows, arka planda)" >> $env:GITHUB_STEP_SUMMARY
+          Start-Sleep 20; Olc "20 sn sonra"
+          Start-Sleep 40; Olc "1 dk sonra"
+          Invoke-WebRequest -UseBasicParsing -Method Post -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/show | Out-Null
+          Start-Sleep 10; Olc "pencere açıkken"
+          Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 15 -ErrorAction SilentlyContinue
+          Tree $p.Id | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
       - uses: actions/upload-artifact@v7
         with:
           name: LocalDNS-test
