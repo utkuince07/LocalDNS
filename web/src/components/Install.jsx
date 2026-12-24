@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icons.jsx';
+import Eyebrow from './Eyebrow.jsx';
 import OsIcon from './OsIcon.jsx';
 import PTabs from './PTabs.jsx';
 import { t } from '../i18n.js';
@@ -76,6 +77,7 @@ export default function Install() {
   return (
     <section className="band tint" id="kurulum">
       <div className="wrap">
+        <Eyebrow id="kurulum" />
         <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>
         <p className="lead mt">{t('Cihazını seç; hesap gerekmez.', 'Pick your device; no account needed.')}</p>
         <PTabs items={PLATFORMS} value={os} onChange={setOs} label={t('Platform', 'Platform')} idPrefix="ku" />

@@ -1,3 +1,4 @@
+import Eyebrow from './Eyebrow.jsx';
 import Icon from './Icons.jsx';
 import TrayMenu from './TrayMenu.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
@@ -16,6 +17,7 @@ export default function Demo({ demo }) {
   return (
     <section className="band" id="uygulama">
       <div className="wrap">
+        <Eyebrow id="uygulama" />
         <div className="shead">
           <h2>{t('Tek düğme: Discord da, engelli siteler de', 'One button: Discord and blocked sites')}</h2>
           <p className="lead">{t("Mod seçmek yok: bağlanınca ikisi birlikte açılır, Windows'ta da telefonda da. Kesince her şey geri alınır.", 'No modes to pick: connect and both open together, on Windows and on your phone. Disconnect and everything is undone.')}</p>

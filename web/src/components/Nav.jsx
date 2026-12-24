@@ -85,6 +85,25 @@ export default function Nav({ home = true }) {
 
   const ai = NAV.findIndex((n) => n.id === active);
 
+  // her bağlantının ortası (px): kayan hap / çizgi ve ad etiketi buraya gider. Geniş ekranda bağlantılar yazılı
+  // olduğundan genişlikleri farklıdır; ölçüm pencere ya da dil değişince yenilenir.
+  const linksRef = useRef(null);
+  const [mid, setMid] = useState(() => NAV.map((_, i) => i * 40 + 18));
+  useEffect(() => {
+    const box = linksRef.current;
+    // telefonda bağlantılar gizlidir (ölçülecek bir şey yok); ölçüm sayfa çizildikten sonra yapılır
+    if (!box || !('ResizeObserver' in window)) return undefined;
+    const measure = () => {
+      if (!box.offsetParent) return;
+      const a = [...box.querySelectorAll('.nl')].map((el) => el.offsetLeft + el.offsetWidth / 2);
+      if (a.length) setMid((old) => (old.length === a.length && old.every((v, i) => v === a[i]) ? old : a));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
   // liquid glass: camın üstündeki parlama imleci izler (yalnızca fareli cihazda; React'e uğramaz, rAF ile tek yazma)
   useEffect(() => {
     const el = navRef.current;
@@ -110,14 +129,15 @@ export default function Nav({ home = true }) {
             ad etiketi tek parça öğelerdir: simgeler arasında kayarak geçer (yalnızca transform / opacity). */}
         {/* fare çubuktan çıkınca / odak gruptan ayrılınca vurgu kapanır; bağlantıların kendisi zaten etkileşimli */}
         {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
-        <div className={`links ${ai >= 0 ? 'has-a' : ''} ${hov >= 0 ? 'has-h' : ''}`} style={{ '--a': Math.max(ai, 0), '--h': tip }}
+        <div className={`links ${ai >= 0 ? 'has-a' : ''} ${hov >= 0 ? 'has-h' : ''}`} ref={linksRef}
+          style={{ '--ax': mid[Math.max(ai, 0)], '--hx': mid[tip] }}
           onPointerLeave={() => setHov(-1)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHov(-1); }}>
           <span className="nind" aria-hidden="true"><i key={ai} /></span>
           <span className="nhov" aria-hidden="true"><i key={tip} /></span>
           {NAV.map((n, i) => (
             <a key={n.id} href={`${base}#${n.id}`} className={`nl ni-${n.icon} ${active === n.id ? 'on' : ''}`} aria-label={n.label}
               aria-current={active === n.id ? 'location' : undefined} onPointerEnter={() => enter(i)} onFocus={() => enter(i)}>
-              <Icon name={n.icon} size={19} />
+              <Icon name={n.icon} size={19} /><span className="nlt">{n.label}</span>
             </a>
           ))}
           <span className="ntip" aria-hidden="true"><span>{NAV[tip].label}</span></span>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icons.jsx';
+import Eyebrow from './Eyebrow.jsx';
 import PTabs from './PTabs.jsx';
 import { FEATURES, FEAT_CATS } from '../data.js';
 import { t } from '../i18n.js';
@@ -17,6 +18,7 @@ export default function Features() {
   return (
     <section className="band tint" id="ozellikler">
       <div className="wrap">
+        <Eyebrow id="ozellikler" />
         <h2>{t('Başka neler var?', 'What else is there?')}</h2>
         <p className="lead mt">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
         <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />

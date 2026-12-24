@@ -11,13 +11,14 @@ import Transparency from './components/Transparency.jsx';
 import Install from './components/Install.jsx';
 import Faq from './components/Faq.jsx';
 import Footer from './components/Footer.jsx';
+import ToTop from './components/ToTop.jsx';
 import { resumePending } from './components/Search.jsx';
 import { useAppDemo } from './useAppDemo.js';
 import { t } from './i18n.js';
 import { useInView, useMotionFx, useTilt } from './hooks.js';
 
 // kaydırmaya bağlı animasyonu bilmeyen tarayıcılarda da başlıklar ve kartlar süzülerek belirir (motion.css ile aynı liste)
-const REVEAL = 'main .band:not(.hero) :is(h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa), main .band:not(.hero) .grid3:not(.fgrid)>*';
+const REVEAL = 'main .band:not(.hero) :is(.eyebrow,h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa), main .band:not(.hero) .grid3:not(.fgrid)>*';
 
 // Ekranda görünmeyen bölümlerdeki sürekli canlandırmalar (paket sahnesi, demo halkası) durur
 function usePauseOffscreen() {
@@ -55,6 +56,7 @@ export default function App() {
         <Faq />
       </main>
       <Footer />
+      <ToTop />
     </>
   );
 }

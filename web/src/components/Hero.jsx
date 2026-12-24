@@ -3,7 +3,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import DownloadButtons from './DownloadButtons.jsx';
 import Icon from './Icons.jsx';
 import SplitTitle from './SplitTitle.jsx';
-import { APP, myDownload } from '../data.js';
+import { APP, QUICK, goInstall, myDownload } from '../data.js';
 import { t } from '../i18n.js';
 
 export default function Hero({ demo }) {
@@ -37,6 +37,19 @@ export default function Hero({ demo }) {
           <figcaption>{t('Dene: bu pencere uygulama gibi çalışır, gerçek bağlantı yapmaz.', 'Try it: this window works like the app but makes no real connection.')}</figcaption>
         </figure>
       </div>
+      <nav className="wrap hsteps" aria-label={t('3 adımda kullan', 'Use it in 3 steps')}>
+        <span className="hsl">{t('3 adımda kullan', 'Use it in 3 steps')}</span>
+        <ol>
+          {QUICK.map((q) => (
+            <li key={q.n} style={{ '--k': q.n }}>
+              <a href={`#${q.to}`} onClick={(e) => { if (q.n !== 1) return; e.preventDefault(); goInstall(myDownload().os); }}>
+                <span className="hsn" aria-hidden="true"><Icon name={q.icon} size={18} /><b>{q.n}</b></span>
+                <span className="hst"><b>{q.title}</b><small>{q.text}</small></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
     </header>
   );
 }

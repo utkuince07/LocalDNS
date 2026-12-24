@@ -1,3 +1,4 @@
+import Eyebrow from './Eyebrow.jsx';
 import PacketScene from './PacketScene.jsx';
 import { RACE } from '../data.js';
 import { t } from '../i18n.js';
@@ -8,6 +9,7 @@ export default function How() {
   return (
     <section className="band paper tint" id="nasil">
       <div className="wrap">
+        <Eyebrow id="nasil" />
         <div className="shead">
           <h2>{t('Engel iki adımda konur, LocalDNS ikisini de aşar', 'Blocks happen in two steps. LocalDNS gets past both')}</h2>
           <p className="lead">{t('Sağlayıcı önce seni sitenin yanlış adresine yollar, sonra bağlantıda sitenin adını görüp keser.', "Your provider first sends you to the wrong address for the site, then spots the site's name in the connection and cuts it.")}</p>

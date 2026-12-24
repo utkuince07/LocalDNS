@@ -1,3 +1,4 @@
+import Eyebrow from './Eyebrow.jsx';
 import Icon from './Icons.jsx';
 import { TRANSPARENCY } from '../data.js';
 import { t as tr } from '../i18n.js';
@@ -8,6 +9,7 @@ export default function Transparency() {
   return (
     <section className="band" id="seffaflik">
       <div className="wrap">
+        <Eyebrow id="seffaflik" />
         <div className="shead">
           <h2>{tr('Nereye bağlanır, neyi görür?', 'Where does it connect, and what does it see?')}</h2>
           <p className="lead">
