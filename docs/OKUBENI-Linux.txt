@@ -32,6 +32,9 @@ KULLANIM
    "sudo localdns -no-tray" ile başlatın. (Adresi elle yazmak yetmez:
    arayüz, aynı bilgisayardaki başka programlar ayarları değiştiremesin diye
    her açılışta değişen bir anahtar ister.)
+   İlk açılıştan sonra uygulama menüsünde "LocalDNS" kısayolu da belirir:
+   sonraki seferler terminal açmadan oradan başlatabilirsiniz (yönetici
+   şifresini sorar). Kısayolu silmek için: sudo localdns -remove-menu
 3. Ortadaki düğmeye basın. Tarayıcınız açıksa tamamen kapatıp yeniden açın.
    Tarayıcıda "güvenli DNS / DNS-over-HTTPS" kapalı olmalı
    (açıksa LocalDNS ana sayfada hangi tarayıcıda açık olduğunu gösterir).

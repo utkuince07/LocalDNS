@@ -106,6 +106,7 @@ jobs:
       contents: write
       id-token: write      # derleme kanıtı (attestation) imzası için
       attestations: write
+      actions: write       # macOS makinesi yoksa simgeli paketi sonradan derleyecek işi başlatır
     env:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}   # isteğe bağlı: winget-pkgs'e otomatik gönderim
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}   # isteğe bağlı: Windows kod imzası
@@ -307,6 +308,16 @@ jobs:
             gh release create "$GITHUB_REF_NAME" $ZIPS LocalDNS-Setup.exe LocalDNS-Setup-arm64.exe LocalDNS.apk LocalDNS-linux.run LocalDNS-macos.tar.gz LocalDNS-sbom.spdx.json SHA256SUMS.txt \
               --title "LocalDNS $GITHUB_REF_NAME" --notes-file NOTES.md
           fi
+
+      - name: macOS paketini simgeyle sonradan derle (sürümde macOS makinesi yoksa)
+        if: steps.mac.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Birkaç macOS makine türünde aynı anda denenir; ilk biten paketi değiştirir, diğerlerini iptal eder (macos.yml)
+          for r in macos-latest macos-15 macos-14 macos-26; do
+            gh workflow run macos.yml -R "$GITHUB_REPOSITORY" --ref main -f release="$GITHUB_REF_NAME" -f runner="$r" || true
+          done
 
       - name: Paket tanımları (Homebrew, winget)
         run: |

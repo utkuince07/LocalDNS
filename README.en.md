@@ -138,7 +138,8 @@ Older versions: [Releases](../../releases).
 - **One file:** on Linux, `LocalDNS-linux.run` works like a Windows .exe: download it and type `sudo sh LocalDNS-linux.run` in its folder
   (any distribution; it carries the x86_64 and ARM64 programs and runs the one for your CPU). On macOS the program in
   `LocalDNS-macos.tar.gz` runs on Apple Silicon and Intel: `tar xzf LocalDNS-macos.tar.gz && cd LocalDNS && sudo ./localdns`.
-  Run the same command again to reopen the interface.
+  Run the same command again to reopen the interface. On Linux a **LocalDNS** entry also appears in the applications menu after
+  the first start (it asks for the admin password); remove it with `sudo localdns -remove-menu`.
 - Moving from 2.0.44 or earlier: the Linux and macOS file names changed (there used to be one file per CPU, plus .deb / .rpm), so the
   old version can't update itself; download the new file once by hand. If you installed the .deb / .rpm, first run
   `sudo apt remove localdns` / `sudo dnf remove localdns`.

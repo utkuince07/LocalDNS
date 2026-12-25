@@ -18,6 +18,7 @@ var (
 	noOpenFlag  = flag.Bool("no-open", false, "arayüzü tarayıcıda açma")
 	noTrayFlag  = flag.Bool("no-tray", false, "tepsi / menü çubuğu simgesini gösterme")
 	trayFlag    = flag.Bool("tray", false, "(iç kullanım) yalnızca tepsi simgesi; motora 127.0.0.1'den bağlanır")
+	rmMenuFlag  = flag.Bool("remove-menu", false, "Linux: uygulama menüsündeki kısayolu sil ve çık")
 )
 
 func main() {
@@ -27,6 +28,10 @@ func main() {
 		return
 	}
 	admin := platformInit(*dryFlag)
+	if *rmMenuFlag {
+		removeMenuEntry()
+		return
+	}
 	if *restoreFlag {
 		initPaths()
 		if !admin {
@@ -58,6 +63,9 @@ func main() {
 		os.Exit(1)
 	}
 	writeKeyFile()
+	if admin && !*dryFlag {
+		installMenuEntry()
+	}
 	url := fmt.Sprintf("http://127.0.0.1:%d/", *uiPort)
 	fmt.Println("LocalDNS arayüzü:", url, "(yeniden açmak için: sudo localdns)")
 	if !admin {

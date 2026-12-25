@@ -126,7 +126,8 @@ Bütün sürümler: [Releases](../../releases).
 - **Tek dosya:** Linux'ta `LocalDNS-linux.run` Windows'taki .exe gibidir: indirip klasöründe `sudo sh LocalDNS-linux.run` yazman yeter
   (her dağıtımda; x86_64 ve ARM64 programları içindedir, işlemciye uyanı açılır). macOS'ta `LocalDNS-macos.tar.gz` içindeki program
   Apple Silicon ve Intel'de çalışır: `tar xzf LocalDNS-macos.tar.gz && cd LocalDNS && sudo ./localdns`.
-  Arayüzü kapattıysan yeniden açmak için aynı komutu yaz.
+  Arayüzü kapattıysan yeniden açmak için aynı komutu yaz. Linux'ta ilk açılıştan sonra uygulama menüsünde **LocalDNS**
+  kısayolu da çıkar (yönetici şifresini sorar); kaldırmak için `sudo localdns -remove-menu`.
 - 2.0.44 ve öncesinden geçiş: Linux ve macOS'ta dosya adları değişti (eskiden işlemciye göre ayrı dosyalar ve .deb / .rpm vardı).
   Bu yüzden eski sürüm kendini güncelleyemez; yeni dosyayı bir kez elle indir. .deb / .rpm ile kurduysan önce
   `sudo apt remove localdns` / `sudo dnf remove localdns`.

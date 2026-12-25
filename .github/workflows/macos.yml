@@ -1,4 +1,5 @@
 name: macOS
+run-name: ${{ inputs.release && format('macOS paketi {0} ({1})', inputs.release, inputs.runner) || '' }}
 
 # macOS derlemesi (menü çubuğu simgesi cgo ister) ayrı çalışır: GitHub'da macOS makinesi bazen saatlerce
 # bulunamaz, bu yüzden yalnızca macOS'u ilgilendiren dosyalar değişince ve haftada bir denenir.
@@ -27,6 +28,7 @@ permissions:
 jobs:
   macos:
     name: macOS (menü çubuğu simgesiyle, cgo)
+    if: github.event_name != 'workflow_dispatch' || inputs.release == ''
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -53,6 +55,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+      actions: write   # iş bitince aynı sürüm için başka makinelerde bekleyen denemeleri iptal eder
     env:
       TAG: ${{ inputs.release }}
       GH_TOKEN: ${{ github.token }}
@@ -97,6 +100,16 @@ jobs:
           shasum -a 256 LocalDNS-macos.tar.gz >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" LocalDNS-macos.tar.gz SHA256SUMS.txt --clobber
+          # Başka makinedeki deneme aynı anda yüklediyse: sürümdeki paketle SHA256SUMS uyuşana dek düzelt
+          for i in 1 2 3; do
+            sleep 15; rm -rf son && gh release download "$TAG" -p LocalDNS-macos.tar.gz -p SHA256SUMS.txt -D son
+            h=$(shasum -a 256 son/LocalDNS-macos.tar.gz | cut -d' ' -f1)
+            grep -q "^$h  LocalDNS-macos.tar.gz$" son/SHA256SUMS.txt && { cp son/SHA256SUMS.txt SHA256SUMS.txt; exit 0; }
+            awk '$2!="LocalDNS-macos.tar.gz"' son/SHA256SUMS.txt > SHA256SUMS.txt
+            echo "$h  LocalDNS-macos.tar.gz" >> SHA256SUMS.txt
+            gh release upload "$TAG" SHA256SUMS.txt --clobber
+          done
+          echo "::error::SHA256SUMS sürümdeki paketle uyuşmuyor"; exit 1
       - name: Homebrew formülü
         if: env.ATLA != '1'
         run: |
@@ -115,3 +128,9 @@ jobs:
             sleep $((i * 5)); git pull -q --rebase origin main
           done
           exit 1
+      - name: Diğer makinelerdeki denemeleri iptal et
+        if: always() && (env.ATLA == '1' || success())
+        run: |
+          gh run list -R "$GITHUB_REPOSITORY" -w macos.yml -e workflow_dispatch -L 30 --json databaseId,status,displayTitle \
+            -q ".[] | select(.status != \"completed\" and (.displayTitle | startswith(\"macOS paketi $TAG \"))) | .databaseId" |
+            while read -r id; do [ "$id" = "$GITHUB_RUN_ID" ] || gh run cancel -R "$GITHUB_REPOSITORY" "$id" || true; done
