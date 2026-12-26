@@ -63,7 +63,9 @@ public static class LdProxy {
   public static void Set(int flags, string url) {
     IntPtr u = string.IsNullOrEmpty(url) ? IntPtr.Zero : Marshal.StringToHGlobalUni(url);
     Opt[] r;
-    bool ok = Call(true, new[] { new Opt { Option = Flags, Value = new IntPtr(flags) }, new Opt { Option = PacUrl, Value = u } }, out r);
+    // Asil ve UI bayraklari birlikte yazilir (yalnizca biri yazilinca Windows digerini eski birakabiliyor)
+    bool ok = Call(true, new[] { new Opt { Option = FlagsUI, Value = new IntPtr(flags) }, new Opt { Option = Flags, Value = new IntPtr(flags) }, new Opt { Option = PacUrl, Value = u } }, out r) ||
+              Call(true, new[] { new Opt { Option = Flags, Value = new IntPtr(flags) }, new Opt { Option = PacUrl, Value = u } }, out r);
     if (u != IntPtr.Zero) Marshal.FreeHGlobal(u);
     if (!ok) throw new InvalidOperationException("Proxy ayari yazilamadi: " + Marshal.GetLastWin32Error());
     InternetSetOptionW(IntPtr.Zero, 39, IntPtr.Zero, 0); // ayarlar degisti

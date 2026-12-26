@@ -284,17 +284,54 @@ func pacGet() (int, string, bool) {
 	return 0, "", false
 }
 
+// pacHolds: betik adresi ve "betik kullan" bayrağı geri okununca görünüyor mu (asıl ya da UI bayraklarından biri
+// yeter; okunamıyorsa denetlenemez, tuttu sayılır)
+func pacHolds(url string) bool {
+	read := false
+	for _, fo := range []uint32{optFlags, optFlagsUI} {
+		opts := []inetOpt{{Option: fo}, {Option: optAutoConfigURL}}
+		if !inetCall(false, opts) {
+			continue
+		}
+		read = true
+		cur := ""
+		if p := *(**uint16)(unsafe.Pointer(&opts[1].Value)); p != nil {
+			cur = windows.UTF16PtrToString(p)
+			_, _, _ = pGlobalFree.Call(uintptr(opts[1].Value))
+		}
+		if uint32(opts[0].Value)&flagAutoProxyURL != 0 && cur == url {
+			return true
+		}
+	}
+	return !read
+}
+
 func pacSet(flags int, url string) bool {
 	if wininet.Load() != nil {
 		return false
 	}
-	opts := []inetOpt{{Option: optFlags, Value: uint64(uint32(flags))}, {Option: optAutoConfigURL}}
 	var u *uint16
 	if url != "" {
 		u, _ = windows.UTF16PtrFromString(url)
-		*(**uint16)(unsafe.Pointer(&opts[1].Value)) = u
 	}
-	ok := inetCall(true, opts)
+	// Bayraklar iki yerde tutulur: asıl bayraklar (1) ve Ayarlar sayfasının / ayarı okuyan programların baktığı
+	// "UI" bayrakları (10). Yalnızca birincisi yazılınca Windows 10/11 ikincisini eski hâlinde bırakabiliyor:
+	// tarayıcı betiği kullansa da ayar "tutmadı" görünüyordu. İkisi birlikte yazılır; eski sistemler 10'u
+	// tanımazsa yalnızca 1 yazılır.
+	ok := false
+	for _, fo := range [][]uint32{{optFlagsUI, optFlags}, {optFlags}} {
+		opts := make([]inetOpt, 0, 3)
+		for _, o := range fo {
+			opts = append(opts, inetOpt{Option: o, Value: uint64(uint32(flags))})
+		}
+		opts = append(opts, inetOpt{Option: optAutoConfigURL})
+		if u != nil {
+			*(**uint16)(unsafe.Pointer(&opts[len(opts)-1].Value)) = u
+		}
+		if ok = inetCall(true, opts); ok {
+			break
+		}
+	}
 	runtime.KeepAlive(u)
 	if ok {
 		_, _, _ = pInternetSetOptionW.Call(0, inetSettingsChanged, 0, 0)
@@ -343,7 +380,9 @@ func pacOnNative() error {
 		return errors.New("proxy ayarı yazılamadı")
 	}
 	removeLegacyPac()
-	if f, cur, ok := pacGet(); ok && (f&flagAutoProxyURL == 0 || cur != url) {
+	if !pacHolds(url) {
+		f, cur, _ := pacGet()
+		applog("[!] Windows proxy ayarını geri okuyunca betik görünmüyor (bayraklar=%d, adres=%q)", f, cur)
 		return errors.New("Windows proxy ayarı tutmadı")
 	}
 	applog("[i] Tarayıcı proxy betiği ayarlandı.")
