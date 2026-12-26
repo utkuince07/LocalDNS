@@ -1,9 +1,9 @@
 //go:build windows && e2e
 
 // Normal mod (yönetici izni olmadan) uçtan uca denemesi. CI yönetici olarak çalışır; deneme kendini yönetici
-// izinleri kısıtlanmış bir anahtarla (Windows "Safer" normal kullanıcı düzeyi, "runas /trustlevel:0x20000" ile
-// aynı) yeniden çalıştırır. Alt süreç bağlanır: yalnızca proxy betiği kurulmalı, DNS kuralı yazılmamalı,
-// siteler proxy'den açılmalı; kesince proxy ayarı eski hâline dönmeli.
+// izinleri kısıtlanmış bir anahtarla (Yöneticiler grubu devre dışı, Orta bütünlük düzeyi) yeniden çalıştırır.
+// Alt süreç bağlanır: yalnızca proxy betiği kurulmalı, DNS kuralı yazılmamalı, siteler proxy'den açılmalı;
+// kesince proxy ayarı eski hâline dönmeli.
 package main
 
 import (
@@ -27,22 +27,37 @@ import (
 var normalChildOut = flag.String("e2e-normal-out", "", "(deneme) normal mod alt sürecinin sonuç dosyası")
 
 var (
-	advapi32                    = windows.NewLazySystemDLL("advapi32.dll")
-	pSaferCreateLevel           = advapi32.NewProc("SaferCreateLevel")
-	pSaferComputeTokenFromLevel = advapi32.NewProc("SaferComputeTokenFromLevel")
-	pSaferCloseLevel            = advapi32.NewProc("SaferCloseLevel")
+	advapi32               = windows.NewLazySystemDLL("advapi32.dll")
+	pCreateRestrictedToken = advapi32.NewProc("CreateRestrictedToken")
 )
 
-// normalUserToken: bu sürecin anahtarından yönetici izinleri çıkarılmış bir anahtar
+// normalUserToken: bu sürecin anahtarından, UAC'nin izinsiz anahtarı gibi: Yöneticiler grubu yalnızca "reddet"
+// olarak kalır, ayrıcalıklar çıkarılır (LUA_TOKEN), bütünlük düzeyi Orta'ya indirilir.
 func normalUserToken() (windows.Token, error) {
-	const scopeUser, levelNormalUser, levelOpen = 2, 0x20000, 1
-	var lvl uintptr
-	if r, _, err := pSaferCreateLevel.Call(scopeUser, levelNormalUser, levelOpen, uintptr(unsafe.Pointer(&lvl)), 0); r == 0 {
+	const disableMaxPrivilege, luaToken = 0x1, 0x4
+	var self windows.Token
+	if err := windows.OpenProcessToken(windows.CurrentProcess(), windows.TOKEN_ALL_ACCESS, &self); err != nil {
 		return 0, err
 	}
-	defer pSaferCloseLevel.Call(lvl)
+	defer self.Close()
+	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
+	if err != nil {
+		return 0, err
+	}
+	dis := windows.SIDAndAttributes{Sid: admins}
 	var tok windows.Token
-	if r, _, err := pSaferComputeTokenFromLevel.Call(lvl, 0, uintptr(unsafe.Pointer(&tok)), 0, 0); r == 0 {
+	if r, _, err := pCreateRestrictedToken.Call(uintptr(self), disableMaxPrivilege|luaToken, 1, uintptr(unsafe.Pointer(&dis)),
+		0, 0, 0, 0, uintptr(unsafe.Pointer(&tok))); r == 0 {
+		return 0, err
+	}
+	medium, err := windows.CreateWellKnownSid(windows.WinMediumLabelSid)
+	if err != nil {
+		tok.Close()
+		return 0, err
+	}
+	tml := windows.Tokenmandatorylabel{Label: windows.SIDAndAttributes{Sid: medium, Attributes: windows.SE_GROUP_INTEGRITY}}
+	if err := windows.SetTokenInformation(tok, windows.TokenIntegrityLevel, (*byte)(unsafe.Pointer(&tml)), tml.Size()); err != nil {
+		tok.Close()
 		return 0, err
 	}
 	return tok, nil
