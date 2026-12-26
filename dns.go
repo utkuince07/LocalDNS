@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -290,29 +291,45 @@ type question struct {
 	key   string
 }
 
+// parseQuestion: sorunun adı (küçük harf), türü ve önbellek anahtarı. Her sorguda çalışır: ad tek bir yığın
+// tamponunda kurulur, anahtar ("ad|tür|sınıf") tek seferde ayrılır ve ad onun başından alınır (2 ayırma).
 func parseQuestion(b []byte) *question {
 	if len(b) < 17 || binary.BigEndian.Uint16(b[4:]) != 1 {
 		return nil
 	}
+	var arr [300]byte
+	buf := arr[:0]
 	o := 12
-	var labels []string
 	for o < len(b) && b[o] != 0 {
 		l := int(b[o])
-		if l&0xc0 != 0 || o+1+l > len(b) {
+		if l&0xc0 != 0 || o+1+l > len(b) || len(buf)+l+1 > 255 {
 			return nil
 		}
-		labels = append(labels, strings.ToLower(string(b[o+1:o+1+l])))
+		if len(buf) > 0 {
+			buf = append(buf, '.')
+		}
+		for _, c := range b[o+1 : o+1+l] {
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			buf = append(buf, c)
+		}
 		o += l + 1
 	}
 	if o+5 > len(b) {
 		return nil
 	}
 	t, c := binary.BigEndian.Uint16(b[o+1:]), binary.BigEndian.Uint16(b[o+3:])
-	name := strings.Join(labels, ".")
-	if name == "" {
-		name = "."
+	if len(buf) == 0 {
+		buf = append(buf, '.')
 	}
-	return &question{name: name, qtype: t, end: o + 5, key: fmt.Sprintf("%s|%d|%d", name, t, c)}
+	n := len(buf)
+	buf = append(buf, '|')
+	buf = strconv.AppendUint(buf, uint64(t), 10)
+	buf = append(buf, '|')
+	buf = strconv.AppendUint(buf, uint64(c), 10)
+	key := string(buf)
+	return &question{name: key[:n], qtype: t, end: o + 5, key: key}
 }
 
 func ttlOffsets(b []byte) []int {
@@ -464,9 +481,11 @@ func doh(ctx context.Context, u *upstream, query []byte) ([]byte, error) {
 	return body, nil
 }
 
-func resolve(query []byte) []byte {
+func resolve(query []byte) []byte { return resolveQ(query, parseQuestion(query)) }
+
+// resolveQ: soru önceden ayrıştırıldıysa yeniden ayrıştırılmaz (q nil olabilir: bozuk soru)
+func resolveQ(query []byte, q *question) []byte {
 	t0 := time.Now()
-	q := parseQuestion(query)
 	if q == nil {
 		return servfail(query, nil)
 	}
@@ -538,18 +557,18 @@ func resolve(query []byte) []byte {
 
 // Yönlendirilen adlar için yerel cevap: A -> 127.0.0.1, diğer tipler -> kayıt yok (gerçek IP sızmasın)
 func answer(query []byte) []byte {
+	q := parseQuestion(query)
 	if n, _ := checkName.Load().(string); n != "" { // DNS yönlendirmesinin öz-denetimi
-		if q := parseQuestion(query); q != nil && q.name == n {
+		if q != nil && q.name == n {
 			checkHits.Add(1)
 			return localAnswer(query, q, 2)
 		}
 	}
 	if !overrideOn.Load() {
-		return resolve(query)
+		return resolveQ(query, q)
 	}
-	q := parseQuestion(query)
 	if q != nil && adBlocked(q.name) { // reklam ya da zararlı site adresi: engel cevabı (tünele de alınmaz)
-		return resolve(query)
+		return resolveQ(query, q)
 	}
 	if q != nil && webOn.Load() && (q.qtype == 1 || q.qtype == 28 || q.qtype == 65) {
 		classify(q.name) // Web modu: engelli mi? (sağlayıcı DNS'i ile karşılaştırılır)
@@ -560,7 +579,7 @@ func answer(query []byte) []byte {
 				return out
 			}
 		}
-		return resolve(query)
+		return resolveQ(query, q)
 	}
 	stats.total.Add(1)
 	logQuery(q.name, typeName(q.qtype), "yerel → tünel", 0)

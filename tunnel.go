@@ -387,13 +387,15 @@ func tryHello(up net.Conn, hello []byte, mode string, wait time.Duration) ([]byt
 		return nil, err
 	}
 	_ = up.SetReadDeadline(time.Now().Add(wait))
-	buf := make([]byte, 16384)
+	bp := copyBufs.Get().(*[]byte)
+	defer copyBufs.Put(bp)
+	buf := (*bp)[:16384]
 	n, err := up.Read(buf)
 	_ = up.SetReadDeadline(time.Time{})
 	if n > 0 {
 		switch buf[0] {
 		case 0x16:
-			return buf[:n], nil
+			return append([]byte(nil), buf[:n]...), nil
 		case 0x15:
 			return nil, errors.New("TLS uyarısı (alert)")
 		}
@@ -491,10 +493,24 @@ func (c countReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// copyBufs: tünel aktarma tamponları yeniden kullanılır. io.Copy her bağlantıda her yön için 32 KB ayırır
+// (sayaçlı okuyucu yüzünden işletim sisteminin doğrudan aktarması da kullanılamaz); tarayıcılar onlarca bağlantı
+// açtığından bu sürekli çöp ve bellek dalgalanması demekti.
+var copyBufs = sync.Pool{New: func() any { b := make([]byte, 32<<10); return &b }}
+
+// writerOnly: hedefin ReadFrom'u gizlenir; yoksa io.CopyBuffer verilen tamponu yok sayıp kendisi ayırır
+type writerOnly struct{ io.Writer }
+
+func pooledCopy(dst io.Writer, src io.Reader) {
+	bp := copyBufs.Get().(*[]byte)
+	_, _ = io.CopyBuffer(writerOnly{dst}, src, *bp)
+	copyBufs.Put(bp)
+}
+
 // pipe: a = istemci (uygulama/tarayıcı), b = gerçek sunucu
 func pipe(a, b net.Conn) {
 	done := make(chan struct{}, 2)
-	cp := func(dst net.Conn, src io.Reader) { _, _ = io.Copy(dst, src); done <- struct{}{} }
+	cp := func(dst net.Conn, src io.Reader) { pooledCopy(dst, src); done <- struct{}{} }
 	go cp(a, countReader{b, &tunIn})
 	go cp(b, countReader{a, &tunOut})
 	<-done
@@ -682,7 +698,9 @@ func without(list []string, x string) []string {
 
 // İstemciden TLS kaydının tamamını oku (en fazla ~17 KB)
 func readHello(r io.Reader, buf []byte) ([]byte, error) {
-	tmp := make([]byte, 17000)
+	bp := copyBufs.Get().(*[]byte)
+	defer copyBufs.Put(bp)
+	tmp := (*bp)[:17000]
 	for {
 		if len(buf) >= 5 && buf[0] == 0x16 {
 			need := 5 + int(binary.BigEndian.Uint16(buf[3:]))

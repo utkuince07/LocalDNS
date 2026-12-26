@@ -275,11 +275,11 @@ func mobileAnswer(query []byte) []byte {
 				}
 			}
 		}
-		out := resolve(query)
+		out := resolveQ(query, q)
 		noteQUIC(q.name, parseA(out))
 		return out
 	}
-	return resolve(query)
+	return resolveQ(query, q)
 }
 
 // QUIC (UDP 443) yalnızca engelsiz sitelerin adreslerine doğrudan geçer: video ve büyük siteler daha hızlı açılır.
