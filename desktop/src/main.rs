@@ -1,6 +1,6 @@
-// LocalDNS penceresi (Tauri). Motor (LocalDNS.exe, Go) bu programı başlatır. Arayüz motorun 127.0.0.1 adresinden
-// yüklenir. Motor "--no-tray" ile başlatır: tepsi simgesi motordadır, pencere kapatılınca bu program biter.
-// (Bayraksız: eski düzen, simge burada ve pencere tepsiye iner.) Motor kapanırsa bu program da kapanır.
+// LocalDNS penceresi (Tauri). Motor (LocalDNS.exe, Go) bu programı başlatır; burada yalnızca pencere ve
+// sistem tepsisi vardır. Arayüz motorun 127.0.0.1 adresinden yüklenir, tepsi menüsü motorun yerel API'sini
+// kullanır. Motor kapanırsa bu program da kapanır.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::io::{Read, Write};
@@ -20,9 +20,6 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEve
 static PORT: AtomicU16 = AtomicU16::new(8053);
 /// Windows açılışında görevden başlatıldı: pencere gösterilmez, yalnızca tepsi simgesi
 static HIDDEN: AtomicBool = AtomicBool::new(false);
-/// Tepsi simgesi motorda (LocalDNS.exe): bu program simge göstermez, pencere kapatılınca tamamen kapanır
-/// (arka planda bellek tutmaz). Motor simgeye tıklanınca programı yeniden başlatır.
-static NO_TRAY: AtomicBool = AtomicBool::new(false);
 /// Motorun bu oturum için ürettiği API anahtarı (ortam değişkeniyle gelir; komut satırında görünmez)
 static KEY: OnceLock<String> = OnceLock::new();
 
@@ -261,7 +258,7 @@ struct Tray {
     icon: TrayIcon<tauri::Wry>,
 }
 
-fn watch(app: AppHandle, t: Option<Tray>, base_icon: Option<Image<'static>>, first: serde_json::Value) {
+fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serde_json::Value) {
     let mut last_icon = String::from("blue");
     let mut fails = 0;
     let mut last_en: Option<bool> = None;
@@ -293,28 +290,24 @@ fn watch(app: AppHandle, t: Option<Tray>, base_icon: Option<Image<'static>>, fir
             (_, false) => ("Bağlan", "LocalDNS – Kapalı"),
             (_, true) => ("Connect", "LocalDNS – Off"),
         };
-        if let Some(t) = &t {
-            if last_en != Some(en) {
-                let _ = t.open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
-                let _ = t.quit.set_text(if en { "Quit" } else { "Çıkış" });
-                last_en = Some(en);
-            }
-            let now = (label.to_string(), tip.to_string(), !busy);
-            if now != last {
-                let _ = t.toggle.set_text(&now.0);
-                let _ = t.toggle.set_enabled(now.2);
-                let _ = t.icon.set_tooltip(Some(&now.1));
-                last = now;
-            }
+        if last_en != Some(en) {
+            let _ = t.open.set_text(if en { "Open LocalDNS" } else { "LocalDNS'i aç" });
+            let _ = t.quit.set_text(if en { "Quit" } else { "Çıkış" });
+            last_en = Some(en);
+        }
+        let now = (label.to_string(), tip.to_string(), !busy);
+        if now != last {
+            let _ = t.toggle.set_text(&now.0);
+            let _ = t.toggle.set_enabled(now.2);
+            let _ = t.icon.set_tooltip(Some(&now.1));
+            last = now;
         }
         // Simge rengi değiştiyse görev çubuğundaki (pencere) ve tepsideki simgeyi yeniden boya
         let icon = s["prefs"]["iconColor"].as_str().unwrap_or("blue").to_string();
         if icon != last_icon {
             if let Some(base) = &base_icon {
                 let img = tinted_icon(base, &icon);
-                if let Some(t) = &t {
-                    let _ = t.icon.set_icon(Some(img.clone()));
-                }
+                let _ = t.icon.set_icon(Some(img.clone()));
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.set_icon(img);
                 }
@@ -339,9 +332,7 @@ fn main() {
     }
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
-        if a == "--no-tray" {
-            NO_TRAY.store(true, Ordering::Relaxed);
-        } else if a == "--hidden" {
+        if a == "--hidden" {
             HIDDEN.store(true, Ordering::Relaxed);
         } else if a == "--port" {
             if let Some(p) = args.next().and_then(|v| v.parse().ok()) {
@@ -404,14 +395,6 @@ fn main() {
                 b = b.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build());
             }
             let win = b.build()?;
-            if NO_TRAY.load(Ordering::Relaxed) {
-                // Simge motorda: pencere kapanınca bu program biter (bağlantıyı motor sürdürür)
-                let handle = app.handle().clone();
-                let base_icon = app.default_window_icon().map(|i| i.clone().to_owned());
-                let first = first.clone();
-                thread::spawn(move || watch(handle, None, base_icon, first));
-                return Ok(());
-            }
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
             let w = win.clone();
             win.on_window_event(move |e| {
@@ -455,7 +438,7 @@ fn main() {
             let tray = tb.build(app)?;
 
             let handle = app.handle().clone();
-            let t = Some(Tray { open, toggle, quit: quit_item, icon: tray });
+            let t = Tray { open, toggle, quit: quit_item, icon: tray };
             let base_icon = app.default_window_icon().map(|i| i.clone().to_owned());
             let first = first.clone();
             thread::spawn(move || watch(handle, t, base_icon, first));

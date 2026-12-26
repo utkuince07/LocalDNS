@@ -11,8 +11,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -109,83 +111,68 @@ func openVerified(path string, want []byte) (windows.Handle, error) {
 }
 
 // runTauri: Tauri penceresiyle çalışır ve Çıkış seçilene kadar döner. false: yerleşik pencereye dön.
-// Tepsi simgesi motordadır (winui_windows.go): pencere kapatılınca pencere programı tamamen kapanır.
 func runTauri() bool {
-	if len(uiExe) == 0 {
+	path, release, err := extractUI()
+	if err != nil {
+		if len(uiExe) > 0 {
+			applog("[!] Tauri penceresi hazırlanamadı (%v); yerleşik pencere kullanılıyor.", err)
+		}
+		return false
+	}
+	args := []string{"--port", strconv.Itoa(*uiPort)}
+	if startedHidden() {
+		args = append(args, "--hidden")
+	}
+	cmd := exec.Command(path, args...)
+	cmd.Dir = filepath.Dir(path)
+	// Oturum anahtarı komut satırında değil ortam değişkeninde: başka programlar okuyamaz (bkz. apikey.go)
+	cmd.Env = append(os.Environ(), "LOCALDNS_KEY="+apiKey)
+	err = cmd.Start()
+	release()
+	if err != nil {
+		applog("[!] Tauri penceresi başlatılamadı (%v); yerleşik pencere kullanılıyor.", err)
 		return false
 	}
 	done := make(chan struct{})
 	var once sync.Once
 	quitFn = func() { once.Do(func() { close(done) }) }
-	trayReady := make(chan struct{}, 1)
-	go watchEndSession(trayReady)
-	<-trayReady
-	showFn = openFromTray
-	if !startedHidden() { // Windows açılışında görevden başladıysa yalnızca tepsi simgesi
-		if err := startUI(false); err != nil {
-			applog("[!] Tauri penceresi başlatılamadı (%v); yerleşik pencere kullanılıyor.", err)
-			return fallbackFromTauri()
-		}
-		// Pencere ilk saniyelerde hatayla kapanırsa (ör. bu bilgisayarda açılamıyorsa) yerleşik pencereye dön
-		for i := 0; i < 50; i++ {
-			time.Sleep(100 * time.Millisecond)
-			if up, _ := uiRunning(); !up {
-				if uiFailed() {
-					applog("[!] Tauri penceresi açılamadı; yerleşik pencere kullanılıyor.")
-					return fallbackFromTauri()
-				}
-				break
-			}
-		}
-	}
+	exited := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(exited) }()
+	go watchEndSession()
 	if m := launchMode(); m != "" {
 		eng.Start(m)
 	}
-	<-done // Çıkış (tepsi menüsü, pencere ya da güncelleme)
-	stopUI()
-	if t := theTray; t != nil {
-		t.remove()
+	select {
+	case <-done: // Çıkış (tepsi menüsü, pencere ya da güncelleme)
+		select {
+		case <-exited:
+		case <-time.After(1500 * time.Millisecond):
+			_ = cmd.Process.Kill()
+		}
+		return true
+	case <-exited:
+		select { // pencere Çıkış'ı bildirip kapandıysa motor da kapanır
+		case <-done:
+			return true
+		case <-time.After(2 * time.Second):
+		}
+		applog("[!] Tauri penceresi beklenmedik şekilde kapandı; yerleşik pencere açılıyor.")
+		quitFn = func() {}
+		return false
 	}
-	return true
-}
-
-// fallbackFromTauri: motorun tepsi simgesini kaldırır (yerleşik pencere kendi simgesini ekler)
-func fallbackFromTauri() bool {
-	uiMu.Lock()
-	uiQuit = true
-	uiMu.Unlock()
-	if t := theTray; t != nil {
-		t.remove()
-		theTray = nil
-	}
-	showFn = nil
-	quitFn = func() {}
-	return false
 }
 
 // watchEndSession: görünmez bir pencereyle Windows'un kapanış mesajını yakalar ve ayarları geri alır
 // (pencere Tauri'deyken motorun kendi penceresi yoktur; mesajı alacak bir pencere gerekir).
-func watchEndSession(ready chan<- struct{}) {
+func watchEndSession() {
 	runtime.LockOSThread()
-	defer func() {
-		select {
-		case ready <- struct{}{}:
-		default:
-		}
-	}()
 	cls, _ := windows.UTF16PtrFromString("LocalDNSEngine")
 	proc := windows.NewCallback(func(hwnd, msg, wp, lp uintptr) uintptr {
 		switch {
 		case msg == 0x0011: // WM_QUERYENDSESSION
 			return 1
 		case msg == 0x0016 && wp != 0: // WM_ENDSESSION: Windows kapanıyor
-			if t := theTray; t != nil {
-				t.remove()
-			}
 			eng.Shutdown()
-			return 0
-		}
-		if engineTrayProc(hwnd, msg, wp, lp) {
 			return 0
 		}
 		r, _, _ := pDefWindowProcW.Call(hwnd, msg, wp, lp)
@@ -210,8 +197,6 @@ func watchEndSession(ready chan<- struct{}) {
 		return
 	}
 	engineHwnd.Store(h)
-	setupEngineTray(h)
-	ready <- struct{}{}
 	defer func() {
 		tmpIconMu.Lock()
 		tmpIconOn = false

@@ -64,15 +64,13 @@ jobs:
         shell: bash
         run: |
           mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
-          # Deneme dosyası bir sonraki sürüm numarasıyla: "yeni sürüm var" uyarısı çıkmasın
-          APP_VERSION=2.0.46 ./build.sh
+          APP_VERSION=0.0.0 ./build.sh
       - name: Bellek ölçümü (arka planda, bağlı)
         shell: pwsh
         timeout-minutes: 5
         run: |
-          # Bilgisayar açılışındaki gibi: yalnızca tepsi simgesi (pencere programı hiç açılmaz), bağlı. Programın kendi
-          # süreçleri sayılır: motor (LocalDNS.exe), açıksa pencere (LocalDNS-UI.exe) ve onun WebView2 süreçleri.
-          # Sonra pencere açılır, kapatılır: pencere programı tamamen kapanmalı, motor bağlı kalmalı.
+          # Bilgisayar açılışındaki gibi: pencere gizli (tepside), bağlı. Programın kendi süreçleri sayılır:
+          # motor (LocalDNS.exe), pencere (LocalDNS-UI.exe) ve onun açtığı WebView2 süreçleri.
           $p = Start-Process -PassThru .\LocalDNS.exe -ArgumentList "-autostart", "-start", "web"
           function Tree($id) { $id; Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Tree $_.ProcessId } }
           function Olc($ad) {
@@ -90,18 +88,6 @@ jobs:
             Start-Sleep 40; Olc "1 dk sonra"
             Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Method Post -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/show | Out-Null
             Start-Sleep 10; Olc "pencere açıkken"
-            $ui = Get-Process -Name "LocalDNS-UI*" -ErrorAction SilentlyContinue
-            if (-not $ui) { throw "pencere programı açılmadı" }
-            $ui | ForEach-Object { $_.CloseMainWindow() | Out-Null }
-            Start-Sleep 8; Olc "pencere kapatıldıktan sonra"
-            if (Get-Process -Name "LocalDNS-UI*" -ErrorAction SilentlyContinue) { throw "pencere kapatıldı ama pencere programı hâlâ açık" }
-            $st = Invoke-RestMethod -TimeoutSec 5 -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/ping
-            Write-Host "motor: $st"
-            # Simgeden açılır gibi: pencere yeniden gelmeli
-            Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Method Post -Headers @{"x-localdns"="1"} http://127.0.0.1:8053/api/show | Out-Null
-            Start-Sleep 8
-            if (-not (Get-Process -Name "LocalDNS-UI*" -ErrorAction SilentlyContinue)) { throw "pencere yeniden açılmadı" }
-            Write-Host "pencere yeniden açıldı"
           } finally {
             Get-Content "$env:LOCALAPPDATA\LocalDNS\log.txt" -Tail 15 -ErrorAction SilentlyContinue
             if ((Get-Item "$env:LOCALAPPDATA\LocalDNS\crash.txt" -ErrorAction SilentlyContinue).Length -gt 0) { "--- ÇÖKME ---"; Get-Content "$env:LOCALAPPDATA\LocalDNS\crash.txt" -TotalCount 80 }
