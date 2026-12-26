@@ -6,7 +6,7 @@
         "identity": { "name": "LocalDNS", "version": "2.0.0.0" },
         "description": "LocalDNS",
         "minimum-os": "win10",
-        "execution-level": "administrator",
+        "execution-level": "as invoker",
         "dpi-awareness": "system",
         "long-path-aware": true,
         "use-common-controls-v6": true

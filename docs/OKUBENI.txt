@@ -3,6 +3,9 @@ LocalDNS
 
 LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (tarayıcı açılmaz).
 Çift tıklayınca Windows yönetici izni sorar ("Evet" de); DNS kuralı eklemek için gerekir.
+"Hayır" dersen LocalDNS NORMAL MODDA açılır: yalnızca Windows proxy ayarı kullanılır,
+tarayıcılar ve Discord uygulaması çalışır. Ayarlar'daki "Tam moda geç" düğmesi izni
+yeniden ister; "Açılışta yönetici izni isteme" açıksa izin hiç sorulmaz.
 Ana sayfadaki büyük yuvarlak güç düğmesine bas.
 Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-Setup-arm64.exe'yi indir; daha hızlı çalışır.
 
@@ -75,7 +78,8 @@ Başlangıç ve uyarılar
 Ayarlar > "Başlangıç ve uyarılar":
   - "Windows açılınca başlat": oturum açınca LocalDNS pencere açmadan sistem
     tepsisinde başlar (Görev Zamanlayıcı'ya "LocalDNS" görevi eklenir, yönetici
-    izni bir daha sorulmaz).
+    izni bir daha sorulmaz). Normal modda görev yerine kullanıcının "Başlangıç"
+    kaydı kullanılır ve LocalDNS normal modda açılır.
   - "Açılınca bağlan": LocalDNS her açıldığında kendiliğinden bağlanır.
   İkisi de VARSAYILAN OLARAK KAPALIDIR; kapalıyken LocalDNS'i elle açıp bağlanırsın.
   - "Bağlantı uyarıları": DNS sunucularına ulaşılamazsa ve bağlantı geri gelirse

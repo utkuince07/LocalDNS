@@ -246,6 +246,15 @@ It is used only to write Windows' DNS rules. No driver is installed and no other
 Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 </details>
 
+<details><summary><b>Can I use it without administrator permission? (Normal mode)</b></summary>
+
+Yes. If you say **No** when Windows asks at start, or turn on Settings › "Don't ask for administrator permission at
+start", LocalDNS runs in **normal mode**: only the Windows proxy setting is used (no permission needed). Browsers and the
+Discord app work; programs that ignore the proxy setting (some games and launchers) need **Full mode**. The **Switch to
+Full mode** button in Settings reopens LocalDNS as administrator. Installing and updating (which write to Program Files)
+still ask for permission in normal mode.
+</details>
+
 <details><summary><b>Does it work outside Turkey?</b></summary>
 
 It is built and tested against Turkish providers, but the same methods help with DNS and SNI blocking elsewhere. If it

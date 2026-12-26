@@ -394,6 +394,7 @@ func pacOnNative() error {
 
 // pacRestore: proxy ayarını LocalDNS'ten önceki hâline getirir.
 func pacRestore() bool {
+	adoptUserPacBackup()
 	b, err := readPacBackup()
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -437,6 +438,13 @@ func pacRestore() bool {
 // sysRestore: DNS yönlendirmesini ve proxy ayarını geri alır. PowerShell ile kurulmuş kurallar (eski sürümler ya da
 // yedek yol) önce yine PowerShell ile kaldırılır: Windows'un DNS istemcisi bu yoldan haberdar edilir.
 func sysRestore() bool {
+	if !isElevated() { // normal mod: yalnızca proxy ayarı kurulmuştu (DNS kuralları yönetici izni ister)
+		ok := pacRestore()
+		if ok {
+			_ = os.Remove(nrptMarkPath())
+		}
+		return ok
+	}
 	ranPS, ok := false, true
 	if legacyRules() {
 		ranPS, ok = true, ps("restore", nil)

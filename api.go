@@ -278,6 +278,17 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		cfgMu.Unlock()
 		saveConfig()
 		applog(tr("[i] Açılışta başlatma: %s", "[i] Start at boot: %s"), onOff(body.Enabled))
+	case "/api/elevate": // Tam moda geç: yönetici izniyle yeniden açılır
+		if err := elevateNow(); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+	case "/api/noadmin": // açılışta yönetici izni isteme (normal mod)
+		cfgMu.Lock()
+		cfg.NoAdmin = body.Enabled
+		cfgMu.Unlock()
+		saveConfig()
+		applog(tr("[i] Açılışta yönetici izni isteme: %s", "[i] Don't ask for administrator permission at start: %s"), onOff(body.Enabled))
 	case "/api/autoconnect":
 		cfgMu.Lock()
 		cfg.AutoConnect = body.Enabled
@@ -495,7 +506,8 @@ func uiPrefs() map[string]any {
 	return map[string]any{"theme": th, "lang": lg, "autoStart": cfg.AutoStart, "autoConnect": cfg.AutoConnect,
 		"notify": !cfg.NoNotify, "dnsAuto": cfg.DNSAuto, "canAutostart": autostartSupported(), "platform": runtime.GOOS,
 		"hotkey": cfg.Hotkey, "hotkeyLabel": hotkeyLabel, "whatsNew": whatsNew, "install": installInfo(),
-		"iconColor": iconColorOr(cfg.IconColor)}
+		"iconColor": iconColorOr(cfg.IconColor), "noAdmin": cfg.NoAdmin, "canElevate": canElevate(),
+		"elevateDeclined": elevateDeclined}
 }
 
 // launchMode: açılışta bağlanılacak mod ("" = bağlanma): -start bayrağı ya da "Açılınca bağlan" ayarı

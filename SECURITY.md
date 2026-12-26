@@ -14,6 +14,13 @@ düzeltme yayımlandığında bildirene teşekkür edilir (isterse).
 
 LocalDNS sürücü kurmaz, başka bir program indirip çalıştırmaz.
 
+**Normal mod (izinsiz):** Program `asInvoker` manifestiyle açılır ve izin gerekince kendisi ister (Windows'un izin
+penceresi). Kullanıcı izin vermezse ya da "Açılışta yönetici izni isteme" açıksa yalnızca kullanıcının kendi proxy
+ayarı (HKCU) değiştirilir; DNS kuralı yazılmaz, 443/80 dinleyicileri açılmaz. Bu modda yedekler
+`%LOCALAPPDATA%\LocalDNS\system` altındadır ve açılışta başlatma kullanıcının "Başlangıç" kaydıyla (HKCU Run) yapılır.
+Yönetici olarak çalışan LocalDNS o klasörden hiçbir program çalıştırmaz; yalnızca normal modda kalmış proxy yedeğini
+(kullanıcının kendi proxy ayarı) okuyup geri yükler.
+
 Yönetici olarak çalıştırılan her şey yalnızca yöneticilerin yazabildiği yerlerden gelir:
 
 | Ne | Nerede | Koruma |

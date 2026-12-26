@@ -114,7 +114,9 @@ type Config struct {
 	AutoConnect bool `json:"autoConnect,omitempty"`
 	// Bağlantı uyarıları (kopma, geri gelme) kapalı mı
 	NoNotify bool `json:"noNotify,omitempty"`
-	Hotkey   bool `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D ile bağlan / kes
+	// Windows: açılışta yönetici izni isteme, normal modda (yalnızca proxy ayarı) çalış
+	NoAdmin bool `json:"noAdmin,omitempty"`
+	Hotkey  bool `json:"hotkey,omitempty"` // Windows: Ctrl+Alt+D ile bağlan / kes
 	// Görünüm: tema (dark | light | system) ve dil (tr | en)
 	Theme string `json:"theme,omitempty"`
 	Lang  string `json:"lang,omitempty"`
@@ -248,6 +250,9 @@ func runHidden(name string, args ...string) {
 }
 
 func hasLeftovers() bool {
+	if userLeftovers() {
+		return true
+	}
 	for _, f := range []string{"dns-backup.json", "pac-backup.json", "nrpt-active", "resolv-backup.json", "macdns-backup.json"} {
 		if _, err := os.Stat(filepath.Join(secureDir(), f)); err == nil {
 			return true

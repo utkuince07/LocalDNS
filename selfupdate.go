@@ -36,6 +36,9 @@ func startUpdate(version string) error {
 	if !r.Newer {
 		return errors.New("Yalnızca daha yeni bir sürüm kurulabilir")
 	}
+	if err := canReplaceSelf(); err != nil {
+		return err
+	}
 	if r.zipURL == "" {
 		return errors.New(tr("Bu sürümde bu sistem için paket yok", "This release has no package for this system"))
 	}

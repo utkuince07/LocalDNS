@@ -160,10 +160,14 @@ func runUninstall() {
 	if !*quietFlag && !askYesNo("LocalDNS bilgisayardan kaldırılsın mı?\n\nDNS ve proxy ayarları geri alınır; ayarlar, istatistikler ve öğrenilen yöntemler silinir.") {
 		return
 	}
+	if elevateSelf("kaldırma", "-quiet") { // soru yukarıda soruldu
+		return
+	}
 	initPaths()
 	killOthers()
 	sysRestore() // bağlıyken kapatıldıysa kalan DNS kuralı ve proxy ayarı
 	_, _ = schtasks("/Delete", "/TN", taskName, "/F")
+	_ = setRunKey(false)
 	_ = os.Remove(startMenuLink())
 	_ = registry.DeleteKey(registry.LOCAL_MACHINE, uninstallKey)
 	_ = os.RemoveAll(secureDir())
@@ -217,6 +221,9 @@ func runSetup() bool {
 	if !*installFlag && !askYesNo("LocalDNS bilgisayara kurulsun mu?\n\nProgram Files klasörüne kopyalanır, Başlat menüsüne eklenir ve Ayarlar > Uygulamalar'dan kaldırılabilir.") {
 		return true
 	}
+	if elevateSelf("kurulum", "-install") { // Program Files'a yazmak yönetici izni ister; soru yeniden sorulmasın
+		return true
+	}
 	initPaths()
 	killOthers() // eski kurulum çalışıyorsa (yeni açılışta kalan ayarlar kendiliğinden temizlenir)
 	if err := installSelf(); err != nil {
@@ -236,6 +243,15 @@ func installFromApp() error {
 	}
 	if isInstalled() {
 		return errors.New(tr("LocalDNS zaten kurulu.", "LocalDNS is already installed."))
+	}
+	if !isElevated() { // Program Files'a yazmak yönetici izni ister: kurulum izin isteyerek ayrı süreçte yapılır
+		if err := runAs(selfExe(), []string{"-install"}); err != nil {
+			if isCancelled(err) {
+				return errors.New(tr("Yönetici izni verilmedi.", "Administrator permission wasn't given."))
+			}
+			return err
+		}
+		return nil // kurulum bu süreci kapatıp kurulu programı açar
 	}
 	if err := installSelf(); err != nil {
 		return err

@@ -9,7 +9,7 @@ VERSION=${APP_VERSION:-dev}   # sürümde etiketten gelir (v2.0.2 -> 2.0.2); uyg
 WINRES_VER=()
 [ "$VERSION" != dev ] && WINRES_VER=(--product-version "$VERSION.0" --file-version "$VERSION.0")
 ARCH=${WIN_ARCH:-amd64}
-go-winres make --arch amd64,arm64 --in winres/winres.json "${WINRES_VER[@]}"   # simge, yönetici manifesti, sürüm bilgisi -> .syso
+go-winres make --arch amd64,arm64 --in winres/winres.json "${WINRES_VER[@]}"   # simge, manifest (asInvoker: izin gerekince program kendisi ister), sürüm bilgisi -> .syso
 # Tauri penceresi (desktop/, CI'da Windows'ta derlenir) uiapp/ altındaysa LocalDNS.exe'ye gömülür;
 # yoksa yerleşik WebView2 penceresi kullanılır.
 TAGS=()

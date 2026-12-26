@@ -55,7 +55,7 @@ func (e *Engine) Start(mode string) {
 	mode = normMode(mode)
 	e.Mode = mode
 	domains := routeDomains()
-	if !e.Admin {
+	if !e.Admin && !isWindows { // Windows'ta izinsiz: normal mod (yalnızca proxy betiği)
 		e.State, e.Msg = "hata", tr("Yönetici izni gerekli. LocalDNS'i sağ tıklayıp \"Yönetici olarak çalıştır\" ile aç.", "Administrator permission is required. Right-click LocalDNS and choose \"Run as administrator\".")
 		if !isWindows {
 			e.Msg = tr("Root izni gerekli. LocalDNS'i \"sudo ./localdns\" ile başlat.", "Root permission is required. Start LocalDNS with \"sudo ./localdns\".")
@@ -90,7 +90,11 @@ func (e *Engine) Start(mode string) {
 		e.mu.Unlock()
 		go historyLoop(ctx)
 		go voicePingLoop(ctx)
-		go healthLoop(ctx, domains, func() bool { return routeOn(domains) })
+		var reroute func() bool
+		if e.Admin {
+			reroute = func() bool { return routeOn(domains) }
+		}
+		go healthLoop(ctx, domains, reroute)
 		trimSoon()
 		applog("[OK] Bağlı: Discord ve engelli siteler (kendiliğinden algılanır) güvenli DNS'ten (%s) çözülüp tünelden açılıyor; engelsiz siteler sağlayıcının yakındaki sunucusundan, olduğu gibi açılıyor.", dnsLabel())
 		if h := browserDoH(); len(h) > 0 {
@@ -121,11 +125,25 @@ func (e *Engine) apply(domains []string) (string, error) {
 	} else {
 		applog("[i] Engel algılama için sağlayıcı DNS'i: %s", strings.Join(isp, ", "))
 	}
-	sni := startSNI() // 443 doluysa tarayıcılar yine proxy'den (PAC) geçer
-	startHTTP80()
+	// normal mod: DNS yönlendirmesi (yönetici izni gerekir) yok, yalnızca proxy betiği; 443/80 dinleyicileri
+	// yalnızca yönlendirilen adlar için gerekir
+	normal := !e.snapshot().Admin
+	sni := false
+	if !normal {
+		sni = startSNI() // 443 doluysa tarayıcılar yine proxy'den (PAC) geçer
+		startHTTP80()
+	}
 	webOn.Store(true)
-	dnsOK := routeOn(domains)
+	dnsOK := !normal && routeOn(domains)
 	pacOK := pacOn()
+	if normal {
+		if !pacOK {
+			return "", errors.New(tr("Tarayıcı proxy ayarı yapılamadı", "The browser proxy couldn't be set"))
+		}
+		applog("[i] Normal mod (yönetici izni yok): yalnızca Windows proxy ayarı kullanılıyor.")
+		return tr("Normal mod: tarayıcılar ve Discord uygulaması Windows'un proxy ayarından çalışır. Tarayıcın açıksa tamamen kapatıp yeniden aç. Proxy ayarını kullanmayan programlar için Tam mod gerekir.",
+			"Normal mode: browsers and the Discord app work through the Windows proxy setting. If your browser is open, close it completely and reopen it. Programs that ignore the proxy setting need Full mode."), nil
+	}
 	if !dnsOK && !pacOK {
 		return "", errors.New(tr("DNS yönlendirmesi ve tarayıcı proxy ayarı kurulamadı", "Couldn't set up the DNS redirect or the browser proxy"))
 	}

@@ -236,6 +236,15 @@ Yönetici izni yalnızca Windows'un DNS kurallarını yazmak için kullanılır.
 çalıştırılmaz. Ayrıntılar ve güvenlik açığı bildirme: [SECURITY.md](SECURITY.md).
 </details>
 
+<details><summary><b>Yönetici izni vermeden kullanabilir miyim? (Normal mod)</b></summary>
+
+Evet. Açılışta Windows izin sorduğunda **Hayır** dersen ya da Ayarlar › "Açılışta yönetici izni isteme"yi açarsan
+LocalDNS **normal modda** çalışır: yalnızca Windows'un proxy ayarı kullanılır (bunun için izin gerekmez). Tarayıcılar ve
+Discord uygulaması çalışır; proxy ayarını kullanmayan programlar (bazı oyunlar ve başlatıcılar) için **Tam mod** gerekir.
+Ayarlar'daki **Tam moda geç** düğmesi LocalDNS'i yönetici izniyle yeniden açar. Normal modda kurulum ve güncelleme
+(Program Files'a yazdığı için) yine izin ister.
+</details>
+
 Burada cevabını bulamadığın bir soru ya da bir fikrin varsa [**soru kaydı aç**](../../issues/new?template=soru.yml); bir şey bozuksa
 [hata kaydı aç](../../issues/new/choose). Hangi sağlayıcıda neyin işe yaradığını paylaşmak başkalarına da yardımcı olur.
 

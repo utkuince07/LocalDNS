@@ -59,15 +59,27 @@ func docSet(i int, status, text string) {
 	docMu.Unlock()
 }
 
-// discordSeen: Discord uygulaması (ya da tarayıcı) Discord adlarını LocalDNS'e sordu mu
+// discordSeen: Discord uygulaması (ya da tarayıcı) Discord adlarını LocalDNS'e sordu mu ya da proxy'den
+// bağlandı mı (Windows normal modunda DNS yönlendirmesi yok, yalnızca proxy)
 func discordSeen() bool {
-	stats.mu.Lock()
-	defer stats.mu.Unlock()
-	for n := range stats.seenDNS {
+	isDiscord := func(n string) bool {
 		for _, d := range discordDomains {
 			if n == d || strings.HasSuffix(n, "."+d) {
 				return true
 			}
+		}
+		return false
+	}
+	stats.mu.Lock()
+	defer stats.mu.Unlock()
+	for n := range stats.seenDNS {
+		if isDiscord(n) {
+			return true
+		}
+	}
+	for n := range stats.seenTun {
+		if isDiscord(n) {
+			return true
 		}
 	}
 	return false

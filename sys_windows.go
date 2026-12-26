@@ -4,6 +4,7 @@ package main
 
 import (
 	"os/exec"
+	"sync"
 	"syscall"
 	"unsafe"
 
@@ -63,7 +64,8 @@ func systemDPI() uint {
 	return uint(d)
 }
 
-func isElevated() bool { return windows.GetCurrentProcessToken().IsElevated() }
+// isElevated: bu süreç yönetici izniyle mi çalışıyor (bir kez sorulur)
+var isElevated = sync.OnceValue(func() bool { return windows.GetCurrentProcessToken().IsElevated() })
 
 // systemDNSServers: çalışan ağ bağdaştırıcılarının DNS sunucuları (IPv4; LocalDNS'in kendisi hariç).
 // Web modunda engel algılamak için sağlayıcının DNS'ine doğrudan sorulur.

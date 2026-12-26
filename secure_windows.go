@@ -21,7 +21,13 @@ const secureSDDL = "O:BAG:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1200a
 
 // secureDir: %ProgramData%\LocalDNS. Ortam değişkeni değil Windows'un bilinen klasör kaydı kullanılır
 // (kullanıcı kendi ProgramData değişkeniyle burayı başka yere yönlendiremesin).
+// Normal modda (yönetici izni olmadan) oraya yazılamaz; kullanıcının kendi klasörü kullanılır
+// (%LOCALAPPDATA%\LocalDNS\system). Yönetici izniyle çalışan LocalDNS oradaki dosyalardan yalnızca proxy yedeğini
+// okur (aynı kullanıcının kendi ayarı; bkz. restoreUserPac).
 func secureDir() string {
+	if !isElevated() {
+		return userSecureDir()
+	}
 	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
 	if err != nil || base == "" {
 		base = `C:\ProgramData`
@@ -45,7 +51,22 @@ func psModulePath() string {
 	return filepath.Join(filepath.Dir(sysExe("powershell")), "Modules")
 }
 
-func programData() string { return filepath.Dir(secureDir()) }
+func programData() string {
+	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	if err != nil || base == "" {
+		base = `C:\ProgramData`
+	}
+	return base
+}
+
+// userSecureDir: normal modun (yönetici izni olmadan) yedek klasörü
+func userSecureDir() string {
+	base := dataDir
+	if base == "" {
+		base = filepath.Join(os.Getenv("LOCALAPPDATA"), "LocalDNS")
+	}
+	return filepath.Join(base, "system")
+}
 
 func enablePrivileges(names ...string) {
 	var tok windows.Token
@@ -67,6 +88,9 @@ func enablePrivileges(names ...string) {
 // lockDir: klasörü (yoksa oluşturur) ve içindeki her şeyi yalnızca yöneticilerin yazabileceği hâle getirir.
 // Klasörü önceden başka biri oluşturmuşsa sahipliği de geri alınır.
 func lockDir(dir string) error {
+	if !isElevated() { // normal mod: kullanıcının kendi klasörü, kilitlenemez ve gerekmez
+		return os.MkdirAll(dir, 0o755)
+	}
 	// Klasörün kendisi ya da üst klasörü bir bağlantıysa (junction/symlink) izlemeden kaldır
 	if isReparse(dir) {
 		if err := removeReparse(dir); err != nil {
@@ -137,4 +161,36 @@ func removeReparse(p string) error {
 		return windows.RemoveDirectory(ptr) // junction/dizin bağlantısı: yalnızca bağlantı kaldırılır
 	}
 	return windows.DeleteFile(ptr)
+}
+
+// userPacBackup: normal modda yazılan proxy yedeği (kullanıcının kendi klasöründe)
+func userPacBackup() string { return filepath.Join(userSecureDir(), "pac-backup.json") }
+
+// adoptUserPacBackup: normal modda bağlıyken kapanıp sonra yönetici izniyle açıldıysa, kalan proxy yedeği oradan
+// alınır. Yedek yalnızca bu kullanıcının kendi proxy ayarını içerir (kullanıcının zaten değiştirebildiği bir ayar).
+func adoptUserPacBackup() {
+	if !isElevated() || userPacBackup() == pacBackupPath() {
+		return
+	}
+	b, err := os.ReadFile(userPacBackup())
+	if err != nil {
+		return
+	}
+	if _, err := os.Stat(pacBackupPath()); os.IsNotExist(err) {
+		if err := os.MkdirAll(secureDir(), 0o755); err != nil {
+			return
+		}
+		if os.WriteFile(pacBackupPath(), b, 0o644) != nil {
+			return
+		}
+	}
+	_ = os.Remove(userPacBackup())
+}
+
+func userLeftovers() bool {
+	if !isElevated() {
+		return false
+	}
+	_, err := os.Stat(userPacBackup())
+	return err == nil
 }

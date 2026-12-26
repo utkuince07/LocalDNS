@@ -31,6 +31,9 @@ func main() {
 		}
 		return
 	}
+	if maybeElevate() { // izinsiz açıldı: bir kez yönetici izni istenir; verilmezse normal modda devam
+		return
+	}
 	if err := boot(isElevated()); err != nil {
 		msgBox("LocalDNS başlatılamadı:\n"+err.Error(), true)
 		os.Exit(1)

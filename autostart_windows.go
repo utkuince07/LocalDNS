@@ -105,11 +105,18 @@ func taskExists() bool {
 	return err == nil
 }
 
-// setAutostart: görevi ekler ya da kaldırır (yönetici izni gerekir)
+// setAutostart: görevi ekler ya da kaldırır. Normal modda (izinsiz) görev yerine kullanıcının "Başlangıç" kaydı.
 func setAutostart(on bool) error {
 	if !eng.snapshot().Admin {
-		return errors.New(tr("Yönetici izni gerekli.", "Administrator permission is required."))
+		if on && taskExists() {
+			return nil // tam mod görevi zaten var (yönetici izniyle açılır)
+		}
+		if !on && taskExists() {
+			return errors.New(tr("Kapatmak için LocalDNS'i yönetici izniyle aç.", "Open LocalDNS as administrator to turn this off."))
+		}
+		return setRunKey(on)
 	}
+	_ = setRunKey(false) // normal moddan kalan kayıt: görev varken iki kez açılmasın
 	if on {
 		return createTask()
 	}
@@ -132,6 +139,15 @@ func syncAutostart() {
 	if !on || !autostartSupported() {
 		return
 	}
+	if !isElevated() {
+		if !taskExists() && !runKeySet() {
+			if err := setRunKey(true); err != nil {
+				applog("[!] Açılışta başlatma kaydı eklenemedi: %v", err)
+			}
+		}
+		return
+	}
+	_ = setRunKey(false)
 	if err := installCopy(); err != nil {
 		applog("[!] Açılışta başlatma: program kopyalanamadı: %v", err)
 	}
