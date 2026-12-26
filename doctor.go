@@ -26,6 +26,10 @@ type docReport struct {
 	// Fix: önerinin tek düğmeyle uygulanabilen hali (connect | dnsauto | relearn | discord); yoksa boş
 	Fix      string `json:"fix,omitempty"`
 	FixLabel string `json:"fixLabel,omitempty"`
+	// browserdoh: düğme tarayıcının ayar sayfasının adresini panoya kopyalar (yönetici olarak çalışan LocalDNS
+	// tarayıcıyı açarsa tarayıcı da yönetici olarak, ayrı bir pencerede açılır); FixNote sonra ne yapılacağını söyler
+	FixURL  string `json:"fixUrl,omitempty"`
+	FixNote string `json:"fixNote,omitempty"`
 }
 
 var (
@@ -97,6 +101,7 @@ func startDoctor(connected, phone bool, update func()) bool {
 
 func runDoctor(connected, phone bool, update func()) {
 	kind, summary, fix := "ok", "", ""
+	var fixURL, fixNote string
 	// advise: en kötü sonucun önerisi kalır; f: önerinin düğmesi (telefonda yok)
 	advise := func(k, s string, f ...string) {
 		rank := map[string]int{"ok": 0, "warn": 1, "bad": 2}
@@ -119,6 +124,10 @@ func runDoctor(connected, phone bool, update func()) {
 		docMu.Lock()
 		docCur.Running, docCur.Done, docCur.Kind, docCur.Summary = false, true, kind, summary
 		docCur.Fix, docCur.FixLabel = fix, fixLabel(fix)
+		docCur.FixURL, docCur.FixNote = "", ""
+		if fix == "browserdoh" {
+			docCur.FixURL, docCur.FixNote = fixURL, fixNote
+		}
 		docMu.Unlock()
 		applog("[i] %s %s", tr("Discord sorun giderme:", "Discord troubleshooter:"), summary)
 		update()
@@ -136,6 +145,24 @@ func runDoctor(connected, phone bool, update func()) {
 	// Uygulamanın sorgularına testin kendi sorgularından önce bakılır
 	docSet(1, "run", "")
 	update()
+	// Tarayıcının kendi güvenli DNS'i açıksa tarayıcı adları LocalDNS'e sormaz: Discord tarayıcıda açılmaz
+	if !phone {
+		for _, h := range browserDoH() {
+			if h.Policy {
+				advise("warn", fmt.Sprintf(tr("%s tarayıcısında güvenli DNS, kuruluş ilkesiyle açık tutuluyor; Discord'u o tarayıcıda açmak yerine Discord uygulamasını ya da başka bir tarayıcıyı kullan.",
+					"%s's secure DNS is forced on by an organisation policy; use the Discord app or another browser instead."), h.Browser))
+				continue
+			}
+			advise("warn", fmt.Sprintf(tr("%s tarayıcısının kendi güvenli DNS ayarı açık: tarayıcı adresleri LocalDNS'e sormuyor, Discord ve engelli siteler tarayıcıda açılmayabilir. Aşağıdaki düğme ayarın sayfasını kopyalar.",
+				"%s's own secure DNS is on: the browser doesn't ask LocalDNS, so Discord and blocked sites may not load in it. The button below copies the settings page."), h.Browser), "browserdoh")
+			if fix == "browserdoh" && fixURL == "" {
+				fixURL = h.Settings
+				fixNote = fmt.Sprintf(tr("Adres kopyalandı: %s\n%s tarayıcısının adres çubuğuna yapıştırıp Enter'a bas, \"Güvenli DNS kullan\" (DNS-over-HTTPS) ayarını kapat, sonra \"Yeniden dene\"ye bas.",
+					"Address copied: %s\nPaste it into %s's address bar and press Enter, turn off \"Use secure DNS\" (DNS-over-HTTPS), then press \"Try again\"."), h.Settings, h.Browser)
+			}
+			break
+		}
+	}
 	if discordSeen() {
 		docSet(1, "ok", tr("Evet, Discord'un adresleri LocalDNS'ten soruluyor.", "Yes, Discord's addresses are resolved through LocalDNS."))
 	} else if phone {
@@ -238,6 +265,8 @@ func fixLabel(fix string) string {
 		return tr("Yöntemleri baştan dene", "Try all methods again")
 	case "discord":
 		return tr("Discord'u yeniden başlat", "Restart Discord")
+	case "browserdoh":
+		return tr("Ayar sayfasının adresini kopyala", "Copy the settings address")
 	}
 	return ""
 }
@@ -252,6 +281,7 @@ func applyDoctorFix(fix string) error {
 		return fmt.Errorf("%s", tr("Bu düzeltme şu an önerilmiyor.", "This fix isn't suggested right now."))
 	}
 	switch fix {
+	case "browserdoh": // arayüz adresi kopyalar; motorun yapacağı bir şey yok
 	case "connect":
 		s := eng.snapshot()
 		if s.State == "açık" {

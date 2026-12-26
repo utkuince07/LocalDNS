@@ -1224,9 +1224,12 @@ function docPaint(r){
   const s=$('docs');s.hidden=!r.done;if(r.done){s.className='dsum '+(r.kind||'');s.textContent=r.summary||'';}
   $('docr').disabled=!!r.running;
   // Öneri tek düğmeyle uygulanabiliyorsa (bağlan, Discord'u yeniden başlat, DNS sunucusu seç, yöntemleri baştan dene)
-  const f=$('docf');f.hidden=!(r.done&&r.fix);$('docx').classList.toggle('pri',f.hidden);if(!f.hidden){f.dataset.fix=r.fix;f.textContent=r.fixLabel||T('Düzelt');f.disabled=false;}
+  const f=$('docf');f.hidden=!(r.done&&r.fix);$('docx').classList.toggle('pri',f.hidden);$('docr').classList.remove('pri');$('docs').style.whiteSpace='';if(!f.hidden){f.dataset.fix=r.fix;f.dataset.url=r.fixUrl||'';f.dataset.note=r.fixNote||'';f.textContent=r.fixLabel||T('Düzelt');f.disabled=false;}
 }
-$('docf').onclick=async()=>{const f=$('docf');f.disabled=true;f.textContent=T('Uygulanıyor…');
+$('docf').onclick=async()=>{const f=$('docf');
+  if(f.dataset.fix==='browserdoh'){const u=f.dataset.url||'';try{await navigator.clipboard.writeText(u);}catch(e){}
+    const s=$('docs');s.hidden=false;s.className='dsum warn';s.style.whiteSpace='pre-line';s.textContent=f.dataset.note||u;f.hidden=true;$('docr').classList.add('pri');return;}
+  f.disabled=true;f.textContent=T('Uygulanıyor…');
   const r=await post('/api/doctor/fix',{fix:f.dataset.fix});
   if(r&&r.error){const s=$('docs');s.hidden=false;s.className='dsum bad';s.textContent=r.error;f.hidden=true;return;}
   docStart();};
