@@ -226,9 +226,8 @@ body.st-on .power{background:radial-gradient(120% 75% at 50% 0%,color-mix(in srg
 /* Windows 11: pencere arka planı Mica (masaüstü rengi hafifçe görünür) */
 html.mica{background:color-mix(in srgb,var(--bg) 42%,transparent)}
 html.mica.mis{background:color-mix(in srgb,var(--bg) 86%,transparent)}
-/* Koyu modda zemin daha koyu: Windows Mica'yı açık renkte çizse bile arayüz soluk/gri görünmesin */
-html.mica[data-theme=dark]{background:color-mix(in srgb,var(--bg) 78%,transparent)}
-html.mica.mis[data-theme=dark]{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+/* Koyu modda zemin saydamsız: Windows Mica'yı bazı bilgisayarlarda açık renkte çiziyor, arayüz gri görünüyordu */
+html.mica[data-theme=dark],html.mica.mis[data-theme=dark]{background:var(--bg)}
 html.mica[data-theme=dark]{--card:#1d2127b8;--card2:#262b33cc;--line:#ffffff14}
 html.mica[data-theme=light]{--card:#ffffffb8;--card2:#eef1f5d9;--line:#0000001a}
 /* Küçük dokunuşlar */
