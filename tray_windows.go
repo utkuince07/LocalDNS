@@ -95,6 +95,8 @@ type tray struct {
 	tip        string
 	hinted     bool
 	removed    bool
+	// Tauri penceresiyle: simge motorun görünmez penceresinde; aç / çıkış pencere programını yönetir
+	onShow, onQuit func()
 }
 
 var theTray *tray
@@ -160,13 +162,39 @@ func (t *tray) remove() {
 	}
 }
 
+// setIcon: simge rengi değişince
+func (t *tray) setIcon(h uintptr) {
+	if h == 0 {
+		return
+	}
+	t.mu.Lock()
+	t.icon = h
+	removed := t.removed
+	t.mu.Unlock()
+	if removed {
+		return
+	}
+	d := t.data()
+	d.UFlags = nifIcon
+	d.HIcon = h
+	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(d)))
+}
+
 func (t *tray) show() {
+	if t.onShow != nil {
+		t.onShow()
+		return
+	}
 	pShowWindow.Call(t.hwnd, swShow)
 	pShowWindow.Call(t.hwnd, swRestore)
 	pSetForeground.Call(t.hwnd)
 }
 
 func (t *tray) quit() {
+	if t.onQuit != nil {
+		t.onQuit()
+		return
+	}
 	t.remove()
 	pPostQuitMessage.Call(0) // w.Run döner; main'deki defer ayarları geri alır
 }
@@ -201,12 +229,12 @@ func (t *tray) menu() {
 		return
 	}
 	defer pDestroyMenu.Call(m)
-	appendMenu(m, mfString, cmdOpen, "LocalDNS'i aç")
+	appendMenu(m, mfString, cmdOpen, tr("LocalDNS'i aç", "Open LocalDNS"))
 	pSetMenuDefaultItem.Call(m, cmdOpen, 0)
 	busy := s.State == "başlıyor" || s.State == "duruyor"
 	label := tr("Bağlan", "Connect")
 	if s.State == "açık" {
-		label = "Bağlantıyı kes"
+		label = tr("Bağlantıyı kes", "Disconnect")
 	}
 	var fl uintptr = mfString
 	if busy {

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 )
 
 type docStep struct {
@@ -22,6 +23,9 @@ type docReport struct {
 	Kind    string    `json:"kind,omitempty"` // ok | warn | bad
 	Summary string    `json:"summary,omitempty"`
 	Steps   []docStep `json:"steps"`
+	// Fix: önerinin tek düğmeyle uygulanabilen hali (connect | dnsauto | relearn | discord); yoksa boş
+	Fix      string `json:"fix,omitempty"`
+	FixLabel string `json:"fixLabel,omitempty"`
 }
 
 var (
@@ -92,11 +96,15 @@ func startDoctor(connected, phone bool, update func()) bool {
 }
 
 func runDoctor(connected, phone bool, update func()) {
-	kind, summary := "ok", ""
-	advise := func(k, s string) { // en kötü sonucun önerisi kalır
+	kind, summary, fix := "ok", "", ""
+	// advise: en kötü sonucun önerisi kalır; f: önerinin düğmesi (telefonda yok)
+	advise := func(k, s string, f ...string) {
 		rank := map[string]int{"ok": 0, "warn": 1, "bad": 2}
 		if rank[k] > rank[kind] || summary == "" && k != "ok" {
-			kind, summary = k, s
+			kind, summary, fix = k, s, ""
+			if len(f) > 0 && !phone {
+				fix = f[0]
+			}
 		}
 	}
 	finish := func() {
@@ -110,6 +118,7 @@ func runDoctor(connected, phone bool, update func()) {
 		}
 		docMu.Lock()
 		docCur.Running, docCur.Done, docCur.Kind, docCur.Summary = false, true, kind, summary
+		docCur.Fix, docCur.FixLabel = fix, fixLabel(fix)
 		docMu.Unlock()
 		applog("[i] %s %s", tr("Discord sorun giderme:", "Discord troubleshooter:"), summary)
 		update()
@@ -119,7 +128,7 @@ func runDoctor(connected, phone bool, update func()) {
 		for i := 1; i < len(docHosts)+3; i++ {
 			docSet(i, "info", tr("Bağlanınca denenir.", "Checked once connected."))
 		}
-		advise("bad", tr("LocalDNS bağlı değil. Önce güç düğmesine basıp bağlan, sonra yeniden dene.", "LocalDNS is not connected. Press the power button to connect, then try again."))
+		advise("bad", tr("LocalDNS bağlı değil. Bağlanıp yeniden denemek için aşağıdaki düğmeye bas.", "LocalDNS is not connected. Press the button below to connect and check again."), "connect")
 		finish()
 		return
 	}
@@ -133,6 +142,10 @@ func runDoctor(connected, phone bool, update func()) {
 		docSet(1, "warn", tr("Henüz sorulmadı.", "Not yet."))
 		advise("warn", tr("Discord, LocalDNS bağlandıktan sonra hiç açılmamış ya da telefonun \"Özel DNS\" ayarı açık. Ayarlar › Ağ › Özel DNS'i \"Kapalı\" yap, Discord'u son kullanılanlardan kapatıp yeniden aç.",
 			"Discord hasn't been opened since LocalDNS connected, or the phone's \"Private DNS\" is on. Set Settings › Network › Private DNS to \"Off\", then swipe Discord away and open it again."))
+	} else if canRestartDiscord() {
+		docSet(1, "warn", tr("Henüz sorulmadı.", "Not yet."))
+		advise("warn", tr("Discord, LocalDNS bağlandıktan sonra yeniden açılmamış. Aşağıdaki düğme Discord'u kapatıp yeniden açar.",
+			"Discord hasn't been restarted since LocalDNS connected. The button below closes Discord and opens it again."), "discord")
 	} else {
 		docSet(1, "warn", tr("Henüz sorulmadı.", "Not yet."))
 		advise("warn", tr("Discord, LocalDNS bağlandıktan sonra yeniden açılmamış. Discord'u tepsideki simgesinden \"Çık\" diyerek tamamen kapat ve yeniden aç.",
@@ -150,14 +163,19 @@ func runDoctor(connected, phone bool, update func()) {
 		docSet(si, st, txt)
 		switch {
 		case r.Error != "" || r.Kind == "nodns":
-			advise("bad", tr("Güvenli DNS sunucusuna ulaşılamıyor. Ayarlar › DNS sunucusu'ndan başka bir sunucu seç (ya da Otomatik seç'i aç) ve yeniden dene.",
-				"The secure DNS server can't be reached. Pick another server in Settings › DNS server (or turn on Auto-select) and try again."))
+			if dnsAutoOn() {
+				advise("bad", tr("Güvenli DNS sunucusuna ulaşılamıyor. Ayarlar › DNS sunucusu'ndan elle başka bir sunucu seç ve yeniden dene.",
+					"The secure DNS server can't be reached. Pick another server by hand in Settings › DNS server and try again."))
+			} else {
+				advise("bad", tr("Güvenli DNS sunucusuna ulaşılamıyor. Aşağıdaki düğme en hızlı çalışan sunucuyu kendisi seçer.",
+					"The secure DNS server can't be reached. The button below picks the fastest working server for you."), "dnsauto")
+			}
 		case r.Kind == "ip":
 			advise("bad", tr("Discord'un adresine hiç ulaşılamıyor: sağlayıcı IP adresini engelliyor ya da Discord'da kesinti var. Bu engeli LocalDNS aşamaz; Wi‑Fi ile mobil veri arasında geçip yeniden dene.",
 				"Discord's address can't be reached at all: the provider blocks the IP or Discord has an outage. LocalDNS can't bypass this; switch between Wi‑Fi and mobile data and try again."))
 		case r.Kind == "dpi":
-			advise("bad", tr("Sağlayıcının filtresi LocalDNS'in yöntemlerini bu bağlantıda tanıyor. Wi‑Fi ile mobil veri arasında geçip yeniden dene; olmazsa Loglar › Sorun raporu › GitHub'da bildir.",
-				"The provider's filter recognises LocalDNS's methods on this connection. Switch between Wi‑Fi and mobile data and try again; if it still fails, use Logs › Problem report › Report on GitHub."))
+			advise("bad", tr("Sağlayıcının filtresi LocalDNS'in yöntemlerini bu bağlantıda tanıyor. Aşağıdaki düğme öğrenilen yöntemleri silip hepsini baştan dener; olmazsa Wi‑Fi ile mobil veri arasında geçip yeniden dene ya da Loglar › Sorun raporu › GitHub'da bildir.",
+				"The provider's filter recognises LocalDNS's methods on this connection. The button below forgets the learned methods and tries them all again; if that fails, switch between Wi‑Fi and mobile data or use Logs › Problem report › Report on GitHub."), "relearn")
 		}
 		update()
 	}
@@ -207,4 +225,65 @@ func docVerdict(r siteReport) (string, string) {
 		return "bad", tr("Güvenli DNS bu adı çözemedi.", "Secure DNS couldn't resolve it.")
 	}
 	return "info", r.Verdict
+}
+
+// fixLabel: düzeltme düğmesinin yazısı
+func fixLabel(fix string) string {
+	switch fix {
+	case "connect":
+		return tr("Bağlan ve yeniden dene", "Connect and check again")
+	case "dnsauto":
+		return tr("En hızlı DNS sunucusunu seç", "Pick the fastest DNS server")
+	case "relearn":
+		return tr("Yöntemleri baştan dene", "Try all methods again")
+	case "discord":
+		return tr("Discord'u yeniden başlat", "Restart Discord")
+	}
+	return ""
+}
+
+// applyDoctorFix: sihirbazın önerdiği düzeltmeyi uygular (bitince arayüz sihirbazı yeniden çalıştırır).
+// Yalnızca son raporun önerdiği düzeltme kabul edilir.
+func applyDoctorFix(fix string) error {
+	docMu.Lock()
+	want := docCur.Fix
+	docMu.Unlock()
+	if fix == "" || fix != want {
+		return fmt.Errorf("%s", tr("Bu düzeltme şu an önerilmiyor.", "This fix isn't suggested right now."))
+	}
+	switch fix {
+	case "connect":
+		s := eng.snapshot()
+		if s.State == "açık" {
+			return nil
+		}
+		mode := s.Mode
+		if !validMode(mode) {
+			mode = "web"
+		}
+		eng.Start(mode)
+		for i := 0; i < 60 && eng.snapshot().State == "başlıyor"; i++ {
+			time.Sleep(250 * time.Millisecond)
+		}
+		if eng.snapshot().State != "açık" {
+			return fmt.Errorf("%s", tr("Bağlanılamadı; Loglar sekmesine bak.", "Couldn't connect; see the Logs tab."))
+		}
+	case "dnsauto":
+		cfgMu.Lock()
+		cfg.DNSAuto = true
+		cfgMu.Unlock()
+		saveConfig()
+		applog("%s", tr("[i] Sorun giderici: DNS sunucusu otomatik seçilecek.", "[i] Troubleshooter: DNS server will be picked automatically."))
+		autoPickDNS()
+	case "relearn":
+		forgetLearned()
+		applog("%s", tr("[i] Sorun giderici: öğrenilen yöntemler silindi, siteler yöntemleri baştan deneyecek.", "[i] Troubleshooter: learned methods cleared; sites will try every method again."))
+	case "discord":
+		if err := restartDiscord(); err != nil {
+			return err
+		}
+		applog("%s", tr("[i] Sorun giderici: Discord yeniden başlatıldı.", "[i] Troubleshooter: Discord was restarted."))
+		time.Sleep(6 * time.Second) // Discord açılıp adreslerini sorsun
+	}
+	return nil
 }

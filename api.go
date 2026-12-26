@@ -86,7 +86,11 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case "/api/show": // ikinci kez açılan LocalDNS: pencere öne gelsin (Tauri penceresi durumu izler)
 		if r.Method == "POST" && r.Header.Get("x-localdns") == "1" {
-			showReq.Add(1)
+			if showFn != nil {
+				showFn() // Windows: pencere kapalıysa yeniden açılır
+			} else {
+				showReq.Add(1)
+			}
 			js(map[string]bool{"ok": true})
 			return
 		}
@@ -193,6 +197,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		Servers []string `json:"servers"`
 		Custom  string   `json:"custom"`
 		Host    string   `json:"host"`
+		Fix     string   `json:"fix"`
 		Level   string   `json:"level"`
 		Allow   []string `json:"allow"`
 	}
@@ -343,6 +348,13 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 	case "/api/doctor":
 		js(doctorView())
 		return
+	case "/api/doctor/fix":
+		if err := applyDoctorFix(body.Fix); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		js(map[string]bool{"ok": true})
+		return
 	case "/api/sitetest":
 		h, err := normalizeHost(body.Host)
 		if err != nil {
@@ -393,6 +405,9 @@ func startAPI() error {
 
 // Pencereyi öne getirme istekleri (sayaç)
 var showReq atomic.Int64
+
+// showFn: pencereyi açar ya da öne getirir (Windows'ta pencere programı kapalıysa başlatır); nil: yalnızca sayaç
+var showFn func()
 
 // requestShow: çalışan LocalDNS'ten penceresini göstermesini ister
 func requestShow() bool {
