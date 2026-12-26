@@ -14,6 +14,7 @@ use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::webview::PageLoadEvent;
 use tauri::window::Color;
+use tauri::Theme;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
@@ -258,8 +259,19 @@ struct Tray {
     icon: TrayIcon<tauri::Wry>,
 }
 
+/// Uygulamanın teması pencereye de verilir: Windows 11'in Mica zemini ve başlık çubuğu pencerenin temasına göre
+/// renklenir. Verilmezse Windows açık temadayken koyu arayüzün arkası açık gri görünür.
+fn window_theme(t: &str) -> Option<Theme> {
+    match t {
+        "light" => Some(Theme::Light),
+        "dark" => Some(Theme::Dark),
+        _ => None, // sisteme göre
+    }
+}
+
 fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serde_json::Value) {
     let mut last_icon = String::from("blue");
+    let mut last_theme = first["prefs"]["theme"].as_str().unwrap_or("dark").to_string();
     let mut fails = 0;
     let mut last_en: Option<bool> = None;
     let mut last_show: Option<u64> = None;
@@ -313,6 +325,13 @@ fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serd
                 }
             }
             last_icon = icon;
+        }
+        let theme = s["prefs"]["theme"].as_str().unwrap_or("dark");
+        if theme != last_theme {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_theme(window_theme(theme));
+            }
+            last_theme = theme.to_string();
         }
         let req = s["showReq"].as_u64().unwrap_or(0);
         if last_show.is_some_and(|l| l != req) {
@@ -371,6 +390,7 @@ fn main() {
             #[allow(unused_mut)]
             let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("LocalDNS")
+                .theme(window_theme(first["prefs"]["theme"].as_str().unwrap_or("dark")))
                 .inner_size(380.0, 720.0)
                 .resizable(false)
                 .maximizable(false)

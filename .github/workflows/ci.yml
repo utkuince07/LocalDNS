@@ -64,7 +64,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p uiapp && cp desktop/target/release/LocalDNS-UI.exe uiapp/
-          APP_VERSION=0.0.0 ./build.sh
+          # Deneme dosyası bir sonraki sürüm numarasıyla: "yeni sürüm var" uyarısı çıkmasın
+          APP_VERSION=2.0.46 ./build.sh
       - name: Bellek ölçümü (arka planda, bağlı)
         shell: pwsh
         timeout-minutes: 5
