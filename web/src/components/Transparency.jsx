@@ -1,6 +1,6 @@
 import Eyebrow from './Eyebrow.jsx';
 import Icon from './Icons.jsx';
-import { TRANSPARENCY } from '../data.js';
+import { STACK, TRANSPARENCY } from '../data.js';
 import { t as tr } from '../i18n.js';
 
 // LocalDNS neyi görür, nereye bağlanır: uygulamanın internete çıktığı her yer, tek tabloda
@@ -39,6 +39,15 @@ export default function Transparency() {
             <ul className="tpok">{t.local.map((n) => <li key={n}><Icon name="check" size={16} />{n}</li>)}</ul>
             <p className="tpnote">{tr("Hepsi LocalDNS'in kendi klasöründe durur. İstatistikleri İstatistik sekmesinden sıfırlayabilir, klasörü silip hepsini kaldırabilirsin.", "All of it lives in LocalDNS's own folder. Reset statistics from the Statistics tab, or delete the folder to remove everything.")}</p>
           </div>
+        </div>
+        <div className="card tpstack">
+          <h3>{tr('Neyle yapıldı', 'What it is built with')}</h3>
+          <dl>
+            {STACK.map((x) => (
+              <div key={x.tech}><dt>{x.part}</dt><dd><b>{x.tech}</b><span>{x.note}</span></dd></div>
+            ))}
+          </dl>
+          <p className="tpnote">{tr("Windows'ta arka planda yaklaşık 55–60 MB bellek kullanır (motor tek başına 7–12 MB). Bu ölçüm her değişiklikte GitHub'da gerçek bir Windows makinesinde yapılır.", 'On Windows it uses about 55–60 MB of memory in the background (the engine alone 7–12 MB). This is measured on a real Windows machine on GitHub after every change.')}</p>
         </div>
         <p className="tpnote">{t.site}</p>
       </div>

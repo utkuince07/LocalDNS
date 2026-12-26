@@ -156,6 +156,19 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
   <sub>Web sitesi: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Simgeli üst çubuk (bölümler arasında kayan işaret), canlı uygulama demosu, adım adım paket animasyonu, site içi arama (Ctrl+K) ve indirmeler. Telefona uyumlu, Türkçe / English, açık ve koyu tema.</sub>
 </p>
 
+**Neyle yapıldı**
+
+| Parça | Dil / araç |
+|---|---|
+| Motor (DNS, engel aşma) | Go; her cihazda aynı kod |
+| Windows penceresi ve tepsi | Rust + [Tauri](https://tauri.app); arayüzü Windows'un WebView2'si çizer |
+| Arayüz | HTML, CSS, JavaScript (`ui.html`; Linux ve macOS'ta tarayıcıda) |
+| Android | Java + aynı Go motoru ([gVisor](https://gvisor.dev) ağ yığını) |
+| Web sitesi | React + Vite |
+
+Windows'ta arka planda yaklaşık 55–60 MB bellek kullanır (motor tek başına 7–12 MB); bu ölçüm her değişiklikte
+GitHub'da gerçek bir Windows makinesinde yapılır.
+
 <details><summary><b>Teknik ayrıntılar</b></summary>
 
 - **Windows:** tek bir NRPT kuralı (`.`) bütün DNS sorgularını LocalDNS'e verir. Discord adresleri yerel bir 443
@@ -242,7 +255,6 @@ go test -tags e2e -run E2E -v .   # Windows, yönetici: gerçek bağlan / kes de
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emülatörü (adb): bağlan / kes denemesi
 cd web && npm ci && npm run dev   # tanıtım sitesi
 cd web && npm run lint && npm test   # site: ESLint + Stylelint denetimi, birim testleri (Vitest)
-cd rust && cargo test && cargo run -- --test   # yeni sürüm (yalnızca Rust): sistem ayarına dokunmadan dene
 ```
 
 | Yol | İçerik |

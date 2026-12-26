@@ -166,6 +166,19 @@ Discord / browser ──► LocalDNS (on your device)
   <sub>Website: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Icon top bar (a marker slides between sections), live app demo, step-by-step packet animation, site search (Ctrl+K) and downloads. Phone friendly, Türkçe / English, light and dark theme.</sub>
 </p>
 
+**What it is built with**
+
+| Part | Language / tool |
+|---|---|
+| Engine (DNS, unblocking) | Go; the same code on every device |
+| Windows window and tray | Rust + [Tauri](https://tauri.app); the interface is drawn by Windows' WebView2 |
+| Interface | HTML, CSS, JavaScript (`ui.html`; in the browser on Linux and macOS) |
+| Android | Java + the same Go engine ([gVisor](https://gvisor.dev) network stack) |
+| Website | React + Vite |
+
+On Windows it uses about 55–60 MB of memory in the background (the engine alone 7–12 MB); this is measured on a real
+Windows machine on GitHub after every change.
+
 <details><summary><b>Technical details</b></summary>
 
 - **Windows:** a single NRPT rule (`.`) sends every DNS query to LocalDNS. Discord addresses reach a local listener on
@@ -258,7 +271,6 @@ go test -tags e2e -run E2E -v .   # Windows, as administrator: real connect / di
 E2E_X86=1 android/build.sh && android/e2e.sh LocalDNS.apk   # Android emulator (adb): connect / disconnect test
 cd web && npm ci && npm run dev   # website
 cd web && npm run lint && npm test   # website: ESLint + Stylelint checks, unit tests (Vitest)
-cd rust && cargo test && cargo run -- --test   # new Rust-only version: try it without touching system settings
 ```
 
 | Path | Contents |

@@ -92,3 +92,14 @@
 .totop:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 [data-theme="light"] .totop{background:rgb(255 255 255 / 92%);box-shadow:0 10px 30px -12px rgb(15 30 60 / 35%)}
 @media(prefers-reduced-motion:reduce){.totop{transition:opacity .2s}}
+
+/* Şeffaflık: Neyle yapıldı */
+.tpstack{margin-top:14px}
+.tpstack h3{margin:0 0 10px;font-size:17px}
+.tpstack dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0}
+.tpstack dl>div{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.tpstack dt{font-size:13px;color:var(--mut)}
+.tpstack dd{margin:4px 0 0;display:flex;flex-direction:column;gap:2px}
+.tpstack dd b{font-size:16px}
+.tpstack dd span{font-size:13px;color:var(--mut)}
+@media (width <=600px){.tpstack dl{grid-template-columns:repeat(2,minmax(0,1fr))}.tpstack dl>div{padding:10px 12px}}

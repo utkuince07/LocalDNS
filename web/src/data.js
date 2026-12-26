@@ -148,6 +148,15 @@ export const TRANSPARENCY = {
   site: t('Bu site Vercel\'de barınır: çerez, takip aracı ve reklam yok; yazı tipleri de siteyle birlikte gelir.', "This site is hosted on Vercel: no cookies, trackers or ads; fonts are served with the site."),
 };
 
+// Neyle yapıldı: her parçanın dili / aracı (Şeffaflık bölümünde)
+export const STACK = [
+  { part: t('Motor (DNS, engel aşma)', 'Engine (DNS, unblocking)'), tech: 'Go', note: t('Her cihazda aynı kod', 'Same code on every device') },
+  { part: t('Windows penceresi ve tepsi', 'Windows window and tray'), tech: 'Rust + Tauri', note: t("Arayüzü Windows'un WebView2'si çizer", "Drawn by Windows' WebView2") },
+  { part: t('Arayüz', 'Interface'), tech: 'HTML, CSS, JavaScript', note: t("Windows, Linux ve macOS'ta aynı", 'Same on Windows, Linux and macOS') },
+  { part: 'Android', tech: t('Java + Go motoru', 'Java + the Go engine'), note: t('Ağ yığını: gVisor', 'Network stack: gVisor') },
+  { part: t('Bu site', 'This site'), tech: 'React + Vite', note: t("Vercel'de", 'On Vercel') },
+];
+
 export const LINUX_INSTALL = [
   { title: t('Kur', "Install"), text: t('Terminal\'e aşağıdaki komutu yapıştır: en son sürümü indirir, sağlam olduğunu kontrol eder ve kurar. Ya da tek dosyayı (LocalDNS-linux.run) indirip klasöründe sudo sh LocalDNS-linux.run yaz: her dağıtımda ve işlemcide (x86_64, ARM) çalışır.', "Paste the command below into a terminal: it downloads the latest version, checks it and installs it. Or download the single file (LocalDNS-linux.run) and type sudo sh LocalDNS-linux.run in its folder: it works on every distribution and CPU (x86_64, ARM).") },
   { title: t('Başlat', "Start"), text: t('sudo localdns yaz; uygulama tarayıcıda açılır. Kapattıysan yeniden açmak için yine sudo localdns.', "Type sudo localdns; the app opens in your browser. To reopen it later, type sudo localdns again.") },

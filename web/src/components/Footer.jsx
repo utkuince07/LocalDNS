@@ -13,7 +13,7 @@ export default function Footer({ base = '' }) {
         {APP.issue && <a href={APP.issue}>{t('Sorun bildir', 'Report a problem')}</a>}
         <a href="yenilikler.html">{t('Yenilikler', "What's new")}</a>
         <a href="gizlilik.html">{t('Gizlilik', 'Privacy')}</a>
-        <span>{t('Pencere için', 'Window by')} <a href="https://tauri.app">Tauri</a>{t(' kullanır.', '.')}</span>
+        <span>{t('Motor Go, pencere Rust + ', 'Engine in Go, window in Rust + ')}<a href="https://tauri.app">Tauri</a>{t(' ile yazıldı.', '.')}</span>
       </div>
     </footer>
   );
