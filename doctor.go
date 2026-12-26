@@ -156,9 +156,7 @@ func runDoctor(connected, phone bool, update func()) {
 			advise("warn", fmt.Sprintf(tr("%s tarayıcısının kendi güvenli DNS ayarı açık: tarayıcı adresleri LocalDNS'e sormuyor, Discord ve engelli siteler tarayıcıda açılmayabilir. Aşağıdaki düğme ayarın sayfasını kopyalar.",
 				"%s's own secure DNS is on: the browser doesn't ask LocalDNS, so Discord and blocked sites may not load in it. The button below copies the settings page."), h.Browser), "browserdoh")
 			if fix == "browserdoh" && fixURL == "" {
-				fixURL = h.Settings
-				fixNote = fmt.Sprintf(tr("Adres kopyalandı: %s\n%s tarayıcısının adres çubuğuna yapıştırıp Enter'a bas, \"Güvenli DNS kullan\" (DNS-over-HTTPS) ayarını kapat, sonra \"Yeniden dene\"ye bas.",
-					"Address copied: %s\nPaste it into %s's address bar and press Enter, turn off \"Use secure DNS\" (DNS-over-HTTPS), then press \"Try again\"."), h.Settings, h.Browser)
+				fixURL, fixNote = dohFixNote(h, tr("Yeniden dene", "Try again"))
 			}
 			break
 		}
@@ -254,6 +252,22 @@ func docVerdict(r siteReport) (string, string) {
 	return "info", r.Verdict
 }
 
+// browserDoHUser: güvenli DNS'i açık ve kullanıcının kapatabileceği ilk tarayıcı
+func browserDoHUser() (dohHit, bool) {
+	for _, h := range browserDoH() {
+		if !h.Policy {
+			return h, true
+		}
+	}
+	return dohHit{}, false
+}
+
+// dohFixNote: "browserdoh" düğmesinin kopyalayacağı adres ve sonra ne yapılacağı; again: yeniden deneme düğmesinin adı
+func dohFixNote(h dohHit, again string) (url, note string) {
+	return h.Settings, fmt.Sprintf(tr("Adres kopyalandı: %s\n%s tarayıcısının adres çubuğuna yapıştırıp Enter'a bas, \"Güvenli DNS kullan\" (DNS-over-HTTPS) ayarını kapat, sonra \"%s\" düğmesine bas.",
+		"Address copied: %s\nPaste it into %s's address bar and press Enter, turn off \"Use secure DNS\" (DNS-over-HTTPS), then press \"%s\"."), h.Settings, h.Browser, again)
+}
+
 // fixLabel: düzeltme düğmesinin yazısı
 func fixLabel(fix string) string {
 	switch fix {
@@ -280,6 +294,11 @@ func applyDoctorFix(fix string) error {
 	if fix == "" || fix != want {
 		return fmt.Errorf("%s", tr("Bu düzeltme şu an önerilmiyor.", "This fix isn't suggested right now."))
 	}
+	return applyFix(fix)
+}
+
+// applyFix: tek düğmeyle uygulanan düzeltme (sorun giderici ve site testi ortak kullanır)
+func applyFix(fix string) error {
 	switch fix {
 	case "browserdoh": // arayüz adresi kopyalar; motorun yapacağı bir şey yok
 	case "connect":

@@ -375,11 +375,14 @@ func pacOnNative() error {
 		}
 	}
 	url := pacURL(time.Now().Unix()) // her seferinde farklı adres: tarayıcı betiği önbellekten almaz
+	// Eski sürümlerin bıraktığı AutoConfigURL değeri YAZMADAN ÖNCE silinir. Yeni Windows'lar yazılan betik adresini
+	// bu değere de kopyalar; sonradan silmek yeni ayarın "betik kullan" bayrağını da kaldırıyordu ("Tarayıcı proxy
+	// ayarı yapılamadı" uyarısının nedeni buydu).
+	removeLegacyPac()
 	// 1 = doğrudan, 4 = betik kullan. "Otomatik algıla" (8) geçici kapatılır: önce onu denemek tarayıcıyı yavaşlatır.
 	if !pacSet(flagDirect|flagAutoProxyURL, url) {
 		return errors.New("proxy ayarı yazılamadı")
 	}
-	removeLegacyPac()
 	if !pacHolds(url) {
 		f, cur, _ := pacGet()
 		applog("[!] Windows proxy ayarını geri okuyunca betik görünmüyor (bayraklar=%d, adres=%q)", f, cur)

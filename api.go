@@ -362,7 +362,16 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer siteTestMu.Unlock()
-		js(siteTest(h))
+		r := siteTest(h)
+		siteFix(&r)
+		js(r)
+		return
+	case "/api/sitetest/fix":
+		if err := applySiteFix(body.Fix); err != nil {
+			js(map[string]string{"error": err.Error()})
+			return
+		}
+		js(map[string]bool{"ok": true})
 		return
 	case "/api/install":
 		if err := installFromApp(); err != nil {

@@ -118,9 +118,8 @@ func TestE2EConnectDisconnect(t *testing.T) {
 		t.Error("Windows DNS soruları LocalDNS'e gelmiyor (NRPT doğrulanamadı)")
 	}
 	if f, u, ok := pacGet(); !ok || f&flagAutoProxyURL == 0 || !isOurPac(u) {
-		// Bazı Windows'lar (CI'daki servis oturumu gibi) betik bayrağını kabul etmez. O zaman LocalDNS proxy'yi
-		// kurulmuş saymamalı ve arayüz bunu söylemeli; DNS yönlendirmesi tarayıcılar için yine çalışır.
-		t.Logf("Windows proxy betiği bayrağını kabul etmedi (bayrak=%d adres=%q)", f, u)
+		// Eskiden eski AutoConfigURL değeri ayardan sonra silindiği için bayrak düşüyordu; artık tutmalı
+		t.Errorf("Windows proxy betiği bayrağını kabul etmedi (bayrak=%d adres=%q)", f, u)
 		pacDiag(t)
 		if s.Msg == "" || !strings.Contains(s.Msg, "proxy") {
 			t.Errorf("proxy kurulamadığı hâlde kullanıcıya söylenmedi: %q", s.Msg)

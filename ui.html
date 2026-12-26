@@ -1011,7 +1011,18 @@ $('stf').onsubmit=async e=>{e.preventDefault();const h=$('sth').value.trim(),b=$
   if(r.tcp)x+=row('Siteye bağlantı',r.tcp,r.tcpOk?'ok':'bad');
   (r.strats||[]).forEach(s=>x+=row(s.name,s.res+' · '+s.ms+' ms',s.ok?'ok':'bad'));
   if(r.direct)x+=row('Yöntemsiz (doğrudan)',r.direct,r.directOk?'ok':'bad');
-  o.innerHTML=x;};
+  o.innerHTML=x;
+  // Tek düğmeyle düzeltme (sorun gidericidekiyle aynı): kararın hemen altında
+  if(r.fix){const f=document.createElement('button');f.type='button';f.className='btn pri dfix';f.style.marginBottom='10px';f.textContent=r.fixLabel||T('Düzelt');
+    o.querySelector('.verd').after(f);
+    f.onclick=async()=>{
+      if(r.fix==='browserdoh'){try{await navigator.clipboard.writeText(r.fixUrl||'');}catch(e){}
+        const n=document.createElement('p');n.className='verd wn';n.style.whiteSpace='pre-line';n.textContent=r.fixNote||r.fixUrl||'';f.replaceWith(n);return;}
+      f.disabled=true;f.textContent=T('Uygulanıyor…');
+      const q=await post('/api/sitetest/fix',{fix:r.fix});
+      if(q&&q.error){const n=document.createElement('p');n.className='verd bad';n.textContent=q.error;f.replaceWith(n);return;}
+      $('stf').requestSubmit();};}
+};
 
 // ---------- Ortak: engel listesi durumu (reklam ve zararlı siteler) ----------
 const nf=n=>{try{return (n||0).toLocaleString(LANG==='tr'?'tr-TR':LANG);}catch(e){return String(n||0);}};

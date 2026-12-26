@@ -126,8 +126,8 @@ function Set-LocalPac {
   }
   $url = "${pacUrl}?v=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
   # 1 = dogrudan, 4 = betik kullan. "Otomatik algila" (8) gecici kapatilir: once onu denemek tarayiciyi yavaslatir.
+  Remove-LegacyPacValue  # once: sonradan silmek Windows'un yeni ayarindaki betik bayragini da kaldiriyor
   [LdProxy]::Set(5, $url)
-  Remove-LegacyPacValue
   # Teshis: Windows'un simdi ne gordugunu geri oku
   $chk = [LdProxy]::Get()
   $on = (([int]$chk[0]) -band 4) -ne 0

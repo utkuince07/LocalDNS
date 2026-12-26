@@ -44,6 +44,54 @@ type siteReport struct {
 	Error       string        `json:"error,omitempty"`
 	PhoneDNS    *bool         `json:"phoneDns,omitempty"`    // telefon: tarayıcı bu adı LocalDNS'e sordu mu
 	PhoneTunnel string        `json:"phoneTunnel,omitempty"` // telefon: son tünel sonucu
+	// Tek düğmeyle düzeltme (sorun gidericiyle aynı): connect | dnsauto | relearn | browserdoh; yoksa boş
+	Fix      string `json:"fix,omitempty"`
+	FixLabel string `json:"fixLabel,omitempty"`
+	FixURL   string `json:"fixUrl,omitempty"`
+	FixNote  string `json:"fixNote,omitempty"`
+}
+
+// lastSiteFix: son site testinin önerdiği düzeltme (yalnızca o uygulanabilir)
+var (
+	lastSiteFixMu sync.Mutex
+	lastSiteFix   string
+)
+
+// siteFix: sonuca göre tek düğmeyle uygulanabilecek düzeltmeyi seçer ve kararın sonuna ne yapacağını ekler
+func siteFix(r *siteReport) {
+	connected := eng.snapshot().State == "açık"
+	switch {
+	case !connected && (r.Kind == "dns" || r.Kind == "sni" || r.Kind == "dpi"):
+		r.Fix = "connect"
+		r.Verdict += " " + tr("LocalDNS şu an bağlı değil: aşağıdaki düğme bağlanıp testi yeniden yapar.", "LocalDNS isn't connected right now: the button below connects and runs the test again.")
+	case r.Kind == "nodns" && !dnsAutoOn():
+		r.Fix = "dnsauto"
+		r.Verdict += " " + tr("Aşağıdaki düğme en hızlı çalışan sunucuyu kendisi seçer.", "The button below picks the fastest working server for you.")
+	case r.Kind == "dpi" && connected:
+		r.Fix = "relearn"
+		r.Verdict += " " + tr("Aşağıdaki düğme öğrenilen yöntemleri silip hepsini baştan dener.", "The button below forgets the learned methods and tries them all again.")
+	case connected && (r.Kind == "ok" || r.Kind == "dns" || r.Kind == "sni"):
+		if h, ok := browserDoHUser(); ok {
+			r.Fix = "browserdoh"
+			r.FixURL, r.FixNote = dohFixNote(h, tr("Test et", "Test"))
+			r.Verdict += " " + fmt.Sprintf(tr("%s tarayıcısında güvenli DNS açık; site o tarayıcıda bu yüzden açılmıyor olabilir.", "Secure DNS is on in %s; that may be why the site doesn't open there."), h.Browser)
+		}
+	}
+	r.FixLabel = fixLabel(r.Fix)
+	lastSiteFixMu.Lock()
+	lastSiteFix = r.Fix
+	lastSiteFixMu.Unlock()
+}
+
+// applySiteFix: son site testinin önerdiği düzeltmeyi uygular
+func applySiteFix(fix string) error {
+	lastSiteFixMu.Lock()
+	want := lastSiteFix
+	lastSiteFixMu.Unlock()
+	if fix == "" || fix != want {
+		return fmt.Errorf("%s", tr("Bu düzeltme şu an önerilmiyor.", "This fix isn't suggested right now."))
+	}
+	return applyFix(fix)
 }
 
 // works: işe yarayan yöntemlerin adları
