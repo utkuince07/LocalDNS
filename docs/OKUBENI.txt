@@ -48,6 +48,9 @@ yöntemi tek tek denenir; sonunda engelin türü yazar:
   - "adına (SNI) bakılarak engelleniyor" ve çalışan yöntemler -> LocalDNS o
     yöntemlerle açar.
   - "hiçbiri işe yaramadı"            -> sağlayıcının DPI'ı bu yöntemleri tanıyor.
+Çözüm tek düğmeyle uygulanabiliyorsa sonucun altında bir düğme çıkar (bağlan, en hızlı DNS
+sunucusunu seç, yöntemleri baştan dene, tarayıcının güvenli DNS ayar sayfasını kopyala);
+düzeltmeden sonra test kendiliğinden yeniden yapılır.
   - "siteye bağlanılamıyor"           -> IP engeli; LocalDNS bunu aşamaz.
 Sonuç Loglar sekmesine de yazılır; sorun bildirirken oradan kopyala.
 

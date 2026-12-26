@@ -79,7 +79,7 @@ Older versions: [Releases](../../releases).
   open on the first try after a restart. Each network (home Wi‑Fi, mobile data, work) is kept apart. Anything unused for
   a week is forgotten; **Repair** resets it.
 - **Full speed on unblocked sites:** sites that aren't blocked skip the tunnel and go straight to the nearest server.
-- **Site test:** tells you whether a site is blocked at DNS, by name or by IP address.
+- **Site test:** tells you whether a site is blocked at DNS, by name or by IP address, and shows a one-button fix when there is one (connect, fastest DNS server, retry all methods, the browser's secure DNS setting).
 - **DNS speed test:** response time of each server; **Pick automatically** uses the two fastest each time you connect.
 - **Start with the computer / connect on launch** (both off by default), **connection alerts** and automatic reconnect.
 - **Windows:** system tray, optional **Ctrl+Alt+D** shortcut, ARM64 build.

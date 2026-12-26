@@ -68,7 +68,7 @@ Bütün sürümler: [Releases](../../releases).
   siteler ilk denemede açılır. Her ağ (ev Wi‑Fi'ı, mobil veri, iş yeri) ayrı tutulur: sağlayıcı değişince o ağda öğrenilenler
   kullanılır. Bir hafta kullanılmayan bilgi unutulur, **Onarım** sıfırlar.
 - **Engelsiz sitelerde tam hız:** engeli olmayan siteler tünele sokulmaz, en yakın sunucuya doğrudan gider.
-- **Site testi:** açılmayan bir sitenin engelinin DNS'te mi, adında mı, IP'de mi olduğunu söyler.
+- **Site testi:** açılmayan bir sitenin engelinin DNS'te mi, adında mı, IP'de mi olduğunu söyler; çözüm tek düğmeyle uygulanabiliyorsa (bağlan, en hızlı DNS sunucusu, yöntemleri baştan dene, tarayıcının güvenli DNS ayarı) düğmesini gösterir.
 - **DNS hız ölçümü:** her sunucunun cevap süresi; **Otomatik seç** ile her bağlanışta en hızlı iki sunucu.
 - **Açılışta başlat / açılınca bağlan** (varsayılan kapalı), **bağlantı uyarıları** ve kendiliğinden yeniden bağlanma.
 - **Windows:** sistem tepsisi, isteğe bağlı **Ctrl+Alt+D** kısayolu, ARM64 sürümü.
