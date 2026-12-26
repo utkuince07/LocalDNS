@@ -269,6 +269,19 @@ fn window_theme(t: &str) -> Option<Theme> {
     }
 }
 
+/// Windows 11 Mica zemini: kendi başına pencerenin temasını izlemiyor, koyu ya da açık olarak seçilmesi gerekiyor.
+/// "Sisteme göre"de düz Mica (Windows'un temasıyla aynı) kullanılır.
+#[cfg(windows)]
+fn mica_effects(t: &str) -> tauri::utils::config::WindowEffectsConfig {
+    use tauri::window::{Effect, EffectsBuilder};
+    let e = match t {
+        "light" => Effect::MicaLight,
+        "dark" => Effect::MicaDark,
+        _ => Effect::Mica,
+    };
+    EffectsBuilder::new().effect(e).build()
+}
+
 fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serde_json::Value) {
     let mut last_icon = String::from("blue");
     let mut last_theme = first["prefs"]["theme"].as_str().unwrap_or("dark").to_string();
@@ -330,6 +343,10 @@ fn watch(app: AppHandle, t: Tray, base_icon: Option<Image<'static>>, first: serd
         if theme != last_theme {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_theme(window_theme(theme));
+                #[cfg(windows)]
+                if windows11() {
+                    let _ = w.set_effects(mica_effects(theme));
+                }
             }
             last_theme = theme.to_string();
         }
@@ -411,8 +428,7 @@ fn main() {
             }
             #[cfg(windows)]
             if mica {
-                use tauri::window::{Effect, EffectsBuilder};
-                b = b.transparent(true).effects(EffectsBuilder::new().effect(Effect::Mica).build());
+                b = b.transparent(true).effects(mica_effects(first["prefs"]["theme"].as_str().unwrap_or("dark")));
             }
             let win = b.build()?;
             // Pencereyi kapatmak programı kapatmaz: tepsiye iner, bağlantı sürer
