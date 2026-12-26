@@ -164,6 +164,8 @@ Discord açılmıyorsa
 Ana sayfadaki "Discord açılmıyor mu?" düğmesine bas. Sorun giderici bağlantıyı, Discord uygulamasının
 LocalDNS'i kullanıp kullanmadığını, Discord'un sitesini, sohbet bağlantısını, resim sunucusunu ve ses
 sunucusunu sırayla dener (yarım dakika kadar sürer) ve ne yapman gerektiğini tek cümleyle söyler.
+Çözüm tek düğmeyle uygulanabiliyorsa altında bir düğme çıkar: bağlan, Discord'u yeniden başlat, en hızlı
+DNS sunucusunu seç, yöntemleri baştan dene ya da tarayıcının güvenli DNS ayar sayfasının adresini kopyala.
 
 Öğrenilen yöntemler
 -------------------

@@ -53,7 +53,7 @@ Bütün sürümler: [Releases](../../releases).
 |---|---|
 | ⚡ **Tek düğme**<br>Discord (ses dahil) ve engelli siteler birlikte açılır; mod seçmek yok. | 🔒 **Güvenli DNS**<br>Adresler şifreli DNS (DoH) ile çözülür: Cloudflare, Google, Quad9, AdGuard ya da kendi adresin. |
 | ✂️ **Bölünmüş bağlantı**<br>HTTPS'in ilk paketi bölünür, filtre siteyi okuyamaz. Çalışan yöntem her site için hatırlanır. | 🎧 **Ses doğrudan gider**<br>Ses ve oyun paketlerine dokunulmaz, sürücü kurulmaz; gecikme ana sayfada görünür. |
-| 🛡️ **Reklam ve zararlı site engeli**<br>İsteğe bağlı; tarayıcıda ve uygulamalarda çalışır, bozulan siteye tek dokunuşla izin. | 🩺 **Discord sorun giderici**<br>"Discord açılmıyor mu?" adresleri ve ses sunucusunu dener, ne yapacağını söyler. |
+| 🛡️ **Reklam ve zararlı site engeli**<br>İsteğe bağlı; tarayıcıda ve uygulamalarda çalışır, bozulan siteye tek dokunuşla izin. | 🩺 **Discord sorun giderici**<br>"Discord açılmıyor mu?" adresleri ve ses sunucusunu dener; bulduğu sorunu çoğu zaman tek düğmeyle düzeltir. |
 | 🔄 **Uygulama içi güncelleme**<br>Yeni sürüm doğrulanıp kurulur; kendiliğinden hiçbir şey indirilmez. | 🎨 **Modern görünüm**<br>Koyu / açık tema, renk paletinden vurgu rengi, renkli görev çubuğu simgesi (Windows), Mica (Windows 11), Material You (Android 12+), 16 dil. |
 | 📊 **İstatistik**<br>Engellenen reklamlar, tünelden açılan siteler; sayılar yalnızca cihazında. | 📺 **Android TV**<br>Aynı APK TV'de çalışır; kumandayla gezilir. Android'de seçtiğin uygulamalarla da sınırlanır. |
 
@@ -192,7 +192,9 @@ GitHub'da gerçek bir Windows makinesinde yapılır.
 
 <details><summary><b>Discord açılmıyor ya da ses "RTC Bağlanıyor"da kalıyor</b></summary>
 
-Ana sayfadaki **Discord açılmıyor mu?** düğmesine bas: sorun giderici sorunun nerede olduğunu söyler. Genelde
+Ana sayfadaki **Discord açılmıyor mu?** düğmesine bas: sorun giderici sorunun nerede olduğunu söyler ve çoğu zaman tek düğmeyle düzeltir (bağlanır,
+Discord'u yeniden başlatır, en hızlı DNS sunucusunu seçer, yöntemleri baştan dener ya da tarayıcının güvenli DNS
+ayar sayfasını gösterir). Genelde
 Discord'u tamamen kapatıp (tepsiden de) yeniden açmak yeter. Discord'da "Hizmet Kalitesi Yüksek Paket Önceliği"ni
 kapatmak da yardımcı olur. Android'de Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
 </details>

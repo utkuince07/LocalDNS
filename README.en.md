@@ -65,7 +65,7 @@ Older versions: [Releases](../../releases).
 |---|---|
 | ⚡ **One button**<br>Discord (voice included) and blocked sites open together; no modes to pick. | 🔒 **Encrypted DNS**<br>Names are resolved over DoH: Cloudflare, Google, Quad9, AdGuard or your own address. |
 | ✂️ **Split connection**<br>The first HTTPS packet is split so the filter can't read the name. The method that works is remembered per site. | 🎧 **Voice goes direct**<br>Voice and game packets are never touched and no driver is installed; latency shows on the home screen. |
-| 🛡️ **Ad and malicious site blocking**<br>Optional; works in browsers and apps, with one-tap allow for a site that breaks. | 🩺 **Discord troubleshooter**<br>"Discord not loading?" tests the addresses and the voice server and tells you what to do. |
+| 🛡️ **Ad and malicious site blocking**<br>Optional; works in browsers and apps, with one-tap allow for a site that breaks. | 🩺 **Discord troubleshooter**<br>"Discord not loading?" tests the addresses and the voice server, and usually fixes what it finds with one button. |
 | 🔄 **In-app updates**<br>A new version is verified and installed from inside the app; nothing is downloaded on its own. | 📺 **Android TV and selected apps**<br>The same APK runs on TV with the remote. On Android you can limit LocalDNS to the apps you pick. |
 
 <details><summary><b>All features</b></summary>
@@ -202,7 +202,9 @@ Windows machine on GitHub after every change.
 
 <details><summary><b>Discord won't open, or voice is stuck on "RTC Connecting"</b></summary>
 
-Press **Discord not loading?** on the home screen: the troubleshooter tells you where the problem is. Usually quitting
+Press **Discord not loading?** on the home screen: the troubleshooter tells you where the problem is and usually fixes it with one button (connects,
+restarts Discord, picks the fastest DNS server, retries all methods or shows the browser's secure DNS settings
+page). Usually quitting
 Discord completely (from the tray too) and reopening it is enough. Turning off "Quality of Service High Packet Priority"
 in Discord also helps. On Android, Settings › Network › **Private DNS** should be "Off" or "Automatic".
 </details>
