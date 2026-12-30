@@ -13,7 +13,7 @@ export default function Footer({ base = '' }) {
     ['gizlilik.html', t('Gizlilik', 'Privacy')],
   ].filter(Boolean);
   return (
-    <footer className="foot pad sheet c-sky">
+    <footer className="foot pad sheet c-lilac">
       <div className="wrap">
         <div className="fcta">
           <p>{t("Discord'a ve engelli sitelere VPN'siz bağlan. Ücretsiz ve açık kaynak.", 'Open Discord and blocked sites without a VPN. Free and open source.')}</p>

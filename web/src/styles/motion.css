@@ -76,7 +76,7 @@
 
 /* ---- imleci izleyen ışık: üst bölümde, fareli cihazlarda ---- */
 .hero .spot{position:absolute;left:0;top:0;z-index:0;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--sky) 34%,transparent),color-mix(in srgb,var(--sky) 12%,transparent) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--lilac) 34%,transparent),color-mix(in srgb,var(--lilac) 12%,transparent) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
 .hero.spot-on .spot{opacity:1}
 .hero>.wrap{position:relative;z-index:1}
 @media(hover:none),(prefers-reduced-motion:reduce){.hero .spot{display:none}}

@@ -35,9 +35,9 @@
 .ntip{position:absolute;top:calc(100% + 12px);left:0;z-index:20;pointer-events:none;opacity:0;transform:translateX(calc(var(--hx,18) * 1px)) translateY(-4px) scale(.94);transition:opacity .18s ease,transform .4s cubic-bezier(.3,1.2,.4,1)}
 .ntip>span{display:block;transform:translateX(-50%)}
 .links.has-h .ntip{opacity:1;transform:translateX(calc(var(--hx,18) * 1px))}
-.tip,.ntip>span{padding:6px 10px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;border-radius:99px;color:#fff;background:#3a0d24}
+.tip,.ntip>span{padding:6px 10px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;border-radius:99px;color:#fff;background:#10281f}
 .tip{position:absolute;top:calc(100% + 10px);left:50%;z-index:20;pointer-events:none;opacity:0;transform:translate(-50%,-4px) scale(.96);transition:opacity .18s ease,transform .22s var(--ease)}
-.tip kbd{min-width:0;margin-left:4px;padding:0 5px;font-size:11px;color:#fff;background:#7a3355;box-shadow:none}
+.tip kbd{min-width:0;margin-left:4px;padding:0 5px;font-size:11px;color:#fff;background:#365246;box-shadow:none}
 .nav .themeb:is(:hover,:focus-visible) .tip{opacity:1;transform:translate(-50%,0) scale(1)}
 @media(hover:none){.tip,.ntip{display:none}}
 
@@ -105,8 +105,8 @@
 @media(width <=420px){.navin .wide{display:none}.navin .narrow{display:inline}}
 
 /* duyuru şeridi (panelden yayınlanır) */
-.notice{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin:6px var(--edge);padding:10px calc(var(--gut) - var(--edge));border-radius:24px;font-size:16px;line-height:1.45;color:#3a0d24;background:#b5dcff}
-.notice.warn{background:#ffb8d2}
+.notice{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin:6px var(--edge);padding:10px calc(var(--gut) - var(--edge));border-radius:24px;font-size:16px;line-height:1.45;color:#10281f;background:#cdbfff}
+.notice.warn{background:#ffc39c}
 .notice b{flex:none;font-weight:700}
 .notice span{flex:1}
 .notice a{font-weight:700;color:inherit}

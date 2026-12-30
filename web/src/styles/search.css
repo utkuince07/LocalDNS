@@ -1,6 +1,6 @@
 /* ---- site içi arama penceresi: düz renk, açılış yalnızca opacity / transform ---- */
 .srch-on,.srch-on body{overflow:hidden}
-.sdlg{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) 16px 16px;background:rgb(30 6 18 / 62%);animation:sfade .16s ease-out}
+.sdlg{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) 16px 16px;background:rgb(9 24 18 / 62%);animation:sfade .16s ease-out}
 .sbox{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(74vh,660px);overflow:hidden;border-radius:28px;color:var(--ink);background:var(--bg);animation:spop .2s var(--ease)}
 @keyframes sfade{from{opacity:0}}
 @keyframes spop{from{opacity:0;transform:translateY(-8px) scale(.98)}}

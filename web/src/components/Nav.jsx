@@ -25,7 +25,7 @@ export default function Nav({ home = true }) {
       const root = document.documentElement;
       if (next) root.dataset.theme = 'light';
       else delete root.dataset.theme;
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#ffffff' : '#170a11');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#ffffff' : '#0d1512');
     };
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
     setLight(next);
