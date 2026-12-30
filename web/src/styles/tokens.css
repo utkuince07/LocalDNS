@@ -1,34 +1,49 @@
-/* VOICE   ürün sitesi; kendinden emin, teknik ama sade. Okuyan: Türkiye'de Discord'a ve engelli sitelere girmek isteyen kullanıcı
-   IDEA    bir ağ izi: sayfa, bağlantının ilk paketinin sağlayıcının filtresinden nasıl geçtiğini gösterir
-   PICTURE hero'da tam genişlikte paket sahnesi: bilgisayar → filtre → sunucu; ClientHello bölünür ya da kesilir
-   COLOUR  gece laciverti zemin #060a14, uygulamanın mavisi #4d94ff (çalışan yol), mercan #ff7a5c (engel), açık mavi kâğıt bandı
-   TYPE    iOS'taki yazı tipi: iPhone / iPad / Mac'te cihazın kendi SF Pro'su. Apple SF Pro'nun web sitelerine konmasına izin
-           vermediği için diğer cihazlarda ona en yakın Inter (değişken, optik boyutlu: büyük yazılarda iOS'taki gibi sıkı "Display"
-           kesimi) siteyle gelir, iOS'un harf aralıklarıyla; paket baytları JetBrains Mono
-   LAYOUT  dizüstü: başlık solda, açıklama ve indirme sağda, altında tam genişlik sahne; telefon: başlık, indirme, sahne alt alta */
+/* TARZ    düz afiş: tam genişlikte renk alanları, kocaman kalın başlıklar, gölge ve degrade yok
+   FİKİR   hat ve durak: bağlantı bir hattır, LocalDNS onu engelin öbür yanına geçirir (adımlar ve paket sahnesi hat gibi çizilir)
+   RENK    mavi alan (uygulamanın rengi), beyaz, gök mavisi, siyah; mercan yalnızca "engellendi" demektir
+   YAZI    Archivo (değişken, siteyle gelir); paket baytları JetBrains Mono
+   Her bant kendi renk takımını (.f-blue, .f-sky, .f-ink) taşır; içindeki bileşenler yalnızca bu değişkenleri kullanır. */
 :root{
   color-scheme:dark;
-  --bg:#060a14;
-  --bg2:#080d1a;
-  --deep:#0a152e;
-  --card:#0c1322;
-  --card2:#111a2d;
-  --line:#1d2946;
-  --ink:#eef2fb;
-  --mut:#a3aec4;
-  --ac:#4d94ff;
-  --acbg:#2f74f0;
+  --bg:#121316;
+  --ink:#f5f6f8;
+  --mut:#adb2bd;
+  --hair:#33363e;
+  --panel:#1d1f24;
+  --ac:#86a6ff;
+  --acbg:#2c55f5;
   --acink:#fff;
-  --soft:#4d94ff1f;
-  --coral:#ff7a5c;
-  --bad:#ff7a5c;
-  --paper:#e8eef9;
-  --pink:#071026;
-  --pmut:#3e4860;
-  --amber:#f5b041;
-  --r:18px;
+  --bad:#ff8a75;
+  --badbg:#46201a;
+  --okbg:#1f2c5c;
+  --field:#1c3bd6;
+  --sky:#1b2a63;
+  --black:#08090b;
+  --amber:#ffc83d;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
+  --disp:"Archivo Variable","Helvetica Neue",arial,sans-serif;
+  --sans:var(--disp);
   --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
 }
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fff;
+  --ink:#0c0e14;
+  --mut:#4b5160;
+  --hair:#d5d9e3;
+  --panel:#edf1fb;
+  --ac:#1d43ee;
+  --acbg:#1d43ee;
+  --bad:#c42b12;
+  --badbg:#ffe0d9;
+  --okbg:#dbe4ff;
+  --field:#1d43ee;
+  --sky:#c7d6ff;
+  --black:#0c0e14;
+}
+
+/* renk alanları */
+.f-blue{--bg:var(--field);--ink:#fff;--mut:#dbe4ff;--hair:rgb(255 255 255 / 34%);--panel:rgb(255 255 255 / 13%);--ac:#fff;--acbg:#fff;--acink:#1330b8;--bad:#ffc9bf;color:var(--ink);background:var(--field)}
+.f-ink{--bg:var(--black);--ink:#f5f6f8;--mut:#b3b8c4;--hair:#343843;--panel:#1a1c22;--ac:#8dabff;--acbg:#fff;--acink:#0c0e14;--bad:#ff8a75;--badbg:#46201a;--okbg:#1f2c5c;color:var(--ink);background:var(--black)}
+.f-sky{--bg:var(--sky);--hair:color-mix(in srgb,var(--ink) 24%,transparent);--mut:#c3cdec;color:var(--ink);background:var(--sky)}
+[data-theme="light"] .f-sky{--mut:#2c3859;--panel:#fff}

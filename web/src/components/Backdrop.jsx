@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
-// Cam yüzeylerin arkasında duran renk lekeleri (kendi kendine akmaz) ve imleci izleyen yansıma.
-const SHINE = '.gl, .scene, .hcard, .card, .inst li, .andr, .qa, .tcard, .mode, .ctain, .nav, .btn';
+// Sayfanın arkasındaki büyük düz daireler (yalnızca kaydırınca yer değiştirir) ve yüzeylerde imleci izleyen ışık.
+const SHINE = '.scene, .hcard, .card, .inst li, .qa, .mode, .btn';
 
 export default function Backdrop() {
-  // imleç cam yüzeyin üstündeyken ışık yansımasını imlecin altına taşı
+  // imleç yüzeyin üstündeyken ışık yansımasını imlecin altına taşı
   useEffect(() => {
     if (window.matchMedia('(hover: none)').matches) return undefined;
     let raf = 0;

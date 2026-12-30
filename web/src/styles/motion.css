@@ -3,7 +3,7 @@
    Desteklemeyen tarayıcıda içerik olduğu gibi görünür; "hareketi azalt" seçiliyse hiçbiri çalışmaz. */
 
 /* sayfanın neresinde olduğunu gösteren ince çizgi: üst çubuğun alt kenarında, çubuk cam olunca belirir */
-.nprog{position:absolute;left:22px;right:22px;bottom:0;z-index:1;height:2px;border-radius:2px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--ac),#8b5cf6);opacity:0;display:none;transition:opacity .45s var(--ease)}
+.nprog{position:absolute;left:0;right:0;bottom:0;z-index:1;height:4px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--ac);opacity:0;display:none;transition:opacity .45s var(--ease)}
 .nav:not(.attop,.open) .nprog{opacity:.85}
 
 @media(prefers-reduced-motion:no-preference){
@@ -13,7 +13,7 @@
 
     /* bölüm başlıkları, kartlar ve sorular ekrana girerken yukarı süzülerek belirir.
        translate (transform değil) kullanılır: kartların fareyle yükselmesi (transform) bozulmaz. */
-    main .band:not(.hero) :is(h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa),
+    main .band:not(.hero) :is(h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.qa),
     main .band:not(.hero) .grid3:not(.fgrid)>*{
       animation:srise linear both;animation-timeline:view();animation-range:entry 0% entry 55%;
     }
@@ -54,8 +54,8 @@
 }
 
 /* ---- deneme sırası: her yolun başladığı ve bittiği an, ekrana girince gerçek sırasıyla dolar ---- */
-.dnsv.sm .rbar{grid-column:1/-1;position:relative;height:3px;margin-top:7px;border-radius:2px;overflow:hidden;background:rgb(127 127 127 / 18%)}
-.dnsv.sm .rbar>i{position:absolute;inset:0;border-radius:inherit;background:currentcolor;opacity:.75;transform-origin:0 50%;transform:translateX(calc(var(--s) * 100%)) scaleX(var(--w))}
+.dnsv.sm .rbar{grid-column:1/-1;position:relative;height:6px;margin-top:8px;overflow:hidden;background:color-mix(in srgb,currentcolor 16%,transparent)}
+.dnsv.sm .rbar>i{position:absolute;inset:0;background:currentcolor;transform-origin:0 50%;transform:translateX(calc(var(--s) * 100%)) scaleX(var(--w))}
 .dnsv.sm:not(.in) .rbar>i{transform:translateX(calc(var(--s) * 100%)) scaleX(0)}
 @media(prefers-reduced-motion:no-preference){
   .dnsv.sm .rbar>i{transition:transform calc(var(--w) * 1.6s) cubic-bezier(.4,0,.2,1) calc(var(--s) * 1.6s + .2s)}
@@ -66,10 +66,8 @@
    sürekli dönen bir şey yoktur; fareye bağlı olanlar yalnızca fareli cihazlarda ve üst bölüm ekrandayken çalışır. */
 
 /* ---- başlık: kelimeler sırayla, bir perdenin arkasından yükselir ---- */
-.hero h1.split{background:none;color:var(--ink)}
 .split .w{display:inline-block;overflow:clip;overflow-clip-margin:.04em;padding:.06em 0 .14em;margin:-.06em 0 -.14em;vertical-align:bottom}
-.split .w>span{display:inline-block;background:linear-gradient(180deg,#fff 35%,#a9beef);-webkit-background-clip:text;background-clip:text;color:transparent}
-[data-theme="light"] .split .w>span{background:linear-gradient(180deg,#0b1220 40%,#1d4ed8);-webkit-background-clip:text;background-clip:text}
+.split .w>span{display:inline-block}
 @media(prefers-reduced-motion:no-preference){
   .hero .hmain>h1.split{animation:none}
   .split .w>span{animation:wrise .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 55ms + 60ms)}
@@ -78,9 +76,8 @@
 
 /* ---- imleci izleyen ışık: üst bölümde, fareli cihazlarda ---- */
 .hero .spot{position:absolute;left:0;top:0;z-index:0;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(closest-side,rgb(77 148 255 / 16%),rgb(139 92 246 / 7%) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
+  background:radial-gradient(closest-side,rgb(255 255 255 / 16%),rgb(255 255 255 / 6%) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
 .hero.spot-on .spot{opacity:1}
-[data-theme="light"] .hero .spot{background:radial-gradient(closest-side,rgb(47 116 240 / 12%),transparent)}
 .hero>.wrap{position:relative;z-index:1}
 @media(hover:none),(prefers-reduced-motion:reduce){.hero .spot{display:none}}
 
@@ -113,8 +110,8 @@
     @keyframes hexit{to{transform:translateY(-40px) scale(.92) rotateX(8deg);opacity:.25}}
 
     /* ---- bölüm başlıklarının altındaki çizgi soldan çizilir ---- */
-    main .band:not(.hero) h2::after{content:"";display:block;width:64px;height:3px;margin-top:16px;border-radius:3px;
-      background:linear-gradient(90deg,var(--ac),#8b5cf6);transform-origin:0 50%;
+    main .band:not(.hero) h2::after{content:"";display:block;width:88px;height:8px;margin-top:22px;
+      background:var(--ac);transform-origin:0 50%;
       animation:hbar linear both;animation-timeline:view();animation-range:entry 30% entry 90%}
     @keyframes hbar{from{transform:scaleX(0);opacity:0}}
 
@@ -128,3 +125,31 @@
   }
 }
 .hstage{perspective:1200px}
+
+/* ---- bölüm etiketi: numara büyür, hat soldan çizilir ---- */
+@media(prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    main .band:not(.hero) .eyebrow{animation:ebin linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+    main .band:not(.hero) .eyebrow .ebn{animation:ebpop linear both;animation-timeline:view();animation-range:entry 10% entry 50%}
+    main .band:not(.hero) .eyebrow>i{animation:ebline linear both;animation-timeline:view();animation-range:entry 20% entry 70%}
+  }
+  .eyebrow.rv .ebn{transition:scale .6s cubic-bezier(.3,1.4,.4,1) .15s;scale:.6}
+  .eyebrow.rv.in .ebn{scale:1}
+  .eyebrow.rv>i{transition:transform .8s cubic-bezier(.22,1,.36,1) .25s;transform:scaleX(0)}
+  .eyebrow.rv.in>i{transform:none}
+}
+@keyframes ebin{from{opacity:0;translate:-14px 0}}
+@keyframes ebpop{from{scale:.55;opacity:0}}
+@keyframes ebline{from{transform:scaleX(0)}}
+
+/* ---- üç adım: duraklar sırayla gelir (tek sefer) ---- */
+@media(prefers-reduced-motion:no-preference){
+  .hsteps{animation:hin .7s cubic-bezier(.22,1,.36,1) .3s both}
+  .hsteps li{animation:hsin .6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.35s + var(--k) * .16s)}
+  .hsn{animation:hspop .7s cubic-bezier(.3,1.5,.4,1) both;animation-delay:calc(.45s + var(--k) * .16s)}
+  .hsteps li:not(:last-child)::after{animation:hsarr .5s ease both;animation-delay:calc(.6s + var(--k) * .16s)}
+  .hsteps a:hover .hsn .ico{animation:nbounce .7s cubic-bezier(.3,1.2,.4,1)}
+}
+@keyframes hsin{from{opacity:0;translate:0 12px}}
+@keyframes hspop{0%{scale:.4;opacity:0}60%{scale:1.12}}
+@keyframes hsarr{from{opacity:0;translate:-6px 0}}

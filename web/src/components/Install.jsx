@@ -75,7 +75,7 @@ export default function Install() {
   // Üstteki Linux/macOS düğmeleri ve menüdeki İndir buradaki sekmeyi seçer
   useWindowEvent('ld:os', (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); });
   return (
-    <section className="band tint" id="kurulum">
+    <section className="band f-blue" id="kurulum">
       <div className="wrap">
         <Eyebrow id="kurulum" />
         <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>

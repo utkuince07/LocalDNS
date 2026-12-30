@@ -16,7 +16,7 @@ export default function Features() {
   });
   const tabs = FEAT_CATS.map((c) => ({ ...c, count: FEATURES.filter((f) => f.cat === c.id).length }));
   return (
-    <section className="band tint" id="ozellikler">
+    <section className="band" id="ozellikler">
       <div className="wrap">
         <Eyebrow id="ozellikler" />
         <h2>{t('Başka neler var?', 'What else is there?')}</h2>

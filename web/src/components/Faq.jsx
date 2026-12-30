@@ -30,9 +30,9 @@ export default function Faq() {
           <Eyebrow id="sss" />
           <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
           <p className="lead mt">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
+          <PTabs items={tabs} value={cat} onChange={setCat} label={t('Soru grupları', 'Question groups')} idPrefix="sss" />
         </div>
         <div className="faqc">
-          <PTabs items={tabs} value={cat} onChange={setCat} label={t('Soru grupları', 'Question groups')} idPrefix="sss" />
           <div className="acc" role="tabpanel" id={`sss-p-${cat}`} aria-labelledby={`sss-t-${cat}`} key={cat}>
             {list.map(({ f, i }, k) => {
               const isOpen = open === i;

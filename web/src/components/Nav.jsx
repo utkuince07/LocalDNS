@@ -25,7 +25,7 @@ export default function Nav({ home = true }) {
       const root = document.documentElement;
       if (next) root.dataset.theme = 'light';
       else delete root.dataset.theme;
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#f6f8fc' : '#060a14');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#1d43ee' : '#1c3bd6');
     };
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
     setLight(next);
@@ -83,7 +83,7 @@ export default function Nav({ home = true }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const ai = NAV.findIndex((n) => n.id === active);
+  const ai = home && atTop ? -1 : NAV.findIndex((n) => n.id === active); // sayfanın başında hiçbir bölüm işaretli değil
 
   // her bağlantının ortası (px): kayan hap / çizgi ve ad etiketi buraya gider. Geniş ekranda bağlantılar yazılı
   // olduğundan genişlikleri farklıdır; ölçüm pencere ya da dil değişince yenilenir.
@@ -120,7 +120,7 @@ export default function Nav({ home = true }) {
 
   return (
     <nav ref={navRef} className={`nav ${open ? 'open' : ''} ${atTop ? 'attop' : ''}`} aria-label={t('Ana menü', 'Main menu')}>
-      <span className="nbg" aria-hidden="true" />
+      <span className="nbgw" aria-hidden="true"><span className="nbg" /></span>
       <span className="nshine" aria-hidden="true" />
       <span className="nprog" aria-hidden="true" />
       <div className="wrap navin">
@@ -135,8 +135,8 @@ export default function Nav({ home = true }) {
           <span className="nind" aria-hidden="true"><i key={ai} /></span>
           <span className="nhov" aria-hidden="true"><i key={tip} /></span>
           {NAV.map((n, i) => (
-            <a key={n.id} href={`${base}#${n.id}`} className={`nl ni-${n.icon} ${active === n.id ? 'on' : ''}`} aria-label={n.label}
-              aria-current={active === n.id ? 'location' : undefined} onPointerEnter={() => enter(i)} onFocus={() => enter(i)}>
+            <a key={n.id} href={`${base}#${n.id}`} className={`nl ni-${n.icon} ${i === ai ? 'on' : ''}`} aria-label={n.label}
+              aria-current={i === ai ? 'location' : undefined} onPointerEnter={() => enter(i)} onFocus={() => enter(i)}>
               <Icon name={n.icon} size={19} /><span className="nlt">{n.label}</span>
             </a>
           ))}

@@ -10,12 +10,11 @@ import Notice from './components/Notice.jsx';
 import { APP } from './data.js';
 import { parseNotes } from './notes.js';
 import { lang, locale, t } from './i18n.js';
-import '@fontsource-variable/inter/opsz.css'; // iOS'taki gibi: büyük yazılarda "Display" kesimi kendiliğinden
+import '@fontsource-variable/archivo/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/nav.css';
 import './styles/sections.css';
-import './styles/glass.css';
-import './styles/light.css';
 import './styles/search.css';
 import './styles/motion.css';
 
@@ -33,34 +32,38 @@ function Changes() {
       <Backdrop />
       <Nav home={false} />
       <Notice />
-      <main id="icerik" className="band chgp">
-        <div className="wrap chgw">
+      <main id="icerik">
+        <header className="pad chgh f-blue"><div className="wrap">
           <h1>{t('Yenilikler', "What's new")}</h1>
           <p className="lead mt">
             {t('Her sürümde uygulamada neler değişti. Uygulama yeni sürümü kendisi bildirir; sağ üstteki ışık turuncu yanınca dokunman yeter.',
               'What changed in the app with each version. The app tells you when a new version is out; tap the light in the top right when it turns orange.')}
             {lang !== 'tr' && <><br /><small>Release notes are written in Turkish.</small></>}
           </p>
+        </div></header>
+        <div className="pad"><div className="wrap">
           {REL.length === 0 && RELEASES_URL && (
             <p className="mt"><a href={RELEASES_URL}>{t("Sürüm notlarını GitHub'da gör", 'See the release notes on GitHub')}</a></p>
           )}
           <ol className="chg">
             {REL.map((r, i) => (
-              <li key={r.tag} className="card" id={r.tag}>
-                <div className="chgh">
+              <li key={r.tag} id={r.tag}>
+                <div>
                   <h2><a href={`#${r.tag}`}>{r.tag}</a></h2>
-                  {i === 0 && <span className="chgnew">{t('Son sürüm', 'Latest')}</span>}
                   <time dateTime={r.date}>{fmtDate(r.date)}</time>
+                  {i === 0 && <span className="chgnew">{t('Son sürüm', 'Latest')}</span>}
                 </div>
+                <div>
                 {r.items.length > 0
                   ? <ul lang="tr">{r.items.map((x) => <li key={x}>{x}</li>)}</ul>
                   : <p>{t('Altyapı, belge ve site güncellemeleri.', 'Build, docs and website updates.')}</p>}
                 <a className="chgl" href={r.url}>{t('İndirme dosyaları ve ayrıntılar', 'Downloads and details')} <Icon name="arrow" size={15} /></a>
+                </div>
               </li>
             ))}
           </ol>
           {REL.length > 0 && RELEASES_URL && <p className="mt"><a href={RELEASES_URL}>{t('Bütün sürümler', 'All versions')} <Icon name="arrow" size={15} /></a></p>}
-        </div>
+        </div></div>
       </main>
       <Footer base="./" />
     </>

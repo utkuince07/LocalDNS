@@ -7,7 +7,7 @@ const RACE_END = Math.max(...RACE.map((r) => r.end));
 
 export default function How() {
   return (
-    <section className="band paper tint" id="nasil">
+    <section className="band" id="nasil">
       <div className="wrap">
         <Eyebrow id="nasil" />
         <div className="shead">

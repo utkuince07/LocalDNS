@@ -9,7 +9,7 @@ import { t } from '../i18n.js';
 export default function Hero({ demo }) {
   const win = myDownload().os === 'windows'; // SmartScreen notu yalnızca Windows'tan gelenlere
   return (
-    <header className="band hero" id="top">
+    <header className="band hero f-blue" id="top">
       <i className="spot" aria-hidden="true" />
       <div className="wrap hgrid">
         <div className="hmain">

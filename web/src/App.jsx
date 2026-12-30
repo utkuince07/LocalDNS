@@ -18,7 +18,7 @@ import { t } from './i18n.js';
 import { useInView, useMotionFx, useTilt } from './hooks.js';
 
 // kaydırmaya bağlı animasyonu bilmeyen tarayıcılarda da başlıklar ve kartlar süzülerek belirir (motion.css ile aynı liste)
-const REVEAL = 'main .band:not(.hero) :is(.eyebrow,h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.tcard,.qa), main .band:not(.hero) .grid3:not(.fgrid)>*';
+const REVEAL = 'main .band:not(.hero) :is(.eyebrow,h2,.shead .lead,.wrap>.lead,.mode,.facts>div,.how>*,.qa), main .band:not(.hero) .grid3:not(.fgrid)>*';
 
 // Ekranda görünmeyen bölümlerdeki sürekli canlandırmalar (paket sahnesi, demo halkası) durur
 function usePauseOffscreen() {
