@@ -3,7 +3,7 @@
    Desteklemeyen tarayıcıda içerik olduğu gibi görünür; "hareketi azalt" seçiliyse hiçbiri çalışmaz. */
 
 /* sayfanın neresinde olduğunu gösteren ince çizgi: üst çubuğun alt kenarında, çubuk cam olunca belirir */
-.nprog{position:absolute;left:calc(var(--px) + 34px);right:calc(var(--px) + 34px);bottom:8px;z-index:1;height:3px;border-radius:3px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--bar);opacity:0;display:none;transition:opacity .45s var(--ease)}
+.nprog{position:absolute;left:0;right:0;bottom:0;z-index:1;height:3px;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:var(--coral);opacity:0;display:none;transition:opacity .45s var(--ease)}
 .nav:not(.attop,.open) .nprog{opacity:.85}
 
 @media(prefers-reduced-motion:no-preference){
@@ -48,7 +48,7 @@
 
 /* ---- kartlar fareyi hafifçe izleyerek eğilir (yalnızca fareli cihazlarda, yalnızca üzerindeyken) ---- */
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .hcard.tilt{transition:transform .4s var(--ease)}
+  .dnsv.tilt{transition:transform .4s var(--ease)}
   .tilt:hover{transform:perspective(900px) rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg))}
   .tilt.lift:hover{transform:perspective(900px) translateY(-4px) rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg))}
 }
@@ -76,7 +76,7 @@
 
 /* ---- imleci izleyen ışık: üst bölümde, fareli cihazlarda ---- */
 .hero .spot{position:absolute;left:0;top:0;z-index:0;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--lilac) 34%,transparent),color-mix(in srgb,var(--lilac) 12%,transparent) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
+  background:radial-gradient(closest-side,rgb(139 232 214 / 20%),rgb(139 232 214 / 7%) 55%,transparent);transition:opacity .6s var(--ease);will-change:transform}
 .hero.spot-on .spot{opacity:1}
 .hero>.wrap{position:relative;z-index:1}
 @media(hover:none),(prefers-reduced-motion:reduce){.hero .spot{display:none}}
@@ -110,8 +110,8 @@
     @keyframes hexit{to{transform:translateY(-40px) scale(.92) rotateX(8deg);opacity:.25}}
 
     /* ---- bölüm başlıklarının altındaki çizgi soldan çizilir ---- */
-    main .band:not(.hero) h2::after{content:"";display:block;width:64px;height:10px;margin:22px auto 0;border-radius:99px;
-      background:var(--bar);transform-origin:0 50%;
+    main .band:not(.hero) h2::after{content:"";display:block;width:60px;height:4px;margin-top:20px;border-radius:4px;
+      background:var(--coral);transform-origin:0 50%;
       animation:hbar linear both;animation-timeline:view();animation-range:entry 30% entry 90%}
     @keyframes hbar{from{transform:scaleX(0);opacity:0}}
 

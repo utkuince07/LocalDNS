@@ -1,63 +1,56 @@
-/* TARZ    renkli pano: beyaz sayfa üstünde yumuşak köşeli, her biri tek renk büyük kartlar; gölge, degrade, cam yok
-   FİKİR   uygulama panonun ortasında durur, çevresindeki kartlar onu anlatır (adımlar, güven bilgileri, çalıştığı yerler)
-   RENK    çam yeşili (yazı ve koyu kart), leylak, limon, şeftali; mercan yalnızca "engellendi" demektir
-   YAZI    başlık Gabarito, metin Figtree (değişken, siteyle gelir); paket baytları JetBrains Mono
-   Her kart kendi renk takımını (.c-lilac, .c-lime, .c-peach, .c-pine) taşır; içindekiler yalnızca bu değişkenleri kullanır. */
+/* TARZ    Riva Uninstaller ile Riva Desk'in karışımı: koyu zümrüt giriş ve kutu mozaiği, altında düz, ferah bölümler
+   RENK    zümrüt (büyük alanlar), nane (mozaik), kobalt (bağlantı, seçim, düğme), mercan (vurgu ve "engellendi"), gece mavisi (alt bilgi)
+   YAZI    başlık Red Hat Display, metin Figtree (değişken, siteyle gelir); paket baytları JetBrains Mono
+   Her alan kendi renk takımını (.f-teal, .f-mint, .f-grey, .f-night) taşır; içindekiler yalnızca bu değişkenleri kullanır. */
 :root{
   color-scheme:dark;
-  --bg:#0d1512;
-  --ink:#eff5f1;
-  --mut:#a8b7af;
-  --hair:#2b3833;
-  --panel:#18231f;
-  --ac:#c4b4ff;
-  --acbg:#d3f36b;
-  --acink:#10281f;
-  --bad:#ff9a80;
-  --badbg:#47231b;
-  --okbg:#263b31;
-  --bar:#d3f36b;
-  --lilac:#beadfa;
-  --lime:#c9e862;
-  --peach:#f7b48a;
-  --pine:#17362b;
-  --stage:#2b2350;
-  --blob:#141f1b;
+  --bg:#0e1620;
+  --ink:#eef4f6;
+  --mut:#a6b4bf;
+  --hair:#283542;
+  --panel:#172330;
+  --card:#172330;
+  --ac:#8caaff;
+  --acbg:#3f69f2;
+  --acink:#fff;
+  --bad:#ff9a82;
+  --badbg:#47231d;
+  --okbg:#123b36;
+  --grey:#121c27;
+  --mint:#0c2c2a;
+  --teal:#06332e;
+  --night:#0a1019;
+  --blob:#101924;
+  --coral:#ff7d5e;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --disp:"Gabarito Variable","Trebuchet MS",sans-serif;
+  --disp:"Red Hat Display Variable","Segoe UI",sans-serif;
   --sans:"Figtree Variable","Segoe UI",sans-serif;
   --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
-  --r:32px;
+  --r:14px;
   --gut:max(5vw,16px);
-  --edge:clamp(8px,1.4vw,22px);
 }
 [data-theme="light"]{
   color-scheme:light;
   --bg:#fff;
-  --ink:#10281f;
-  --mut:#4c5f57;
-  --hair:#dbe2dd;
-  --panel:#f1f4f0;
-  --ac:#5a38e0;
-  --acbg:#10281f;
-  --acink:#fff;
-  --bad:#b3341a;
-  --badbg:#ffe2d8;
-  --okbg:#e3f7a4;
-  --bar:#b79fff;
-  --lilac:#cdbfff;
-  --lime:#d6f473;
-  --peach:#ffc39c;
-  --pine:#10382b;
-  --stage:#cdbfff;
-  --blob:#f5f3fe;
+  --ink:#0d1f24;
+  --mut:#4b5d66;
+  --hair:#d5dee0;
+  --panel:#eff3f4;
+  --card:#fff;
+  --ac:#2350dc;
+  --acbg:#2350dc;
+  --bad:#b8321a;
+  --badbg:#ffe5de;
+  --okbg:#d3f2eb;
+  --grey:#f1f4f6;
+  --mint:#d3f2eb;
+  --teal:#053b34;
+  --night:#10172a;
+  --blob:#f9fbfb;
 }
 
-/* kart renkleri */
-.c-lilac,.c-lime,.c-peach{--ink:#10281f;--mut:#2f463c;--hair:rgb(16 40 31 / 20%);--panel:rgb(255 255 255 / 46%);--ac:#10281f;--acbg:#10281f;--acink:#fff;--bar:#10281f;--bad:#8f2410;--badbg:#ffe2d8;--okbg:#fff;color:var(--ink)}
-.c-lilac{--bg:var(--lilac);background:var(--lilac)}
-.c-lime{--bg:var(--lime);background:var(--lime)}
-.c-peach{--bg:var(--peach);background:var(--peach)}
-.c-pine{--bg:var(--pine);--ink:#f3f8f5;--mut:#b9cec4;--hair:rgb(255 255 255 / 17%);--panel:rgb(255 255 255 / 9%);--ac:#d6f473;--acbg:#d6f473;--acink:#10281f;--bar:#d6f473;--bad:#ffa58c;--badbg:#5b2c20;--okbg:rgb(255 255 255 / 12%);color:var(--ink);background:var(--pine)}
-.c-stage{--bg:var(--stage);--panel:rgb(255 255 255 / 9%);--hair:rgb(255 255 255 / 18%);--mut:#cfc6ef;color:var(--ink);background:var(--stage)}
-[data-theme="light"] .c-stage{--panel:rgb(255 255 255 / 55%);--hair:rgb(16 40 31 / 18%);--mut:#2f463c;--ac:#10281f;--bar:#10281f}
+/* renk alanları */
+.f-teal{--bg:var(--teal);--ink:#fff;--mut:#c5e3dd;--hair:rgb(255 255 255 / 17%);--panel:#0b5148;--ac:#8be8d6;--acbg:#8be8d6;--acink:#053b34;--bad:#ffa48d;--badbg:#5a3027;--okbg:#0b5148;color:var(--ink);background:var(--teal)}
+.f-night{--bg:var(--night);--ink:#fff;--mut:#aeb8cc;--hair:#2a3450;--ac:#fff;color:var(--ink);background:var(--night)}
+.f-grey{--bg:var(--grey);--panel:var(--card);background:var(--grey)}
+.f-mint{--bg:var(--mint);--hair:color-mix(in srgb,var(--ink) 16%,transparent);--panel:color-mix(in srgb,var(--ink) 7%,transparent);background:var(--mint)}

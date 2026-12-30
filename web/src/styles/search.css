@@ -1,17 +1,17 @@
 /* ---- site içi arama penceresi: düz renk, açılış yalnızca opacity / transform ---- */
 .srch-on,.srch-on body{overflow:hidden}
-.sdlg{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) 16px 16px;background:rgb(9 24 18 / 62%);animation:sfade .16s ease-out}
-.sbox{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(74vh,660px);overflow:hidden;border-radius:28px;color:var(--ink);background:var(--bg);animation:spop .2s var(--ease)}
+.sdlg{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,110px) 16px 16px;background:rgb(5 24 26 / 62%);animation:sfade .16s ease-out}
+.sbox{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(74vh,660px);overflow:hidden;border-radius:16px;color:var(--ink);background:var(--bg);animation:spop .2s var(--ease)}
 @keyframes sfade{from{opacity:0}}
 @keyframes spop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 .sfield{display:flex;flex:none;align-items:center;gap:14px;height:72px;padding:0 12px 0 20px;color:var(--ink);border-bottom:1px solid var(--hair)}
-.sfield input{flex:1;height:100%;border:0;outline:0;font:600 22px var(--disp);letter-spacing:-.015em;color:var(--ink);background:none}
+.sfield input{flex:1;height:100%;border:0;outline:0;font:700 21px var(--disp);letter-spacing:-.015em;color:var(--ink);background:none}
 .sfield input::placeholder{color:var(--mut);opacity:1}
 .sfield input::-webkit-search-cancel-button{display:none}
 .sx{border-radius:12px;display:grid;place-items:center;min-height:44px;padding:8px;border:0;background:none;cursor:pointer}
 .slist{padding:8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .sgrp{padding:14px 12px 6px;font-size:14px;font-weight:700;color:var(--mut)}
-.sit{display:flex;gap:14px;align-items:flex-start;padding:11px 12px;border-radius:18px;scroll-margin:8px;cursor:pointer}
+.sit{display:flex;gap:14px;align-items:flex-start;padding:11px 12px;border-radius:10px;scroll-margin:8px;cursor:pointer}
 .sit>i{display:grid;flex:none;place-items:center;width:24px;height:24px;color:var(--ac)}
 .sit>span{flex:1}
 .sit b{display:block;font-size:17px;font-weight:700;line-height:1.35}

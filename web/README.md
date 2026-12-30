@@ -10,5 +10,5 @@ npm run build    # dist/ (Vercel main'e her gönderimde kendisi derleyip yayınl
 
 `VITE_REPO=kullanici/depo` verilirse indirme düğmeleri o deponun son GitHub sürümüne (Releases) bağlanır.
 
-**Tarz:** renkli pano görünümü. Renkler ve yazı tipi `src/styles/tokens.css` içinde; her kart kendi rengini taşır
-(`.c-lilac`, `.c-lime`, `.c-peach`, `.c-pine`). Hareketler `src/styles/motion.css` içinde: yalnızca `opacity` / `transform` / `translate` / `scale`.
+**Tarz:** Riva Uninstaller ile Riva Desk'in karışımı. Renkler ve yazı tipi `src/styles/tokens.css` içinde; her alan kendi renk takımını taşır
+(`.f-teal`, `.f-mint`, `.f-grey`, `.f-night`). Hareketler `src/styles/motion.css` içinde: yalnızca `opacity` / `transform` / `translate` / `scale`.

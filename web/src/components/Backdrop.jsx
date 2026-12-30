@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-// Sayfanın arkasındaki soluk, eğik haplar (yalnızca kaydırınca yer değiştirir) ve yüzeylerde imleci izleyen ışık.
+// Sayfanın arkasındaki soluk kutular (yalnızca kaydırınca yer değiştirir) ve yüzeylerde imleci izleyen ışık.
 const SHINE = '.scene, .hcard, .card, .inst li, .qa, .mode, .btn';
 
 export default function Backdrop() {

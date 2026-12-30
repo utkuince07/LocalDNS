@@ -5,7 +5,7 @@ import App from './App.jsx';
 import { lang } from './i18n.js';
 import { seo } from './seo.js';
 // Yazı tipleri siteyle birlikte gelir: üçüncü taraf (Google Fonts) isteği yok
-import '@fontsource-variable/gabarito/wght.css';
+import '@fontsource-variable/red-hat-display/wght.css';
 import '@fontsource-variable/figtree/wght.css';
 import '@fontsource/jetbrains-mono/500.css';
 import './styles/tokens.css';

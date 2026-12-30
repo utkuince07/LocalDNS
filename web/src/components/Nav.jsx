@@ -14,7 +14,7 @@ export default function Nav({ home = true }) {
   // etiketin son gösterdiği simge: kaybolurken yerinde kalır, yeniden belirince oradan kayar
   const [tip, setTip] = useState(0);
   const enter = (i) => { setHov(i); setTip(i); };
-  // sayfanın en başındayken çubuk saydam, kaydırınca yuvarlak bir hapın içine girer
+  // sayfanın en başındayken çubuk saydam, kaydırınca düz sayfa rengine geçer
   const [atTop, setAtTop] = useState(() => window.scrollY < 8);
   const [light, setLight] = useState(() => document.documentElement.dataset.theme === 'light');
   // Tema değişir; destekleyen tarayıcıda yeni tema basılan düğmeden dairesel olarak yayılır.
@@ -25,7 +25,7 @@ export default function Nav({ home = true }) {
       const root = document.documentElement;
       if (next) root.dataset.theme = 'light';
       else delete root.dataset.theme;
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#ffffff' : '#0d1512');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', next ? '#053b34' : '#06332e');
     };
     try { localStorage.setItem('ld.theme', next ? 'light' : 'dark'); } catch { /* gizli pencere */ }
     setLight(next);
@@ -58,7 +58,7 @@ export default function Nav({ home = true }) {
     return () => io.disconnect();
   }, [home]);
 
-  // çubuk her ekranda sabit durur; yalnızca sayfanın en başında saydam, kaydırınca hap belirir
+  // çubuk her ekranda sabit durur; yalnızca sayfanın en başında saydam, kaydırınca zemin belirir
   useEffect(() => {
     const onScroll = () => setAtTop(window.scrollY < 8);
     window.addEventListener('scroll', onScroll, { passive: true });

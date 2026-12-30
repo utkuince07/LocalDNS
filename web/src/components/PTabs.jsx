@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useLiquidIndicator } from '../liquidTab.js';
 
-// Kayan göstergeli sekmeler: ok tuşlarıyla gezilir, seçili sekmenin arkasında dolu hap akar.
+// Kayan göstergeli sekmeler: ok tuşlarıyla gezilir, seçili sekmenin arkasında dolu kutu akar.
 export default function PTabs({ items, value, onChange, label, idPrefix }) {
   const boxRef = useRef(null);
   const dropRef = useRef(null);

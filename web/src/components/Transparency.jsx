@@ -7,7 +7,7 @@ import { t as tr } from '../i18n.js';
 export default function Transparency() {
   const t = TRANSPARENCY;
   return (
-    <section className="band sheet c-pine" id="seffaflik">
+    <section className="band f-teal" id="seffaflik">
       <div className="wrap">
         <Eyebrow id="seffaflik" />
         <div className="shead">
