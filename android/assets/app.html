@@ -353,7 +353,7 @@ details.older[open] summary::before{transform:rotate(45deg)}
 .dsteps li.wait{opacity:.55}.dsteps li.wait>i::before{content:"·"}
 .dsteps li.run>i{background:conic-gradient(var(--ac) 0 30%,var(--card2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:spin .9s linear infinite}
 .dsum{margin-top:12px!important;padding:10px;border-radius:10px;background:var(--card2);color:var(--fg)!important;font-size:12.5px}
-.dsum.ok{background:var(--acd)}.dsum.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card2))}.dsum.bad{background:color-mix(in srgb,var(--err) 14%,var(--card2))}
+.dfix{display:block;width:100%;box-sizing:border-box;margin:10px 0 0!important}.dfix[hidden]{display:none}.dsum.ok{background:var(--acd)}.dsum.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card2))}.dsum.bad{background:color-mix(in srgb,var(--err) 14%,var(--card2))}
 @media (prefers-reduced-motion:reduce){.dsteps li.run>i{animation:none}}
 
 /* Kumanda / klavye ile gezinme (Android TV): odaklanan öğe belirgin çerçeveyle görünür */
@@ -583,7 +583,7 @@ body.kb .sheet .al label:focus-within{background:var(--card)}
   <footer><span class=dim id=apn style="flex:none;font-size:13px"></span><button class=btn id=apx>Vazgeç</button><button class="btn pri" id=aps>Kaydet</button></footer>
 </div>
 
-<div class="dlg doc" id=doc hidden role=dialog aria-modal=true aria-labelledby=doct><div><h4 id=doct>Discord sorun giderme</h4><p>Discord'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.</p><ol class=dsteps id=docl></ol><p class=dsum id=docs hidden></p><div class=acts><button class=btn id=docr disabled>Yeniden dene</button><button class="btn pri" id=docx>Kapat</button></div></div></div>
+<div class="dlg doc" id=doc hidden role=dialog aria-modal=true aria-labelledby=doct><div><h4 id=doct>Discord sorun giderme</h4><p>Discord'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.</p><ol class=dsteps id=docl></ol><p class=dsum id=docs hidden></p><button class="btn pri dfix" id=docf hidden></button><div class=acts><button class=btn id=docr disabled>Yeniden dene</button><button class="btn pri" id=docx>Kapat</button></div></div></div>
 <div class="dlg wn" id=wn hidden role=dialog aria-modal=true aria-labelledby=wnt><div><span class=wnb aria-hidden=true><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg></span><h4 id=wnt></h4><p>LocalDNS bu sürüme güncellendi. Yenilikler:</p><ul class=wnl id=wnl></ul><div class=acts><button class="btn pri" id=wny>Tamam</button></div></div></div>
 <div id=toast class=toast role=status aria-live=polite hidden><i></i><span id=toastt></span><button id=toastb hidden></button></div>
 <div class=onb id=onb hidden role=dialog aria-modal=true aria-labelledby=onbt><div class=sl id=onbs></div><div class=dots id=onbd></div><div class=acts><button class=btn id=onbn>Geç</button><button class="btn pri" id=onby>İleri</button></div></div>
@@ -592,6 +592,7 @@ body.kb .sheet .al label:focus-within{background:var(--card)}
 const $ = s => document.querySelector(s);
 // İngilizce: Türkçe metin -> İngilizce. Sayfadaki sabit metinler ve kodda T() ile sarılanlar.
 const EN = {
+"Bağlan ve yeniden dene":"Connect and check again","Düzelt":"Fix","Uygulanıyor…":"Applying…",
 "Discord açılmıyor mu?":"Discord not loading?","Sorun gidericiyi çalıştır":"Run the troubleshooter","Discord sorun giderme":"Discord troubleshooter","Discord'un adresleri sırayla deneniyor; yarım dakika kadar sürebilir.":"Checking Discord's addresses one by one; this can take about half a minute.","Yeniden dene":"Try again","Kapat":"Close","LocalDNS bağlantısı":"LocalDNS connection","Discord uygulaması LocalDNS'i kullanıyor mu":"Is the Discord app using LocalDNS","Discord (discord.com)":"Discord (discord.com)","Sohbet bağlantısı (gateway)":"Chat connection (gateway)","Resim ve dosyalar (CDN)":"Images and files (CDN)","Bu sürümde sorun giderici yok.":"This version has no troubleshooter.",
 "Tek dokunuşla bağlan":"Connect with one tap","Başlat düğmesine bas: Discord, engelli siteler ve şifreli DNS birlikte açılır.":"Press the start button: Discord, blocked sites and encrypted DNS open together.","Gizliliğin sende":"Your privacy stays with you","LocalDNS'in sunucusu yok, hesap istemez. Her şey bu cihazda çalışır; ziyaret ettiğin siteler hiçbir yere gönderilmez.":"LocalDNS has no server and needs no account. Everything runs on this device; the sites you visit are never sent anywhere.","İstediğin gibi ayarla":"Make it yours","Reklam engelleyici, zararlı site koruması, DNS sunucusu ve görünüm Ayarlar'da.":"Ad blocker, malicious site protection, DNS server and appearance are in Settings.","Başla":"Get started","İleri":"Next","Geç":"Skip","Vurgu rengi":"Accent color","Özel renk":"Custom color","Renk tonu":"Hue","Doygunluk ve parlaklık":"Saturation and brightness","Renk kodu":"Color code","Turkuaz":"Teal","Mor":"Purple","Mavi":"Blue","Turuncu":"Orange","Pembe":"Pink","Ayarlarda ara":"Search settings","Bağlantı":"Connection","Koruma":"Protection","Uygulama":"App","Sonuç yok.":"No results.","Önceki sürümler (%1)":"Earlier versions (%1)","Kayıt süzgeci":"Log filter","Hepsi":"All","Başarılı":"Success","Uyarılar":"Warnings","Bilgi":"Info","Bu süzgeçte kayıt yok.":"No entries for this filter.","%1 için izin verildi.":"%1 is now allowed.",
 
@@ -735,7 +736,8 @@ const LD = window.LD || { // tarayıcıda önizleme için sahte köprü
   siteTestResult(){ return this._t || "" },
   doctor(){ const st=["ok","ok","ok","ok","ok","info"],tx=["Bağlı.","Evet, Discord'un adresleri LocalDNS'ten soruluyor.","Adına bakılarak engelli; LocalDNS bölerek açıyor (TLS kaydı bölündü).","Adına bakılarak engelli; LocalDNS bölerek açıyor (TLS kaydı bölündü).","Engelsiz açılıyor.","Henüz bir ses kanalına girilmedi; girince burada görünür."],ids=["conn","app","site","gw","cdn","voice"],t0=Date.now();
     this._dr=()=>{const n=Math.min(6,Math.floor((Date.now()-t0)/600)),done=n>=6;return JSON.stringify({doctor:{running:!done,done,kind:"ok",summary:done?"Discord'a giden yol açık. Hâlâ açılmıyorsa Discord'u son kullanılanlardan kaydırıp kapat ve yeniden aç.":"",steps:ids.map((id,i)=>({id,status:i<n?st[i]:i===n?"run":"wait",text:i<n?tx[i]:""}))}})}; return "" },
-  doctorResult(){ return this._dr ? this._dr() : "" },
+  doctorResult(){ return this._dr ? this._dr() : "" }, doctorFix(f){ return this.doctor() }, siteFix(f,h){ return this.siteTest(h) },
+  openNetSettings(){}, openDiscordInfo(){},
   checkUpdate(){}, updateInfo(){ return JSON.stringify({current:"2.0.17",available:false,releases:[{version:"2.0.17",date:"2026-12-11",notes:["Örnek yenilik"],current:true}]}) }, openUpdate(){},
   installUpdate(v){ return "" }, updateProgress(){ return "{}" }, openInstallSettings(){},
   allow(h){ this._s.adAllow=(this._s.adAllow?this._s.adAllow+",":"")+h; const e=this._s.engine||{}; e.blocked=(e.blocked||[]).filter(x=>x.name!==h); return "+"+h+" için izin verildi." },
@@ -1236,19 +1238,50 @@ function paintSiteTest(){
   for (const x of r.strats || []) h += stRow(x.name, x.res + (x.ms ? " · " + x.ms + " ms" : ""), x.ok ? "ok" : "bad");
   if (r.direct) h += stRow("Yöntemsiz (doğrudan)", r.direct, r.directOk ? "ok" : "bad");
   $("#str").innerHTML = h + "</div>";
+  if (r.fix) stFixBtn(r.fixLabel, () => {
+    if (r.fix === "privatedns") { LD.openNetSettings(); return; }
+    if (r.fix === "dnsauto" && has("setDnsAuto")) LD.setDnsAuto(true);
+    stRun(() => LD.siteFix(r.fix, r.host));
+  });
+}
+// Tek düğmeyle düzeltme: kararın hemen altında
+function stFixBtn(label, fn){
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn pri dfix"; b.textContent = label || T("Düzelt"); b.onclick = fn;
+  $("#str .v").after(b);
 }
 $("#stf").onsubmit = e => {
   e.preventDefault();
   const host = $("#sth").value.trim();
   if (!host) return;
-  try { stLast = has("siteTestResult") ? LD.siteTestResult() : "" } catch (e) {} // eski sonuç yeniden çizilmesin
-  const err = has("siteTest") ? LD.siteTest(host) : T("Bu sürümde site testi yok.");
-  if (err) { $("#str").innerHTML = `<div class="v bad">${esc(err)}</div>`; return; }
   $("#sth").blur();
+  stRun(() => has("siteTest") ? LD.siteTest(host) : T("Bu sürümde site testi yok."));
+};
+function stRun(start){
+  try { stLast = has("siteTestResult") ? LD.siteTestResult() : "" } catch (e) {} // eski sonuç yeniden çizilmesin
+  const err = start();
+  if (err) {
+    $("#str").innerHTML = `<div class="v bad">${esc(err)}</div>`;
+    if (st.state !== "on") stFixBtn(T("Bağlan ve yeniden dene"), e => connectThen(e.currentTarget, () => stRun(start), m => { $("#str").innerHTML = `<div class="v bad">${esc(m)}</div>` }));
+    return;
+  }
   $("#stb").disabled = true; $("#stb").textContent = T("Test ediliyor…");
   $("#str").innerHTML = `<div class=v>${T("Deneniyor: DNS, bağlantı ve her yöntem ayrı ayrı. Yaklaşık 10 saniye sürer.")}</div>`;
   clearInterval(stTimer); stTimer = setInterval(paintSiteTest, 700);
-};
+}
+// connectThen: bağlanır, bağlanınca ok() çağrılır. Android'in VPN onayı da bu sırada sorulabilir (bir dakika beklenir).
+function connectThen(btn, ok, fail){
+  btn.disabled = true; btn.textContent = T("Bağlanıyor…");
+  if (st.state === "paused") LD.start(mode); else if (st.state !== "connecting" && st.state !== "on") $("#go").click();
+  const t0 = Date.now(), t = setInterval(() => {
+    reload();
+    const el = Date.now() - t0;
+    if (st.state === "on") { clearInterval(t); setTimeout(ok, 800); }
+    else if (el > 60000 || el > 3000 && (st.state === "error" || st.state === "off")) {
+      if (el < 60000 && st.state === "off") return; // VPN onayı bekleniyor olabilir
+      clearInterval(t); fail(st.err || T("Bağlanılamadı"));
+    }
+  }, 500);
+}
 
 // ---------- Son engellenenler ve "İzin ver" ----------
 let blkLast = "";
@@ -1497,7 +1530,23 @@ function docPaint(r) {
   $("#docl").innerHTML = r.steps.map(x => `<li class="${esc(x.status)}"><i aria-hidden=true></i><div><b>${esc(T(DOCN[x.id] || x.name))}</b>${x.text ? `<small>${esc(x.text)}</small>` : ""}</div></li>`).join("");
   const s = $("#docs"); s.hidden = !r.done; if (r.done) { s.className = "dsum " + (r.kind || ""); s.textContent = r.summary || ""; }
   $("#docr").disabled = !!r.running;
+  docFix(r.done && r.fix ? r.fixLabel || T("Düzelt") : "", r.fix);
 }
+// Öneri tek düğmeyle uygulanabiliyorsa düğme görünür; o zaman asıl düğme odur
+let docF = "";
+function docFix(label, fix) {
+  const f = $("#docf"); docF = fix || ""; f.hidden = !label; f.disabled = false; f.textContent = label;
+  $("#docx").classList.toggle("pri", !label);
+}
+$("#docf").onclick = () => {
+  const f = $("#docf");
+  if (docF === "connect") { connectThen(f, () => { if (!$("#doc").hidden) docStart(); }, m => { const s = $("#docs"); s.className = "dsum bad"; s.textContent = m; docFix(""); }); return; }
+  if (docF === "privatedns") { LD.openNetSettings(); return; }
+  if (docF === "discordinfo") { LD.openDiscordInfo(); return; }
+  if (docF === "dnsauto" && has("setDnsAuto")) LD.setDnsAuto(true);
+  const fix = docF; f.disabled = true; f.textContent = T("Uygulanıyor…");
+  docStart(() => LD.doctorFix(fix));
+};
 function docPoll() {
   clearTimeout(docT);
   let s = ""; try { s = LD.doctorResult() } catch (e) {}
@@ -1505,16 +1554,20 @@ function docPoll() {
   if (r) docPaint(r);
   if ((!r || r.running) && !$("#doc").hidden) docT = setTimeout(docPoll, 600);
 }
-function docStart() {
-  $("#docr").disabled = true; $("#docs").hidden = true; $("#docl").innerHTML = "";
+function docStart(start) {
+  docFix(""); $("#docr").disabled = true; $("#docs").hidden = true; $("#docl").innerHTML = "";
   try { docLast = LD.doctorResult() } catch (e) { docLast = "" } // eski sonuç yeniden çizilmesin
-  const err = has("doctor") ? LD.doctor() : T("Bu sürümde sorun giderici yok.");
-  if (err) { const s = $("#docs"); s.hidden = false; s.className = "dsum bad"; s.textContent = err; $("#docr").disabled = false; return; }
+  const err = start ? start() : has("doctor") ? LD.doctor() : T("Bu sürümde sorun giderici yok.");
+  if (err) {
+    const s = $("#docs"); s.hidden = false; s.className = "dsum bad"; s.textContent = err; $("#docr").disabled = false;
+    if (st.state !== "on") docFix(T("Bağlan ve yeniden dene"), "connect");
+    return;
+  }
   docPoll();
 }
 $("#docb").onclick = () => { $("#doc").hidden = false; $("#docx").focus(); docStart(); };
 const docClose = () => { $("#doc").hidden = true; clearTimeout(docT); };
-$("#docx").onclick = docClose; $("#docr").onclick = docStart;
+$("#docx").onclick = docClose; $("#docr").onclick = () => docStart();
 $("#doc").onclick = e => { if (e.target === $("#doc")) docClose(); };
 
 // Geri tuşu (telefon ve TV kumandası): önce açık pencere, dil listesi ya da sekme kapanır; true dönerse

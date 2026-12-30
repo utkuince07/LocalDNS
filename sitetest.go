@@ -44,7 +44,8 @@ type siteReport struct {
 	Error       string        `json:"error,omitempty"`
 	PhoneDNS    *bool         `json:"phoneDns,omitempty"`    // telefon: tarayıcı bu adı LocalDNS'e sordu mu
 	PhoneTunnel string        `json:"phoneTunnel,omitempty"` // telefon: son tünel sonucu
-	// Tek düğmeyle düzeltme (sorun gidericiyle aynı): connect | dnsauto | relearn | browserdoh; yoksa boş
+	At          int64         `json:"at,omitempty"`          // telefon: testin anı (aynı sonuç yeniden gelince de çizilsin)
+	// Tek düğmeyle düzeltme (sorun gidericiyle aynı): connect | dnsauto | relearn | browserdoh | privatedns; yoksa boş
 	Fix      string `json:"fix,omitempty"`
 	FixLabel string `json:"fixLabel,omitempty"`
 	FixURL   string `json:"fixUrl,omitempty"`
@@ -77,6 +78,25 @@ func siteFix(r *siteReport) {
 			r.Verdict += " " + fmt.Sprintf(tr("%s tarayıcısında güvenli DNS açık; site o tarayıcıda bu yüzden açılmıyor olabilir.", "Secure DNS is on in %s; that may be why the site doesn't open there."), h.Browser)
 		}
 	}
+	setSiteFix(r)
+}
+
+// phoneSiteFix: telefondaki karşılığı (test yalnızca bağlıyken yapılır). asked: tarayıcı bu adı LocalDNS'e sordu mu
+func phoneSiteFix(r *siteReport, asked bool) {
+	switch {
+	case r.Kind == "nodns" && !dnsAutoOn():
+		r.Fix = "dnsauto"
+		r.Verdict += " " + tr("Aşağıdaki düğme en hızlı çalışan sunucuyu kendisi seçer.", "The button below picks the fastest working server for you.")
+	case r.Kind == "dpi":
+		r.Fix = "relearn"
+		r.Verdict += " " + tr("Aşağıdaki düğme öğrenilen yöntemleri silip hepsini baştan dener.", "The button below forgets the learned methods and tries them all again.")
+	case !asked && phonePrivDNS.Load() && (r.Kind == "ok" || r.Kind == "dns" || r.Kind == "sni"):
+		r.Fix = "privatedns"
+	}
+	setSiteFix(r)
+}
+
+func setSiteFix(r *siteReport) {
 	r.FixLabel = fixLabel(r.Fix)
 	lastSiteFixMu.Lock()
 	lastSiteFix = r.Fix

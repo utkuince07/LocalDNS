@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -23,7 +24,8 @@ type docReport struct {
 	Kind    string    `json:"kind,omitempty"` // ok | warn | bad
 	Summary string    `json:"summary,omitempty"`
 	Steps   []docStep `json:"steps"`
-	// Fix: önerinin tek düğmeyle uygulanabilen hali (connect | dnsauto | relearn | discord); yoksa boş
+	// Fix: önerinin tek düğmeyle uygulanabilen hali (connect | dnsauto | relearn | discord | browserdoh; telefonda
+	// ayrıca privatedns | discordinfo: uygulama ilgili ayar sayfasını açar); yoksa boş
 	Fix      string `json:"fix,omitempty"`
 	FixLabel string `json:"fixLabel,omitempty"`
 	// browserdoh: düğme tarayıcının ayar sayfasının adresini panoya kopyalar (yönetici olarak çalışan LocalDNS
@@ -37,6 +39,9 @@ var (
 	docCur docReport
 	docRun sync.Mutex // aynı anda tek sihirbaz
 )
+
+// phonePrivDNS: telefonun "Özel DNS" ayarında bir sunucu seçili mi (uygulama komutla bildirir)
+var phonePrivDNS atomic.Bool
 
 // Denenen Discord adresleri: site/uygulama, sohbet bağlantısı (gateway), resim ve dosyalar
 var docHosts = [][4]string{
@@ -114,12 +119,12 @@ func startDoctor(connected, phone bool, update func()) bool {
 func runDoctor(connected, phone bool, update func()) {
 	kind, summary, fix := "ok", "", ""
 	var fixURL, fixNote string
-	// advise: en kötü sonucun önerisi kalır; f: önerinin düğmesi (telefonda yok)
+	// advise: en kötü sonucun önerisi kalır; f: önerinin düğmesi
 	advise := func(k, s string, f ...string) {
 		rank := map[string]int{"ok": 0, "warn": 1, "bad": 2}
 		if rank[k] > rank[kind] || summary == "" && k != "ok" {
 			kind, summary, fix = k, s, ""
-			if len(f) > 0 && !phone {
+			if len(f) > 0 {
 				fix = f[0]
 			}
 		}
@@ -177,8 +182,13 @@ func runDoctor(connected, phone bool, update func()) {
 		docSet(1, "ok", tr("Evet, Discord'un adresleri LocalDNS'ten soruluyor.", "Yes, Discord's addresses are resolved through LocalDNS."))
 	} else if phone {
 		docSet(1, "warn", tr("Henüz sorulmadı.", "Not yet."))
-		advise("warn", tr("Discord, LocalDNS bağlandıktan sonra hiç açılmamış ya da telefonun \"Özel DNS\" ayarı açık. Ayarlar › Ağ › Özel DNS'i \"Kapalı\" yap, Discord'u son kullanılanlardan kapatıp yeniden aç.",
-			"Discord hasn't been opened since LocalDNS connected, or the phone's \"Private DNS\" is on. Set Settings › Network › Private DNS to \"Off\", then swipe Discord away and open it again."))
+		if phonePrivDNS.Load() {
+			advise("warn", tr("Telefonun \"Özel DNS\" ayarı açık: adresler LocalDNS'e sorulmuyor. Aşağıdaki düğme ağ ayarlarını açar; Özel DNS'i \"Kapalı\" yap, sonra Discord'u kapatıp yeniden aç.",
+				"The phone's \"Private DNS\" is on, so addresses aren't asked through LocalDNS. The button below opens the network settings; set Private DNS to \"Off\", then close Discord and open it again."), "privatedns")
+		} else {
+			advise("warn", tr("Discord, LocalDNS bağlandıktan sonra yeniden açılmamış. Aşağıdaki düğme Discord'un uygulama sayfasını açar: \"Durmaya zorla\"ya bas, sonra Discord'u yeniden aç.",
+				"Discord hasn't been restarted since LocalDNS connected. The button below opens Discord's app page: tap \"Force stop\", then open Discord again."), "discordinfo")
+		}
 	} else if canRestartDiscord() {
 		docSet(1, "warn", tr("Henüz sorulmadı.", "Not yet."))
 		advise("warn", tr("Discord, LocalDNS bağlandıktan sonra yeniden açılmamış. Aşağıdaki düğme Discord'u kapatıp yeniden açar.",
@@ -291,6 +301,10 @@ func fixLabel(fix string) string {
 		return tr("Yöntemleri baştan dene", "Try all methods again")
 	case "discord":
 		return tr("Discord'u yeniden başlat", "Restart Discord")
+	case "privatedns":
+		return tr("Ağ ayarlarını aç", "Open network settings")
+	case "discordinfo":
+		return tr("Discord'un uygulama sayfasını aç", "Open Discord's app page")
 	case "browserdoh":
 		return tr("Ayar sayfasının adresini kopyala", "Copy the settings address")
 	}
@@ -309,10 +323,18 @@ func applyDoctorFix(fix string) error {
 	return applyFix(fix)
 }
 
+// docFixFailed: düzeltme uygulanamadı; telefonda sonuç rapor olarak gider
+func docFixFailed(err error) {
+	docMu.Lock()
+	docCur.Running, docCur.Done, docCur.Kind, docCur.Summary = false, true, "bad", err.Error()
+	docCur.Fix, docCur.FixLabel, docCur.FixURL, docCur.FixNote = "", "", "", ""
+	docMu.Unlock()
+}
+
 // applyFix: tek düğmeyle uygulanan düzeltme (sorun giderici ve site testi ortak kullanır)
 func applyFix(fix string) error {
 	switch fix {
-	case "browserdoh": // arayüz adresi kopyalar; motorun yapacağı bir şey yok
+	case "browserdoh", "privatedns", "discordinfo": // arayüz yapar (adresi kopyalar / ayar sayfasını açar)
 	case "connect":
 		s := eng.snapshot()
 		if s.State == "açık" {

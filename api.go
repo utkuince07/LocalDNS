@@ -141,7 +141,7 @@ func apiHandler(w http.ResponseWriter, r *http.Request) {
 		learnMu.Unlock()
 		js(map[string]any{
 			"state": s.State, "mode": s.Mode, "msg": s.Msg, "admin": s.Admin,
-			"version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "showReq": showReq.Load(), "browserConns": browserConns.Load(), "browserDoH": browserDoH(),
+			"version": appVersion, "dns": dnsStatus(), "pacFetches": pacFetches.Load(), "webBlocked": blockedNames(), "showReq": showReq.Load(), "browserConns": browserConns.Load(), "browserDoH": browserDoH(), "bypass": bypassSnapshot(),
 			"runFor": runFor,
 			"total":  n, "hits": stats.hits.Load(), "errors": stats.errors.Load(), "tunnels": stats.tunnels.Load(),
 			"failures": stats.failures.Load(), "cached": cacheSize(), "avgMs": avg,

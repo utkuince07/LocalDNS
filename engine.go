@@ -93,6 +93,8 @@ func (e *Engine) Start(mode string) {
 		var reroute func() bool
 		if e.Admin {
 			reroute = func() bool { return routeOn(domains) }
+		} else {
+			go bypassLoop(ctx) // normal mod: proxy'yi kullanmayan programlar
 		}
 		go healthLoop(ctx, domains, reroute)
 		trimSoon()

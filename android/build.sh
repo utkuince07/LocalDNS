@@ -48,7 +48,13 @@ for f in ../i18n/*.json; do
   { printf 'LDL("%s",' "$c"; cat "$f"; printf ');'; } > "$OUT/assets/i18n/$c.js"
 done
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest AndroidManifest.xml -A "$OUT/assets" "$OUT/res.zip" \
+# TEST_ID=1: deneme paketi "LocalDNS Deneme" adıyla, asıl uygulamayı silmeden yanına kurulur
+MAN=AndroidManifest.xml; REN=()
+if [ "${TEST_ID:-0}" = 1 ]; then
+  MAN=$OUT/AndroidManifest.xml; sed 's/android:label="LocalDNS"/android:label="LocalDNS Deneme"/' AndroidManifest.xml > "$MAN"
+  REN=(--rename-manifest-package com.localdns.deneme)
+fi
+"$BT/aapt2" link "${REN[@]}" -o "$OUT/base.apk" -I "$JAR" --manifest "$MAN" -A "$OUT/assets" "$OUT/res.zip" \
   --java "$OUT/gen" --min-sdk-version 24 --target-sdk-version 33 --version-code $CODE --version-name $VERSION
 
 # 4) Java -> dex (sürüm adı arayüzde görünsün diye koda yazılır)

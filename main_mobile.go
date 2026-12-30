@@ -152,6 +152,7 @@ func main() {
 		os.Exit(2)
 	}
 	if *autoDNS {
+		cfg.DNSAuto = true
 		autoPickDNS()
 	}
 	applog("[OK] LocalDNS telefon motoru başladı (%s). Güvenli DNS: %s", modeName, dnsLabel())
@@ -327,45 +328,65 @@ func command(line string) {
 		}
 		return
 	}
+	// doctor <isp> <özel dns 0|1> [düzeltme]: sihirbaz; düzeltme verilirse önce o uygulanır
 	if len(f) >= 1 && f[0] == "doctor" {
-		var isp []string
-		if len(f) > 1 {
-			for _, a := range strings.Split(f[1], ",") {
-				if ip := net.ParseIP(a); ip != nil && ip.To4() != nil && !ip.IsLoopback() {
-					isp = append(isp, ip.String())
+		isp := phoneArgs(f[1:])
+		send := func() { emit(map[string]any{"doctor": doctorView()}) }
+		go func() {
+			if len(f) > 3 {
+				if err := applyDoctorFix(f[3]); err != nil {
+					docFixFailed(err)
+					send()
+					return
 				}
 			}
-		}
-		siteISPDNS = func() []string { return isp }
-		if !startDoctor(true, true, func() { emit(map[string]any{"doctor": doctorView()}) }) {
-			emit(map[string]any{"doctor": doctorView()})
-		}
+			siteISPDNS = func() []string { return isp }
+			if !startDoctor(true, true, send) {
+				send()
+			}
+		}()
 		return
 	}
+	// test <site> <isp> <özel dns 0|1> [düzeltme]
 	if len(f) < 2 || f[0] != "test" {
 		return
 	}
+	fail := func(h, msg string) {
+		emit(map[string]any{"sitetest": siteReport{Host: h, Error: msg, At: time.Now().UnixMilli()}})
+	}
 	host, err := normalizeHost(f[1])
 	if err != nil {
-		emit(map[string]any{"sitetest": siteReport{Host: f[1], Error: err.Error()}})
+		fail(f[1], err.Error())
 		return
 	}
-	var isp []string
-	if len(f) > 2 {
-		for _, a := range strings.Split(f[2], ",") {
+	isp := phoneArgs(f[2:])
+	if !siteTestMu.TryLock() {
+		fail(host, tr("Başka bir test sürüyor, biraz bekle.", "Another test is running, wait a moment."))
+		return
+	}
+	go func() {
+		defer siteTestMu.Unlock()
+		if len(f) > 4 {
+			if err := applySiteFix(f[4]); err != nil {
+				fail(host, err.Error())
+				return
+			}
+		}
+		emit(map[string]any{"sitetest": phoneSiteTest(host, isp)})
+	}()
+}
+
+// phoneArgs: "<isp dns listesi> <özel dns 0|1>": listeyi döner, Özel DNS bilgisini saklar
+func phoneArgs(f []string) (isp []string) {
+	if len(f) > 0 {
+		for _, a := range strings.Split(f[0], ",") {
 			if ip := net.ParseIP(a); ip != nil && ip.To4() != nil && !ip.IsLoopback() {
 				isp = append(isp, ip.String())
 			}
 		}
 	}
-	if !siteTestMu.TryLock() {
-		emit(map[string]any{"sitetest": siteReport{Host: host, Error: "Başka bir test sürüyor, biraz bekle."}})
-		return
-	}
-	go func() {
-		defer siteTestMu.Unlock()
-		emit(map[string]any{"sitetest": phoneSiteTest(host, isp)})
-	}()
+	phonePrivDNS.Store(len(f) > 1 && f[1] == "1")
+	return isp
 }
 
 // phoneSiteTest: masaüstündeki site testi + telefona özgü sonuçlar (tarayıcı bu siteyi LocalDNS'e sordu mu?)
@@ -376,27 +397,35 @@ func phoneSiteTest(host string, isp []string) siteReport {
 	r.PhoneDNS, r.PhoneTunnel = &dns, tun
 	switch r.Kind {
 	case "nodns":
-		r.Verdict = "Güvenli DNS bu adı çözemedi. Adresi doğru yazdığından emin ol; Ana sayfadaki DNS sunucusu bölümünden başka bir sunucu seçip yeniden dene."
+		r.Verdict = tr("Güvenli DNS bu adı çözemedi. Adresi doğru yazdığından emin ol; Ana sayfadaki DNS sunucusu bölümünden başka bir sunucu seçip yeniden dene.",
+			"Secure DNS couldn't resolve this name. Check the address, or pick another server under DNS server and try again.")
 	case "dns":
-		r.Verdict = "Site yalnızca DNS ile engellenmiş. \"Tüm uygulamalar\" modu bunu aşar."
+		r.Verdict = tr("Site yalnızca DNS ile engellenmiş. \"Tüm uygulamalar\" modu bunu aşar.",
+			"The site is blocked only by DNS; LocalDNS opens it while connected.")
 	case "ok":
-		r.Verdict = "Bu telefondan siteye engelsiz bağlanılıyor."
+		r.Verdict = tr("Bu telefondan siteye engelsiz bağlanılıyor.",
+			"This phone reaches the site without a block.")
 	case "sni":
-		r.Verdict = "Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: " + strings.Join(r.works(), ", ") + "."
+		r.Verdict = tr("Site, adına (SNI) bakılarak engelleniyor. LocalDNS şu yöntemlerle açabiliyor: ", "The site is blocked by its name (SNI). LocalDNS can open it with: ") + strings.Join(localNames(r.works()), ", ") + "."
 	case "dpi":
-		r.Verdict = "Site engelli ve LocalDNS'in yöntemlerinin hiçbiri bu bağlantıda işe yaramadı. Wi‑Fi ile mobil veri arasında geçip yeniden dene; sağlayıcıya göre sonuç değişebilir."
+		r.Verdict = tr("Site engelli ve LocalDNS'in yöntemlerinin hiçbiri bu bağlantıda işe yaramadı. Wi‑Fi ile mobil veri arasında geçip yeniden dene; sağlayıcıya göre sonuç değişebilir.",
+			"The site is blocked and none of LocalDNS's methods worked on this connection. Switch between Wi‑Fi and mobile data and try again; results differ by provider.")
 	case "ip":
-		r.Verdict = "Sitenin adresine hiç bağlanılamıyor: sağlayıcı sitenin IP adresini engelliyor ya da site kapalı. " +
-			"Bu engeli LocalDNS aşamaz (trafiği yurt dışındaki bir sunucudan geçiren bir VPN gerekir). Wi‑Fi ile mobil veri arasında geçip yeniden dene."
+		r.Verdict = tr("Sitenin adresine hiç bağlanılamıyor: sağlayıcı sitenin IP adresini engelliyor ya da site kapalı. "+
+			"Bu engeli LocalDNS aşamaz (trafiği yurt dışındaki bir sunucudan geçiren bir VPN gerekir). Wi‑Fi ile mobil veri arasında geçip yeniden dene.",
+			"The site's address can't be reached at all: the provider blocks its IP or the site is down. LocalDNS can't bypass this. Switch between Wi‑Fi and mobile data and try again.")
 	}
 	if r.Kind == "dns" || r.Kind == "ok" || r.Kind == "sni" {
 		switch {
 		case !dns:
-			r.Verdict += " Ama telefon bu adı LocalDNS'e hiç sormadı: tarayıcı başka bir DNS kullanıyor. Telefonun Ayarlar › Ağ › Özel DNS seçeneğini \"Kapalı\" yap, Chrome'da Ayarlar › Gizlilik › \"Güvenli DNS kullan\" seçeneğini kapat, sonra Chrome'u tamamen kapatıp aç."
+			r.Verdict += tr(" Ama telefon bu adı LocalDNS'e hiç sormadı: tarayıcı başka bir DNS kullanıyor. Telefonun Ayarlar › Ağ › Özel DNS seçeneğini \"Kapalı\" yap, Chrome'da Ayarlar › Gizlilik › \"Güvenli DNS kullan\" seçeneğini kapat, sonra Chrome'u tamamen kapatıp aç.",
+				" But the phone never asked LocalDNS for this name: the browser uses another DNS. Set the phone's Settings › Network › Private DNS to \"Off\", turn off Chrome's Settings › Privacy › \"Use secure DNS\", then fully close and reopen Chrome.")
 		case strings.HasPrefix(tun, "BAŞARISIZ"):
-			r.Verdict += " Tarayıcının son denemesi başarısız oldu; sayfayı yenile."
+			r.Verdict += tr(" Tarayıcının son denemesi başarısız oldu; sayfayı yenile.", " The browser's last attempt failed; reload the page.")
 		}
 	}
+	phoneSiteFix(&r, dns)
+	r.At = time.Now().UnixMilli()
 	seen := "hiç sormadı"
 	if dns {
 		seen = "sordu"

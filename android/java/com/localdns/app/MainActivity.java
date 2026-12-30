@@ -631,21 +631,66 @@ public class MainActivity extends Activity {
         // Site testi: motor sitenin neden açılmadığını adım adım dener (yalnızca bağlıyken)
         @JavascriptInterface
         public String siteTest(String host) {
-            if (!ok()) return "";
+            return ok() ? runSiteTest(host, "") : "";
+        }
+
+        private String runSiteTest(String host, String extra) {
             Engine e = LocalVpnService.engine;
             if (e == null || !"on".equals(LocalVpnService.state)) return L.t("Önce bağlanın.", "Connect first.");
             String h = host == null ? "" : host.trim();
             if (h.isEmpty() || h.length() > 300 || !h.matches("[A-Za-z0-9.:/?#=&%_@~+-]+")) return L.t("Geçerli bir site adresi yazın (ör. ornek.com).", "Type a valid site address (e.g. example.com).");
-            return e.command("test " + h + " " + ispDns()) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
+            return e.command("test " + h + " " + ispDns() + extra) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
+        }
+
+        // Site testinin önerdiği düzeltme: uygulanır ve test yeniden yapılır (yalnızca önerilen düzeltme kabul edilir)
+        @JavascriptInterface
+        public String siteFix(String fix, String host) {
+            if (!ok() || !fixName(fix)) return "";
+            return runSiteTest(host, " " + fix);
+        }
+
+        private static boolean fixName(String f) {
+            return "dnsauto".equals(f) || "relearn".equals(f);
         }
 
         // Discord sorun giderme sihirbazı: motor Discord adreslerini sırayla dener (yalnızca bağlıyken)
         @JavascriptInterface
         public String doctor() {
-            if (!ok()) return "";
+            return ok() ? runDoctor("") : "";
+        }
+
+        @JavascriptInterface
+        public String doctorFix(String fix) {
+            return ok() && fixName(fix) ? runDoctor(" " + fix) : "";
+        }
+
+        // Telefonun ağ ayarları ("Özel DNS" orada; doğrudan açan bir ekran yok)
+        @JavascriptInterface
+        public void openNetSettings() {
+            openSettings(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+        }
+
+        // Discord'un "Uygulama bilgileri" sayfası: "Durmaya zorla" orada (başka bir uygulama Discord'u kapatamaz)
+        @JavascriptInterface
+        public void openDiscordInfo() {
+            openSettings(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + LocalVpnService.DISCORD)));
+        }
+
+        private void openSettings(final Intent i) {
+            if (!ok()) return;
+            a.runOnUiThread(() -> {
+                try {
+                    a.startActivity(i);
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        private String runDoctor(String extra) {
             Engine e = LocalVpnService.engine;
             if (e == null || !"on".equals(LocalVpnService.state)) return L.t("Önce bağlanın.", "Connect first.");
-            return e.command("doctor " + ispDns()) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
+            return e.command("doctor " + ispDns() + extra) ? "" : L.t("Motora ulaşılamadı.", "Could not reach the engine.");
         }
 
         @JavascriptInterface
@@ -665,7 +710,7 @@ public class MainActivity extends Activity {
         // VPN dışındaki ağın (Wi‑Fi / mobil veri) DNS sunucuları: sağlayıcının DNS'i ile karşılaştırmak için
         private String ispDns() {
             String s = Engine.ispDns(a);
-            return s.isEmpty() ? "-" : s;
+            return (s.isEmpty() ? "-" : s) + (privateDns(a).isEmpty() ? " 0" : " 1"); // Özel DNS seçili mi
         }
 
         @JavascriptInterface

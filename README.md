@@ -194,7 +194,7 @@ GitHub'da gerçek bir Windows makinesinde yapılır.
 
 Ana sayfadaki **Discord açılmıyor mu?** düğmesine bas: sorun giderici sorunun nerede olduğunu söyler ve çoğu zaman tek düğmeyle düzeltir (bağlanır,
 Discord'u yeniden başlatır, en hızlı DNS sunucusunu seçer, yöntemleri baştan dener ya da tarayıcının güvenli DNS
-ayar sayfasını gösterir). Genelde
+ayar sayfasını gösterir; telefonda ağ ayarlarını ya da Discord'un uygulama sayfasını açar). Genelde
 Discord'u tamamen kapatıp (tepsiden de) yeniden açmak yeter. Discord'da "Hizmet Kalitesi Yüksek Paket Önceliği"ni
 kapatmak da yardımcı olur. Android'de Ayarlar › Ağ › **Özel DNS** "Kapalı" ya da "Otomatik" olmalı.
 </details>
@@ -241,7 +241,8 @@ Yönetici izni yalnızca Windows'un DNS kurallarını yazmak için kullanılır.
 Evet. Açılışta Windows izin sorduğunda **Hayır** dersen ya da Ayarlar › "Açılışta yönetici izni isteme"yi açarsan
 LocalDNS **normal modda** çalışır: yalnızca Windows'un proxy ayarı kullanılır (bunun için izin gerekmez). Tarayıcılar ve
 Discord uygulaması çalışır; proxy ayarını kullanmayan programlar (bazı oyunlar ve başlatıcılar) için **Tam mod** gerekir.
-Ayarlar'daki **Tam moda geç** düğmesi LocalDNS'i yönetici izniyle yeniden açar. Normal modda kurulum ve güncelleme
+Ana sayfadaki "Proxy'yi kullanmayanlar" satırı hangi programların böyle olduğunu gösterir; biri sağlayıcının engel
+sayfasına düşerse LocalDNS seni uyarır. **Tam moda geç** düğmesi LocalDNS'i yönetici izniyle yeniden açar. Normal modda kurulum ve güncelleme
 (Program Files'a yazdığı için) yine izin ister.
 </details>
 

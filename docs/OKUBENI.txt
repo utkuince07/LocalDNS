@@ -6,6 +6,8 @@ LocalDNS.exe kendi penceresiyle çalışan bir masaüstü uygulamasıdır (taray
 "Hayır" dersen LocalDNS NORMAL MODDA açılır: yalnızca Windows proxy ayarı kullanılır,
 tarayıcılar ve Discord uygulaması çalışır. Ayarlar'daki "Tam moda geç" düğmesi izni
 yeniden ister; "Açılışta yönetici izni isteme" açıksa izin hiç sorulmaz.
+Proxy ayarını kullanmayan programlar ana sayfada "Proxy'yi kullanmayanlar" satırında
+yazar; biri engelli bir siteye ulaşamazsa LocalDNS uyarır ve "Tam moda geç" der.
 Ana sayfadaki büyük yuvarlak güç düğmesine bas.
 Snapdragon işlemcili (ARM) bir Windows dizüstün varsa LocalDNS-Setup-arm64.exe'yi indir; daha hızlı çalışır.
 

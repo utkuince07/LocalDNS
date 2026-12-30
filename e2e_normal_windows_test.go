@@ -166,6 +166,7 @@ func TestE2ENormalChild(t *testing.T) {
 			fail("%s proxy'den açılamadı: %v", site, err)
 		}
 	}
+	checkBypassTable(fail)
 	eng.Stop()
 	if s := waitState(t, "kapalı", 30*time.Second); s.State != "kapalı" {
 		fail("bağlantı kesilemedi: durum=%s ileti=%q", s.State, s.Msg)
@@ -177,4 +178,41 @@ func TestE2ENormalChild(t *testing.T) {
 	if hasLeftovers() {
 		fail("kesince yedek dosyası kaldı")
 	}
+}
+
+// checkBypassTable: izinsiz süreç bağlantı tablosunu okuyabilmeli; proxy'siz çıkan bir program listede görünmeli.
+// curl'ün kopyası kullanılır (System32'deki programlar sayılmaz); indirme yavaşlatılarak bağlantı açık tutulur.
+func checkBypassTable(fail func(string, ...any)) {
+	b, err := os.ReadFile(filepath.Join(os.Getenv("SystemRoot"), "System32", "curl.exe"))
+	if err != nil {
+		return // curl yoksa denenemez
+	}
+	dir, err := os.MkdirTemp("", "ld-bypass")
+	if err != nil {
+		fail("%v", err)
+		return
+	}
+	defer os.RemoveAll(dir)
+	exe := filepath.Join(dir, "atlayan.exe")
+	if err := os.WriteFile(exe, b, 0o755); err != nil {
+		fail("%v", err)
+		return
+	}
+	for i := 0; i < 2; i++ {
+		c := exec.Command(exe, "-4", "-s", "-o", "NUL", "--noproxy", "*", "--limit-rate", "1k", "https://go.dev/dl/go1.25.0.src.tar.gz", "-L")
+		if err := c.Start(); err != nil {
+			fail("curl: %v", err)
+			return
+		}
+		defer func() { _ = c.Process.Kill(); _ = c.Wait() }()
+	}
+	for i := 0; i < 40; i++ {
+		if l := bypassSnapshot(); len(l) > 0 {
+			applog("[i] deneme: proxy'yi kullanmayanlar: %v", l)
+			fmt.Println("proxy'yi kullanmayanlar:", l)
+			return
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	fail("proxy'yi atlayan program listede görünmedi")
 }

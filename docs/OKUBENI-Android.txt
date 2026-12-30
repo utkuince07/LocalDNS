@@ -144,14 +144,16 @@ NASIL ÇALIŞIR
 
 SORUN OLURSA
 - Discord açılmıyorsa ana sayfadaki "Discord açılmıyor mu?" düğmesine dokunun:
-  sorun giderici Discord'un adreslerini ve ses sunucusunu sırayla dener ve ne
-  yapmanız gerektiğini söyler.
+  sorun giderici Discord'un adreslerini ve ses sunucusunu sırayla dener ve
+  bulduğu sorunu tek düğmeyle düzeltir: bağlanır, en hızlı DNS sunucusunu seçer,
+  yöntemleri baştan dener ya da gereken ayar sayfasını açar.
 - Ses bağlanmıyor:
   - Discord'u tamamen kapatıp açın.
   - Ayarlar > Ağ > Özel DNS'i "Kapalı" ya da "Otomatik" yapın.
   - Wi-Fi ile mobil veri arasında geçiş yapıp tekrar deneyin.
 - Bir site açılmıyorsa Loglar > "Site testi"ne adresini yazın: engelin
-  DNS'te mi, site adında (SNI) mı yoksa IP'de mi olduğunu söyler.
+  DNS'te mi, site adında (SNI) mı yoksa IP'de mi olduğunu söyler; düzeltilebilen
+  sorunlarda bir düğme de çıkar.
 - Loglar sekmesindeki kayıtlar sorunu bulmaya yardımcı olur. Bir sorun
   bildirirken oradaki satırları gönderin.
 - Başka bir VPN uygulaması açılınca LocalDNS kapanır; Android aynı anda

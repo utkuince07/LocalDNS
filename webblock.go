@@ -173,6 +173,7 @@ func detectBlock(n string) (bool, []string) {
 	if len(isp.ips) > 0 && tlsCheck(isp.ips[0], n) {
 		return false, isp.ips
 	}
+	noteBlockPage(n, isp.ips)
 	return true, nil
 }
 

@@ -204,7 +204,7 @@ Windows machine on GitHub after every change.
 
 Press **Discord not loading?** on the home screen: the troubleshooter tells you where the problem is and usually fixes it with one button (connects,
 restarts Discord, picks the fastest DNS server, retries all methods or shows the browser's secure DNS settings
-page). Usually quitting
+page; on a phone it opens the network settings or Discord's app page). Usually quitting
 Discord completely (from the tray too) and reopening it is enough. Turning off "Quality of Service High Packet Priority"
 in Discord also helps. On Android, Settings › Network › **Private DNS** should be "Off" or "Automatic".
 </details>
@@ -250,8 +250,9 @@ Details and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 Yes. If you say **No** when Windows asks at start, or turn on Settings › "Don't ask for administrator permission at
 start", LocalDNS runs in **normal mode**: only the Windows proxy setting is used (no permission needed). Browsers and the
-Discord app work; programs that ignore the proxy setting (some games and launchers) need **Full mode**. The **Switch to
-Full mode** button in Settings reopens LocalDNS as administrator. Installing and updating (which write to Program Files)
+Discord app work; programs that ignore the proxy setting (some games and launchers) need **Full mode**. The
+"Not using the proxy" row on the home screen shows which programs those are, and LocalDNS warns you if one lands on your
+provider's block page. The **Switch to Full mode** button reopens LocalDNS as administrator. Installing and updating (which write to Program Files)
 still ask for permission in normal mode.
 </details>
 
