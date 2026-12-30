@@ -6,6 +6,13 @@
   --edge:#22314f;
   --blue:#2b6af3;
   --screen:#0b1734;
+  --field:#1b4fd2;
+  --field2:#2c62e4;
+  --field3:#163fae;
+  --sheet:#0a1124;
+  --tintc:#142447;
+  --ink0:#eef2fb;
+  --mut0:#adb9d1;
   --mut:#adb9d1;
   --gfill:linear-gradient(var(--surf),var(--surf));
   --gtint:transparent;
@@ -16,6 +23,13 @@
   --bg:#f4f7fe;
   --surf:#fff;
   --edge:#dae3f4;
+  --field:#2362ee;
+  --field2:#3f7af6;
+  --field3:#1a50cf;
+  --sheet:#fff;
+  --tintc:#e9f0ff;
+  --ink0:#0b1220;
+  --mut0:#47546d;
   --mut:#47546d;
   --ac:#1f5ae6;
   --gfill:linear-gradient(var(--surf),var(--surf));
@@ -54,21 +68,42 @@
 :root .themeb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 :root .nprog{background:var(--ac)}
 
-/* giriş: uygulama penceresi mavi bir alanın üstünde durur */
-:root .hero h1{font-size:clamp(42px,5.7vw,80px);font-weight:750;line-height:1.02}
-:root .split .w>span{padding-bottom:.2em;margin-bottom:-.2em} /* harf kuyrukları (g, ğ) kesilmesin */
+/* giriş: baştan başa mavi alan; adım şeridi alanın alt kenarına oturur, yarısı dışarıda */
+:root .hero{--ink:#fff;--mut:#dce7ff;--ac:#fff;--cut:64px;margin-top:-78px;padding-top:calc(78px + clamp(36px,4.6vw,72px));padding-bottom:clamp(20px,3vw,40px);background:linear-gradient(var(--field),var(--field)) no-repeat 0 0/100% calc(100% - var(--cut) - clamp(20px,3vw,40px))}
+:root .hero::before,:root .hero::after{content:"";position:absolute;inset:0 0 calc(var(--cut) + clamp(20px,3vw,40px));pointer-events:none}
+:root .hero::before{background:var(--field2);clip-path:circle(39vw at 100% 12%)}
+:root .hero::after{background:var(--field3);clip-path:circle(20vw at 58% 118%)}
+:root .hero h1{font-size:clamp(42px,5.9vw,84px);font-weight:750;line-height:1.02}
+:root .split .w>span{padding-bottom:.2em;margin-bottom:-.2em;color:#fff;background:none} /* harf kuyrukları (g, ğ) kesilmesin */
+:root .hero .spot{background:radial-gradient(closest-side,rgb(255 255 255 / 16%),transparent)}
 :root .hmain{gap:26px}
-:root .hstage{gap:18px;padding:44px clamp(28px,4vw,60px) 22px;overflow:hidden;border-radius:32px;background:var(--blue)}
-:root .hstage::before{inset:0;background:#5b93ff;clip-path:circle(46% at 100% 0%)}
-:root .hstage::after{content:"";position:absolute;inset:0;background:#1746bb;clip-path:circle(38% at 0% 100%);pointer-events:none}
-:root .hstage .app{box-shadow:0 34px 60px -26px rgb(3 14 50 / 80%)}
+:root .hero .dlset .btn{color:#fff;background:rgb(255 255 255 / 10%);box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / 42%)}
+:root .hero .dlset .btn:hover{background:rgb(255 255 255 / 20%)}
+:root .hero .dlset .btn:first-child{color:#123c9e;background:#fff;box-shadow:none}
+:root .hero .dlset .btn:first-child:hover{box-shadow:0 16px 30px -14px rgb(4 20 70 / 70%)}
+:root .hstage{gap:18px}
+:root .hstage::before{display:none}
+:root .hstage .app{box-shadow:0 44px 80px -30px rgb(3 14 50 / 85%)}
 :root .hstage figcaption{max-width:280px;font-size:14px;line-height:1.4;text-align:center;text-wrap:balance;color:#fff}
 :root .trust{display:flex;flex-wrap:wrap;gap:8px 26px}
 :root .trust li{padding:0;font-size:15.5px;background:none;box-shadow:none}
 :root .trust a{font-size:15.5px}
 :root .meta{font-size:15px}
-:root .hsteps{margin-top:clamp(40px,5vw,72px);padding:22px 26px;border-color:var(--edge);border-radius:20px;background:var(--surf)}
+:root .hero .ssnote{background:rgb(4 20 70 / 28%);box-shadow:none}
+:root .hero .ssnote kbd{background:rgb(255 255 255 / 16%);box-shadow:none}
+:root .hero .ssnote .ico{color:#ffc53d}
+:root .hsteps{--ink:var(--ink0);--mut:var(--mut0);--ac:var(--blue);margin-top:clamp(40px,4.6vw,64px);padding:24px 28px;border:0;border-radius:20px;background:var(--surf);box-shadow:0 14px 26px -16px rgb(6 24 80 / 45%)}
 :root .hsteps .hsl{max-width:90px;font-size:17px;line-height:1.25;color:var(--ink)}
+
+/* telefonda menü açılınca giriş aşağı kayar: arkada kalan boşluk da mavi */
+:root body:has(.nav.open) .hero{box-shadow:0 -432px 0 var(--field)}
+
+/* üst çubuk en baştayken mavi alanın parçasıdır */
+:root body:has(.hero) .nav.attop:not(.open){--ink:#fff;--mut:#e3ecff;--ac:#fff}
+:root body:has(.hero) .nav.attop:not(.open) .btn{color:#123c9e;background:#fff}
+:root body:has(.hero) .nav.attop:not(.open) .logo{color:var(--blue);background:#fff}
+:root body:has(.hero) .nav.attop:not(.open) .links .nl::before{background:rgb(255 255 255 / 16%);box-shadow:none}
+:root body:has(.hero) .nav.attop:not(.open) .burger{background:rgb(255 255 255 / 16%);box-shadow:none}
 :root .hsn{width:50px;height:50px;border-radius:14px;background:var(--blue);box-shadow:none}
 :root .hsn b{color:#0b1220;background:#ffc53d;box-shadow:0 0 0 3px var(--surf)}
 :root .hst b{font-size:19px;line-height:1.3}
@@ -88,13 +123,19 @@
 :root .sseg.lqg.v-off button.on{color:#2b0a02}
 :root .scap{font-size:16.5px}
 
+/* bölüm zeminleri: beyaz sayfa, lacivert alan, soluk mavi */
+:root :is(#nasil,#ozellikler,#sss){background:var(--sheet)}
+:root #kurulum{background:var(--tintc)}
+:root #seffaflik{--ink:#fff;--mut:#b4c2e2;--ac:#8db0ff;--surf:#14244f;--edge:#263a70;--line:#263a70;--gfill:linear-gradient(#14244f,#14244f);--gshadow:none;color:var(--ink);background:var(--screen)}
+
 /* üç açıklama */
 :root .how{gap:16px}
-:root .hcard{padding:30px;border-radius:22px}
+:root .hcard{padding:32px;border-radius:22px;background:var(--tintc);box-shadow:none}
 :root .hcard h3{font-size:23px}
 :root .hcard p{font-size:16.5px}
 :root .dnsv{padding-top:16px}
-:root .dnsv div{border:0}
+:root .dnsv :is(.bad,.ok,.mid){border:0;background:var(--sheet)}
+:root .dnsv .ok{color:#fff;background:var(--blue)}
 
 /* tek düğme */
 :root .modes2{gap:16px}
@@ -112,7 +153,12 @@
 :root .approw{gap:36px 64px;align-items:center;margin-top:clamp(36px,4vw,56px)}
 :root .dstage::before{display:none}
 
-/* özellikler, şeffaflık, kurulum, sorular */
+/* özellikler: kutusuz, ferah ızgara */
+:root .fgrid>.card{padding:22px 0 0;border:0;border-top:2px solid var(--edge);border-radius:0;background:none;box-shadow:none}
+:root .grid3.fgrid{gap:44px 40px;margin-top:36px}
+:root .fgrid>.card .cic{color:var(--ac);background:var(--tintc)}
+
+/* şeffaflık, kurulum, sorular */
 :root .ptabs{border-color:var(--edge);background:var(--surf)}
 :root .card{padding:28px;border-radius:20px}
 :root .card p{font-size:16px}
@@ -137,14 +183,11 @@
 :root .chgh h2{font-size:26px}
 :root .chg ul{font-size:16.5px}
 
-@media(width <=960px){
-  :root .hstage{justify-self:stretch}
-}
 @media(width <=860px){
   :root .hsteps .hsl{max-width:none}
 }
 @media(width <=600px){
-  :root .hstage{padding:18px 12px 16px;border-radius:24px}
+  :root .hstage{width:100%}
   :root .hstage .app{width:100%}
   :root .facts{grid-template-columns:minmax(0,1fr);gap:18px}
   :root .hcard,:root .card,:root .inst li{padding:24px 22px}
