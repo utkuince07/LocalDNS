@@ -10,7 +10,8 @@ import Notice from './components/Notice.jsx';
 import { APP } from './data.js';
 import { parseNotes } from './notes.js';
 import { lang, locale, t } from './i18n.js';
-import '@fontsource-variable/archivo/wght.css';
+import '@fontsource-variable/gabarito/wght.css';
+import '@fontsource-variable/figtree/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/nav.css';
@@ -33,7 +34,7 @@ function Changes() {
       <Nav home={false} />
       <Notice />
       <main id="icerik">
-        <header className="pad chgh f-blue"><div className="wrap">
+        <header className="pad sheet chgh c-lilac"><div className="wrap">
           <h1>{t('Yenilikler', "What's new")}</h1>
           <p className="lead mt">
             {t('Her sürümde uygulamada neler değişti. Uygulama yeni sürümü kendisi bildirir; sağ üstteki ışık turuncu yanınca dokunman yeter.',

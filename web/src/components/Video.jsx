@@ -15,7 +15,7 @@ export default function Video() {
     if (v) v.play().catch(() => {});
   };
   return (
-    <section className="band f-ink" id="video">
+    <section className="band" id="video">
       <div className="wrap">
         <div className="shead">
           <h2>{t('Bir dakikada LocalDNS', 'LocalDNS in a minute')}</h2>

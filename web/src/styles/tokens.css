@@ -1,49 +1,63 @@
-/* TARZ    düz afiş: tam genişlikte renk alanları, kocaman kalın başlıklar, gölge ve degrade yok
-   FİKİR   hat ve durak: bağlantı bir hattır, LocalDNS onu engelin öbür yanına geçirir (adımlar ve paket sahnesi hat gibi çizilir)
-   RENK    mavi alan (uygulamanın rengi), beyaz, gök mavisi, siyah; mercan yalnızca "engellendi" demektir
-   YAZI    Archivo (değişken, siteyle gelir); paket baytları JetBrains Mono
-   Her bant kendi renk takımını (.f-blue, .f-sky, .f-ink) taşır; içindeki bileşenler yalnızca bu değişkenleri kullanır. */
+/* TARZ    renkli pano: beyaz sayfa üstünde yumuşak köşeli, her biri tek renk büyük kartlar; gölge, degrade, cam yok
+   FİKİR   uygulama panonun ortasında durur, çevresindeki kartlar onu anlatır (adımlar, güven bilgileri, çalıştığı yerler)
+   RENK    çam yeşili (yazı ve koyu kart), leylak, limon, şeftali; mercan yalnızca "engellendi" demektir
+   YAZI    başlık Gabarito, metin Figtree (değişken, siteyle gelir); paket baytları JetBrains Mono
+   Her kart kendi renk takımını (.c-lilac, .c-lime, .c-peach, .c-pine) taşır; içindekiler yalnızca bu değişkenleri kullanır. */
 :root{
   color-scheme:dark;
-  --bg:#121316;
-  --ink:#f5f6f8;
-  --mut:#adb2bd;
-  --hair:#33363e;
-  --panel:#1d1f24;
-  --ac:#86a6ff;
-  --acbg:#2c55f5;
-  --acink:#fff;
-  --bad:#ff8a75;
-  --badbg:#46201a;
-  --okbg:#1f2c5c;
-  --field:#1c3bd6;
-  --sky:#1b2a63;
-  --black:#08090b;
-  --amber:#ffc83d;
+  --bg:#0d1512;
+  --ink:#eff5f1;
+  --mut:#a8b7af;
+  --hair:#2b3833;
+  --panel:#18231f;
+  --ac:#c4b4ff;
+  --acbg:#d3f36b;
+  --acink:#10281f;
+  --bad:#ff9a80;
+  --badbg:#47231b;
+  --okbg:#263b31;
+  --bar:#d3f36b;
+  --lilac:#beadfa;
+  --lime:#c9e862;
+  --peach:#f7b48a;
+  --pine:#17362b;
+  --stage:#2b2350;
+  --blob:#141f1b;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --disp:"Archivo Variable","Helvetica Neue",arial,sans-serif;
-  --sans:var(--disp);
+  --disp:"Gabarito Variable","Trebuchet MS",sans-serif;
+  --sans:"Figtree Variable","Segoe UI",sans-serif;
   --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
+  --r:32px;
+  --gut:max(5vw,16px);
+  --edge:clamp(8px,1.4vw,22px);
 }
 [data-theme="light"]{
   color-scheme:light;
   --bg:#fff;
-  --ink:#0c0e14;
-  --mut:#4b5160;
-  --hair:#d5d9e3;
-  --panel:#edf1fb;
-  --ac:#1d43ee;
-  --acbg:#1d43ee;
-  --bad:#c42b12;
-  --badbg:#ffe0d9;
-  --okbg:#dbe4ff;
-  --field:#1d43ee;
-  --sky:#c7d6ff;
-  --black:#0c0e14;
+  --ink:#10281f;
+  --mut:#4c5f57;
+  --hair:#dbe2dd;
+  --panel:#f1f4f0;
+  --ac:#5a38e0;
+  --acbg:#10281f;
+  --acink:#fff;
+  --bad:#b3341a;
+  --badbg:#ffe2d8;
+  --okbg:#e3f7a4;
+  --bar:#b79fff;
+  --lilac:#cdbfff;
+  --lime:#d6f473;
+  --peach:#ffc39c;
+  --pine:#10382b;
+  --stage:#cdbfff;
+  --blob:#f5f3fe;
 }
 
-/* renk alanları */
-.f-blue{--bg:var(--field);--ink:#fff;--mut:#dbe4ff;--hair:rgb(255 255 255 / 34%);--panel:rgb(255 255 255 / 13%);--ac:#fff;--acbg:#fff;--acink:#1330b8;--bad:#ffc9bf;color:var(--ink);background:var(--field)}
-.f-ink{--bg:var(--black);--ink:#f5f6f8;--mut:#b3b8c4;--hair:#343843;--panel:#1a1c22;--ac:#8dabff;--acbg:#fff;--acink:#0c0e14;--bad:#ff8a75;--badbg:#46201a;--okbg:#1f2c5c;color:var(--ink);background:var(--black)}
-.f-sky{--bg:var(--sky);--hair:color-mix(in srgb,var(--ink) 24%,transparent);--mut:#c3cdec;color:var(--ink);background:var(--sky)}
-[data-theme="light"] .f-sky{--mut:#2c3859;--panel:#fff}
+/* kart renkleri */
+.c-lilac,.c-lime,.c-peach{--ink:#10281f;--mut:#2f463c;--hair:rgb(16 40 31 / 20%);--panel:rgb(255 255 255 / 46%);--ac:#10281f;--acbg:#10281f;--acink:#fff;--bar:#10281f;--bad:#8f2410;--badbg:#ffe2d8;--okbg:#fff;color:var(--ink)}
+.c-lilac{--bg:var(--lilac);background:var(--lilac)}
+.c-lime{--bg:var(--lime);background:var(--lime)}
+.c-peach{--bg:var(--peach);background:var(--peach)}
+.c-pine{--bg:var(--pine);--ink:#f3f8f5;--mut:#b9cec4;--hair:rgb(255 255 255 / 17%);--panel:rgb(255 255 255 / 9%);--ac:#d6f473;--acbg:#d6f473;--acink:#10281f;--bar:#d6f473;--bad:#ffa58c;--badbg:#5b2c20;--okbg:rgb(255 255 255 / 12%);color:var(--ink);background:var(--pine)}
+.c-stage{--bg:var(--stage);--panel:rgb(255 255 255 / 9%);--hair:rgb(255 255 255 / 18%);--mut:#cfc6ef;color:var(--ink);background:var(--stage)}
+[data-theme="light"] .c-stage{--panel:rgb(255 255 255 / 55%);--hair:rgb(16 40 31 / 18%);--mut:#2f463c;--ac:#10281f;--bar:#10281f}

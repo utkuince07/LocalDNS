@@ -16,7 +16,7 @@ const PLATFORMS = [
 
 const Steps = ({ list }) => (
   <ol className="inst">
-    {list.map((s, i) => <li key={s.title}><span className="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
+    {list.map((s, i) => <li className="tile" key={s.title}><span className="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
   </ol>
 );
 
@@ -75,13 +75,15 @@ export default function Install() {
   // Üstteki Linux/macOS düğmeleri ve menüdeki İndir buradaki sekmeyi seçer
   useWindowEvent('ld:os', (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); });
   return (
-    <section className="band f-blue" id="kurulum">
+    <section className="band" id="kurulum">
       <div className="wrap">
         <Eyebrow id="kurulum" />
-        <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>
-        <p className="lead mt">{t('Cihazını seç; hesap gerekmez.', 'Pick your device; no account needed.')}</p>
+        <div className="shead">
+          <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>
+          <p className="lead">{t('Cihazını seç; hesap gerekmez.', 'Pick your device; no account needed.')}</p>
+        </div>
         <PTabs items={PLATFORMS} value={os} onChange={setOs} label={t('Platform', 'Platform')} idPrefix="ku" />
-        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os} className="fgrid">
+        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os} className="fgrid ipanel">
           <Panel os={os} />
         </div>
       </div>

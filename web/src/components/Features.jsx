@@ -19,12 +19,14 @@ export default function Features() {
     <section className="band" id="ozellikler">
       <div className="wrap">
         <Eyebrow id="ozellikler" />
-        <h2>{t('Başka neler var?', 'What else is there?')}</h2>
-        <p className="lead mt">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
+        <div className="shead">
+          <h2>{t('Başka neler var?', 'What else is there?')}</h2>
+          <p className="lead">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
+        </div>
         <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />
         <div className="grid3 fgrid" role="tabpanel" id={`oz-p-${cat}`} aria-labelledby={`oz-t-${cat}`} key={cat}>
           {FEATURES.filter((f) => f.cat === cat).map((f, i) => (
-            <article className="card lift tilt" key={f.title} style={{ '--d': `${i * 45}ms` }}>
+            <article className="card tile lift tilt" key={f.title} style={{ '--d': `${i * 45}ms` }}>
               <div className="cic"><Icon name={f.icon} size={22} /></div>
               <h3>{f.title}</h3>
               <p>{f.text}</p>

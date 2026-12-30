@@ -26,10 +26,10 @@ export default function Faq() {
   return (
     <section className="band" id="sss">
       <div className="wrap faq">
-        <div className="faqh">
+        <div className="faqh shead">
           <Eyebrow id="sss" />
           <h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>
-          <p className="lead mt">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
+          <p className="lead">{t('Sorun yaşarsan uygulamadaki Loglar sekmesi neyin olduğunu gösterir.', 'If something goes wrong, the Logs tab in the app shows what happened.')}</p>
           <PTabs items={tabs} value={cat} onChange={setCat} label={t('Soru grupları', 'Question groups')} idPrefix="sss" />
         </div>
         <div className="faqc">

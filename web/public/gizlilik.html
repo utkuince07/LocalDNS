@@ -8,21 +8,19 @@
 <style>
   :root{color-scheme:light dark}
   *{box-sizing:border-box}
-  body{margin:0;font:17px/1.6 "Helvetica Neue",Arial,sans-serif;background:#fff;color:#0c0e14}
-  main{max-width:820px;margin:0 auto;padding:0 20px 80px}
-  main::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:190px;background:#1d43ee}
-  h1{font-size:clamp(32px,6vw,52px);font-weight:800;line-height:1.02;letter-spacing:-.035em;margin:0 0 10px}
-  h1:first-child{padding-top:48px;color:#fff}
-  h1:first-child+small{display:block;margin-bottom:84px;color:#dbe4ff}
-  h1:first-child+small a{color:#fff}
-  h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:40px 0 10px;padding-top:14px;border-top:4px solid currentColor}
-  p,li{color:#4b5160}
-  a{color:#1d43ee;text-underline-offset:3px}
-  ul{padding-left:20px}
+  body{margin:0;padding:12px;font:17px/1.65 "Segoe UI",system-ui,sans-serif;background:#fff;color:#10281f}
+  main{position:relative;max-width:860px;margin:0 auto;padding:0 clamp(12px,4vw,44px) 80px}
+  h1{margin:56px 0 10px;font-size:clamp(30px,5.4vw,46px);font-weight:700;line-height:1.08;letter-spacing:-.025em}
+  h1:first-child{margin:0 calc(-1*clamp(12px,4vw,44px));padding:48px clamp(20px,4vw,44px) 10px;border-radius:32px 32px 0 0;color:#10281f;background:#cdbfff}
+  h1:first-child+small{display:block;margin:0 calc(-1*clamp(12px,4vw,44px)) 32px;padding:0 clamp(20px,4vw,44px) 40px;border-radius:0 0 32px 32px;color:#2f463c;background:#cdbfff}
+  h1:first-child+small a{color:#10281f}
+  h2{margin:36px 0 10px;font-size:23px;font-weight:700;letter-spacing:-.015em}
+  p,li{color:#4c5f57}
+  a{color:#5a38e0;text-underline-offset:3px}
+  ul{margin:0;padding:18px 22px 18px 40px;border-radius:24px;background:#f1f4f0}
   li{margin:8px 0}
-  b{color:#0c0e14}
-  @media (max-width:560px){main::before{height:220px}}
-  @media (prefers-color-scheme:dark){body{background:#121316;color:#f5f6f8}p,li{color:#adb2bd}b{color:#f5f6f8}a{color:#86a6ff}main::before{background:#1c3bd6}}
+  b{color:#10281f}
+  @media (prefers-color-scheme:dark){body{background:#0d1512;color:#eff5f1}p,li{color:#a8b7af}b{color:#eff5f1}a{color:#c4b4ff}ul{background:#18231f}}
 </style>
 </head>
 <body>
