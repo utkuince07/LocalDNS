@@ -44,7 +44,7 @@ export default function PacketScene() {
   useLiquidIndicator(segRef, dropRef, 'button.on', view);
   const on = view !== 'off';
   return (
-    <figure className="scene c-pine" aria-label={t('Mesajın sağlayıcının filtresinden geçişi', "The message passing the provider's filter")}>
+    <figure className="scene c-wine" aria-label={t('Mesajın sağlayıcının filtresinden geçişi', "The message passing the provider's filter")}>
       <div className="sbar">
         <span className="stitle">{t('Bir bağlantının ilk mesajı', 'The first message of a connection')}</span>
         <div className={`sseg lqg v-${view}`} role="radiogroup" aria-label={t('Gösterim', 'View')} ref={segRef}>

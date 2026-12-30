@@ -16,7 +16,7 @@ export default function How() {
         </div>
         <PacketScene />
         <div className="how">
-          <article className="hcard tile tilt c-lilac">
+          <article className="hcard tile tilt c-sky">
             <h3>{t('1. Doğru adres', '1. The right address')}</h3>
             <p>{t('Sitenin adresi hem sağlayıcına hem de şifreli bir servise sorulur. Cevaplar farklıysa site engellidir ve doğru adres kullanılır.', "The site's address is asked from both your provider and an encrypted service. If the answers differ, the site is blocked and the right address is used.")}</p>
             <div className="dnsv" aria-label={t('Örnek cevaplar', 'Example answers')}>
@@ -24,7 +24,7 @@ export default function How() {
               <div className="ok"><span>{t('Şifreli cevap', 'Encrypted answer')}</span><b>162.159.137.232</b><small>{t('gerçek site', 'real site')}</small></div>
             </div>
           </article>
-          <article className="hcard tile tilt c-lime">
+          <article className="hcard tile tilt c-butter">
             <h3>{t('2. Adı gizlenmiş bağlantı', '2. A hidden name')}</h3>
             <p>{t('Bağlantının ilk mesajı sitenin adının ortasından ikiye bölünür ya da araya filtreyi şaşırtan fazladan bir harf girer. Filtre adı tanıyamaz; site mesajın tamamını alır.', "The connection's first message is split in the middle of the site's name, or an extra letter that confuses the filter is slipped in. The filter can't recognize the name; the site still gets the whole message.")}</p>
             <div className="dnsv" aria-label={t('İkiye bölünmüş mesaj', 'Message split in two')}>
@@ -32,7 +32,7 @@ export default function How() {
               <div className="ok"><span>{t('2. parça', 'Part 2')}</span><b>ord.com …</b><small>{t('site birleştirir', 'the site joins them')}</small></div>
             </div>
           </article>
-          <article className="hcard tile tilt c-peach wide">
+          <article className="hcard tile tilt c-pink wide">
             <h3>{t('3. İşe yarayan hatırlanır', '3. What works is remembered')}</h3>
             <p>{t('Birkaç yol sırayla denenir; kesilenin yerine hemen sıradaki geçer. İlk açılan kazanır ve o site için hatırlanır.', 'A few ways are tried one after another; when one is cut, the next takes over at once. The first to open wins and is remembered for that site.')}</p>
             <div className="dnsv sm" aria-label={t('Örnek deneme', 'Example try')}>

@@ -27,7 +27,7 @@ export default function Hero({ demo }) {
       </div>
       {/* pano: ortada denenebilen uygulama, iki yanında onu anlatan kartlar */}
       <div className="wrap board">
-        <nav className="hsteps tile c-lime" aria-label={t('3 adımda kullan', 'Use it in 3 steps')}>
+        <nav className="hsteps tile c-butter" aria-label={t('3 adımda kullan', 'Use it in 3 steps')}>
           <span className="tlb">{t('3 adımda kullan', 'Use it in 3 steps')}</span>
           <ol>
             {QUICK.map((q) => (
@@ -45,13 +45,13 @@ export default function Hero({ demo }) {
           <figcaption>{t('Dene: bu pencere uygulama gibi çalışır, gerçek bağlantı yapmaz.', 'Try it: this window works like the app but makes no real connection.')}</figcaption>
         </figure>
         <div className="hside">
-          <ul className="trust tile c-pine" aria-label={t('Sürüm ve güven bilgileri', 'Version and trust information')}>
+          <ul className="trust tile c-wine" aria-label={t('Sürüm ve güven bilgileri', 'Version and trust information')}>
             <li><Icon name="shield" size={24} />{t('Ücretsiz', 'Free')}</li>
             <li><Icon name="block" size={24} />{t('Veri toplamaz', 'Collects no data')}</li>
             {APP.github && <li><a href={APP.github}><Icon name="code" size={24} />{t('Kaynak kodu', 'Source code')}</a></li>}
             {APP.version && <li><a href="yenilikler.html" title={t('Bu sürümde neler var', "What's in this version")}><Icon name="check" size={24} />v{APP.version}</a></li>}
           </ul>
-          <div className="plats tile c-peach">
+          <div className="plats tile c-pink">
             <span className="tlb">{t('Çalıştığı yerler', 'Where it runs')}</span>
             <ul>{[['windows', APP.os], ['android', APP.apkOs], ['linux', 'Linux'], ['mac', 'macOS 11+']].map(([os, label]) => <li key={os}><OsIcon os={os} size={20} />{label}</li>)}</ul>
           </div>

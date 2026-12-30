@@ -24,7 +24,7 @@ export default function Demo({ demo }) {
         </div>
         <div className="modes2">
           {MODES.map((m) => (
-            <article className={`mode tile m-${m.id} ${m.id === 'discord' ? 'c-stage' : 'c-lime'}`} key={m.id}>
+            <article className={`mode tile m-${m.id} ${m.id === 'discord' ? 'c-stage' : 'c-butter'}`} key={m.id}>
               <div className="mtop"><h3>{m.name}</h3><span className="mic"><Icon name={m.icon} size={26} /></span></div>
               <p className="ml">{m.lead}</p>
               <ul>{m.points.map((p) => <li key={p}><Icon name={/^(Açamadığı|Can't)/.test(p) ? 'block' : 'check'} size={18} />{p}</li>)}</ul>
@@ -33,7 +33,7 @@ export default function Demo({ demo }) {
         </div>
         <div className="approw">
           <dl className="facts">{FACTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-          <div className="dstage tile c-peach"><ErrorBoundary><TrayMenu demo={demo} /></ErrorBoundary></div>
+          <div className="dstage tile c-pink"><ErrorBoundary><TrayMenu demo={demo} /></ErrorBoundary></div>
         </div>
       </div>
     </section>

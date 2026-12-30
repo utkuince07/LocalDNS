@@ -34,7 +34,7 @@ function Changes() {
       <Nav home={false} />
       <Notice />
       <main id="icerik">
-        <header className="pad sheet chgh c-lilac"><div className="wrap">
+        <header className="pad sheet chgh c-sky"><div className="wrap">
           <h1>{t('Yenilikler', "What's new")}</h1>
           <p className="lead mt">
             {t('Her sürümde uygulamada neler değişti. Uygulama yeni sürümü kendisi bildirir; sağ üstteki ışık turuncu yanınca dokunman yeter.',
