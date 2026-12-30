@@ -4,8 +4,9 @@
 # Kullanım: android/e2e.sh LocalDNS.apk   (adb'ye bağlı bir cihaz ya da emülatör gerekir)
 set -uo pipefail
 APK=${1:-LocalDNS.apk}
-PKG=com.localdns.app
-TILE=$PKG/.ToggleTile
+CLS=com.localdns.app
+PKG=${PKG:-$CLS}   # deneme paketi (TEST_ID=1): PKG=com.localdns.deneme
+TILE=$PKG/$CLS.ToggleTile
 FAIL=0
 
 # Her adb komutunun bir süre sınırı var: emülatör çökerse betik "waiting for device" diye sonsuza dek beklemez
@@ -55,7 +56,7 @@ say "Kurulum"
 adb install -r -g "$APK" || { echo "::error::APK kurulamadı"; exit 1; }
 adb shell appops set $PKG ACTIVATE_VPN allow   # VPN onayı (kullanıcının "Tamam" demesi yerine)
 adb logcat -c
-adb shell am start -W -n $PKG/.MainActivity >/dev/null
+adb shell am start -W -n $PKG/$CLS.MainActivity >/dev/null
 sleep 4
 adb shell cmd statusbar add-tile $TILE
 sleep 2
@@ -72,7 +73,7 @@ if ! wait_until 20 on_state on; then
   diag
   # Kutucuğun açtığı yol: dışa kapalı ad + "connect" (yalnızca root kabuğu başlatabilir; google_apis emülatöründe var)
   adb root >/dev/null 2>&1; sleep 3
-  adb shell am start -n $PKG/.ConnectFromTile --ez connect true >/dev/null
+  adb shell am start -n $PKG/$CLS.ConnectFromTile --ez connect true >/dev/null
 fi
 if wait_until 40 on_state on; then say "durum: on"; else bad "bağlanmadı (son durum: '$(state)')"; diag; fi
 wait_until 30 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -m5 -i vpn; }

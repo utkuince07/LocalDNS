@@ -49,9 +49,11 @@ for f in ../i18n/*.json; do
 done
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 # TEST_ID=1: deneme paketi "LocalDNS Deneme" adıyla, asıl uygulamayı silmeden yanına kurulur
+# (aapt2 adı değiştirirken targetActivity'yi tam ada çevirmez; elle yazılmazsa Android paketi kurmaz)
 MAN=AndroidManifest.xml; REN=()
 if [ "${TEST_ID:-0}" = 1 ]; then
-  MAN=$OUT/AndroidManifest.xml; sed 's/android:label="LocalDNS"/android:label="LocalDNS Deneme"/' AndroidManifest.xml > "$MAN"
+  MAN=$OUT/AndroidManifest.xml; sed -e 's/android:label="LocalDNS"/android:label="LocalDNS Deneme"/' \
+    -e 's/targetActivity="\./targetActivity="com.localdns.app./' AndroidManifest.xml > "$MAN"
   REN=(--rename-manifest-package com.localdns.deneme)
 fi
 "$BT/aapt2" link "${REN[@]}" -o "$OUT/base.apk" -I "$JAR" --manifest "$MAN" -A "$OUT/assets" "$OUT/res.zip" \
