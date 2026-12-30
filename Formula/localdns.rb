@@ -5,18 +5,18 @@
 class Localdns < Formula
   desc "Secure DNS, Discord and blocked sites without a VPN server"
   homepage "https://localdns.vercel.app/"
-  version "2.0.48"
+  version "2.0.49"
   license "MIT"
 
   # macOS: evrensel program (Apple Silicon + Intel); Linux: tek dosya (x86_64 + ARM64)
   on_macos do
-    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.48/LocalDNS-macos.tar.gz"
-    sha256 "383d697661972b7428ebde4ec60d53b2f8250fee1473e1563beb75a3b7be88ae"
+    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.49/LocalDNS-macos.tar.gz"
+    sha256 "a6a70ddded1289a6a74383ff1389e6535ef190bf69f11377d1fe44d3d397b9ac"
   end
 
   on_linux do
-    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.48/LocalDNS-linux.run"
-    sha256 "f968badd9d516944e82a0e02566180d0c09dea86b0e241911314079302f22c17"
+    url "https://github.com/utkuince07/LocalDNS/releases/download/v2.0.49/LocalDNS-linux.run"
+    sha256 "f98c940562c4bd52b1735722d288a98870802804992a1552ff6e19aa283633f8"
   end
 
   def install
