@@ -15,7 +15,7 @@ const FACTS = [
 // Uygulama: tek düğmenin açtıkları, kısa bilgiler ve tepsi menüsü (üstteki pencereyle aynı durumu paylaşır)
 export default function Demo({ demo }) {
   return (
-    <section className="band f-grey" id="uygulama">
+    <section className="band" id="uygulama">
       <div className="wrap">
         <Eyebrow id="uygulama" />
         <div className="shead">
@@ -24,8 +24,8 @@ export default function Demo({ demo }) {
         </div>
         <div className="modes2">
           {MODES.map((m) => (
-            <article className={`mode m-${m.id} ${m.id === 'discord' ? 'f-teal' : 'f-mint'}`} key={m.id}>
-              <div className="mtop"><h3>{m.name}</h3><span className="mic"><Icon name={m.icon} size={26} /></span></div>
+            <article className={`mode m-${m.id}`} key={m.id}>
+              <div className="mtop"><span className="mic"><Icon name={m.icon} size={26} /></span><h3>{m.name}</h3></div>
               <p className="ml">{m.lead}</p>
               <ul>{m.points.map((p) => <li key={p}><Icon name={/^(Açamadığı|Can't)/.test(p) ? 'block' : 'check'} size={18} />{p}</li>)}</ul>
             </article>

@@ -1,56 +1,34 @@
-/* TARZ    Riva Uninstaller ile Riva Desk'in karışımı: koyu zümrüt giriş ve kutu mozaiği, altında düz, ferah bölümler
-   RENK    zümrüt (büyük alanlar), nane (mozaik), kobalt (bağlantı, seçim, düğme), mercan (vurgu ve "engellendi"), gece mavisi (alt bilgi)
-   YAZI    başlık Red Hat Display, metin Figtree (değişken, siteyle gelir); paket baytları JetBrains Mono
-   Her alan kendi renk takımını (.f-teal, .f-mint, .f-grey, .f-night) taşır; içindekiler yalnızca bu değişkenleri kullanır. */
+/* VOICE   ürün sitesi; kendinden emin, teknik ama sade. Okuyan: Türkiye'de Discord'a ve engelli sitelere girmek isteyen kullanıcı
+   IDEA    bir ağ izi: sayfa, bağlantının ilk paketinin sağlayıcının filtresinden nasıl geçtiğini gösterir
+   PICTURE hero'da tam genişlikte paket sahnesi: bilgisayar → filtre → sunucu; ClientHello bölünür ya da kesilir
+   COLOUR  gece laciverti zemin #060a14, uygulamanın mavisi #4d94ff (çalışan yol), mercan #ff7a5c (engel), açık mavi kâğıt bandı
+   TYPE    iOS'taki yazı tipi: iPhone / iPad / Mac'te cihazın kendi SF Pro'su. Apple SF Pro'nun web sitelerine konmasına izin
+           vermediği için diğer cihazlarda ona en yakın Inter (değişken, optik boyutlu: büyük yazılarda iOS'taki gibi sıkı "Display"
+           kesimi) siteyle gelir, iOS'un harf aralıklarıyla; paket baytları JetBrains Mono
+   LAYOUT  dizüstü: başlık solda, açıklama ve indirme sağda, altında tam genişlik sahne; telefon: başlık, indirme, sahne alt alta */
 :root{
   color-scheme:dark;
-  --bg:#0e1620;
-  --ink:#eef4f6;
-  --mut:#a6b4bf;
-  --hair:#283542;
-  --panel:#172330;
-  --card:#172330;
-  --ac:#8caaff;
-  --acbg:#3f69f2;
+  --bg:#060a14;
+  --bg2:#080d1a;
+  --deep:#0a152e;
+  --card:#0c1322;
+  --card2:#111a2d;
+  --line:#1d2946;
+  --ink:#eef2fb;
+  --mut:#a3aec4;
+  --ac:#4d94ff;
+  --acbg:#2f74f0;
   --acink:#fff;
-  --bad:#ff9a82;
-  --badbg:#47231d;
-  --okbg:#123b36;
-  --grey:#121c27;
-  --mint:#0c2c2a;
-  --teal:#06332e;
-  --night:#0a1019;
-  --blob:#101924;
-  --coral:#ff7d5e;
+  --soft:#4d94ff1f;
+  --coral:#ff7a5c;
+  --bad:#ff7a5c;
+  --paper:#e8eef9;
+  --pink:#071026;
+  --pmut:#3e4860;
+  --amber:#f5b041;
+  --r:18px;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --disp:"Red Hat Display Variable","Segoe UI",sans-serif;
-  --sans:"Figtree Variable","Segoe UI",sans-serif;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable",Inter,"Segoe UI",system-ui,sans-serif;
   --mono:"JetBrains Mono",Consolas,ui-monospace,monospace;
-  --r:14px;
-  --gut:max(5vw,16px);
 }
-[data-theme="light"]{
-  color-scheme:light;
-  --bg:#fff;
-  --ink:#0d1f24;
-  --mut:#4b5d66;
-  --hair:#d5dee0;
-  --panel:#eff3f4;
-  --card:#fff;
-  --ac:#2350dc;
-  --acbg:#2350dc;
-  --bad:#b8321a;
-  --badbg:#ffe5de;
-  --okbg:#d3f2eb;
-  --grey:#f1f4f6;
-  --mint:#d3f2eb;
-  --teal:#053b34;
-  --night:#10172a;
-  --blob:#f9fbfb;
-}
-
-/* renk alanları */
-.f-teal{--bg:var(--teal);--ink:#fff;--mut:#c5e3dd;--hair:rgb(255 255 255 / 17%);--panel:#0b5148;--ac:#8be8d6;--acbg:#8be8d6;--acink:#053b34;--bad:#ffa48d;--badbg:#5a3027;--okbg:#0b5148;color:var(--ink);background:var(--teal)}
-.f-night{--bg:var(--night);--ink:#fff;--mut:#aeb8cc;--hair:#2a3450;--ac:#fff;color:var(--ink);background:var(--night)}
-.f-grey{--bg:var(--grey);--panel:var(--card);background:var(--grey)}
-.f-mint{--bg:var(--mint);--hair:color-mix(in srgb,var(--ink) 16%,transparent);--panel:color-mix(in srgb,var(--ink) 7%,transparent);background:var(--mint)}

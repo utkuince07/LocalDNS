@@ -5,16 +5,18 @@ import App from './App.jsx';
 import { lang } from './i18n.js';
 import { seo } from './seo.js';
 // Yazı tipleri siteyle birlikte gelir: üçüncü taraf (Google Fonts) isteği yok
-import '@fontsource-variable/red-hat-display/wght.css';
-import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/inter/opsz.css'; // iOS'taki gibi: büyük yazılarda "Display" kesimi kendiliğinden
 import '@fontsource/jetbrains-mono/500.css';
 import './styles/tokens.css';
 import './styles/base.css';
-import './styles/nav.css';
 import './styles/app-window.css';
 import './styles/sections.css';
+import './styles/glass.css';
+import './styles/light.css';
 import './styles/search.css';
 import './styles/motion.css';
+import './styles/guide.css';
+import './styles/fresh.css';
 
 // Sayfa dili: başlık, açıklama ve ekran okuyucular için
 document.documentElement.lang = lang;

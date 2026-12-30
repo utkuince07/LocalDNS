@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useLiquidIndicator } from '../liquidTab.js';
 
-// Kayan göstergeli sekmeler: ok tuşlarıyla gezilir, seçili sekmenin arkasında dolu kutu akar.
+// Kayan göstergeli sekmeler: ok tuşlarıyla gezilir, seçili sekmenin arkasında hap kayar.
 export default function PTabs({ items, value, onChange, label, idPrefix }) {
   const boxRef = useRef(null);
   const dropRef = useRef(null);
@@ -10,8 +10,8 @@ export default function PTabs({ items, value, onChange, label, idPrefix }) {
   const onKey = (e) => {
     const i = items.findIndex((t) => t.id === value);
     let n = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % items.length;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + items.length) % items.length;
+    if (e.key === 'ArrowRight') n = (i + 1) % items.length;
+    else if (e.key === 'ArrowLeft') n = (i - 1 + items.length) % items.length;
     else if (e.key === 'Home') n = 0;
     else if (e.key === 'End') n = items.length - 1;
     if (n < 0) return;

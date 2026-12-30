@@ -1,0 +1,153 @@
+/* ---- YENİ YÜZ: ilk tasarımın yerleşimi ve mavisi, cam ve parlama yerine düz, net yüzeyler ----
+   En son yüklenir. Seçiciler ":root" ile başlar ki light.css'teki açık tema kurallarından sonra gelsin.
+   Hareketlere dokunmaz; yalnızca renk, ölçü, köşe ve gölge. */
+:root{
+  --surf:#0f1930;
+  --edge:#22314f;
+  --blue:#2b6af3;
+  --screen:#0b1734;
+  --mut:#adb9d1;
+  --gfill:linear-gradient(var(--surf),var(--surf));
+  --gtint:transparent;
+  --gshadow:0 0 0 1px var(--edge);
+  --line:var(--edge);
+}
+:root[data-theme="light"]{
+  --bg:#f4f7fe;
+  --surf:#fff;
+  --edge:#dae3f4;
+  --mut:#47546d;
+  --ac:#1f5ae6;
+  --gfill:linear-gradient(var(--surf),var(--surf));
+  --gtint:transparent;
+  --gshadow:0 0 0 1px var(--edge),0 18px 36px -30px rgb(20 50 120 / 45%);
+  --line:var(--edge);
+}
+:root body{background:var(--bg);font-size:17px}
+:root .bgfx{background:var(--bg)}
+:root .bgfx i{opacity:.4}
+:root .bgfx .b4{display:none}
+:root .band{padding-block:clamp(56px,6.4vw,96px)}
+:root .band.tint{border:0;background:none}
+:root h1,:root h2{letter-spacing:-.034em}
+:root h2{font-size:clamp(32px,4.2vw,54px);font-weight:750}
+:root h3{font-size:21px}
+:root .lead{font-size:18.5px;line-height:1.55}
+:root .eyebrow{font-size:15px}
+:root .eyebrow .ebn{color:#fff;background:var(--blue)}
+
+/* cam kenar ışığı kalktı; imleci izleyen yansıma duruyor */
+:root :is(.scene,.hcard,.card,.inst li,.qa,.mode,.nav,.sseg,.read,.sic,.burger,.code,.btn,.gl)::before{display:none}
+
+/* düğmeler */
+:root .btn{border-radius:12px;font-weight:650;color:#fff;background:var(--blue);box-shadow:none}
+:root .btn:hover{background:#1c57da;box-shadow:0 14px 28px -14px rgb(31 90 230 / 75%)}
+:root .btn.big{min-height:58px}
+:root .btn.ghost{color:var(--ink);background:var(--surf);box-shadow:inset 0 0 0 1.5px var(--edge);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .btn.ghost:hover{background:var(--surf);box-shadow:inset 0 0 0 1.5px var(--ac)}
+:root .logo{background:var(--blue);box-shadow:none}
+
+/* üst çubuk */
+:root .nav{border-radius:16px}
+:root .nav .nbg{background:var(--surf);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--edge),0 18px 40px -26px rgb(6 20 60 / 60%)}
+:root .themeb{background:transparent;box-shadow:none}
+:root .themeb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+:root .nprog{background:var(--ac)}
+
+/* giriş: uygulama penceresi mavi bir alanın üstünde durur */
+:root .hero h1{font-size:clamp(42px,5.7vw,80px);font-weight:750;line-height:1.02}
+:root .split .w>span{padding-bottom:.2em;margin-bottom:-.2em} /* harf kuyrukları (g, ğ) kesilmesin */
+:root .hmain{gap:26px}
+:root .hstage{gap:18px;padding:44px clamp(28px,4vw,60px) 22px;overflow:hidden;border-radius:32px;background:var(--blue)}
+:root .hstage::before{inset:0;background:#5b93ff;clip-path:circle(46% at 100% 0%)}
+:root .hstage::after{content:"";position:absolute;inset:0;background:#1746bb;clip-path:circle(38% at 0% 100%);pointer-events:none}
+:root .hstage .app{box-shadow:0 34px 60px -26px rgb(3 14 50 / 80%)}
+:root .hstage figcaption{max-width:280px;font-size:14px;line-height:1.4;text-align:center;text-wrap:balance;color:#fff}
+:root .trust{display:flex;flex-wrap:wrap;gap:8px 26px}
+:root .trust li{padding:0;font-size:15.5px;background:none;box-shadow:none}
+:root .trust a{font-size:15.5px}
+:root .meta{font-size:15px}
+:root .hsteps{margin-top:clamp(40px,5vw,72px);padding:22px 26px;border-color:var(--edge);border-radius:20px;background:var(--surf)}
+:root .hsteps .hsl{max-width:90px;font-size:17px;line-height:1.25;color:var(--ink)}
+:root .hsn{width:50px;height:50px;border-radius:14px;background:var(--blue);box-shadow:none}
+:root .hsn b{color:#0b1220;background:#ffc53d;box-shadow:0 0 0 3px var(--surf)}
+:root .hst b{font-size:19px;line-height:1.3}
+:root .hst small{font-size:14.5px;line-height:1.35;white-space:normal}
+
+/* paket sahnesi: lacivert ekran */
+:root .scene{padding:clamp(18px,2.6vw,34px);border:0;border-radius:26px;background:var(--screen);box-shadow:none}
+:root .scene .stitle{font-size:19px;color:#fff}
+:root .track{background:none;box-shadow:none}
+:root .scene :is(.sseg,.read){border:0;background:#16264f;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .sic{border:0;background:#1d3063;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .st.right.lit .sic{color:#fff;background:var(--blue);box-shadow:0 0 0 8px rgb(43 106 243 / 22%)}
+:root .wall{border-radius:12px;background:#33477f;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .lqd i,:root .ptabs .lqd i{background:var(--blue);box-shadow:none}
+:root .sseg.v-off .lqd i{background:var(--coral);box-shadow:none}
+:root .lqg button[aria-selected="true"],:root .sseg.lqg button.on{color:#fff}
+:root .sseg.lqg.v-off button.on{color:#2b0a02}
+:root .scap{font-size:16.5px}
+
+/* üç açıklama */
+:root .how{gap:16px}
+:root .hcard{padding:30px;border-radius:22px}
+:root .hcard h3{font-size:23px}
+:root .hcard p{font-size:16.5px}
+:root .dnsv{padding-top:16px}
+:root .dnsv div{border:0}
+
+/* tek düğme */
+:root .modes2{gap:16px}
+:root .mode{padding:clamp(26px,3.4vw,46px);border:0}
+:root .mode.m-discord{--ink:#fff;color:#fff;background:var(--blue)}
+:root .mode h3{font-size:clamp(30px,3.4vw,44px);letter-spacing:-.03em}
+:root .m-discord .ml{color:#e3ecff}
+:root .m-discord li .ico{color:#fff}
+:root .mic{color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);box-shadow:none}
+:root .m-discord .mic{color:var(--blue);background:#fff}
+:root .mode li{font-size:16.5px}
+:root .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 44px}
+:root .facts div{display:block;padding:18px 0 0}
+:root .facts dt{font-size:18px;font-weight:700}
+:root .approw{gap:36px 64px;align-items:center;margin-top:clamp(36px,4vw,56px)}
+:root .dstage::before{display:none}
+
+/* özellikler, şeffaflık, kurulum, sorular */
+:root .ptabs{border-color:var(--edge);background:var(--surf)}
+:root .card{padding:28px;border-radius:20px}
+:root .card p{font-size:16px}
+:root .cic{width:52px;height:52px;color:#fff;background:var(--blue);box-shadow:none}
+:root .tprow{padding:18px 28px;font-size:16px}
+:root .tphead{letter-spacing:0;font-size:14px;text-transform:none}
+:root .tprow .tpwhen{font-size:15.5px}
+:root .tpstack dl>div{border:0;background:color-mix(in srgb,var(--ac) 7%,transparent)}
+:root .inst li{padding:28px;border-radius:20px}
+:root .inst p{font-size:16px}
+:root .num{width:auto;height:auto;margin-bottom:20px;font-size:60px;font-weight:750;line-height:.9;letter-spacing:-.05em;color:var(--ac);background:none;box-shadow:none;justify-content:start}
+:root .code{border:0;background:var(--screen);box-shadow:none}
+:root .qa{border-radius:16px}
+:root .qa h3{font-size:17.5px}
+:root .qa h3 button{min-height:62px;padding:16px 22px}
+:root .qa.open{box-shadow:0 0 0 2px var(--ac)}
+:root .ans p{padding:0 22px 20px;font-size:16.5px}
+
+/* alt bilgi */
+:root .foot{--ink:#fff;--mut:#aebbd8;padding-block:40px;border:0;background:#0a142d}
+:root .footin{font-size:15.5px}
+:root .chgh h2{font-size:26px}
+:root .chg ul{font-size:16.5px}
+
+@media(width <=960px){
+  :root .hstage{justify-self:stretch}
+}
+@media(width <=860px){
+  :root .hsteps .hsl{max-width:none}
+}
+@media(width <=600px){
+  :root .hstage{padding:18px 12px 16px;border-radius:24px}
+  :root .hstage .app{width:100%}
+  :root .facts{grid-template-columns:minmax(0,1fr);gap:18px}
+  :root .hcard,:root .card,:root .inst li{padding:24px 22px}
+  :root .tprow{padding:16px 20px}
+  :root .btn.big{min-height:54px}
+}

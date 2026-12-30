@@ -16,13 +16,11 @@ export default function Features() {
   });
   const tabs = FEAT_CATS.map((c) => ({ ...c, count: FEATURES.filter((f) => f.cat === c.id).length }));
   return (
-    <section className="band" id="ozellikler">
+    <section className="band tint" id="ozellikler">
       <div className="wrap">
         <Eyebrow id="ozellikler" />
-        <div className="shead">
-          <h2>{t('Başka neler var?', 'What else is there?')}</h2>
-          <p className="lead">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
-        </div>
+        <h2>{t('Başka neler var?', 'What else is there?')}</h2>
+        <p className="lead mt">{t('Hepsi isteğe bağlı. Hiçbiri senin haberin olmadan açılmaz; açılışta başlatma ve bağlanma varsayılan olarak kapalıdır.', 'All optional. Nothing turns on without you knowing; starting and connecting at boot are off by default.')}</p>
         <PTabs items={tabs} value={cat} onChange={setCat} label={t('Özellik grupları', 'Feature groups')} idPrefix="oz" />
         <div className="grid3 fgrid" role="tabpanel" id={`oz-p-${cat}`} aria-labelledby={`oz-t-${cat}`} key={cat}>
           {FEATURES.filter((f) => f.cat === cat).map((f, i) => (

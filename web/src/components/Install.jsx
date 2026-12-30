@@ -75,15 +75,13 @@ export default function Install() {
   // Üstteki Linux/macOS düğmeleri ve menüdeki İndir buradaki sekmeyi seçer
   useWindowEvent('ld:os', (e) => { if (PLATFORMS.some((p) => p.id === e.detail)) setOs(e.detail); });
   return (
-    <section className="band f-mint" id="kurulum">
+    <section className="band tint" id="kurulum">
       <div className="wrap">
         <Eyebrow id="kurulum" />
-        <div className="shead">
-          <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>
-          <p className="lead">{t('Cihazını seç; hesap gerekmez.', 'Pick your device; no account needed.')}</p>
-        </div>
+        <h2>{t('Bir dakikada hazır', 'Ready in a minute')}</h2>
+        <p className="lead mt">{t('Cihazını seç; hesap gerekmez.', 'Pick your device; no account needed.')}</p>
         <PTabs items={PLATFORMS} value={os} onChange={setOs} label={t('Platform', 'Platform')} idPrefix="ku" />
-        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os} className="fgrid ipanel">
+        <div role="tabpanel" id={`ku-p-${os}`} aria-labelledby={`ku-t-${os}`} key={os} className="fgrid">
           <Panel os={os} />
         </div>
       </div>
