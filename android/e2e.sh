@@ -20,7 +20,10 @@ say() { echo "== $*"; }
 bad() { echo "::error::$*"; FAIL=1; }
 sh_() { adb shell "$@" | tr -d '\r'; }
 state() { adb logcat -d -s LocalDNS:I | sed -n 's/.*durum=\([a-z]*\).*/\1/p' | tail -1; }
-vpn_up() { sh_ dumpsys connectivity | grep -qE 'ni\{VPN CONNECTED|Transports: VPN'; }
+# Uzun çıktıda "grep -q" kullanma: eşleşmede erken çıkar, soldaki komut SIGPIPE alır ve pipefail bunu "yok" sayar
+has() { grep -E "$1" >/dev/null; }
+vpn_up() { sh_ dumpsys connectivity | has 'ni\{VPN CONNECTED|Transports: VPN'; }
+vpn_down() { ! vpn_up; }
 click_tile() { # panel açıkken sistem kutucuğu hizmete bağlar; kapalıyken tıklama boşa gidebilir
   adb shell cmd statusbar expand-settings; sleep 3
   adb shell cmd statusbar click-tile $TILE; sleep 1
@@ -76,7 +79,7 @@ if ! wait_until 20 on_state on; then
   adb shell am start -n $PKG/$CLS.ConnectFromTile --ez connect true >/dev/null
 fi
 if wait_until 40 on_state on; then say "durum: on"; else bad "bağlanmadı (son durum: '$(state)')"; diag; fi
-wait_until 30 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -m5 -i vpn; }
+wait_until 30 vpn_up || { bad "VPN ağı açılmadı"; sh_ dumpsys connectivity | grep -E 'NetworkAgentInfo|Transports:' | cut -c1-200 | tail -15; }
 
 say "Bağlıyken"
 for h in discord.com gateway.discord.gg cdn.discordapp.com www.wikipedia.org; do
@@ -92,11 +95,11 @@ if ! wait_until 20 on_state off; then
   diag
   adb shell am force-stop $PKG
 fi
-wait_until 15 bash -c '! adb shell dumpsys connectivity | grep -qE "ni\{VPN CONNECTED|Transports: VPN"' || bad "kestikten sonra VPN ağı kaldı"
+wait_until 15 vpn_down || bad "kestikten sonra VPN ağı kaldı"
 wait_until 15 resolves example.com || bad "kestikten sonra internet çalışmıyor"
 
 say "Çökme denetimi"
-if adb logcat -d -b crash | grep -q "$PKG"; then
+if adb logcat -d -b crash | has "$PKG"; then
   adb logcat -d -b crash | tail -40
   bad "uygulama çöktü"
 fi
