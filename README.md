@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="winres/icon.png" width="88" alt="">
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/banner-tr.png" width="100%" alt="LocalDNS: Discord'a ve engelli sitelere VPN'siz bağlan"></a>
 </p>
 
 <h1 align="center">LocalDNS</h1>
@@ -56,6 +56,7 @@ Bütün sürümler: [Releases](../../releases).
 | 🛡️ **Reklam ve zararlı site engeli**<br>İsteğe bağlı; tarayıcıda ve uygulamalarda çalışır, bozulan siteye tek dokunuşla izin. | 🩺 **Discord sorun giderici**<br>"Discord açılmıyor mu?" adresleri ve ses sunucusunu dener; bulduğu sorunu çoğu zaman tek düğmeyle düzeltir. |
 | 🔄 **Uygulama içi güncelleme**<br>Yeni sürüm doğrulanıp kurulur; kendiliğinden hiçbir şey indirilmez. | 🎨 **Modern görünüm**<br>Koyu / açık tema, renk paletinden vurgu rengi, renkli görev çubuğu simgesi (Windows), Mica (Windows 11), Material You (Android 12+), 16 dil. |
 | 📊 **İstatistik**<br>Engellenen reklamlar, tünelden açılan siteler; sayılar yalnızca cihazında. | 📺 **Android TV**<br>Aynı APK TV'de çalışır; kumandayla gezilir. Android'de seçtiğin uygulamalarla da sınırlanır. |
+| 🔓 **Yönetici izni şart değil**<br>Windows'ta izin vermezsen normal modda çalışır: tarayıcılar ve Discord açılır. | 🪶 **Hafif**<br>Windows'ta arka planda yaklaşık 55–60 MB bellek; kapatınca bütün ayarlar geri alınır. |
 
 <details><summary><b>Bütün özellikler</b></summary>
 
@@ -152,8 +153,8 @@ Discord / tarayıcı ──► LocalDNS (kendi cihazında)
 ```
 
 <p align="center">
-  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-tr.png" width="860" alt="LocalDNS web sitesi: koyu mavi tasarım, simgeli üst çubuk ve canlı uygulama demosu; sağda telefon görünümü"></a><br>
-  <sub>Web sitesi: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Simgeli üst çubuk (bölümler arasında kayan işaret), canlı uygulama demosu, adım adım paket animasyonu, site içi arama (Ctrl+K) ve indirmeler. Telefona uyumlu, Türkçe / English, açık ve koyu tema.</sub>
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-tr.png" width="860" alt="LocalDNS web sitesi: mavi giriş alanı, indirme düğmeleri ve denenebilen uygulama penceresi; sağda telefon görünümü"></a><br>
+  <sub>Web sitesi: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. İndirmeler, denenebilen uygulama penceresi, engelin nasıl aşıldığını gösteren animasyon ve site içi arama (Ctrl+K). Telefona uyumlu, Türkçe / English, açık ve koyu tema.</sub>
 </p>
 
 **Neyle yapıldı**

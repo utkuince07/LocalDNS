@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # README ve sitedeki ekran görüntülerini baştan üretir: docs/screenshots/{windows-demo.gif, android-app-v2.png,
-# en-home.png, en-settings.png, site-tr.png, site-en.png}. Sürüm iş akışından sonra GitHub Actions çalıştırır
+# en-home.png, en-settings.png, site-tr.png, site-en.png, banner-tr.png, banner-en.png}. Sürüm iş akışından sonra GitHub Actions çalıştırır
 # (.github/workflows/screenshots.yml); elle de çalışır: bash scripts/screenshots/run.sh [sürüm]
 # Gerekenler: Go, Node, Python 3 + Pillow, ffmpeg, Playwright (Chromium). Linux'ta.
 # Motor deneme kipinde (-dry) ve ayrı portlarda çalışır: sistemin DNS ayarına dokunulmaz.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="winres/icon.png" width="88" alt="">
+  <a href="https://localdns.vercel.app/?lang=en"><img src="docs/screenshots/banner-en.png" width="100%" alt="LocalDNS: open Discord and blocked sites without a VPN"></a>
 </p>
 
 <h1 align="center">LocalDNS</h1>
@@ -67,6 +67,7 @@ Older versions: [Releases](../../releases).
 | ✂️ **Split connection**<br>The first HTTPS packet is split so the filter can't read the name. The method that works is remembered per site. | 🎧 **Voice goes direct**<br>Voice and game packets are never touched and no driver is installed; latency shows on the home screen. |
 | 🛡️ **Ad and malicious site blocking**<br>Optional; works in browsers and apps, with one-tap allow for a site that breaks. | 🩺 **Discord troubleshooter**<br>"Discord not loading?" tests the addresses and the voice server, and usually fixes what it finds with one button. |
 | 🔄 **In-app updates**<br>A new version is verified and installed from inside the app; nothing is downloaded on its own. | 📺 **Android TV and selected apps**<br>The same APK runs on TV with the remote. On Android you can limit LocalDNS to the apps you pick. |
+| 🔓 **Administrator permission is optional**<br>Say no on Windows and it runs in normal mode: browsers and Discord still open. | 🪶 **Light**<br>About 55–60 MB of memory in the background on Windows; every setting is restored when you disconnect. |
 
 <details><summary><b>All features</b></summary>
 
@@ -162,8 +163,8 @@ Discord / browser ──► LocalDNS (on your device)
 ```
 
 <p align="center">
-  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-en.png" width="860" alt="LocalDNS website: dark blue design, icon top bar and live app demo; phone view on the right"></a><br>
-  <sub>Website: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Icon top bar (a marker slides between sections), live app demo, step-by-step packet animation, site search (Ctrl+K) and downloads. Phone friendly, Türkçe / English, light and dark theme.</sub>
+  <a href="https://localdns.vercel.app/"><img src="docs/screenshots/site-en.png" width="860" alt="LocalDNS website: blue opening area, download buttons and an app window you can try; phone view on the right"></a><br>
+  <sub>Website: <a href="https://localdns.vercel.app/">localdns.vercel.app</a>. Downloads, an app window you can try, an animation of how the block is passed, and site search (Ctrl+K). Phone friendly, Türkçe / English, light and dark theme.</sub>
 </p>
 
 **What it is built with**

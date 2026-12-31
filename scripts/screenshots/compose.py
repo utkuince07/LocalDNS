@@ -21,9 +21,9 @@ for l in ['tr', 'en']:
     w, h = d.size
     mw = 340; mh = int(m.height * mw / m.width); m = m.resize((mw, mh), Image.LANCZOS)
     pad = 60; cw = w + mw + pad * 2
-    c = Image.new('RGBA', (cw, h), (6, 10, 20, 255))
+    c = Image.new('RGBA', (cw, h), (16, 44, 122, 255))
     glow = Image.new('RGBA', (cw, h), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse((w - 100, h // 2 - 350, cw + 200, h // 2 + 350), fill=(40, 80, 170, 90))
+    ImageDraw.Draw(glow).ellipse((w - 100, h // 2 - 350, cw + 200, h // 2 + 350), fill=(63, 122, 246, 120))
     c = Image.alpha_composite(c, glow.filter(ImageFilter.GaussianBlur(120)))
     c.alpha_composite(d, (0, 0))
     if mh > h - 80:
@@ -38,3 +38,9 @@ for l in ['tr', 'en']:
     mask = Image.new('L', (mw, mh), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, mw - 1, mh - 1), 40, fill=255)
     c.paste(m, (x, y), mask)
     c.convert('RGB').save(f'{OUT}/site-{l}.png', optimize=True)
+
+# README kapağı: köşeleri yuvarlatılır (GitHub'ın açık ve koyu temasında da temiz durur)
+for l in ['tr', 'en']:
+    k = Image.open(f'{W}/banner-{l}.png').convert('RGBA')
+    mask = Image.new('L', k.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, k.width - 1, k.height - 1), 36, fill=255)
+    k.putalpha(mask); k.save(f'{OUT}/banner-{l}.png', optimize=True)

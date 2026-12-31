@@ -84,7 +84,7 @@ async function steady(page, lang) {
   // --- Site: masaüstü açılış bölümü (uygulama penceresiyle) + telefon ana ekranı, iki dilde ---
   for (const l of ['tr', 'en']) {
     const d = await b.newPage({ viewport: { width: 1440, height: 900 }, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36' }); watch(d);
-    await d.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'dark'); }, l);
+    await d.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'light'); }, l);
     await d.goto(SITE_URL, { waitUntil: 'networkidle' }); await d.mouse.move(300, 200); await d.waitForTimeout(1500);
     await d.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await d.waitForTimeout(2000); // uygulama demosunun güç düğmesi belirsin
@@ -92,8 +92,17 @@ async function steady(page, lang) {
     await d.locator('.links .nl').nth(1).hover(); await d.waitForTimeout(700);
     await d.screenshot({ path: W(`site-d-${l}.png`) });
     await d.close();
+    // README kapağı: sitenin giriş bölümü, düğmesiz ve bağlı uygulama penceresiyle
+    const k = await b.newPage({ viewport: { width: 1280, height: 560 }, deviceScaleFactor: 1.5 }); watch(k);
+    await k.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'light'); }, l);
+    await k.goto(SITE_URL, { waitUntil: 'networkidle' });
+    await k.addStyleTag({ content: '.nav .links,.nav .themeb,.nav .btn,.nav .tbtn,.dlset,.trust,.hstage figcaption,.totop,.spot,.ssnote,.hsteps,.hero::after{display:none!important}.nav{position:absolute!important;left:48px;right:auto}.hero{margin-top:0!important;padding-top:44px!important;padding-bottom:300px!important;--cut:0px!important}.hstage{height:620px}.hmain{align-self:start;padding-top:92px}.hero h1{font-size:68px!important}' });
+    await k.click('.hstage .pb'); await k.waitForTimeout(4000);
+    await k.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await k.waitForTimeout(700);
+    await k.screenshot({ path: W(`banner-${l}.png`) });
+    await k.close();
     const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36' }); watch(m);
-    await m.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'dark'); }, l);
+    await m.addInitScript((l) => { localStorage.setItem('ld.lang', l); localStorage.setItem('ld.theme', 'light'); }, l);
     await m.goto(SITE_URL, { waitUntil: 'networkidle' }); await m.waitForTimeout(1500);
     await m.screenshot({ path: W(`site-m-${l}.png`) });
     await m.close();
