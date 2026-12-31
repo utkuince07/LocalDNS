@@ -36,11 +36,11 @@ const STEPS = 7;
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, userAgent: UA });
   const errs = [];
-  await ctx.addInitScript(({ lang }) => {
+  await ctx.addInitScript(({ lang, site }) => {
     try {
-      localStorage.setItem('ld.onboarded', '1'); localStorage.setItem('ld.lang', lang); localStorage.setItem('ld.theme', 'dark');
+      localStorage.setItem('ld.onboarded', '1'); localStorage.setItem('ld.lang', lang); localStorage.setItem('ld.theme', location.origin === site ? 'light' : 'dark'); // site açık, uygulama koyu temada
     } catch { /* */ }
-  }, { lang: LANG });
+  }, { lang: LANG, site: new URL(SITE).origin });
 
   // Motor: arayüz başka bir sayfanın içinde açılmayı reddeder (güvenlik); yalnızca bu kayıt için o başlık kaldırılır.
   // Durum, görüntüde bu makinenin koşullarını (Linux, CI ağı) göstermesin diye sabitlenir (README görüntüleriyle aynı).

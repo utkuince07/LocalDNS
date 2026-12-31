@@ -53,7 +53,7 @@ PIDS+=($!)
 echo "== Sahne"
 mkdir -p "$WORK/serve/fonts"
 cp "$ROOT/scripts/video/director.html" "$WORK/serve/"
-cp "$ROOT"/web/node_modules/@fontsource/inter/files/inter-latin{,-ext}-{400,500,600,700,800}-normal.woff2 "$WORK/serve/fonts/"
+cp "$ROOT"/web/node_modules/@fontsource-variable/inter/files/inter-latin{,-ext}-opsz-normal.woff2 "$WORK/serve/fonts/"
 cp -r "$ROOT/android/assets" "$WORK/serve/android"
 python3 -m http.server 4199 --bind 127.0.0.1 --directory "$WORK/serve" > "$WORK/serve.log" 2>&1 &
 PIDS+=($!)
@@ -64,6 +64,13 @@ for L in tr en; do
   echo "== Kayıt ($L)"
   STAGE=http://127.0.0.1:4199/director.html UI_URL="http://127.0.0.1:18053/#k=$KEY" SITE=http://localhost:4179/ \
     ANDROID=http://127.0.0.1:4199/android/app.html LANG=$L VERSION="$VERSION" OUT="$WORK/$L" NARR="$WORK/nar-$L/durations.json" node "$ROOT/scripts/video/record.js"
-  python3 "$ROOT/scripts/video/encode.py" "$WORK/$L" "$ROOT/web/public/video/tanitim-$L" "$WORK/nar-$L"
 done
+# kayıtlar tek tek (kare düşmesin), kodlama ikisi birden
+echo "== Kodlama"
+ENC=()
+for L in tr en; do
+  python3 "$ROOT/scripts/video/encode.py" "$WORK/$L" "$ROOT/web/public/video/tanitim-$L" "$WORK/nar-$L" &
+  ENC+=($!)
+done
+for p in "${ENC[@]}"; do wait "$p"; done
 echo "== Bitti: web/public/video"
